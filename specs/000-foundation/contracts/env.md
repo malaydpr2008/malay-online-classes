@@ -27,6 +27,7 @@ partial `.env` with the hub DB and Redis URLs already exists on the dev PC.
 | `NEXT_PUBLIC_SITE_URL` | ✅ | `http://192.168.1.10:8080` | web (canonical, hreflang) |
 | `NEXT_PUBLIC_SHOW_DEV_STATUS` | | `true` in dev | web |
 | `TUS_MAX_SIZE` | | `21474836480` (20 GB) | tusd |
+| `TUSD_HOOK_SECRET` | ✅ | random 32+ chars | tusd (sends it as a header), api (verifies it) |
 
 The hostnames `postgres` and `redis` are the **container names on `shared_data_net`**. Change them if
 your existing containers are named differently.
