@@ -22,8 +22,9 @@ Caddy · Cloudflare Tunnel · Docker.
 
 ## Getting started (after slice 000)
 ```bash
+# needs the central database hub (postgres + redis on the docker network shared_data_net)
 cp .env.example .env          # fill in the values
-docker network create moc_shared   # once; connect the existing postgres & redis containers to it
+just db-bootstrap             # verify/create network, DB role, database, extensions (idempotent)
 just dev-up
 ```
-Tooling: Docker, `just`, `uv`, Node 22+, Spec Kit (`specify`).
+Tooling: Docker, `just`, `uv`, Node 24, Spec Kit (`specify`).

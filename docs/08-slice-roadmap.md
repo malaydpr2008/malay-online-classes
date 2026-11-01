@@ -9,7 +9,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 
 | # | Slice | Depends on | Status |
 |---|---|---|---|
-| 000 | Foundation | — | ⬜ |
+| 000 | Foundation | — | 🟨 |
 | 001 | Accounts & auth | 000 | ⬜ |
 | 002 | CMS core + Home | 001 | ⬜ |
 | 003 | Course structure & catalog | 002 | ⬜ |
@@ -31,7 +31,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 ### 000 · Foundation
 - **Goal:** a running dev stack with a skeleton web and API that both talk to the existing Postgres and Redis.
 - **Scope:** monorepo layout; `compose.dev.yml` (web, api, worker, beat, tusd, caddy) on the
-  external network `moc_shared`; Django project with settings split (base/dev/prod), custom User
+  external network `shared_data_net`; Django project with settings split (base/dev/prod), custom User
   model, health endpoint, OpenAPI; Next.js app with Tailwind, shadcn/ui, design tokens
   (light/dark), next-intl en/hi, layout shell (header/footer/mobile tab bar);
   `packages/api-client` generation; justfile; pre-commit; GitHub Actions CI (lint, test,

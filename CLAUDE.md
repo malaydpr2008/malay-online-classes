@@ -1,14 +1,14 @@
 # Malay Online Classes — Agent Guide
 
-A free bilingual (en/hi) course platform plus offline institute management. Self-hosted on a home
-Ubuntu server with Docker. The constitution is at `.specify/memory/constitution.md` and wins
+A free bilingual (en/hi) course platform plus offline institute management. Developed on this Windows PC
+(Docker Desktop); production will be a home Ubuntu server. The constitution is at `.specify/memory/constitution.md` and wins
 over everything else.
 
 ## Stack
 - `apps/web`: Next.js (App Router, TS strict), Tailwind, shadcn/ui, next-intl, TanStack Query
 - `apps/api`: Django 5 + DRF + Wagtail (headless) + allauth headless + Celery
 - `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit it.
-- `infra/docker`: compose files. Postgres (pgvector) and Redis are **existing external containers** on the network `moc_shared`.
+- `infra/docker`: compose files. Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
 
 ## Read before touching
 | Area | Doc |
