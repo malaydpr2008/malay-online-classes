@@ -1,0 +1,86 @@
+# 03 · Domain Model
+
+Django apps and their main entities. `*` means localized (en/hi via wagtail-localize or
+translated fields).
+
+## Learning & content
+```mermaid
+erDiagram
+  SUBJECT ||--o{ COURSE : groups
+  COURSE ||--o{ CHAPTER : has
+  CHAPTER ||--o{ LESSON : has
+  LESSON }o--o| VIDEO_ASSET : plays
+  COURSE }o--o{ TAG : tagged
+  COURSE }o--o{ INSTRUCTOR : taught_by
+  LEARNING_PATH ||--o{ PATH_ITEM : orders
+  PATH_ITEM }o--|| COURSE : references
+  USER ||--o{ LESSON_PROGRESS : tracks
+  LESSON ||--o{ LESSON_PROGRESS : tracked_in
+  USER ||--o{ BOOKMARK : saves
+  QUESTION }o--o| VIDEO_ASSET : answered_by
+  QUESTION }o--o| COURSE : relates_to
+  USER ||--o{ QUESTION_SUGGESTION : asks
+  USER ||--o{ COMMENT : writes
+  USER ||--o{ LIKE : gives
+  COMMENT }o--o| COMMENT : replies_to
+```
+- `COMMENT`, `LIKE`, `BOOKMARK` and `REPORT` target any content through
+  `(content_type, object_id)`.
+- `EMBEDDING(content_type, object_id, lang, vector(384), updated_at)` is a single table for semantic search.
+
+## CMS
+`HomePage`, `StandardPage` (About, Goals, Donate…), `LegalPage`, `CoursesIndexPage`,
+`AnswersIndexPage` are Wagtail pages with a `body` StreamField of blocks (see
+`06-cms-blocks.md`). Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,
+`FooterSettings*`, `SiteSettings` (social links, UPI VPA, like threshold, contact info).
+
+## Accounts
+```mermaid
+erDiagram
+  USER ||--|| PROFILE : has
+  USER }o--o{ GROUP : member_of
+  USER ||--o{ SOCIAL_ACCOUNT : links
+  USER ||--o| STUDENT : may_be
+  USER ||--o| INSTRUCTOR : may_be
+  USER ||--o{ CONSENT_RECORD : gives
+```
+`User` has a custom model from day one: email as the login, plus name, phone, preferred language
+and avatar. `ConsentRecord` stores purpose, version, timestamp and IP (DPDP).
+
+## Institute
+```mermaid
+erDiagram
+  PROGRAM ||--o{ FEE_PLAN : priced_by
+  PROGRAM ||--o{ BATCH : runs
+  BATCH }o--|| TEACHER : led_by
+  ENQUIRY }o--o| PROGRAM : interested_in
+  ENQUIRY ||--o{ FOLLOW_UP : has
+  ENQUIRY |o--o| STUDENT : converts_to
+  STUDENT ||--o{ GUARDIAN : has
+  STUDENT ||--o{ ENROLLMENT : has
+  ENROLLMENT }o--|| BATCH : in
+  ENROLLMENT }o--|| FEE_PLAN : uses
+  ENROLLMENT ||--o{ FEE_INSTALLMENT : schedules
+  ENROLLMENT ||--o{ FEE_ADJUSTMENT : discounts
+  STUDENT ||--o{ PAYMENT : pays
+  PAYMENT ||--o{ PAYMENT_ALLOCATION : allocates
+  PAYMENT_ALLOCATION }o--|| FEE_INSTALLMENT : settles
+  PAYMENT ||--|| RECEIPT : produces
+  BATCH ||--o{ CLASS_SESSION : schedules
+  CLASS_SESSION ||--o{ ATTENDANCE : records
+  BATCH ||--o{ EXAM : holds
+  EXAM ||--o{ RESULT : grades
+  STUDENT ||--o{ STUDENT_DOCUMENT : uploads
+```
+See `07-institute.md` for statuses and rules.
+
+## Donations
+`DonationIntent(amount?, name?, message?, show_on_wall, created_at, utm)` is optional and
+self-reported, because UPI has no callback without a gateway. The admin can mark one as verified.
+
+## Cross-cutting
+- `AuditLog`: Wagtail's log for content, plus `django-auditlog` for institute and accounts.
+- `Notification(user, kind, payload, read_at)`, `EmailLog`.
+- `ShareEvent(content, channel, utm, at)`, `RedirectRule`.
+- Every model has `created_at`, `updated_at`, `created_by`. Soft delete (`is_archived`) for
+  institute records. Money is stored in **paise** (integer), never as a float.

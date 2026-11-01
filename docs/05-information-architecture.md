@@ -1,0 +1,71 @@
+# 05 · Information Architecture & Page Design
+
+## Sitemap
+```
+/                         Home (CMS)
+/courses                  Catalog (all formats)
+/courses/{c}              Course landing
+/courses/{c}/{l}          Lesson player
+/masterclass/{c}          Masterclass page
+/paths, /paths/{p}        Learning paths
+/subjects/{s}             Subject landing (catalog pre-filtered + CMS intro)
+/answers, /answers/{q}    Video Q&A
+/institute                Offline programs (CMS + program cards) + enquiry form
+/institute/programs/{p}   Program detail: batches, fees, timings, enquire / WhatsApp
+/donate                   Goals & donation (CMS: UPI card, impact stats)
+/about, /contact, /{any}  CMS standard pages
+/legal/privacy|terms|refund|cookies
+/auth/login|signup|verify|reset
+/me                       Profile & settings (language, password, connected accounts, data export/delete)
+/me/learning              My Learning
+/portal                   Student portal (offline students)
+/staff                    Staff area (front desk, fees, attendance, reports)
+/cms-admin                Wagtail admin
+/sitemap.xml, /robots.txt, /manifest.webmanifest
+```
+Every public path also exists under `/hi/...`.
+
+## Global navigation
+- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Institute ·
+  Donate · search icon (command palette, `/` shortcut) · language toggle EN/हिं · theme toggle ·
+  Sign in or avatar menu.
+- **Mobile:** a bottom tab bar (Home, Courses, Answers, My Learning, Menu). This mirrors the
+  future RN app, so users meet the same mental model.
+- **Footer:** about, contact (WhatsApp click-to-chat, phone, map), social links, legal,
+  newsletter opt-in, language.
+
+## Home page (CMS default composition, light and fast)
+1. Announcement bar (optional).
+2. **Hero:** headline, subline, primary CTA "Browse free courses", secondary "Visit our
+   institute". A lightweight gradient or illustration with no autoplay video. The LCP element is text.
+3. Trust stats: learners, lessons, hours, years teaching (stats counter block).
+4. "Continue learning" (client-only, shown when signed in).
+5. Featured courses carousel → Subjects grid → Learning paths showcase.
+6. Latest video answers.
+7. Instructor spotlight → Testimonials.
+8. Offline institute CTA (programs card + enquiry/WhatsApp).
+9. Donation CTA (UPI card, compact).
+10. FAQ.
+
+Performance rules: no third-party scripts above the fold, images are AVIF/WebP with `sizes`,
+carousels use CSS scroll-snap rather than a JS library, and below-the-fold sections are lazy-loaded.
+
+## Visual language (premium, calm, readable)
+- **Palette:** deep ink navy (`#0B1B3F`) base, warm saffron accent (`#F59E0B`) for CTAs, emerald
+  for success and progress, neutral slate greys. A dark mode is included. Final tokens are
+  defined in slice 0.
+- **Type:** Inter (Latin) + Noto Sans Devanagari (Hindi). Fluid type scale. Body text 17–18 px.
+- **Shape:** 16 px radius cards, soft layered shadows, generous whitespace, 8 px grid.
+- **Motion:** subtle 150–250 ms transitions, off under `prefers-reduced-motion`.
+- **Imagery:** consistent 16:9 covers with a template (subject colour band + title) generated
+  automatically when no cover is uploaded.
+- **Components:** shadcn/ui primitives, restyled with our tokens. Skeleton loaders everywhere.
+  Empty states with illustrations.
+
+## Sharing UX
+- Share sheet: WhatsApp (`https://wa.me/?text=`), Facebook (`sharer.php`), Copy link, and the
+  native Web Share API on mobile.
+- The share text template is localized: "{title} — free course by Malay Online Classes {url}".
+- Every shared URL gets `utm_source=whatsapp|facebook&utm_medium=share&utm_campaign={content}`.
+- OG images (1200×630) are generated per course, lesson, question and page via `next/og`, with
+  the brand frame, title, format badge and subject colour.

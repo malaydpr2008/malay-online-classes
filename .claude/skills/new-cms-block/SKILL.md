@@ -1,0 +1,20 @@
+---
+name: new-cms-block
+description: Scaffold a new Wagtail StreamField block and its matching Next.js component, translations, preview and tests, following docs/06-cms-blocks.md. Use when adding or changing a CMS or lesson block.
+argument-hint: "<BlockName> [variants...]"
+---
+
+# New CMS block
+
+The block's spec is its row in `docs/06-cms-blocks.md`. Add the row first if it is missing.
+
+Create or update all of these. A block is incomplete if any are missing:
+1. **Backend:** `apps/api/cms/blocks/<snake_name>.py`. A `StructBlock` that includes `CommonOptionsBlock` (theme, spacing, width, anchor_id, visible_on). Images require alt text. Register it in the right StreamField(s): page body and/or lesson body subset.
+2. **API shape:** a `get_api_representation` that returns a stable JSON shape (no raw HTML except sanitised rich text). Add a pytest test in `apps/api/cms/tests/test_blocks.py` that asserts the JSON shape.
+3. **Frontend:** `apps/web/src/blocks/<BlockName>.tsx`. A server component unless it is interactive (then a small client island). Use only design tokens; it must render in every theme and in Devanagari. Register it in `apps/web/src/blocks/registry.ts` along with the TS type.
+4. **i18n:** fixed UI strings in `messages/en.json` and `messages/hi.json` under `blocks.<BlockName>`.
+5. **Preview:** add every variant × theme to the `/dev/blocks` gallery fixtures.
+6. **Test:** a Vitest render test (each variant renders, a11y roles are present).
+7. If you change an existing block's schema, write a data migration and note it in the PR.
+
+Finish by running `just lint` and `just test`.

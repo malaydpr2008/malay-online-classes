@@ -1,0 +1,67 @@
+# 06 · CMS Block Library
+
+Content is built from **StreamField blocks** in Wagtail. Each block has exactly one React
+component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
+`new-cms-block` skill to scaffold all the pieces at once.
+
+## Shared block options (every block)
+| Option | Values |
+|---|---|
+| `theme` | `default` · `muted` · `brand` (navy) · `accent` (saffron tint) · `dark` · `gradient` |
+| `spacing` | `none` · `sm` · `md` · `lg` · `xl` (top/bottom) |
+| `width` | `narrow` (prose) · `default` · `wide` · `full-bleed` |
+| `anchor_id` | optional, for in-page links |
+| `visible_on` | `all` · `desktop` · `mobile` |
+
+Text inside blocks is translatable (wagtail-localize). Images use Wagtail renditions (AVIF/WebP)
+and **require alt text**.
+
+## Catalogue
+| # | Block | Variants | Typical use |
+|---|---|---|---|
+| 1 | **Hero** | `centered` · `split-image` · `gradient-mesh` · `video-bg` (muted, poster first) | Top of home and landing pages |
+| 2 | **Rich text** | prose with headings, lists, links, inline math | Articles, policy pages |
+| 3 | **Heading + intro** | eyebrow, title, subtitle, alignment | Section starters |
+| 4 | **Feature grid** | 2/3/4 columns · icon / image / numbered | Why us, benefits |
+| 5 | **Stats counter** | 2–4 stats, count-up animation | Trust strip, impact |
+| 6 | **Course carousel** | source: `featured` · `subject` · `tag` · `manual` · `newest`; card size S/M/L | Home, subject pages |
+| 7 | **Learning-path showcase** | stepper · cards | Home, paths |
+| 8 | **Q&A highlights** | latest / manual, 3–6 items | Home |
+| 9 | **Instructor spotlight** | single (big) · grid | About, home |
+| 10 | **Testimonials** | carousel · masonry wall · single quote | Social proof |
+| 11 | **Timeline / Goals** | vertical · horizontal; status per item (done / in progress / planned) | Our goals, history |
+| 12 | **Image + text split** | image left/right, optional CTA | Storytelling |
+| 13 | **Gallery** | grid · masonry · lightbox | Institute photos |
+| 14 | **Video embed** | any VideoAsset or YouTube; optional caption | Pages, articles |
+| 15 | **Quote / Pull quote** | with author and avatar | Articles |
+| 16 | **Callout** | `note` · `tip` · `warning` · `important` · `exam-tip` | Lessons |
+| 17 | **Code** | language, filename, line highlights | Computer courses |
+| 18 | **Math** | KaTeX block | Maths and science lessons |
+| 19 | **Table** | striped, responsive scroll | Notes, fee tables |
+| 20 | **Accordion / FAQ** | outputs FAQPage JSON-LD | FAQ sections |
+| 21 | **Tabs** | 2–6 tabs of nested simple blocks | Comparisons, multi-language notes |
+| 22 | **Download / Resource list** | document cards with size and type | Lessons, pages |
+| 23 | **CTA banner** | `simple` · `with-image` · `gradient`; up to 2 buttons | Section breaks |
+| 24 | **UPI donation card** | QR (generated from the VPA in SiteSettings) + "Pay with UPI app" deep link (mobile) + copy VPA + suggested amounts | Donate page, footer of articles |
+| 25 | **Impact / goal progress** | goal title, target, current (manual), progress bar | Donate page |
+| 26 | **Program card(s)** | offline programs with fees, timings, "Enquire" / WhatsApp | Institute page |
+| 27 | **Enquiry form** | fields configurable; creates an `Enquiry` | Institute, contact |
+| 28 | **Contact & map** | address, hours, phone, WhatsApp, embedded map (click to load) | Contact |
+| 29 | **Announcement bar** | info / success / urgent; dismissible; date range | Site-wide (snippet) |
+| 30 | **Logo / partner strip** | grayscale → colour on hover | About |
+| 31 | **Newsletter signup** | inline · card | Footer, articles |
+| 32 | **Divider / spacer** | line · dots · wave · space | Layout |
+| 33 | **Columns** | 2/3 columns of nested simple blocks | Layout |
+
+**Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
+Download list, Accordion. These keep lessons consistent and printable.
+
+## Design guidelines
+- Each block renders well in **all** themes and in both languages (Devanagari line-height).
+- Blocks never set their own font sizes or colours, only tokens.
+- Interactive blocks (carousel, tabs, accordion) are keyboard- and screen-reader-accessible.
+- Heavy blocks (gallery lightbox, map, video) load lazily or on click.
+- Each block ships with a Storybook-like preview route `/dev/blocks` (dev only) that shows all variants × themes.
+
+## Page templates (starting compositions the admin can clone)
+Home · About · Our Goals & Donate · Institute · Subject landing · Contact · Campaign/landing page.

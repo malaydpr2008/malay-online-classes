@@ -1,0 +1,146 @@
+# 08 · Vertical Slice Roadmap
+
+Each slice is one Spec Kit feature: `/speckit-specify "<slice brief>"` → `/speckit-clarify` →
+`/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
+The **Brief** column is the starting input for `/speckit-specify`. The `slice-kickoff` skill
+feeds it in automatically.
+
+Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
+
+| # | Slice | Depends on | Status |
+|---|---|---|---|
+| 000 | Foundation | — | ⬜ |
+| 001 | Accounts & auth | 000 | ⬜ |
+| 002 | CMS core + Home | 001 | ⬜ |
+| 003 | Course structure & catalog | 002 | ⬜ |
+| 004 | Video pipeline & player | 003 | ⬜ |
+| 005 | Learner progress | 004 | ⬜ |
+| 006 | Engagement (likes, comments, moderation) | 005 | ⬜ |
+| 007 | Video Q&A | 004, 006 | ⬜ |
+| 008 | Sharing & SEO | 003 | ⬜ |
+| 009 | Donations + Goals/About pages | 002 | ⬜ |
+| 010 | Search & recommendations | 003, 007 | ⬜ |
+| 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⬜ |
+| 012 | Institute II: fees, payments, receipts | 011 | ⬜ |
+| 013 | Institute III: attendance, results, portal, announcements | 012 | ⬜ |
+| 014 | Production ops | 000 (any time after 004) | ⬜ |
+| 015 | Analytics & admin dashboard | 008, 012 | ⬜ |
+
+---
+
+### 000 · Foundation
+- **Goal:** a running dev stack with a skeleton web and API that both talk to the existing Postgres and Redis.
+- **Scope:** monorepo layout; `compose.dev.yml` (web, api, worker, beat, tusd, caddy) on the
+  external network `moc_shared`; Django project with settings split (base/dev/prod), custom User
+  model, health endpoint, OpenAPI; Next.js app with Tailwind, shadcn/ui, design tokens
+  (light/dark), next-intl en/hi, layout shell (header/footer/mobile tab bar);
+  `packages/api-client` generation; justfile; pre-commit; GitHub Actions CI (lint, test,
+  build, client diff); `.env.example`.
+- **Out:** real features.
+- **Acceptance:** `just dev-up` starts everything, `/` renders the shell in en and hi,
+  `/api/health` is OK, CI is green.
+
+### 001 · Accounts & auth
+- **Goal:** users can sign up or sign in with email, Google or Facebook, and roles exist.
+- **Scope:** allauth headless (browser and app clients), email verification by code, password
+  reset, social login, profile (name, phone, language, avatar), `/me` settings, connected
+  accounts, data export/delete request, seeded role groups, staff TOTP 2FA, Wagtail admin login,
+  audit of staff logins, consent record at signup.
+- **Out:** institute student accounts (slice 011).
+- **Acceptance:** E2E sign-up and sign-in with email, mocked social flows in tests, staff
+  without 2FA cannot reach admin.
+
+### 002 · CMS core + Home
+- **Goal:** the admin builds and edits pages from beautiful blocks, and the home page goes live.
+- **Scope:** Wagtail headless API, page types (Home, Standard, Legal), SiteSettings, navigation
+  and footer snippets, block library v1 (blocks 1–5, 10–16, 20, 23, 29, 32, 33), Next.js block
+  registry, preview (draft mode), ISR revalidation webhook, wagtail-localize en/hi, `/dev/blocks`
+  gallery, home page template.
+- **Acceptance:** an admin edits the home page and publishes, the site updates within 10 s,
+  Lighthouse mobile ≥ 90, and Hindi renders correctly.
+
+### 003 · Course structure & catalog
+- **Goal:** courses can be authored and browsed, starting with text lessons.
+- **Scope:** Subject, Tag, Instructor, Course/Chapter/Lesson pages (formats series/masterclass/
+  text), article lessons, resources, LearningPath, course landing, lesson reader, catalog with
+  facets and URL filters, subject pages, redirects on slug change, blocks 6, 7, 17–19, 21, 22.
+- **Acceptance:** an admin creates a 3-chapter text course in admin and it is browsable,
+  filterable and readable in both languages.
+
+### 004 · Video pipeline & player
+- **Goal:** video lessons and masterclasses play smoothly.
+- **Scope:** VideoAsset with providers (self, youtube), tus upload UI in admin, Celery ffmpeg HLS
+  ladder, poster and sprite, status updates, Caddy HLS serving, player (hls.js) with speed,
+  quality, captions, markers, PiP, keyboard support, masterclass page, marker paste-parser,
+  transcript tab, block 14.
+- **Acceptance:** a 2 GB upload survives a network interruption, the HLS output plays on
+  Android Chrome and iOS Safari, and a YouTube provider lesson plays in the same UI.
+
+### 005 · Learner progress
+- **Scope:** LessonProgress API, resume, auto-complete rules, course progress, local→server
+  merge on sign-in, My Learning, bookmarks, "Continue learning" rows.
+- **Acceptance:** resume works across devices, and anonymous progress merges after sign-in.
+
+### 006 · Engagement
+- **Scope:** generic likes (threshold display from SiteSettings), comments with replies, edit
+  window, report, pin, instructor badge, rate limits, profanity auto-flag, moderation queue in
+  admin, notification to the instructor on a new comment.
+- **Acceptance:** the like count is hidden at 24 and shown at 25, comments are visible to
+  anonymous users, and a reported comment appears in the queue.
+
+### 007 · Video Q&A
+- **Scope:** Question model and admin, answers list and detail pages, user suggestion form and
+  queue, comments and likes on questions, block 8.
+- **Acceptance:** the admin publishes a question with a video answer, and a user's suggestion
+  flows through the queue.
+
+### 008 · Sharing & SEO
+- **Scope:** share sheet + Web Share API, UTM, ShareEvent tracking, `next/og` images per type,
+  metadata, JSON-LD (Course, VideoObject, FAQPage, Organization, BreadcrumbList), sitemap(s),
+  robots, hreflang, canonical URLs.
+- **Acceptance:** previews validate in the Facebook Sharing Debugger and WhatsApp, and the Rich
+  Results test passes.
+
+### 009 · Donations + Goals/About
+- **Scope:** blocks 24, 25, 11, 9, 30; UPI deep link and QR from SiteSettings; optional "I
+  donated" form (DonationIntent) and donor wall; Goals/About/Donate page templates.
+- **Acceptance:** the UPI intent opens payment apps on Android and iOS, and the QR scans correctly.
+
+### 010 · Search & recommendations
+- **Scope:** FTS + trigram index, embedding worker (multilingual-e5-small), related
+  content, similar questions while typing, command-palette global search.
+- **Acceptance:** typo queries and Hindi queries return relevant results in < 300 ms (p95).
+
+### 011 · Institute I
+- **Scope:** Program, FeePlan (definition only), Batch, Enquiry and follow-ups, admissions
+  (Student, Guardian, documents, consent), Enrollment, staff area `/staff` (front desk views),
+  public institute pages and blocks 26–28.
+- **Acceptance:** web enquiry → follow-up → admission → enrollment into a batch, end to end.
+
+### 012 · Institute II
+- **Scope:** installment generation, payments with allocation, reversals, receipt numbering
+  and PDF, dues dashboard, WhatsApp reminder links, collections report.
+- **Acceptance:** fee math unit tests (installments, partial payments, late fees, transfers),
+  correct receipt sequence, a reversal keeps the audit trail.
+
+### 013 · Institute III
+- **Scope:** class sessions, mobile attendance, low-attendance alerts, exams and results, report
+  card PDF, announcements, student portal, student account invite.
+- **Acceptance:** a teacher marks attendance on a phone in < 30 s for 30 students, and the
+  student sees it in the portal.
+
+### 014 · Production ops
+- **Scope:** `compose.prod.yml`, cloudflared, Caddy prod config with security headers and CSP,
+  gunicorn/uvicorn tuning, restic backups (DB + media) with a schedule and restore script,
+  GlitchTip, Uptime Kuma, log rotation, a runbook.
+- **Acceptance:** the public URL is served through the tunnel, a backup restore drill
+  succeeds, and an outage alert fires.
+
+### 015 · Analytics & admin dashboard
+- **Scope:** Umami, Wagtail dashboard panels (new learners, top courses, comments pending,
+  dues, enquiries today), course analytics (views, completion, drop-off lesson).
+- **Acceptance:** the admin sees the KPIs on login.
+
+### Later
+React Native app (Expo, same API client) · certificates · quizzes · live classes · payment
+gateway (Razorpay) · WhatsApp Business API · Bunny Stream provider · push notifications.
