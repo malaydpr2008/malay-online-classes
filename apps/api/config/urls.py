@@ -13,6 +13,8 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     # allauth headless: /_allauth/browser/v1/... (web) and /_allauth/app/v1/... (mobile)
     path("_allauth/", include("allauth.headless.urls")),
+    # provider login/callback URLs only (HEADLESS_ONLY): e.g. /accounts/google/login/callback/
+    path("accounts/", include("allauth.urls")),
     # 2FA-enforced admin (accounts.admin_site.SecureAdminSite) — available in every environment
     path("admin/", admin.site.urls),
 ]

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthMessages } from "@/components/auth/AuthMessages";
 import { SignupForm } from "@/components/auth/forms";
+import { SocialButtons } from "@/components/auth/social";
 import type { Locale } from "@/i18n/routing";
 import { localeAlternates } from "@/lib/seo";
 
@@ -23,6 +24,7 @@ export default async function Page({ params }: Props) {
     <AuthCard title={t("title")} subtitle={t("subtitle")}>
       <AuthMessages>
         <Suspense>
+          <SocialButtons />
           <SignupForm />
         </Suspense>
       </AuthMessages>

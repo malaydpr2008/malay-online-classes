@@ -110,17 +110,17 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 **Independent test:** [quickstart.md](quickstart.md) § US2.
 
-- [ ] T027 [P] [US2] `apps/api/accounts/tests/test_social.py`, with the Google and Facebook token and profile endpoints mocked via `responses`:
+- [X] T027 [P] [US2] `apps/api/accounts/tests/test_social.py` *(done with the real pipeline via the dummy provider, plus adapter unit tests for the Google/Facebook specifics, instead of `responses` mocks)*:
   - new user;
   - auto-link a verified email to an existing account;
   - an unverified provider email is not linked;
   - a missing email goes to the email-signup step;
   - provider error or cancel;
   - a consent record with the right `source` is written.
-- [ ] T028 [P] [US2] `apps/web/e2e/auth-social.spec.ts`, using the dummy provider: new user, linking to an existing email account, missing email → code; a provider error shows `/auth/error`.
-- [ ] T029 [US2] `apps/web/src/components/auth/SocialButtons.tsx`: form posts to the provider redirect; shows only the providers enabled in `/config`; buttons follow brand guidance (logo plus text) and use tokens for focus states.
-- [ ] T030 [US2] `apps/web/src/app/[locale]/auth/callback/page.tsx` (completes the flow, asks for an email when missing) and `auth/error/page.tsx`.
-- [ ] T031 [US2] Write `docs/runbooks/social-login-setup.md`: step-by-step Google Cloud OAuth client and Meta app setup, redirect URIs, which keys go into `.env`, and how to test.
+- [X] T028 [P] [US2] `apps/web/e2e/auth-social.spec.ts`, using the dummy provider: new user, linking to an existing email account, missing email → code; a provider error shows `/auth/error`.
+- [X] T029 [US2] `apps/web/src/components/auth/SocialButtons.tsx`: form posts to the provider redirect; shows only the providers enabled in `/config`; buttons follow brand guidance (logo plus text) and use tokens for focus states.
+- [X] T030 [US2] `apps/web/src/app/[locale]/auth/callback/page.tsx` (completes the flow, asks for an email when missing) and `auth/error/page.tsx`.
+- [X] T031 [US2] Write `docs/runbooks/social-login-setup.md`: step-by-step Google Cloud OAuth client and Meta app setup, redirect URIs, which keys go into `.env`, and how to test.
 
 ---
 

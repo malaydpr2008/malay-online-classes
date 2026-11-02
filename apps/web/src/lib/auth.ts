@@ -115,6 +115,25 @@ export async function resetPassword(code: string, password: string) {
   return call(api().POST("/_allauth/{client}/v1/auth/password/reset", { ...CLIENT, body: { key: code, password } }));
 }
 
+export async function providerSignup(input: { email: string; full_name: string; accept_terms: boolean }) {
+  await getConfig();
+  // full_name / accept_terms: our sign-up form fields also apply to social sign-ups without email
+  return call(
+    api().POST("/_allauth/{client}/v1/auth/provider/signup", {
+      ...CLIENT,
+      body: input as S["ProviderSignup"],
+    }),
+  );
+}
+
+/** Social providers enabled on the server (buttons are only shown for these). */
+export async function getProviders(): Promise<{ id: string; name: string }[]> {
+  const config = await getConfig();
+  const social = (config as { socialaccount?: { providers?: { id: string; name: string }[] } } | undefined)
+    ?.socialaccount;
+  return social?.providers ?? [];
+}
+
 /** Remember the signed-in user's language so "/" opens in it (proxy rule, research R11). */
 export function syncLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;

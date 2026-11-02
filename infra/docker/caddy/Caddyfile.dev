@@ -12,7 +12,7 @@
 		respond 404
 	}
 
-	@api path /api/* /_allauth/* /admin/* /static/*
+	@api path /api/* /_allauth/* /accounts/* /admin/* /static/*
 	handle @api {
 		reverse_proxy api:8000
 	}

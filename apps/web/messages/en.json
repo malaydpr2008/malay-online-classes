@@ -164,6 +164,16 @@
       "generic": "Something went wrong. Please try again.",
       "termsRequired": "Please accept the Terms and Privacy notice to continue.",
       "codeFormat": "Enter the 6 digits from the email."
+    },
+    "social": {
+      "title": "Finishing sign-in…",
+      "needEmailTitle": "One more step",
+      "needEmailBody": "Your account didn't share an email address. Add one to finish creating your account — we'll send a code to confirm it.",
+      "continue": "Continue",
+      "errorTitle": "Sign-in didn't complete",
+      "errorBody": "The sign-in was cancelled or something went wrong with the provider. You can try again or use your email instead.",
+      "tryAgain": "Try again",
+      "useEmail": "Sign in with email"
     }
   },
   "legal": {

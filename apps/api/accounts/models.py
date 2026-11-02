@@ -189,7 +189,10 @@ class AuthEvent(AppendOnlyModel):
         return models.QuerySet(cls).filter(actor_label=old_label).update(actor_label=new_label)
 
 
-exports_storage = FileSystemStorage(location=settings.EXPORTS_ROOT)  # private: not under /media
+def exports_storage() -> FileSystemStorage:
+    """Private storage for data exports (not under /media). A callable, so migrations stay
+    environment-independent (no absolute paths baked in)."""
+    return FileSystemStorage(location=settings.EXPORTS_ROOT)
 
 
 class DataExport(models.Model):
