@@ -1,8 +1,8 @@
 // Block library v1 beyond the home page (spec US4) + the /dev/blocks fixtures.
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PageBlock } from "@/lib/cms";
 import en from "../../messages/en.json";
 import hi from "../../messages/hi.json";
@@ -29,16 +29,6 @@ function renderBlocks(blocks: PageBlock[], locale: "en" | "hi" = "en") {
     </NextIntlClientProvider>,
   );
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> modal support
-  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-    this.setAttribute("open", "");
-  };
-  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
-    this.removeAttribute("open");
-  };
-});
 
 describe("gallery fixtures", () => {
   it("cover every registered block, in both languages", () => {
@@ -82,32 +72,32 @@ describe("library blocks", () => {
     expect(screen.getByRole("note", { name: en.blocks.callout["exam-tip"] })).toBeInTheDocument();
   });
 
-  it("video: a play link to YouTube; the player iframe only after the visitor plays it", () => {
-    renderBlocks([sample("video", "youtube")]);
-    expect(document.querySelector("iframe")).toBeNull();
+  it("video: a link to YouTube that a tiny inline script turns into the nocookie player on click", () => {
+    const { container } = renderBlocks([sample("video", "youtube")]);
+    expect(container.querySelector("iframe")).toBeNull();
     const play = screen.getByRole("link", { name: /Play video/ });
     expect(play).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-    fireEvent.click(play);
-    const frame = document.querySelector("iframe")!;
-    expect(frame.src).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1");
-    expect(frame).toHaveAttribute("title");
+    const script = container.querySelector("script")!.textContent!;
+    expect(script).toContain(`"${play.id}"`);
+    expect(script).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1");
   });
 
-  it("gallery lightbox: opens a dialog, moves with arrows, closes back to its thumbnail", () => {
-    renderBlocks([sample("gallery", "lightbox")]);
+  it("gallery lightbox: native popovers wired to open, step through (wrapping) and close", () => {
+    const { container } = renderBlocks([sample("gallery", "lightbox")]);
     const thumbs = screen.getAllByRole("button", { name: /Open image/ });
     expect(thumbs).toHaveLength(3);
-    fireEvent.click(thumbs[1]!);
-    const dialog = document.querySelector("dialog")!;
-    expect(dialog).toHaveAttribute("open");
-    expect(within(dialog).getByText("2 of 3")).toBeInTheDocument();
-    fireEvent.keyDown(dialog, { key: "ArrowRight" });
-    expect(within(dialog).getByText("3 of 3")).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: en.blocks.gallery.next }));
-    expect(within(dialog).getByText("1 of 3")).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: en.blocks.gallery.close }));
-    expect(dialog).not.toHaveAttribute("open");
-    expect(document.activeElement).toBe(thumbs[0]);
+    const popovers = [...container.querySelectorAll("[popover]")];
+    expect(popovers.map((p) => p.getAttribute("role"))).toEqual(["dialog", "dialog", "dialog"]);
+    expect(thumbs.map((b) => b.getAttribute("popovertarget"))).toEqual(popovers.map((p) => p.id));
+    const last = within(popovers[2] as HTMLElement);
+    expect(last.getByText("3 of 3")).toBeInTheDocument();
+    expect(last.getByRole("button", { name: en.blocks.gallery.next, hidden: true })).toHaveAttribute(
+      "popovertarget",
+      popovers[0]!.id,
+    );
+    const close = last.getByRole("button", { name: en.blocks.gallery.close, hidden: true });
+    expect(close).toHaveAttribute("popovertargetaction", "hide");
+    expect(container.querySelector("script")).toBeNull(); // no JavaScript at all
   });
 
   it("announcement: the dismiss button stays hidden until its script runs; the script is inline", () => {

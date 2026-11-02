@@ -53,19 +53,18 @@ test("keyboard: FAQ, testimonial carousel, video facade, gallery lightbox", asyn
   await page.keyboard.press("Enter");
   await expect(video.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/.+autoplay=1/);
 
-  // lightbox: open with Enter, arrows move, Esc closes and focus returns to the thumbnail
+  // lightbox (native popovers): open with Enter, step with the Next button, Esc closes
   const gallery = page.locator('[data-gallery-sample="gallery:lightbox:default"]');
-  const second = gallery.getByRole("button", { name: /Open image 2 of 3/ });
-  await second.focus();
+  await gallery.getByRole("button", { name: /Open image 2 of 3/ }).focus();
   await page.keyboard.press("Enter");
-  const dialog = page.locator("dialog[open]");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("2 of 3")).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog.getByText("3 of 3")).toBeVisible();
+  const open = page.locator("[popover]:popover-open");
+  await expect(open).toHaveCount(1);
+  await expect(open.getByText("2 of 3")).toBeVisible();
+  await open.getByRole("button", { name: en.blocks.gallery.next }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[popover]:popover-open").getByText("3 of 3")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await expect(gallery.getByRole("button", { name: /Open image/ }).nth(1)).toBeFocused();
+  await expect(page.locator("[popover]:popover-open")).toHaveCount(0);
 });
 
 test("reduced motion: stats show their final value with no count-up", async ({ page }) => {
