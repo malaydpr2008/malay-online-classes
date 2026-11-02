@@ -168,4 +168,5 @@ jobs:
             apps/web/.lighthouseci
             apps/web/.lighthouseci-lcp
           if-no-files-found: ignore
+          include-hidden-files: true # .lighthouseci* are dot-folders
           retention-days: 14
