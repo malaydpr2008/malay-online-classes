@@ -1,5 +1,31 @@
 # Validation Record: Foundation (Slice 000)
 
+## Summary: success criteria (final, 2026-11-02)
+
+| Criterion | Target | Measured | Status |
+|---|---|---|---|
+| SC-001 README only → working environment | < 15 min | Fresh GitHub clone, README steps 1–8: **95 s** with Docker's layer cache warm. Without that cache, image builds take about 8 min (455–478 s observed after dependency changes), so still < 15 min | ✅ |
+| SC-002 warm start / reload | < 2 min / < 5 s | `dev-up` **37–46 s**; reload web **0.5–1.0 s**, API **2.1 s** | ✅ |
+| SC-003 Lighthouse ≥ 90 in all categories, en + hi | ≥ 90 | CI runner: performance 91–98, accessibility 100, best practices 96, CLS 0, LCP 0.9–1.1 s. **SEO 66**: only `is-crawlable`, because the dev placeholder `robots.txt` blocks crawlers. Real robots and sitemap are slice 008, so asserted as a warning until then | ⚠️ SEO deferred to 008 |
+| SC-004 en/hi completeness | 0 gaps | `check-i18n`: identical keys; enforced in CI | ✅ |
+| SC-005 CI run | < 10 min, green | **9 min 36 s**, all 4 jobs green | ✅ (tight) |
+| SC-006 deliberate errors caught | 100% | **5/5** (types, test, client drift, missing migration, missing hi key) caught by the matching check; style errors blocked by pre-commit and CI ruff/ESLint | ✅ |
+| SC-007 360 px usable | no horizontal scroll, targets ≥ 44 px | Playwright mobile project asserts both | ✅ |
+
+**Constitution re-check (after implementation):**
+- **I:** health in OpenAPI; web uses only `@moc/api-client`.
+- **II:** delivered per spec and tasks with validation.
+- **III:** tests first per story; CI gate.
+- **IV:** en/hi complete.
+- **V:** tokens, AA, budgets enforced.
+- **VI:** `.env` blocked; least-privilege DB role; prod guard; internal endpoints blocked.
+- **VII:** reproducible compose and bootstrap.
+- **VIII:** no extra frameworks; badge stripped from production.
+- **IX:** `just` recipes and skills.
+
+**PASS**, no exceptions.
+
+
 Results of the [quickstart.md](quickstart.md) checks. Environment: Windows 11 PC, Docker Desktop
 (Compose v5.3), central database hub (`postgres` pgvector/pg17 and `redis` 7 on `shared_data_net`).
 

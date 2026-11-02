@@ -202,11 +202,11 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T067 [P] Update `README.md` with the prerequisites (Docker Desktop, just, uv, Node 24 + corepack, the hub) and getting started in ≤ 10 steps (FR-023)
-- [ ] T068 [P] Update `CLAUDE.md` (commands, paths, hub notes) and the `new-cms-block` and `new-api-resource` skills in `.claude/skills/`, so their file paths match what was actually built
-- [ ] T069 [P] Remove the obsolete placeholder text in `scripts/backup.sh` (keep it as the slice 014 stub) and make sure every script has LF endings and is executable
-- [ ] T070 Measure SC-001: follow only the README on a fresh clone into a temporary folder (reusing the hub) and time it to a working shell. Record the result in `specs/000-foundation/validation.md`
-- [ ] T071 Run the full [quickstart.md](quickstart.md) once more. Confirm SC-001–SC-007 against `validation.md`, re-run the Constitution Check in plan.md, and set slice 000 to ✅ in `docs/08-slice-roadmap.md`
+- [X] T067 [P] Update `README.md` with the prerequisites (Docker Desktop, just, uv, Node 24 + corepack, the hub) and getting started in ≤ 10 steps (FR-023)
+- [X] T068 [P] Update `CLAUDE.md` (commands, paths, hub notes) and the `new-cms-block` and `new-api-resource` skills in `.claude/skills/`, so their file paths match what was actually built
+- [X] T069 [P] Remove the obsolete placeholder text in `scripts/backup.sh` (keep it as the slice 014 stub) and make sure every script has LF endings and is executable
+- [X] T070 Measure SC-001: follow only the README on a fresh clone into a temporary folder (reusing the hub) and time it to a working shell. Record the result in `specs/000-foundation/validation.md`
+- [X] T071 Run the full [quickstart.md](quickstart.md) once more. Confirm SC-001–SC-007 against `validation.md`, re-run the Constitution Check in plan.md, and set slice 000 to ✅ in `docs/08-slice-roadmap.md`
 
 ---
 

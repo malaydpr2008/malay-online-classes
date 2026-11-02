@@ -61,6 +61,8 @@ Decisions are in [research.md](research.md).
 
 **Gate result:** PASS, no violations. Re-check after design: PASS (the contracts and data model add no new projects or patterns).
 
+**Post-implementation re-check (2026-11-02): PASS.** Deviations from this plan are recorded in `research.md` (file watching, Lighthouse gates) and `validation.md`. They are: no TanStack Query or shadcn Radix primitives yet (bundle budget); `typedRoutes` off (next-intl); a static bilingual 404; fonts with `display: optional`; and `just e2e` against a local production build.
+
 ## Project Structure
 
 ### Documentation (this feature)
