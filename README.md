@@ -1,10 +1,55 @@
 # Malay Online Classes
 
 Free video and text courses in English and Hindi, plus management of the institute's offline
-classes. Self-hosted.
+classes. Self-hosted with Docker.
 
 ## Status
-Planning is complete. Implementation proceeds slice by slice; see [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
+**Slice 000 (Foundation) is done:** dev stack, health API, bilingual site shell, generated API
+client and CI. Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
+
+## Getting started
+
+**Prerequisites**
+- Docker (Docker Desktop on Windows, Docker Engine + Compose v2 on Linux), `git`
+- [`uv`](https://docs.astral.sh/uv/) and Node 24 with corepack (`corepack enable`)
+- `just` (`uv tool install rust-just`) and `pre-commit` (`uv tool install pre-commit`)
+- The **central database hub** running: Postgres (pgvector) + Redis on the Docker network
+  `shared_data_net` (see `C:\AI\all-in-one-database\central-database-hub\README.md`)
+
+**Steps**
+1. `git clone https://github.com/malaydpr2008/malay-online-classes.git && cd malay-online-classes`
+2. `cp .env.example .env`, then fill in the values marked `change-me` / `<password>`. The keys are explained in [specs/000-foundation/contracts/env.md](specs/000-foundation/contracts/env.md).
+3. `just db-bootstrap`: checks the hub and creates the role, database and extensions if missing.
+4. `pnpm install && (cd apps/api && uv sync --group dev)`: host tooling for tests, lint and the generated client.
+5. `pre-commit install`
+6. `just dev-up`: builds and starts web, API, worker, beat, uploads and the router, then waits until healthy.
+7. `just migrate && just seed`: database tables plus a dev admin from `DEV_ADMIN_EMAIL` / `DEV_ADMIN_PASSWORD`.
+8. Open <http://localhost:8080> (English) and <http://localhost:8080/hi> (Hindi). The API health check is at `/api/v1/health/`, and API docs at `/api/docs/`.
+
+The first `just dev-up` builds the images (several minutes); later starts take under a minute.
+
+## Everyday commands
+Run `just` to list them all.
+
+| Command | What it does |
+|---|---|
+| `just dev-up` / `just dev-down` / `just ps` / `just logs api` | Start / stop / status / logs of the dev stack (the hub keeps running) |
+| `just ci` | Local copy of CI: lint, types, tests, translations, migrations check, build, client drift |
+| `just test` · `just lint` · `just fmt` | Tests · checks · auto-format |
+| `just e2e` · `just e2e-ci` · `just lighthouse` | Browser tests (local production build / CI stack) · Lighthouse gates |
+| `just gen-client` | Regenerate `packages/api-client` after an API change (CI fails if it is stale) |
+| `just migrate` · `just makemigrations` · `just seed` · `just shell` | Database and Django tasks (need `just dev-up`) |
+| `just slice 003` | Print a slice's brief from the roadmap |
+
+## Project layout
+```
+apps/web            Next.js site (en/hi), design tokens, shell
+apps/api            Django + DRF API (health, accounts; Wagtail CMS from slice 002)
+packages/api-client typed client generated from the OpenAPI schema
+infra/docker        compose.dev.yml (dev), compose.ci.yml (CI), Caddy router
+specs/              Spec Kit specs per slice (spec, plan, tasks, validation)
+docs/               product & architecture docs, ADRs
+```
 
 ## Documentation
 | | |
@@ -16,14 +61,8 @@ Planning is complete. Implementation proceeds slice by slice; see [docs/08-slice
 | [Slice roadmap](docs/08-slice-roadmap.md) | [Operations](docs/09-ops.md) |
 | [Constitution](.specify/memory/constitution.md) | [Agent guide](CLAUDE.md) |
 
-## Tech
-Next.js · Django + DRF + Wagtail · PostgreSQL (pgvector) · Redis · Celery · ffmpeg/HLS · tusd ·
-Caddy · Cloudflare Tunnel · Docker.
-
-## Getting started (after slice 000)
-```bash
-cp .env.example .env          # fill in the values
-docker network create moc_shared   # once; connect the existing postgres & redis containers to it
-just dev-up
-```
-Tooling: Docker, `just`, `uv`, Node 22+, Spec Kit (`specify`).
+## Troubleshooting
+- **`environment not running`:** run `just dev-up` first (database commands run inside the stack).
+- **`hub container 'postgres' not running`:** start the hub (`docker compose up -d` in its folder).
+- **Port 8080 in use:** set `DEV_HTTP_PORT` in `.env`.
+- **Slow first page in dev:** pages compile on first request. Use `just e2e` for production-speed checks.

@@ -1,0 +1,173 @@
+# Quality gate for every push and pull request (constitution: CI must be green to merge).
+# Jobs: api · web · contract (client drift) · e2e (Playwright + Lighthouse on the production-like stack).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  # one run per branch: a PR run and the push run for its branch share a group, so the older is cancelled
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  api:
+    name: API · lint, types, migrations, tests, schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: moc
+          POSTGRES_PASSWORD: moc
+          POSTGRES_DB: malay_online_classes_db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U moc" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+      DJANGO_ALLOWED_HOSTS: localhost
+      DATABASE_URL: postgres://moc:moc@localhost:5432/malay_online_classes_db
+      CACHE_URL: redis://localhost:6379/3
+      CELERY_BROKER_URL: redis://localhost:6379/4
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv sync --frozen --group dev
+      - name: Ruff (lint + format)
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy .
+      - name: Missing migrations
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: uv run pytest
+      - name: OpenAPI schema is valid
+        run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
+
+  web:
+    name: Web · lint, format, types, unit tests, i18n, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ESLint
+        run: pnpm --filter web lint
+      - name: Prettier
+        run: pnpm exec prettier --check "apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"
+      - name: TypeScript
+        run: pnpm --filter web typecheck
+      - name: Unit tests
+        run: pnpm --filter web test
+      - name: Translations complete (en/hi)
+        run: node scripts/check-i18n.mjs
+      - name: Production build
+        run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+
+  contract:
+    name: Contract · generated client is up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+      DATABASE_URL: postgres://unused:unused@localhost:5432/unused
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --group dev
+        working-directory: apps/api
+      - name: Regenerate schema + client (same steps as `just gen-client`)
+        run: |
+          (cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml)
+          pnpm --filter @moc/api-client generate
+      - name: Fail if the committed client is stale
+        run: |
+          if ! git diff --exit-code -- packages/api-client; then
+            echo "::error::packages/api-client is out of date. Run 'just gen-client' and commit the result."
+            exit 1
+          fi
+
+  e2e:
+    name: E2E · Playwright + Lighthouse
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the production-like stack (own Postgres + Redis)
+        run: docker compose -f infra/docker/compose.ci.yml up -d --build --wait
+        env:
+          APP_VERSION: ${{ github.sha }}
+      - name: Readiness check
+        run: curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/health/
+      - name: Install Playwright browsers
+        run: pnpm --filter web exec playwright install --with-deps chromium webkit
+      - name: Playwright
+        run: pnpm --filter web e2e
+        env:
+          CI: "true"
+          E2E_BASE_URL: http://127.0.0.1:8080
+      - name: Build web for Lighthouse
+        run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      - name: Lighthouse (simulated gate + real-throttling LCP gate)
+        run: pnpm --filter web lhci
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose -f infra/docker/compose.ci.yml logs --tail 200
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: |
+            apps/web/playwright-report
+            apps/web/.lighthouseci
+            apps/web/.lighthouseci-lcp
+          if-no-files-found: ignore
+          include-hidden-files: true # .lighthouseci* are dot-folders
+          retention-days: 14

@@ -1,0 +1,109 @@
+/*
+ * Malay Online Classes design tokens (research R10, docs/05-information-architecture.md).
+ * Raw values live in --moc-* variables (hex only — checked by tests/unit/tokens-contrast.test.ts);
+ * Tailwind utilities (bg-surface, text-muted, ...) map to them through @theme below.
+ * Components must use these tokens only — never hard-coded colours or sizes.
+ */
+
+:root {
+  /* surfaces */
+  --moc-bg: #fafaf7;
+  --moc-surface: #ffffff;
+  --moc-surface-2: #f2f3f6;
+  --moc-border: #e3e6ed;
+  /* text */
+  --moc-text: #0b1b3f;
+  --moc-text-muted: #4a5672;
+  /* brand */
+  --moc-primary: #0b1b3f;
+  --moc-on-primary: #ffffff;
+  --moc-accent: #f59e0b;
+  --moc-on-accent: #0b1b3f;
+  --moc-accent-soft: #fef3c7;
+  /* status */
+  --moc-success: #047857;
+  --moc-warning: #b45309;
+  --moc-danger: #b91c1c;
+  --moc-focus: #2563eb;
+
+  color-scheme: light;
+}
+
+.dark {
+  --moc-bg: #070e1f;
+  --moc-surface: #0e1830;
+  --moc-surface-2: #15213d;
+  --moc-border: #26334f;
+  --moc-text: #f3f5fa;
+  --moc-text-muted: #a8b3ca;
+  --moc-primary: #a5b8f0;
+  --moc-on-primary: #070e1f;
+  --moc-accent: #fbbf24;
+  --moc-on-accent: #0b1b3f;
+  --moc-accent-soft: #3a2c0b;
+  --moc-success: #34d399;
+  --moc-warning: #fbbf24;
+  --moc-danger: #f87171;
+  --moc-focus: #93c5fd;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--moc-bg);
+  --color-surface: var(--moc-surface);
+  --color-surface-2: var(--moc-surface-2);
+  --color-border: var(--moc-border);
+  --color-text: var(--moc-text);
+  --color-muted: var(--moc-text-muted);
+  --color-primary: var(--moc-primary);
+  --color-on-primary: var(--moc-on-primary);
+  --color-accent: var(--moc-accent);
+  --color-on-accent: var(--moc-on-accent);
+  --color-accent-soft: var(--moc-accent-soft);
+  --color-success: var(--moc-success);
+  --color-warning: var(--moc-warning);
+  --color-danger: var(--moc-danger);
+  --color-focus: var(--moc-focus);
+
+  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-hindi: var(--font-devanagari), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* soft, layered shadows */
+  --shadow-sm: 0 1px 2px rgb(11 27 63 / 0.06), 0 1px 1px rgb(11 27 63 / 0.04);
+  --shadow-md: 0 4px 12px rgb(11 27 63 / 0.08), 0 2px 4px rgb(11 27 63 / 0.05);
+  --shadow-lg: 0 16px 40px rgb(11 27 63 / 0.12), 0 4px 10px rgb(11 27 63 / 0.06);
+
+  /* fluid type scale (clamp: 360 px → 1280 px viewports) */
+  --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-base: clamp(1.0625rem, 1.04rem + 0.1vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.18rem + 0.35vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.37rem + 0.6vw, 1.875rem);
+  --text-3xl: clamp(1.75rem, 1.5rem + 1.1vw, 2.375rem);
+  --text-4xl: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  --text-5xl: clamp(2.375rem, 1.8rem + 2.6vw, 3.75rem);
+
+  /* motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

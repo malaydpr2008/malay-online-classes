@@ -1,0 +1,128 @@
+# Dev stack — start with `just dev-up` (passes --env-file .env from the repo root).
+# Postgres + Redis are NOT here: they come from the central database hub on `shared_data_net`.
+name: moc
+
+x-api-common: &api-common
+  build:
+    context: ../../apps/api
+    target: dev
+  image: moc-api:dev
+  env_file: ../../.env
+  environment: &api-env
+    APP_VERSION: ${APP_VERSION:-dev}
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+    DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+    CACHE_URL: ${CACHE_URL:?set CACHE_URL in .env}
+    CELERY_BROKER_URL: ${CELERY_BROKER_URL:?set CELERY_BROKER_URL in .env}
+    MEDIA_ROOT: /srv/media
+    WATCHFILES_FORCE_POLLING: "true"
+  volumes:
+    - ../../apps/api:/app
+    - media:/srv/media
+    - uploads:/srv/uploads
+  networks: [default, shared_data_net]
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *api-common
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live/', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  worker:
+    <<: *api-common
+    command: ["watchfiles", "--filter", "python", "celery -A config worker -l INFO -c 2 -Q default", "/app"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+  beat:
+    <<: *api-common
+    command: ["celery", "-A", "config", "beat", "-l", "INFO", "--schedule", "/tmp/celerybeat-schedule"]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: dev
+    image: moc-web:dev
+    env_file: ../../.env
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set NEXT_PUBLIC_SITE_URL in .env}
+      NEXT_PUBLIC_SHOW_DEV_STATUS: ${NEXT_PUBLIC_SHOW_DEV_STATUS:-true}
+      APP_VERSION: ${APP_VERSION:-dev}
+      # Windows bind mounts deliver no file events: webpack dev server polls every 300 ms
+      # (Turbopack's poller rescans the whole workspace and took ~40 s per change here).
+      WATCHPACK_POLLING: "300"
+    command: ["pnpm", "--filter", "web", "dev:poll"]
+    volumes:
+      - ../../apps/web:/repo/apps/web
+      - ../../packages:/repo/packages
+      # anonymous volumes (refreshed from the image on every `dev-up`): keep Linux deps off the Windows mount
+      - /repo/node_modules
+      - /repo/apps/web/node_modules
+      - /repo/packages/api-client/node_modules
+      - /repo/apps/web/.next
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 30s
+    restart: unless-stopped
+
+  tusd:
+    image: tusproject/tusd:v2
+    command:
+      - -host=0.0.0.0
+      - -port=8080
+      - -base-path=/uploads/
+      - -upload-dir=/srv/uploads
+      - -max-size=${TUS_MAX_SIZE:-21474836480}
+      - -behind-proxy
+      - -hooks-http=http://api:8000/api/v1/internal/uploads/hook/?token=${TUSD_HOOK_SECRET:?set TUSD_HOOK_SECRET in .env}
+      - -hooks-enabled-events=post-finish
+    volumes:
+      - uploads:/srv/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/metrics || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "${DEV_BIND_IP:-127.0.0.1}:${DEV_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+      tusd: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  media:
+  uploads:
+
+networks:
+  default: {}
+  shared_data_net:
+    external: true

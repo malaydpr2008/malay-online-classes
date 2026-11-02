@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  html:lang(hi) {
+    font-family: var(--font-hindi);
+  }
+
+  /* English pages only show a few Hindi labels (language switch): use the system Devanagari font
+     for them so English visitors never download the ~120 KB Devanagari web font. */
+  html:lang(en) [lang="hi"]:not(html) {
+    font-family: ui-sans-serif, system-ui, "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+  }
+
+  html:lang(en) {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  /* Devanagari needs extra room for matras above/below the line */
+  :lang(hi) body,
+  :lang(hi) p {
+    line-height: 1.75;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3 {
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  /* one visible focus style everywhere (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

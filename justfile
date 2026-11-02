@@ -1,51 +1,126 @@
-# Malay Online Classes task runner. Recipes marked (slice 000) become usable once that slice lands.
+# Malay Online Classes task runner — `just` lists everything. Contract: specs/000-foundation/contracts/tasks.md
 set dotenv-load := true
 set shell := ["bash", "-cu"]
+# Git Bash explicitly, so Windows never picks up the WSL bash.exe
+set windows-shell := ["C:/Program Files/Git/bin/bash.exe", "-cu"]
 
-dev := "docker compose -f infra/docker/compose.dev.yml"
+export APP_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
+dc := "docker compose --env-file .env -f infra/docker/compose.dev.yml"
+dc_ci := "docker compose -f infra/docker/compose.ci.yml"
+prettier_globs := '"apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"'
+
+# List all recipes
 default:
-	@just --list
+	@just --list --unsorted
 
-# Start the dev stack with hot reload (slice 000)
+# ── Environment ─────────────────────────────────────────────────────────────────────────────
+
+# Verify/create network, DB role, database and extensions on the central database hub (idempotent)
+db-bootstrap:
+	@bash scripts/db-bootstrap.sh
+
+# Build and start the dev stack, wait until healthy, print URLs
 dev-up:
-	{{dev}} up -d --build
+	{{dc}} up -d --build --wait --renew-anon-volumes
+	@echo ""
+	@echo "web/api/worker/beat/tusd/caddy healthy · version $APP_VERSION"
+	@echo "  site    http://localhost:${DEV_HTTP_PORT:-8080}/"
+	@echo "  health  http://localhost:${DEV_HTTP_PORT:-8080}/api/v1/health/"
+	@echo "  admin   http://localhost:${DEV_HTTP_PORT:-8080}/admin/"
 
+# Stop the dev stack (the shared database hub keeps running)
 dev-down:
-	{{dev}} down
+	{{dc}} down
 
+# Show service status
+ps:
+	{{dc}} ps
+
+# Follow logs of a service (default: api)
 logs svc="api":
-	{{dev}} logs -f {{svc}}
+	{{dc}} logs -f --tail 100 {{svc}}
 
-migrate:
-	{{dev}} exec api python manage.py migrate
+# ── Database (needs the dev stack) ───────────────────────────────────────────────────────────
 
-makemigrations app="":
-	{{dev}} exec api python manage.py makemigrations {{app}}
+# Apply database migrations
+migrate: _require-up
+	{{dc}} exec api python manage.py migrate
 
-seed:
-	{{dev}} exec api python manage.py seed_demo
+# Create migrations (optionally for one app)
+makemigrations app="": _require-up
+	{{dc}} exec api python manage.py makemigrations {{app}}
 
-# Regenerate the TypeScript API client from the Django OpenAPI schema
+# Create/update the dev superuser from DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD
+seed: _require-up
+	{{dc}} exec api python manage.py seed_demo
+
+# Open a Django shell
+shell: _require-up
+	{{dc}} exec api python manage.py shell
+
+# ── Code quality (host; no stack needed) ─────────────────────────────────────────────────────
+
+# Regenerate packages/api-client from the Django OpenAPI schema
 gen-client:
-	{{dev}} exec api python manage.py spectacular --file /tmp/schema.yml
-	{{dev}} cp api:/tmp/schema.yml packages/api-client/schema.yml
-	cd packages/api-client && npx openapi-typescript schema.yml -o src/schema.d.ts
+	cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml
+	pnpm --filter @moc/api-client generate
 
+# Run all unit/API tests (pytest + vitest)
 test:
-	{{dev}} exec api pytest -q
-	{{dev}} exec web npm test --silent
+	cd apps/api && uv run pytest
+	pnpm --filter web test
 
+# Lint and type-check everything (ruff, mypy, eslint, prettier, tsc)
 lint:
-	{{dev}} exec api ruff check . && {{dev}} exec api mypy .
-	{{dev}} exec web npm run lint
+	cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy .
+	pnpm --filter web lint
+	pnpm exec prettier --check {{prettier_globs}}
+	pnpm --filter web typecheck
 
+# Auto-fix formatting and fixable lint issues
+fmt:
+	cd apps/api && uv run ruff check --fix . && uv run ruff format .
+	pnpm --filter web exec eslint --fix .
+	pnpm exec prettier --write {{prettier_globs}}
+
+# Check that English and Hindi messages have identical keys
+i18n-check:
+	node scripts/check-i18n.mjs
+
+# E2E smoke tests against a local production build (Playwright starts/stops the server itself)
 e2e:
-	cd apps/web && npx playwright test
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	pnpm --filter web e2e
+
+# E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
+e2e-ci:
+	CI_HTTP_PORT=8090 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
+	E2E_BASE_URL=http://127.0.0.1:8090 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+
+# Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
+lighthouse:
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	pnpm --filter web lhci
+
+# Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
+ci: lint test i18n-check
+	cd apps/api && uv run python manage.py makemigrations --check --dry-run
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	just gen-client
+	git diff --exit-code -- packages/api-client || { echo 'packages/api-client is stale — commit the regenerated client' >&2; exit 1; }
+	@echo "ci: all local checks passed"
+
+# ── Project ──────────────────────────────────────────────────────────────────────────────────
 
 # Print the roadmap brief for a slice, e.g. `just slice 003`
 slice num:
-	bash scripts/slice-brief.sh {{num}}
+	@bash scripts/slice-brief.sh {{num}}
 
+# Placeholder: implemented in slice 014
 backup:
-	bash scripts/backup.sh
+	@bash scripts/backup.sh
+
+[private]
+_require-up:
+	@{{dc}} ps --status running --services 2>/dev/null | grep -qx api || { echo 'environment not running — run "just dev-up" first' >&2; exit 1; }

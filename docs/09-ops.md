@@ -18,19 +18,19 @@
 Transcode jobs run with `nice` and lower priority so the site stays responsive.
 
 ## Networking
-`cloudflared` → `caddy:80` on the internal network. Containers that join the existing DB and
-Redis use the external docker network `moc_shared`:
-`docker network create moc_shared && docker network connect moc_shared <postgres> && docker network connect moc_shared <redis>`.
+`cloudflared` → `caddy:80` on the internal network. The server runs the same **central database hub** stack as the dev PC
+(`postgres` with pgvector and `redis` with a password, on the external network `shared_data_net`), so the app's compose files
+work unchanged. `just db-bootstrap` verifies or creates the network, role, database and extensions.
 Cloudflare settings: always HTTPS, cache rules for `/_next/static/*` and `/media/images/*`,
 bypass the cache for `/api/*`. HLS segments are cached carefully (see ADR-0002).
 
 ## Databases
-- Create the databases `moc_dev` and `moc_prod` and the role `moc_app` (no superuser); enable the
-  extensions `vector`, `pg_trgm`, `unaccent`.
+- Database `malay_online_classes_db`, role `malay_online_classes_user` (no superuser, CREATEDB for tests); extensions
+  `vector`, `pg_trgm`, `unaccent`. Redis: DB 3 = cache, DB 4 = Celery.
 - Migrations run on deploy (`just migrate`). Destructive migrations need a backup first.
 
 ## Backups (3-2-1)
-- Nightly 02:30: `pg_dump -Fc moc_prod` → restic repo on a local disk; media volume → restic.
+- Nightly 02:30: `pg_dump -Fc malay_online_classes_db` → restic repo on a local disk; media volume → restic.
 - Weekly: restic copy to an external USB drive and an offsite target (e.g. Backblaze B2, which
   costs very little for tens of GB).
 - Retention: 7 daily, 4 weekly, 6 monthly.

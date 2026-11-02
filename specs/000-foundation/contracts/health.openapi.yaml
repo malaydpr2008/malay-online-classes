@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: Malay Online Classes API — Health (Slice 000)
+  version: 1.0.0
+  description: >
+    Contract for the readiness and liveness endpoints. The generated schema at /api/schema/
+    MUST be compatible with this (same paths, status codes and response shapes).
+paths:
+  /api/v1/health/:
+    get:
+      operationId: health_readiness
+      tags: [health]
+      summary: Readiness — checks database, cache and worker
+      security: []
+      responses:
+        '200':
+          description: All dependencies healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceStatus' }
+        '503':
+          description: One or more dependencies unhealthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceStatus' }
+  /api/v1/health/live/:
+    get:
+      operationId: health_liveness
+      tags: [health]
+      summary: Liveness — process is up (no dependency checks)
+      security: []
+      responses:
+        '200':
+          description: Process alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+components:
+  schemas:
+    CheckResult:
+      type: object
+      required: [status, latency_ms]
+      properties:
+        status: { type: string, enum: [ok, fail] }
+        latency_ms: { type: integer, minimum: 0 }
+        detail:
+          type: string
+          description: Error detail; present only in DEBUG or for staff requests.
+    ServiceStatus:
+      type: object
+      required: [status, version, time, checks]
+      properties:
+        status: { type: string, enum: [ok, degraded, down] }
+        version: { type: string, examples: ['v2026.11.02-3-gabc1234'] }
+        time: { type: string, format: date-time }
+        checks:
+          type: object
+          required: [database, cache, worker]
+          properties:
+            database: { $ref: '#/components/schemas/CheckResult' }
+            cache: { $ref: '#/components/schemas/CheckResult' }
+            worker: { $ref: '#/components/schemas/CheckResult' }

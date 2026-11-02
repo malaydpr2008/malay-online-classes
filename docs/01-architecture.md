@@ -31,7 +31,7 @@ flowchart LR
 | `tusd` | tusd | Resumable chunked uploads of large videos |
 | `caddy` | Caddy | Routing, static/media/HLS with range and cache headers, compression |
 | `cloudflared` | Cloudflare Tunnel | Public exposure, no open ports |
-| `postgres`, `redis` | **existing containers** | Connected via the external network `moc_shared` |
+| `postgres`, `redis` | **existing containers** | The central database hub, connected via the external network `shared_data_net` |
 | `umami`, `glitchtip`, `uptime-kuma` | optional (slice 14/15) | Analytics, error tracking, uptime |
 
 ## Key decisions (ADRs)
@@ -83,5 +83,5 @@ flowchart LR
 ## Environments
 | Env | Where | Compose | DB |
 |---|---|---|---|
-| dev | developer machine or the home server | `infra/docker/compose.dev.yml` (hot reload) | `moc_dev` |
-| prod | home server | `infra/docker/compose.prod.yml` | `moc_prod` |
+| dev | Windows PC (Docker Desktop) now; home server later | `infra/docker/compose.dev.yml` (hot reload) | `malay_online_classes_db` on the database hub |
+| prod | home server | `infra/docker/compose.prod.yml` | `malay_online_classes_db` on the server's database hub |
