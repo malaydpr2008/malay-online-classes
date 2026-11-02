@@ -134,6 +134,28 @@ export async function getProviders(): Promise<{ id: string; name: string }[]> {
   return social?.providers ?? [];
 }
 
+// ── account management (signed-in) ────────────────────────────────────────────────────────
+
+export type ConnectedAccount = { uid: string; display: string; provider: { id: string; name: string } };
+
+export async function listProviderAccounts(): Promise<ConnectedAccount[]> {
+  const { data } = await api().GET("/_allauth/{client}/v1/account/providers", CLIENT);
+  return ((data as { data?: ConnectedAccount[] } | undefined)?.data ?? []) as ConnectedAccount[];
+}
+
+export async function disconnectProvider(provider: string, account: string) {
+  await getConfig();
+  return call(api().DELETE("/_allauth/{client}/v1/account/providers", { ...CLIENT, body: { provider, account } }));
+}
+
+export async function changePassword(newPassword: string, currentPassword?: string) {
+  await getConfig();
+  const body = currentPassword
+    ? { current_password: currentPassword, new_password: newPassword }
+    : { new_password: newPassword };
+  return call(api().POST("/_allauth/{client}/v1/account/password/change", { ...CLIENT, body }));
+}
+
 /** Remember the signed-in user's language so "/" opens in it (proxy rule, research R11). */
 export function syncLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;

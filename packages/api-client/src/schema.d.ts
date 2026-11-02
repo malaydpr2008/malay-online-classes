@@ -44,10 +44,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["me_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/me/avatar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["me_avatar_update"];
+        post?: never;
+        delete: operations["me_avatar_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AvatarUploadRequest: {
+            /** Format: binary */
+            file: string;
+        };
         CheckResult: {
             /** @description Error detail; present only in DEBUG or for staff requests. */
             detail?: string;
@@ -65,6 +101,12 @@ export interface components {
             database: components["schemas"]["CheckResult"];
             worker: components["schemas"]["CheckResult"];
         };
+        /**
+         * @description * `en` - English
+         *     * `hi` - हिन्दी
+         * @enum {string}
+         */
+        LanguageEnum: "en" | "hi";
         Liveness: {
             status: components["schemas"]["LivenessStatusEnum"];
         };
@@ -73,6 +115,30 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        Me: {
+            readonly avatar_url: string | null;
+            /** Format: date-time */
+            readonly date_joined: string;
+            /**
+             * Email address
+             * Format: email
+             */
+            readonly email: string;
+            readonly email_verified: boolean;
+            readonly full_name: string;
+            readonly has_usable_password: boolean;
+            readonly id: number;
+            readonly is_staff: boolean;
+            readonly mfa_enabled: boolean;
+            readonly phone: string;
+            readonly preferred_language: components["schemas"]["LanguageEnum"];
+            readonly roles: string[];
+        };
+        PatchedMeUpdateRequest: {
+            full_name?: string;
+            phone?: string;
+            preferred_language?: components["schemas"]["LanguageEnum"];
+        };
         ServiceStatus: {
             checks: components["schemas"]["HealthChecks"];
             status: components["schemas"]["ServiceStatusEnum"];
@@ -139,6 +205,91 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Liveness"];
                 };
+            };
+        };
+    };
+    me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    me_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMeUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMeUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMeUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    me_avatar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AvatarUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    me_avatar_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

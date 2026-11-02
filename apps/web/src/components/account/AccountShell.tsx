@@ -1,0 +1,67 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { getMe, type Me } from "@/lib/me";
+
+const MeContext = createContext<{ me: Me; setMe: (me: Me) => void } | null>(null);
+
+export function useMe() {
+  const value = useContext(MeContext);
+  if (!value) throw new Error("useMe() outside <AccountShell>");
+  return value;
+}
+
+const SECTIONS = [
+  { href: "/me", key: "profile" },
+  { href: "/me/security", key: "security" },
+  { href: "/me/privacy", key: "privacy" },
+] as const;
+
+/** Requires sign-in (anonymous → /auth/login?next=…) and renders the account sub-navigation. */
+export function AccountShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("me");
+  const pathname = usePathname();
+  const router = useRouter();
+  const [me, setMe] = useState<Me | null>(null);
+
+  useEffect(() => {
+    getMe().then((result) => {
+      if (result) return setMe(result);
+      router.replace({ pathname: "/auth/login", query: { next: window.location.pathname } });
+    });
+  }, [router]);
+
+  return (
+    <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-bold text-text">{t("title")}</h1>
+      <nav aria-label={t("title")} className="mt-6 flex gap-1 overflow-x-auto border-b border-border">
+        {SECTIONS.map(({ href, key }) => {
+          const active = pathname === href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${
+                active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
+              }`}
+            >
+              {t(`nav.${key}`)}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-8">
+        {me ? (
+          <MeContext.Provider value={{ me, setMe }}>{children}</MeContext.Provider>
+        ) : (
+          <p role="status" className="text-muted">
+            {t("loading")}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

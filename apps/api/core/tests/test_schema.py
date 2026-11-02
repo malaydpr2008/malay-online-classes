@@ -12,6 +12,8 @@ def schema():
 
 
 def _resolve(schema, ref_or_obj):
+    if "allOf" in ref_or_obj and len(ref_or_obj["allOf"]) == 1:  # read-only wrappers
+        ref_or_obj = ref_or_obj["allOf"][0]
     if "$ref" in ref_or_obj:
         name = ref_or_obj["$ref"].rsplit("/", 1)[-1]
         return schema["components"]["schemas"][name]
@@ -83,3 +85,15 @@ def test_schema_endpoint_serves_yaml():
     response = APIClient().get("/api/schema/")
     assert response.status_code == 200
     assert b"health_readiness" in response.content
+
+
+def test_me_operations_match_contract(schema):
+    ops = _operations(schema)
+    assert ops["me_retrieve"][:2] == ("/api/v1/me/", "get")
+    assert ops["me_partial_update"][:2] == ("/api/v1/me/", "patch")
+    assert ops["me_avatar_update"][:2] == ("/api/v1/me/avatar/", "put")
+    assert ops["me_avatar_destroy"][:2] == ("/api/v1/me/avatar/", "delete")
+    me = schema["components"]["schemas"]["Me"]
+    assert set(me["required"]) >= {"id", "email", "preferred_language", "roles", "mfa_enabled"}
+    lang = _resolve(schema, me["properties"]["preferred_language"])
+    assert lang["enum"] == ["en", "hi"]

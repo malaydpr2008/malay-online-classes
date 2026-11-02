@@ -56,6 +56,9 @@ services:
       target: prod
     image: moc-api:ci
     environment: *api-env
+    volumes:
+      - media:/srv/media
+      - exports:/srv/exports
     command: ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -104,6 +107,7 @@ services:
       - "127.0.0.1:${CI_HTTP_PORT:-8080}:80"
     volumes:
       - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
     depends_on:
       api: { condition: service_healthy }
       web: { condition: service_healthy }
@@ -112,3 +116,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+volumes:
+  media:
+  exports:

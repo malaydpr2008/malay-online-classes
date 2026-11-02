@@ -128,16 +128,16 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 **Independent test:** [quickstart.md](quickstart.md) § US3.
 
-- [ ] T032 [P] [US3] `apps/api/accounts/tests/test_profile.py`:
+- [X] T032 [P] [US3] `apps/api/accounts/tests/test_profile.py`:
   - `GET/PATCH /api/v1/me/`, matching the [contract](contracts/me-api.openapi.yaml) (phone E.164, language enum);
   - 401 when anonymous;
   - avatar: valid PNG/JPG/WebP stored as 256 px WebP; reject over 2 MB (413), non-images and over 4000 px;
   - DELETE removes the file.
-- [ ] T033 [P] [US3] Add the `/api/v1/me/` operations to `apps/api/core/tests/test_schema.py` (or `accounts/tests/test_schema.py`), and add `ENUM_NAME_OVERRIDES` entries for the new enums.
-- [ ] T034 [US3] `apps/api/accounts/serializers.py`, `views.py`, `urls.py`: MeView (GET/PATCH), AvatarView (PUT/DELETE; Pillow verify, centre crop, WebP), with throttles and `extend_schema`. Then `just gen-client`.
-- [ ] T035 [US3] `apps/web/src/app/[locale]/me/page.tsx`: profile form plus avatar upload with preview. Saving the language syncs `NEXT_LOCALE`.
-- [ ] T036 [US3] `apps/web/src/app/[locale]/me/security/page.tsx` (part 1): change or set password (set via email code for social-only users); connected accounts list with connect/disconnect, blocking removal of the last method.
-- [ ] T037 [P] [US3] `apps/web/e2e/me.spec.ts`: profile edit persists; language → Hindi, then `/` redirects to `/hi`; avatar upload and validation errors; `/me` anonymous → login → back; can't disconnect the last method.
+- [X] T033 [P] [US3] Add the `/api/v1/me/` operations to `apps/api/core/tests/test_schema.py` (or `accounts/tests/test_schema.py`), and add `ENUM_NAME_OVERRIDES` entries for the new enums.
+- [X] T034 [US3] `apps/api/accounts/serializers.py`, `views.py`, `urls.py`: MeView (GET/PATCH), AvatarView (PUT/DELETE; Pillow verify, centre crop, WebP), with throttles and `extend_schema`. Then `just gen-client`.
+- [X] T035 [US3] `apps/web/src/app/[locale]/me/page.tsx`: profile form plus avatar upload with preview. Saving the language syncs `NEXT_LOCALE`.
+- [X] T036 [US3] `apps/web/src/app/[locale]/me/security/page.tsx` (part 1): change or set password (set via email code for social-only users); connected accounts list with connect/disconnect, blocking removal of the last method.
+- [X] T037 [P] [US3] `apps/web/e2e/me.spec.ts`: profile edit persists; language → Hindi, then `/` redirects to `/hi`; avatar upload and validation errors; `/me` anonymous → login → back; can't disconnect the last method.
 
 ---
 

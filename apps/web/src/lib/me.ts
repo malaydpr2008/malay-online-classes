@@ -1,0 +1,48 @@
+/**
+ * Typed calls to our self-service API (/api/v1/me/…) for account pages (browser only).
+ */
+import { createApiClient, type Schemas } from "@moc/api-client";
+import { getConfig, readCookie } from "./auth";
+
+export type Me = Schemas["Me"];
+
+let client: ReturnType<typeof createApiClient> | null = null;
+function api() {
+  client ??= createApiClient({ csrfToken: () => readCookie("csrftoken") });
+  return client;
+}
+
+export type FieldErrors = Record<string, string[]>;
+
+export async function getMe(): Promise<Me | null> {
+  const { data, response } = await api().GET("/api/v1/me/");
+  return response.ok && data ? data : null;
+}
+
+export async function updateMe(
+  body: Partial<Pick<Me, "full_name" | "phone" | "preferred_language">>,
+): Promise<{ me?: Me; errors?: FieldErrors }> {
+  await getConfig(); // ensures the CSRF cookie
+  const { data, error } = await api().PATCH("/api/v1/me/", { body });
+  return data ? { me: data } : { errors: (error as FieldErrors) ?? { detail: ["error"] } };
+}
+
+export async function uploadAvatar(file: File): Promise<{ me?: Me; status: number }> {
+  await getConfig();
+  const form = new FormData();
+  form.append("file", file);
+  // plain fetch: the browser must set the multipart boundary itself (no JSON content type)
+  const response = await fetch("/api/v1/me/avatar/", {
+    method: "PUT",
+    body: form,
+    credentials: "include",
+    headers: { "X-CSRFToken": readCookie("csrftoken") ?? "" },
+  });
+  return { me: response.ok ? ((await response.json()) as Me) : undefined, status: response.status };
+}
+
+export async function deleteAvatar(): Promise<boolean> {
+  await getConfig();
+  const { response } = await api().DELETE("/api/v1/me/avatar/");
+  return response.status === 204;
+}

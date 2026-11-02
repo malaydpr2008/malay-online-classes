@@ -139,6 +139,12 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # web: session cookie + CSRF; mobile app: allauth's X-Session-Token (same accounts, FR-006)
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core.authentication.BrowserSessionAuthentication",
+        "allauth.headless.contrib.rest_framework.authentication.XSessionTokenAuthentication",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"account_write": "30/min", "account_export": "3/day"},
 }
 
 # OpenAPI schema (drf-spectacular) -> packages/api-client via `just gen-client`
@@ -157,6 +163,8 @@ SPECTACULAR_SETTINGS = {
         "ServiceStatusEnum": ["ok", "degraded", "down"],
         "CheckStatusEnum": ["ok", "fail"],
         "LivenessStatusEnum": ["ok"],
+        "LanguageEnum": "accounts.models.User.Language",
+        "DataExportStatusEnum": "accounts.models.DataExport.Status",
     },
 }
 

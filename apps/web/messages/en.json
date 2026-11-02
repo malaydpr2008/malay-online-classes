@@ -193,5 +193,58 @@
       "p3": "You can download your data or delete your account at any time from My account → Privacy.",
       "p4": "For privacy questions, contact us using the details on our contact page."
     }
+  },
+  "me": {
+    "title": "My account",
+    "nav": {
+      "profile": "Profile",
+      "security": "Sign-in & security",
+      "privacy": "Privacy",
+      "learning": "My learning"
+    },
+    "loading": "Loading your account…",
+    "profile": {
+      "title": "Profile",
+      "fullName": "Full name",
+      "email": "Email address",
+      "emailHint": "Your sign-in email can't be changed here yet.",
+      "phone": "Phone (optional)",
+      "phoneHint": "International format, e.g. +919876543210",
+      "language": "Preferred language",
+      "languageHint": "The site opens in this language when you visit the home page.",
+      "save": "Save changes",
+      "saved": "Your profile was saved.",
+      "photo": "Profile photo",
+      "photoHint": "JPG, PNG or WebP, up to 2 MB. It is cropped to a square.",
+      "upload": "Upload photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "uploaded": "Your photo was updated.",
+      "removed": "Your photo was removed."
+    },
+    "security": {
+      "title": "Sign-in & security",
+      "passwordTitle": "Password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "changePassword": "Change password",
+      "setPasswordBody": "You sign in with a social account. Set a password to also sign in with your email.",
+      "setPassword": "Set password",
+      "passwordChanged": "Your password was changed. Other devices were signed out.",
+      "providersTitle": "Connected sign-in methods",
+      "providersEmpty": "No social accounts are connected.",
+      "disconnect": "Disconnect",
+      "disconnected": "The sign-in method was disconnected.",
+      "lastMethod": "This is your only way to sign in. Set a password before disconnecting it.",
+      "connect": "Connect {provider}",
+      "twoFactorTitle": "Two-step verification"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "phone": "Enter the phone number in international format, e.g. +919876543210.",
+      "fullName": "Please enter your name (up to 150 characters).",
+      "fileTooLarge": "The image must be 2 MB or smaller.",
+      "fileInvalid": "This file is not a valid JPG, PNG or WebP image."
+    }
   }
 }
