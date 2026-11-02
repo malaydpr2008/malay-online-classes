@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: Malay Online Classes API — Account self-service (Slice 001)
+  version: 1.0.0
+  description: >
+    DRF endpoints for the signed-in user. Authentication (sign-up, login, codes, social, MFA,
+    sessions) is NOT here — it is allauth headless (/_allauth/{browser|app}/v1/...), documented by
+    allauth's own OpenAPI document (see auth-flows.md). All endpoints require an authenticated
+    session (browser: cookie + X-CSRFToken on writes; app: X-Session-Token).
+paths:
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags: [me]
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    patch:
+      operationId: me_partial_update
+      tags: [me]
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/MeUpdate' } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/me/avatar/:
+    put:
+      operationId: me_avatar_update
+      tags: [me]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties: { file: { type: string, format: binary, description: 'JPG/PNG/WebP, ≤ 2 MB, ≤ 4000×4000 px' } }
+      responses:
+        '200': { description: Stored (256×256 WebP), content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '413': { description: File larger than 2 MB }
+    delete:
+      operationId: me_avatar_destroy
+      tags: [me]
+      responses:
+        '204': { description: Avatar removed }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/me/export/:
+    post:
+      operationId: me_export_create
+      tags: [me]
+      responses:
+        '202': { description: Export queued, content: { application/json: { schema: { $ref: '#/components/schemas/DataExport' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { description: Too many export requests (max 3 per day) }
+  /api/v1/me/export/{id}/:
+    get:
+      operationId: me_export_retrieve
+      tags: [me]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Export status; when ready includes download_url (valid until expires_at), content: { application/json: { schema: { $ref: '#/components/schemas/DataExport' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { description: Not found or not owned by the caller }
+  /api/v1/me/export/{id}/download/:
+    get:
+      operationId: me_export_download
+      tags: [me]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: JSON file attachment, content: { application/json: {} } }
+        '404': { description: Not found, not owned, not ready or expired }
+  /api/v1/me/deletion/:
+    post:
+      operationId: me_deletion_create
+      tags: [me]
+      description: Requires a recent re-authentication (allauth reauthenticate, ≤ 5 min).
+      responses:
+        '202': { description: Account deactivated; deletion scheduled, content: { application/json: { schema: { $ref: '#/components/schemas/DeletionScheduled' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { description: Re-authentication required (client runs allauth reauthenticate, then retries) }
+        '409': { description: Staff with roles cannot self-delete; an Admin must remove roles first }
+components:
+  responses:
+    Unauthenticated: { description: Not signed in }
+    ValidationError:
+      description: Field errors
+      content: { application/json: { schema: { type: object, additionalProperties: { type: array, items: { type: string } } } } }
+  schemas:
+    LanguageEnum: { type: string, enum: [en, hi] }
+    Me:
+      type: object
+      required: [id, email, email_verified, full_name, phone, preferred_language, avatar_url, has_usable_password, mfa_enabled, roles, is_staff, date_joined]
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        email_verified: { type: boolean }
+        full_name: { type: string, maxLength: 150 }
+        phone: { type: string, description: 'E.164 or empty' }
+        preferred_language: { $ref: '#/components/schemas/LanguageEnum' }
+        avatar_url: { type: [string, 'null'], format: uri }
+        has_usable_password: { type: boolean }
+        mfa_enabled: { type: boolean }
+        roles: { type: array, items: { type: string } }
+        is_staff: { type: boolean }
+        date_joined: { type: string, format: date-time }
+    MeUpdate:
+      type: object
+      properties:
+        full_name: { type: string, maxLength: 150, minLength: 1 }
+        phone: { type: string, description: 'E.164 (^\+[1-9]\d{7,14}$) or empty' }
+        preferred_language: { $ref: '#/components/schemas/LanguageEnum' }
+    DataExportStatusEnum: { type: string, enum: [pending, ready, failed] }
+    DataExport:
+      type: object
+      required: [id, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/DataExportStatusEnum' }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time }
+        download_url: { type: [string, 'null'] }
+    DeletionScheduled:
+      type: object
+      required: [deletion_scheduled_for]
+      properties:
+        deletion_scheduled_for: { type: string, format: date-time }
