@@ -1,0 +1,81 @@
+{
+  "common": {
+    "siteName": "Malay Online Classes",
+    "tagline": "Free courses in English and Hindi",
+    "skipToContent": "Skip to content",
+    "signIn": "Sign in",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "nav": {
+    "primaryLabel": "Main",
+    "tabBarLabel": "Quick navigation",
+    "home": "Home",
+    "courses": "Courses",
+    "answers": "Answers",
+    "institute": "Institute",
+    "donate": "Donate",
+    "myLearning": "My Learning"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "हिन्दी — read this page in Hindi",
+    "en": "English",
+    "hi": "हिन्दी"
+  },
+  "home": {
+    "metaTitle": "Free video and text courses",
+    "metaDescription": "Learn for free with well-structured video and text courses in English and Hindi from Malay Online Classes.",
+    "eyebrow": "Learning that is free for everyone",
+    "heroTitle": "Learn anything, in your language — free.",
+    "heroSubtitle": "Clear, well-structured video and text courses in English and Hindi. No fees, no sign-up needed to start.",
+    "ctaBrowse": "Browse free courses",
+    "ctaInstitute": "Visit our institute",
+    "comingSoonStrip": "We are building the course library right now. The first courses arrive soon.",
+    "highlights": {
+      "freeTitle": "Always free",
+      "freeBody": "Every course is free to watch and read. Donations keep it that way.",
+      "bilingualTitle": "English and हिन्दी",
+      "bilingualBody": "Switch language any time — the whole site follows you.",
+      "structuredTitle": "Well structured",
+      "structuredBody": "Chapters, notes and masterclasses designed by experienced teachers."
+    }
+  },
+  "comingSoon": {
+    "eyebrow": "Coming soon",
+    "title": "{section} is on its way",
+    "body": "We are still building this part of Malay Online Classes. Please check back soon.",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "metaTitle": "Page not found",
+    "code": "404",
+    "title": "We could not find that page",
+    "body": "The link may be broken, or the page may have moved.",
+    "backHome": "Back to home"
+  },
+  "footer": {
+    "about": "Free, well-structured courses in English and Hindi — plus offline classes at our institute.",
+    "explore": "Explore",
+    "followUs": "Follow us",
+    "social": {
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "youtube": "YouTube"
+    },
+    "rights": "© {year} Malay Online Classes. All rights reserved.",
+    "devStatus": {
+      "label": "API status",
+      "ok": "API healthy",
+      "degraded": "API degraded",
+      "down": "API down",
+      "unavailable": "API unavailable"
+    }
+  }
+}

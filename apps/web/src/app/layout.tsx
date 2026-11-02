@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 
-// Placeholder root layout (T016). Replaced by the locale layout in US2 (T042).
+// The <html> element lives in app/[locale]/layout.tsx so `lang` matches the page locale.
+// This pass-through root layout only exists for the root not-found page.
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+  return children;
 }
