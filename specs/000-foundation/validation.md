@@ -97,7 +97,7 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 - **Design change from tasks.md:** the badge doesn't use TanStack Query (that would add about 13 KB for every visitor). It's a small `useEffect` poller over the generated client, compiled only into dev builds.
 - `just gen-client` runs on the host rather than in the container, so CI and developers use the same command (contract tasks.md updated).
 
-## US4: automated quality gate (T057–T062 validated locally 2026-11-02; T063 pending GitHub)
+## US4: automated quality gate (validated 2026-11-02)
 
 | Check | Result | Status |
 |---|---|---|
@@ -109,7 +109,11 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 | `compose.ci.yml` (production images, own Postgres + Redis) | healthy in 42 s (cached build); readiness 200; prod settings guard satisfied; `/admin/` → 404 in prod; **E2E 29/29** against it | ✅ |
 | CI workflow lint (`actionlint`) | clean | ✅ |
 | CI-style API commands without the local `.env` | `makemigrations --check`: no changes; `spectacular --validate --fail-on-warn`: ok | ✅ |
-| GitHub Actions run (SC-005 < 10 min, SC-006 deliberate breaks) | T063: needs the private GitHub repo | ⏳ |
+| GitHub Actions on PR #1 (private repo `malaydpr2008/malay-online-classes`) | **all 4 jobs green** (run 41414659207): api, web and contract about 40 s each in parallel, e2e 8.5 min | ✅ |
+| SC-005: full run under 10 min | **9 min 36 s** (E2E: stack build 1.6 min, Playwright 1.1 min, Lighthouse 4.3 min) | ✅ (tight) |
+| Lighthouse on the GitHub runner (real-throttling gate) | LCP `/` **0.88–1.07 s**, `/hi` **0.95–1.03 s**; CLS **0**; JS **152.7 KB** | ✅ |
+| SC-006: deliberate break → matching check fails | `break/types` → API **Mypy** · `break/test` → API **Tests** · `break/client` → **Contract** ("packages/api-client is out of date. Run 'just gen-client'") · `break/migration` → API **Missing migrations** · `break/i18n` → Web **Unit tests** ("Could not resolve `nav.donate` … for locale `hi`"). In each case every other job stayed green. Throwaway branches deleted afterwards | ✅ 5/5 |
+| Style errors | ruff and ESLint run in pre-commit **and** CI with the same config. The local hook blocks them before commit (they weren't pushed, so no hook was bypassed for the test) | ✅ |
 
 ### Fixes made during validation
 - `typedRoutes` turned off: it doesn't understand next-intl's `app/[locale]` routing and rejected plain paths; all navigation uses next-intl's `Link`.
@@ -117,3 +121,9 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 - 404 page uses `next/link`. The menu-sheet backdrop click has a documented a11y lint exception (Esc closes the native dialog).
 - Root `.dockerignore` added: the web image (built from the repo root) was copying Windows `node_modules` over the Linux ones.
 - ESLint pinned to 9 (`eslint-plugin-jsx-a11y` does not support ESLint 10 yet).
+
+### Fixes made in CI (first GitHub runs)
+- **Run 1 failed** on script size (156 KB > 150 KB). `next/link` in the root 404 page added a 3.6 KB chunk to every page. Plain `<a>` again (documented lint exception): now 152.7 KB.
+- **Run 2 failed** on CLS 0.139 (`/`). Inter's metric-matched fallback relies on Arial, which Linux and Android lack, so the font swap shifted the layout. Fonts now use `display: "optional"` (Inter preloaded again), and the English copy no longer embeds Devanagari. CLS is 0.
+- Lighthouse reports are now uploaded (`include-hidden-files`). One CI run per branch: the PR run and the push run share a concurrency group.
+- Follow-up: GitHub warns that the v4 actions run on Node 20 (deprecated). Dependabot (github-actions, weekly) will propose the upgrades.

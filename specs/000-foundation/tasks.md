@@ -178,7 +178,7 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
   - `contract` (needs api): regenerate schema and client, then `git diff --exit-code packages/api-client`.
   - `e2e` (needs api and web): `docker compose -f infra/docker/compose.ci.yml up -d --wait`, migrate, Playwright, LHCI; upload reports as artifacts.
 - [X] T062 [P] [US4] Create `.github/dependabot.yml` (weekly: uv/pip in `apps/api`, npm at the root, docker in `apps/*`, github-actions)
-- [ ] T063 [US4] Validate the gate: create the private GitHub repo and push (needs the Maintainer's confirmation and auth via `gh`). Confirm all jobs are green and the run takes < 10 min. On a throwaway branch, push one deliberate break per kind (style, failing test, build error, stale client, missing migration, missing hi key) and confirm the matching job fails. Confirm a pre-commit attempt to add `.env.local` is blocked. Record the results in `specs/000-foundation/validation.md`
+- [X] T063 [US4] Validate the gate: create the private GitHub repo and push (needs the Maintainer's confirmation and auth via `gh`). Confirm all jobs are green and the run takes < 10 min. On a throwaway branch, push one deliberate break per kind (style, failing test, build error, stale client, missing migration, missing hi key) and confirm the matching job fails. Confirm a pre-commit attempt to add `.env.local` is blocked. Record the results in `specs/000-foundation/validation.md`
 
 **Checkpoint**: the merge gate is enforced. SC-005 and SC-006 are verified.
 
