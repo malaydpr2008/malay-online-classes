@@ -4,6 +4,8 @@ pnpm-lock.yaml
 **/node_modules/
 packages/api-client/src/schema.d.ts
 packages/api-client/schema.yml
+packages/api-client/auth.json
+packages/api-client/src/auth.d.ts
 apps/api/
 .specify/
 **/playwright-report/

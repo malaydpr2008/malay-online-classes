@@ -6,7 +6,6 @@ export const UPCOMING_ROUTES = [
   { path: "/institute", label: { namespace: "nav", key: "institute" } },
   { path: "/donate", label: { namespace: "nav", key: "donate" } },
   { path: "/me/learning", label: { namespace: "nav", key: "myLearning" } },
-  { path: "/auth/login", label: { namespace: "common", key: "signIn" } },
 ] as const;
 
 export type UpcomingRoute = (typeof UPCOMING_ROUTES)[number];

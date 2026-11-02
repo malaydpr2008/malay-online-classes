@@ -54,21 +54,21 @@ description: "Task list for Slice 001 · Accounts & Authentication"
   Unit tests: `apps/api/accounts/tests/test_adapters.py`.
 - [X] T012 [P] Implement `apps/api/accounts/tasks.py` `send_email`, using Celery with retry and backoff.
 - [X] T013 [P] Add the bilingual email templates listed in [contracts/emails.md](contracts/emails.md): `apps/api/accounts/templates/account/email/*.txt|html` plus Hindi translations in `apps/api/locale/hi/LC_MESSAGES/django.po`. Compile them in the Dockerfile and in CI.
-- [ ] T014 Extend the client generation in `packages/api-client/scripts/generate.mjs`, `src/index.ts` and the `justfile` `gen-client` recipe:
+- [X] T014 Extend the client generation in `packages/api-client/scripts/generate.mjs`, `src/index.ts` and the `justfile` `gen-client` recipe:
   - export allauth's spec (`manage.py` command or `GET /_allauth/openapi.json` via the test client) to `auth.yml`;
   - generate `src/auth.d.ts`;
   - add `createAuthClient({ baseUrl, csrfToken })`.
 
   CI's contract job then checks both specs.
-- [ ] T015 [P] Implement the web auth plumbing in `apps/web/src/lib/auth.ts`:
+- [X] T015 [P] Implement the web auth plumbing in `apps/web/src/lib/auth.ts`:
   - CSRF handling via `GET /config`;
   - `getSession()`, `signOut()`;
   - `syncLocaleCookie(user)`;
   - `safeNext(path)`, which accepts only same-origin relative paths.
 
   Unit tests: `apps/web/tests/unit/auth-lib.test.ts`, including open-redirect cases.
-- [ ] T016 [P] Add the auth UI primitives in `apps/web/src/components/auth/`: `TextField`, `PasswordField` (show/hide, strength hint), `CodeInput` (6 boxes, paste, `autocomplete="one-time-code"`), `ErrorSummary` (`aria-live`), `SubmitButton` (pending state), and `RequireAuth`. Vitest tests in `tests/unit/auth-ui.test.tsx`.
-- [ ] T017 [P] Add the message namespaces `auth.*`, `me.*`, `legal.*` and `auth.errors.<allauth code>` to `apps/web/messages/en.json` and `hi.json`; `just i18n-check` must pass.
+- [X] T016 [P] Add the auth UI primitives in `apps/web/src/components/auth/`: `TextField`, `PasswordField` (show/hide, strength hint), `CodeInput` (6 boxes, paste, `autocomplete="one-time-code"`), `ErrorSummary` (`aria-live`), `SubmitButton` (pending state), and `RequireAuth`. Vitest tests in `tests/unit/auth-ui.test.tsx`.
+- [X] T017 [P] Add the message namespaces `auth.*`, `me.*`, `legal.*` and `auth.errors.<allauth code>` to `apps/web/messages/en.json` and `hi.json`; `just i18n-check` must pass.
 
 **Checkpoint:** migrations apply, `just ci` is green, `/_allauth/browser/v1/config` returns 200 through Caddy, and Mailpit is up.
 
@@ -88,7 +88,7 @@ description: "Task list for Slice 001 · Accounts & Authentication"
   - unverified users can only finish verification.
 - [X] T019 [P] [US1] `apps/api/accounts/tests/test_enumeration.py`: identical status codes and bodies for existing versus unknown emails on sign-up, failed login and reset request (SC-004).
 - [X] T020 [P] [US1] `apps/api/accounts/tests/test_rate_limits.py`: the login, code-resend and reset limits return 429 (FR-007).
-- [ ] T021 [P] [US1] `apps/web/e2e/auth-email.spec.ts`:
+- [X] T021 [P] [US1] `apps/web/e2e/auth-email.spec.ts`:
   - full sign-up with the code read via the Mailpit API helper (`e2e/helpers/mailpit.ts`);
   - sign out and sign in;
   - reset;
@@ -97,10 +97,10 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 ### Implementation
 - [X] T022 [US1] `apps/api/accounts/forms.py` SignupForm (full_name, accept_terms); the `account_already_exists` email on duplicate sign-up (adapter).
-- [ ] T023 [US1] Pages `apps/web/src/app/[locale]/auth/signup/page.tsx`, `verify/page.tsx`, `login/page.tsx` (email/password; 2FA step placeholder until US4), `reset/page.tsx`, `reset/confirm/page.tsx`. Each is a client component with lazy-loaded auth code; `safeNext` redirects.
-- [ ] T024 [US1] `apps/web/src/components/shell/AccountMenu.tsx`: a client island in the Header with plain `fetch` of the session, fixed-size slot, initials/avatar menu (My account, Sign out), "Sign in" link when anonymous; gzipped under 2 KB. Remove `/auth/login` from `src/config/upcoming-routes.ts`. Vitest tests in `tests/unit/account-menu.test.tsx`.
-- [ ] T025 [US1] `apps/web/src/app/[locale]/legal/terms/page.tsx` and `legal/privacy/page.tsx`: static, versioned v0.1 drafts in en and hi, linked from the sign-up form and the footer.
-- [ ] T026 [US1] Budget check: run `just lighthouse` and record home JS, CLS and LCP in `validation.md`. If JS exceeds 150 KB, apply the plan's risk fallback before continuing.
+- [X] T023 [US1] Pages `apps/web/src/app/[locale]/auth/signup/page.tsx`, `verify/page.tsx`, `login/page.tsx` (email/password; 2FA step placeholder until US4), `reset/page.tsx`, `reset/confirm/page.tsx`. Each is a client component with lazy-loaded auth code; `safeNext` redirects.
+- [X] T024 [US1] `apps/web/src/components/shell/AccountMenu.tsx`: a client island in the Header with plain `fetch` of the session, fixed-size slot, initials/avatar menu (My account, Sign out), "Sign in" link when anonymous; gzipped under 2 KB. Remove `/auth/login` from `src/config/upcoming-routes.ts`. Vitest tests in `tests/unit/account-menu.test.tsx`.
+- [X] T025 [US1] `apps/web/src/app/[locale]/legal/terms/page.tsx` and `legal/privacy/page.tsx`: static, versioned v0.1 drafts in en and hi, linked from the sign-up form and the footer.
+- [X] T026 [US1] Budget check: run `just lighthouse` and record home JS, CLS and LCP in `validation.md`. If JS exceeds 150 KB, apply the plan's risk fallback before continuing.
 
 **Checkpoint:** US1 is demoable end to end through the router, with emails in Mailpit.
 

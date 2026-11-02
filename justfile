@@ -64,6 +64,7 @@ shell: _require-up
 # Regenerate packages/api-client from the Django OpenAPI schema
 gen-client:
 	cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml
+	cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json
 	pnpm --filter @moc/api-client generate
 
 # Run all unit/API tests (pytest + vitest)
@@ -95,8 +96,8 @@ e2e:
 
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
 e2e-ci:
-	CI_HTTP_PORT=8090 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
-	E2E_BASE_URL=http://127.0.0.1:8090 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
+	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:

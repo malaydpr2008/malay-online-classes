@@ -116,6 +116,7 @@ jobs:
       - name: Regenerate schema + client (same steps as `just gen-client`)
         run: |
           (cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml)
+          (cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json)
           pnpm --filter @moc/api-client generate
       - name: Fail if the committed client is stale
         run: |

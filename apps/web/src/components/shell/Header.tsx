@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
-import { buttonClasses } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { AccountMenu } from "./AccountMenu";
 import { LanguageToggle } from "./LanguageToggle";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
@@ -21,9 +20,7 @@ export function Header() {
             <LanguageToggle />
             <ThemeToggle />
           </div>
-          <Link href="/auth/login" className={buttonClasses({ variant: "primary", size: "sm", className: "min-h-11" })}>
-            {t("common.signIn")}
-          </Link>
+          <AccountMenu />
         </div>
       </div>
     </header>

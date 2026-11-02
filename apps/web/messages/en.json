@@ -5,7 +5,12 @@
     "skipToContent": "Skip to content",
     "signIn": "Sign in",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "myAccount": "My account",
+    "signOut": "Sign out",
+    "accountMenu": "Account menu",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "nav": {
     "primaryLabel": "Main",
@@ -76,6 +81,107 @@
       "degraded": "API degraded",
       "down": "API down",
       "unavailable": "API unavailable"
+    }
+  },
+  "auth": {
+    "common": {
+      "or": "or",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "working": "Please wait…",
+      "signOut": "Sign out",
+      "myAccount": "My account",
+      "signedInAs": "Signed in as {name}",
+      "accountMenu": "Account menu",
+      "byContinuing": "By continuing you accept the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
+      "continueWith": "Continue with {provider}",
+      "errorSummary": "Please fix the following:"
+    },
+    "signup": {
+      "title": "Create your free account",
+      "subtitle": "Save your progress, comment and get personalised learning.",
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "passwordHint": "At least 10 characters. Avoid common words and your name.",
+      "acceptTerms": "I accept the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "verify": {
+      "title": "Check your email",
+      "body": "We sent a 6-digit code to {email}. Enter it below to confirm your address.",
+      "bodyGeneric": "We sent a 6-digit code to your email. Enter it below to continue.",
+      "code": "6-digit code",
+      "submit": "Verify and continue",
+      "resend": "Send a new code",
+      "resendIn": "You can request a new code in {seconds} s",
+      "resent": "A new code is on its way.",
+      "wrongEmail": "Wrong email? Start again"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue learning.",
+      "email": "Email address",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "noAccount": "New here?",
+      "signUp": "Create a free account",
+      "twoFactorTitle": "Two-step verification",
+      "twoFactorBody": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+      "twoFactorCode": "Authentication code",
+      "twoFactorSubmit": "Verify",
+      "staffNotice": "Staff areas need two-step verification."
+    },
+    "reset": {
+      "title": "Reset your password",
+      "body": "Enter your email and we will send you a 6-digit code.",
+      "email": "Email address",
+      "submit": "Send code",
+      "sentTitle": "Choose a new password",
+      "sentBody": "If an account exists for that email, a code is on its way. Enter it with your new password.",
+      "code": "6-digit code",
+      "newPassword": "New password",
+      "confirmSubmit": "Save new password",
+      "done": "Your password was changed. You are signed in."
+    },
+    "errors": {
+      "email_password_mismatch": "The email or password is not correct.",
+      "too_many_login_attempts": "Too many attempts. Please wait a few minutes and try again.",
+      "invalid_code": "That code is not valid. Check it or request a new one.",
+      "incorrect_code": "That code is not correct.",
+      "email_taken": "This email can't be used. Try signing in instead.",
+      "password_too_short": "The password is too short (at least 10 characters).",
+      "password_too_common": "This password is too common. Choose something less predictable.",
+      "password_entirely_numeric": "The password can't be only numbers.",
+      "password_too_similar": "The password is too similar to your name or email.",
+      "invalid": "Please check this field.",
+      "required": "This field is required.",
+      "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
+      "network": "We couldn't reach the server. Check your connection and try again.",
+      "generic": "Something went wrong. Please try again.",
+      "termsRequired": "Please accept the Terms and Privacy notice to continue.",
+      "codeFormat": "Enter the 6 digits from the email."
+    }
+  },
+  "legal": {
+    "draftNotice": "Draft — this text will be replaced by the final legal version before launch.",
+    "version": "Version {version}",
+    "terms": {
+      "title": "Terms of use",
+      "p1": "Malay Online Classes provides free courses for learning. You may watch and read them for personal, non-commercial study.",
+      "p2": "When you create an account, keep your password safe and don't share your account.",
+      "p3": "Be respectful in comments. We may remove content or accounts that break these rules or the law.",
+      "p4": "Course content belongs to Malay Online Classes and its teachers. Don't republish it without permission."
+    },
+    "privacy": {
+      "title": "Privacy notice",
+      "p1": "We collect only what we need to run your account: your name, email, optional phone number, language and learning activity.",
+      "p2": "We use it to sign you in, save your progress and contact you about your account. We don't sell your data.",
+      "p3": "You can download your data or delete your account at any time from My account → Privacy.",
+      "p4": "For privacy questions, contact us using the details on our contact page."
     }
   }
 }

@@ -153,15 +153,7 @@ test.describe("layout & accessibility", () => {
 
 test.describe("routes", () => {
   test("upcoming sections show a coming-soon page with status 200", async ({ page }) => {
-    for (const path of [
-      "/courses",
-      "/answers",
-      "/institute",
-      "/donate",
-      "/me/learning",
-      "/auth/login",
-      "/hi/courses",
-    ]) {
+    for (const path of ["/courses", "/answers", "/institute", "/donate", "/me/learning", "/hi/courses"]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
       await expect(page.getByTestId("coming-soon")).toBeVisible();

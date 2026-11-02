@@ -10,7 +10,7 @@ All auth calls go through `createAuthClient()` from `@moc/api-client`, which is 
 | Config (providers enabled, CSRF) | `GET /config` | all auth pages |
 | Current session | `GET /auth/session` · `DELETE /auth/session` (sign out) | AccountMenu, RequireAuth |
 | Sign up | `POST /auth/signup` `{email, password, full_name, accept_terms}` | `/auth/signup` |
-| Verify email by code | `POST /auth/email/verify` `{key: <6-digit code>}` · resend `PUT /auth/email/verify/resend` | `/auth/verify` |
+| Verify email by code | `POST /auth/email/verify` `{key: <6-digit code>}` · resend `POST /auth/email/verify/resend` | `/auth/verify` |
 | Sign in | `POST /auth/login` `{email, password}` | `/auth/login` |
 | 2FA during sign-in | `POST /auth/2fa/authenticate` `{code}` (TOTP or recovery code) | `/auth/login` (step 2) |
 | Request password reset code | `POST /auth/password/request` `{email}` | `/auth/reset` |

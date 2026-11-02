@@ -229,6 +229,7 @@ ACCOUNT_PASSWORD_RESET_BY_CODE_TIMEOUT = 15 * 60
 ACCOUNT_PASSWORD_RESET_BY_CODE_MAX_ATTEMPTS = 5
 ACCOUNT_PREVENT_ENUMERATION = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False  # reset for unknown emails: same response, no email
+ACCOUNT_LOGIN_ON_PASSWORD_RESET = True  # spec US1-6: reset ends signed in
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False  # keep this device signed in; others are revoked
 ACCOUNT_RATE_LIMITS = {
     "login_failed": "10/15m/key,30/15m/ip",

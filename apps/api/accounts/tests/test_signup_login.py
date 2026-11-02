@@ -99,7 +99,9 @@ def test_password_reset_by_code(api):
     assert pending_flow(request) == "password_reset_by_code"
     code = last_code()
     response = post(api, "/auth/password/reset", {"key": code, "password": "Another-strong-2026"})
-    assert response.status_code in (200, 401)  # 401 = reset done, sign-in flow follows
+    assert response.status_code == 200  # ACCOUNT_LOGIN_ON_PASSWORD_RESET: signed in right away
+    assert response.json()["meta"]["is_authenticated"] is True
+    api.delete(f"{BROWSER}/auth/session")
     login = post(api, "/auth/login", {"email": "new@x.com", "password": "Another-strong-2026"})
     assert login.status_code == 200
     # the other device's session was revoked by the password change
