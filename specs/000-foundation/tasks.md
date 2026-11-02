@@ -32,13 +32,13 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 **Purpose**: workspace skeleton and tooling config that every story needs.
 
-- [ ] T001 Remove the `.gitkeep` placeholders and create the folders `apps/api/`, `apps/web/`, `packages/api-client/src/`, `infra/docker/caddy/`, `.github/workflows/` according to plan.md
-- [ ] T002 Create the root pnpm workspace: `package.json` (private, `packageManager: pnpm@10`, `engines.node: ">=24"`, scripts that delegate to the workspaces) and `pnpm-workspace.yaml` (`apps/web`, `packages/*`)
-- [ ] T003 [P] Create the uv project `apps/api/pyproject.toml` (Python 3.13). Deps: django~=5.2, djangorestframework~=3.16, django-environ, drf-spectacular, celery[redis]~=5.5, django-redis, psycopg[binary]~=3.2, argon2-cffi. Dev group: pytest, pytest-django, factory-boy, coverage, ruff, mypy, django-stubs, djangorestframework-stubs, watchfiles. Then run `uv lock` to produce `apps/api/uv.lock`
-- [ ] T004 [P] Scaffold Next.js 16 in `apps/web/` (App Router, TypeScript strict, `src/` dir, no default boilerplate pages). Add deps next-intl, next-themes, @tanstack/react-query, lucide-react, tailwindcss v4 + @tailwindcss/postcss; dev deps vitest, @testing-library/react, jsdom, @playwright/test, @axe-core/playwright, @lhci/cli
-- [ ] T005 [P] Create the `packages/api-client/package.json` (`@moc/api-client`, ESM, deps openapi-fetch, dev dep openapi-typescript) and `packages/api-client/tsconfig.json`
-- [ ] T006 [P] Create `.env.example` at the repo root with every key in [contracts/env.md](contracts/env.md), each with a comment and a safe placeholder (no real secrets). The existing local `.env` already holds the hub DB and Redis URLs. Append the missing dev keys to it
-- [ ] T007 [P] Add `.dockerignore` files at `apps/api/.dockerignore` and `apps/web/.dockerignore` (exclude `.venv`, `node_modules`, `.next`, `.env*`, test output)
+- [X] T001 Remove the `.gitkeep` placeholders and create the folders `apps/api/`, `apps/web/`, `packages/api-client/src/`, `infra/docker/caddy/`, `.github/workflows/` according to plan.md
+- [X] T002 Create the root pnpm workspace: `package.json` (private, `packageManager: pnpm@10`, `engines.node: ">=24"`, scripts that delegate to the workspaces) and `pnpm-workspace.yaml` (`apps/web`, `packages/*`)
+- [X] T003 [P] Create the uv project `apps/api/pyproject.toml` (Python 3.13). Deps: django~=5.2, djangorestframework~=3.16, django-environ, drf-spectacular, celery[redis]~=5.5, django-redis, psycopg[binary]~=3.2, argon2-cffi. Dev group: pytest, pytest-django, factory-boy, coverage, ruff, mypy, django-stubs, djangorestframework-stubs, watchfiles. Then run `uv lock` to produce `apps/api/uv.lock`
+- [X] T004 [P] Scaffold Next.js 16 in `apps/web/` (App Router, TypeScript strict, `src/` dir, no default boilerplate pages). Add deps next-intl, next-themes, @tanstack/react-query, lucide-react, tailwindcss v4 + @tailwindcss/postcss; dev deps vitest, @testing-library/react, jsdom, @playwright/test, @axe-core/playwright, @lhci/cli
+- [X] T005 [P] Create the `packages/api-client/package.json` (`@moc/api-client`, ESM, deps openapi-fetch, dev dep openapi-typescript) and `packages/api-client/tsconfig.json`
+- [X] T006 [P] Create `.env.example` at the repo root with every key in [contracts/env.md](contracts/env.md), each with a comment and a safe placeholder (no real secrets). The existing local `.env` already holds the hub DB and Redis URLs. Append the missing dev keys to it
+- [X] T007 [P] Add `.dockerignore` files at `apps/api/.dockerignore` and `apps/web/.dockerignore` (exclude `.venv`, `node_modules`, `.next`, `.env*`, test output)
 
 ---
 
@@ -48,15 +48,15 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 **⚠️ CRITICAL**: no user story work starts until this phase is complete.
 
-- [ ] T008 Create the Django project `apps/api/manage.py`, `apps/api/config/{__init__,urls,wsgi,asgi}.py` with the URL root `api/v1/` and the dev-only `admin/`
-- [ ] T009 Create the settings split `apps/api/config/settings/{__init__,base,dev,test}.py` using django-environ. `base.py`: `TIME_ZONE="Asia/Kolkata"`, `USE_TZ=True`, `LANGUAGES=[("en","English"),("hi","हिन्दी")]`, `AUTH_USER_MODEL="accounts.User"`, Argon2 as the first password hasher, `DATABASES` from `DATABASE_URL`, `CACHES` from `CACHE_URL` (django-redis, `KEY_PREFIX="moc"`), `CELERY_BROKER_URL`, DRF defaults. `test.py`: locmem cache, `CELERY_TASK_ALWAYS_EAGER=True`
-- [ ] T010 [P] Write tests first in `apps/api/accounts/tests/test_user_model.py`: the email is "normalised to lower case on save" and "unique, case-insensitive" (creating `A@x.com` after `a@x.com` fails); `create_user` rejects an empty email; `create_superuser` forces `is_staff=is_superuser=True`; `phone` is optional, and when present must match `^\+[1-9]\d{7,14}$`; `preferred_language` defaults to `en` with choices `en`·`hi`
-- [ ] T011 Implement `accounts.User(AbstractBaseUser, PermissionsMixin)` in `apps/api/accounts/models.py`. Fields: `email` (max 254, `USERNAME_FIELD`, unique index on `Lower(email)`), `full_name` (char 150, blank), `phone` (char 20, blank, E.164 validator), `preferred_language` (char 2, choices en/hi, default `en`), `is_active` (default True), `is_staff` (default False), `date_joined` (default now). Add `UserManager` in `apps/api/accounts/managers.py` and `apps/api/accounts/apps.py`
-- [ ] T012 [P] Register the User admin in `apps/api/accounts/admin.py` (search email/name; filters is_staff, is_active, preferred_language)
-- [ ] T013 [P] Create the abstract `TimeStampedModel` (`created_at` auto_now_add, `updated_at` auto_now) in `apps/api/core/models.py` and the `core` app config `apps/api/core/apps.py`
-- [ ] T014 Generate the initial migrations `apps/api/accounts/migrations/0001_initial.py` (run against the hub DB `malay_online_classes_db` via `DATABASE_URL_HOST`). Make T010 pass with `uv run pytest`
-- [ ] T015 [P] Create the Celery app `apps/api/config/celery.py` (autodiscover tasks, broker from settings) and load it in `apps/api/config/__init__.py`
-- [ ] T016 [P] Create the minimal Next.js root `apps/web/src/app/layout.tsx` and `apps/web/src/app/page.tsx` placeholder, plus `apps/web/next.config.ts` (`output: "standalone"`, typed routes). Confirm it builds with `pnpm --filter web build`
+- [X] T008 Create the Django project `apps/api/manage.py`, `apps/api/config/{__init__,urls,wsgi,asgi}.py` with the URL root `api/v1/` and the dev-only `admin/`
+- [X] T009 Create the settings split `apps/api/config/settings/{__init__,base,dev,test}.py` using django-environ. `base.py`: `TIME_ZONE="Asia/Kolkata"`, `USE_TZ=True`, `LANGUAGES=[("en","English"),("hi","हिन्दी")]`, `AUTH_USER_MODEL="accounts.User"`, Argon2 as the first password hasher, `DATABASES` from `DATABASE_URL`, `CACHES` from `CACHE_URL` (django-redis, `KEY_PREFIX="moc"`), `CELERY_BROKER_URL`, DRF defaults. `test.py`: locmem cache, `CELERY_TASK_ALWAYS_EAGER=True`
+- [X] T010 [P] Write tests first in `apps/api/accounts/tests/test_user_model.py`: the email is "normalised to lower case on save" and "unique, case-insensitive" (creating `A@x.com` after `a@x.com` fails); `create_user` rejects an empty email; `create_superuser` forces `is_staff=is_superuser=True`; `phone` is optional, and when present must match `^\+[1-9]\d{7,14}$`; `preferred_language` defaults to `en` with choices `en`·`hi`
+- [X] T011 Implement `accounts.User(AbstractBaseUser, PermissionsMixin)` in `apps/api/accounts/models.py`. Fields: `email` (max 254, `USERNAME_FIELD`, unique index on `Lower(email)`), `full_name` (char 150, blank), `phone` (char 20, blank, E.164 validator), `preferred_language` (char 2, choices en/hi, default `en`), `is_active` (default True), `is_staff` (default False), `date_joined` (default now). Add `UserManager` in `apps/api/accounts/managers.py` and `apps/api/accounts/apps.py`
+- [X] T012 [P] Register the User admin in `apps/api/accounts/admin.py` (search email/name; filters is_staff, is_active, preferred_language)
+- [X] T013 [P] Create the abstract `TimeStampedModel` (`created_at` auto_now_add, `updated_at` auto_now) in `apps/api/core/models.py` and the `core` app config `apps/api/core/apps.py`
+- [X] T014 Generate the initial migrations `apps/api/accounts/migrations/0001_initial.py` (run against the hub DB `malay_online_classes_db` via `DATABASE_URL_HOST`). Make T010 pass with `uv run pytest`
+- [X] T015 [P] Create the Celery app `apps/api/config/celery.py` (autodiscover tasks, broker from settings) and load it in `apps/api/config/__init__.py`
+- [X] T016 [P] Create the minimal Next.js root `apps/web/src/app/layout.tsx` and `apps/web/src/app/page.tsx` placeholder, plus `apps/web/next.config.ts` (`output: "standalone"`, typed routes). Confirm it builds with `pnpm --filter web build`
 
 **Checkpoint**: `uv run pytest` passes for the User model; `pnpm --filter web build` succeeds.
 

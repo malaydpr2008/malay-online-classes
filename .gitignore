@@ -30,3 +30,11 @@ Thumbs.db
 !.vscode/extensions.json
 # claude local
 .claude/settings.local.json
+# next.js generated
+next-env.d.ts
+# django
+staticfiles/
+# playwright / lighthouse
+playwright-report/
+test-results/
+.lighthouseci/
