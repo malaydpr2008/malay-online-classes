@@ -1,0 +1,86 @@
+// Slice 002 US4 / SC-004: the block gallery shows every block × variant × theme and passes axe in
+// both languages and themes; interactive blocks work with the keyboard. Needs a build with
+// NEXT_PUBLIC_DEV_ROUTES=true (the compose.ci.yml stack).
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import en from "../messages/en.json" with { type: "json" };
+
+test.skip(({ browserName }) => browserName === "webkit", "gallery checks run once (desktop Chromium)");
+
+const BLOCK_TYPES = 17;
+const THEMES = 6;
+
+for (const path of ["/dev/blocks", "/hi/dev/blocks"]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`${path} (${theme}): every block, no serious accessibility issues`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(path);
+      await expect(page.locator("section[id^='gallery-']")).toHaveCount(BLOCK_TYPES);
+      const samples = await page.locator("[data-gallery-sample]").count();
+      expect(samples % THEMES).toBe(0);
+      expect(samples).toBeGreaterThanOrEqual(BLOCK_TYPES * THEMES);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)]))).toEqual([]);
+    });
+  }
+}
+
+test("keyboard: FAQ, testimonial carousel, video facade, gallery lightbox", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // narrow: the carousel overflows
+  await page.goto("/dev/blocks");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+
+  // FAQ: <summary> toggles with Enter
+  const faq = page.locator('[data-gallery-sample="faq:faq:default"] details').first();
+  await faq.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(faq).toHaveAttribute("open", "");
+
+  // carousel: a focusable scroll region that arrow keys scroll
+  const region = page
+    .locator('[data-gallery-sample="testimonials:carousel:default"]')
+    .getByRole("region", { name: en.blocks.testimonials.region });
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+
+  // video: no player until Enter on the play link, then the player gets focus
+  const video = page.locator('[data-gallery-sample="video:youtube:default"]');
+  await expect(video.locator("iframe")).toHaveCount(0);
+  await video.getByRole("link", { name: /Play video/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(video.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/.+autoplay=1/);
+
+  // lightbox: open with Enter, arrows move, Esc closes and focus returns to the thumbnail
+  const gallery = page.locator('[data-gallery-sample="gallery:lightbox:default"]');
+  const second = gallery.getByRole("button", { name: /Open image 2 of 3/ });
+  await second.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("2 of 3")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByText("3 of 3")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(gallery.getByRole("button", { name: /Open image/ }).nth(1)).toBeFocused();
+});
+
+test("reduced motion: stats show their final value with no count-up", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dev/blocks#gallery-stats");
+  const counter = page.locator('[data-gallery-sample="stats:4 stats:default"] .stat-count').first();
+  const duration = await counter.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
+  expect(duration).toBeLessThan(0.01);
+});
+
+test("announcement: dismissed bars stay hidden after a reload, without layout shift", async ({ page }) => {
+  await page.goto("/dev/blocks#gallery-announcement");
+  const bar = page.locator('[data-gallery-sample="announcement:info:default"] [data-announcement]');
+  await bar.getByRole("button", { name: en.blocks.announcement.dismiss }).click();
+  await expect(bar).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-gallery-sample="announcement:info:default"] [data-announcement]')).toBeHidden();
+});

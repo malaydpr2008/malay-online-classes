@@ -66,6 +66,7 @@ class CommonOptionsBlock(blocks.StructBlock):
     width = blocks.ChoiceBlock(choices=WIDTHS, default="default")
     anchor_id = blocks.CharBlock(
         required=False,
+        default="",
         max_length=50,
         validators=[validate_slug],
         help_text="For in-page links (#id)",
@@ -94,10 +95,14 @@ class LinkBlock(blocks.StructBlock):
 
     api_component = "Link"
 
-    label = blocks.CharBlock(required=False, max_length=80)
+    label = blocks.CharBlock(required=False, default="", max_length=80)
     page = blocks.PageChooserBlock(required=False)
     url = blocks.CharBlock(
-        required=False, max_length=500, validators=[_validate_href], help_text="/path or https://…"
+        required=False,
+        default="",
+        max_length=500,
+        validators=[_validate_href],
+        help_text="/path or https://…",
     )
 
     class Meta:
@@ -215,7 +220,10 @@ class ImageBlock(blocks.StructBlock):
 
     image = ImageChooserBlock(required=False)
     alt = blocks.CharBlock(
-        required=False, max_length=200, help_text="Describe the image for screen readers"
+        required=False,
+        default="",
+        max_length=200,
+        help_text="Describe the image for screen readers",
     )
     decorative = blocks.BooleanBlock(
         required=False, help_text="Purely decorative: no alt text needed"

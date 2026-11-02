@@ -15,7 +15,7 @@ class FaqBlock(LibraryBlock):
 
     api_component = "FaqBlock"
 
-    heading = blocks.CharBlock(required=False, max_length=120)
+    heading = blocks.CharBlock(required=False, default="", max_length=120)
     items = blocks.ListBlock(FaqItemBlock(), min_num=1, max_num=30)
     faq_schema = blocks.BooleanBlock(
         required=False, default=True, help_text="Publish as FAQ structured data for search engines"

@@ -236,9 +236,25 @@ export interface components {
             link: components["schemas"]["Link"] | null;
             message: string;
         };
+        AnnouncementBlock: {
+            dismissible: boolean;
+            /** @enum {string} */
+            level: "info" | "success" | "urgent";
+            link: components["schemas"]["Link"] | null;
+            message: string;
+            options: components["schemas"]["CommonOptions"];
+        };
         AvatarUploadRequest: {
             /** Format: binary */
             file: string;
+        };
+        CalloutBlock: {
+            /** @description Sanitised HTML */
+            body: string;
+            /** @enum {string} */
+            kind: "note" | "tip" | "warning" | "important" | "exam-tip";
+            options: components["schemas"]["CommonOptions"];
+            title: string;
         };
         CheckResult: {
             /** @description Error detail; present only in DEBUG or for staff requests. */
@@ -279,6 +295,45 @@ export interface components {
             seo: components["schemas"]["Seo"];
             title: string;
             translations: components["schemas"]["TranslationLink"][];
+        };
+        Column: {
+            blocks: ({
+                id: string;
+                /** @enum {string} */
+                type: "rich_text";
+                value: components["schemas"]["RichTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "heading";
+                value: components["schemas"]["HeadingBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "callout";
+                value: components["schemas"]["CalloutBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "quote";
+                value: components["schemas"]["QuoteBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "video";
+                value: components["schemas"]["VideoBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "image_text";
+                value: components["schemas"]["ImageTextBlock"];
+            })[];
+        };
+        ColumnsBlock: {
+            columns: components["schemas"]["Column"][];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            ratio: "1-1" | "2-1" | "1-2" | "1-1-1";
         };
         CommonOptions: {
             anchor_id: string;
@@ -334,6 +389,11 @@ export interface components {
             /** Format: date-time */
             deletion_scheduled_for: string;
         };
+        DividerBlock: {
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            style: "line" | "dots" | "wave" | "space";
+        };
         FaqBlock: {
             faq_schema: boolean;
             heading: string;
@@ -371,6 +431,17 @@ export interface components {
             links: components["schemas"]["Link"][];
             title: string;
         };
+        GalleryBlock: {
+            heading: string;
+            items: components["schemas"]["GalleryItem"][];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            variant: "grid" | "masonry" | "lightbox";
+        };
+        GalleryItem: {
+            caption: string;
+            image: components["schemas"]["Image"];
+        };
         HeadingBlock: {
             /** @enum {string} */
             align: "start" | "center";
@@ -407,6 +478,17 @@ export interface components {
             }[];
             src: string;
             width: number;
+        };
+        ImageTextBlock: {
+            /** @description Sanitised HTML */
+            body: string;
+            cta: components["schemas"]["Cta"] | null;
+            eyebrow: string;
+            image: components["schemas"]["Image"];
+            /** @enum {string} */
+            image_position: "left" | "right";
+            options: components["schemas"]["CommonOptions"];
+            title: string;
         };
         /**
          * @description * `en` - English
@@ -486,13 +568,63 @@ export interface components {
         } | {
             id: string;
             /** @enum {string} */
-            type: "cta_banner";
-            value: components["schemas"]["CtaBannerBlock"];
+            type: "testimonials";
+            value: components["schemas"]["TestimonialsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "timeline";
+            value: components["schemas"]["TimelineBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "image_text";
+            value: components["schemas"]["ImageTextBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "gallery";
+            value: components["schemas"]["GalleryBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "video";
+            value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "callout";
+            value: components["schemas"]["CalloutBlock"];
         } | {
             id: string;
             /** @enum {string} */
             type: "faq";
             value: components["schemas"]["FaqBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "cta_banner";
+            value: components["schemas"]["CtaBannerBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "announcement";
+            value: components["schemas"]["AnnouncementBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "divider";
+            value: components["schemas"]["DividerBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "columns";
+            value: components["schemas"]["ColumnsBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -518,6 +650,15 @@ export interface components {
          * @enum {string}
          */
         PurposeEnum: "account";
+        QuoteBlock: {
+            author: string;
+            avatar: components["schemas"]["Image"] | null;
+            options: components["schemas"]["CommonOptions"];
+            role: string;
+            /** @enum {string} */
+            style: "quote" | "pull";
+            text: string;
+        };
         RichTextBlock: {
             /** @description Sanitised HTML */
             body: string;
@@ -582,9 +723,58 @@ export interface components {
             items: components["schemas"]["StatItem"][];
             options: components["schemas"]["CommonOptions"];
         };
+        TestimonialsBlock: {
+            count: number;
+            heading: string;
+            items: {
+                name: string;
+                photo: {
+                    /** @description Empty for decorative images */
+                    alt: string;
+                    height: number;
+                    sources: {
+                        srcset: string;
+                        type: string;
+                    }[];
+                    src: string;
+                    width: number;
+                } | null;
+                quote: string;
+                role: string;
+            }[];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            source: "latest" | "manual";
+            /** @enum {string} */
+            variant: "carousel" | "masonry" | "single";
+        };
+        TimelineBlock: {
+            heading: string;
+            items: components["schemas"]["TimelineItem"][];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            variant: "vertical" | "horizontal";
+        };
+        TimelineItem: {
+            body: string;
+            date_label: string;
+            /** @enum {string} */
+            status: "done" | "in_progress" | "planned";
+            title: string;
+        };
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
             path: string;
+        };
+        VideoBlock: {
+            caption: string;
+            options: components["schemas"]["CommonOptions"];
+            poster: components["schemas"]["Image"] | null;
+            /** @enum {string} */
+            provider: "youtube";
+            title: string;
+            url: string;
+            video_id: string;
         };
     };
     responses: never;

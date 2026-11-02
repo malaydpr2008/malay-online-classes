@@ -106,10 +106,10 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 6: User Story 4 — Full block library + gallery (P2)
 
-- [ ] T027 [P] [US4] Backend blocks `testimonials` (snippet resolve per locale), `timeline`, `image_text`, `gallery`, `video` (YouTube URL validation → id), `quote`, `callout`, `announcement`, `divider`, `columns` (nested stream), registered. Extend `test_blocks.py` with the shapes
-- [ ] T028 [P] [US4] Web components `Testimonials`, `Timeline`, `ImageTextSplit`, `Gallery` (+ island `islands/GalleryLightbox.tsx`), `VideoEmbed` (+ island `islands/VideoFacade.tsx`), `Quote`, `Callout`, `AnnouncementBar` (inline dismiss script), `Divider`, `Columns`, with i18n keys. Vitest `tests/unit/blocks-library.test.tsx`
-- [ ] T029 [US4] Gallery `app/[locale]/dev/blocks/page.tsx` + `src/blocks/fixtures.ts` (every block × variant × theme, sample text per locale), gated by `NEXT_PUBLIC_DEV_ROUTES`. Vitest: every registry type has fixtures for all its variants
-- [ ] T030 [US4] E2E `e2e/cms-blocks.spec.ts`: axe on `/dev/blocks` (light/dark, en/hi); keyboard use of the accordion, lightbox (open, arrows, Esc, focus return), video facade, and carousel region; reduced motion
+- [x] T027 [P] [US4] Backend blocks `testimonials` (snippet resolve per locale), `timeline`, `image_text`, `gallery`, `video` (YouTube URL validation → id), `quote`, `callout`, `announcement`, `divider`, `columns` (nested stream), registered. Extend `test_blocks.py` with the shapes
+- [x] T028 [P] [US4] Web components `Testimonials`, `Timeline`, `ImageTextSplit`, `Gallery` (+ island `islands/GalleryLightbox.tsx`), `VideoEmbed` (+ island `islands/VideoFacade.tsx`), `Quote`, `Callout`, `AnnouncementBar` (inline dismiss script), `Divider`, `Columns`, with i18n keys. Vitest `tests/unit/blocks-library.test.tsx`
+- [x] T029 [US4] Gallery `app/[locale]/dev/blocks/page.tsx` + `src/blocks/fixtures.ts` (every block × variant × theme, sample text per locale), gated by `NEXT_PUBLIC_DEV_ROUTES`. Vitest: every registry type has fixtures for all its variants
+- [x] T030 [US4] E2E `e2e/cms-blocks.spec.ts`: axe on `/dev/blocks` (light/dark, en/hi); keyboard use of the accordion, lightbox (open, arrows, Esc, focus return), video facade, and carousel region; reduced motion
 
 ## Phase 7: User Story 5 — Standard/legal pages, chrome, translations (P2)
 

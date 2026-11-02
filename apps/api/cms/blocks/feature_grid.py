@@ -17,7 +17,7 @@ class FeatureItemBlock(blocks.StructBlock):
     icon = blocks.ChoiceBlock(choices=[(name, name) for name in FEATURE_ICONS], required=False)
     image = ImageBlock(optional=True, widths=(480, 800))
     title = blocks.CharBlock(max_length=80)
-    body = blocks.TextBlock(required=False, max_length=300)
+    body = blocks.TextBlock(required=False, default="", max_length=300)
     link = LinkBlock()
 
 
@@ -26,7 +26,7 @@ class FeatureGridBlock(LibraryBlock):
 
     api_component = "FeatureGridBlock"
 
-    heading = blocks.CharBlock(required=False, max_length=120)
+    heading = blocks.CharBlock(required=False, default="", max_length=120)
     columns = blocks.ChoiceBlock(choices=[("2", "2"), ("3", "3"), ("4", "4")], default="3")
     style = blocks.ChoiceBlock(
         choices=[("icon", "Icon"), ("image", "Image"), ("numbered", "Numbered")], default="icon"

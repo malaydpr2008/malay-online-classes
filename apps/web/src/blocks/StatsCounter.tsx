@@ -13,7 +13,16 @@ export function StatsCounter({ value }: BlockProps<"stats">) {
             <dd className="text-4xl font-extrabold text-text tabular-nums md:text-5xl">
               <span aria-hidden="true">
                 {stat.prefix}
-                <span className="stat-count" style={{ "--stat-value": stat.value ?? 0 } as CSSProperties} />
+                {/* the final width is reserved, so counting up from 0 never shifts the layout */}
+                <span
+                  className="stat-count inline-block text-end"
+                  style={
+                    {
+                      "--stat-value": stat.value ?? 0,
+                      minWidth: `${String(stat.value ?? 0).length}ch`,
+                    } as CSSProperties
+                  }
+                />
                 {stat.suffix}
               </span>
               <span className="sr-only">

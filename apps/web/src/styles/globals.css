@@ -55,7 +55,7 @@
 
   /* one visible focus style everywhere (WCAG 2.4.7 / 2.4.11) */
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--moc-focus); /* --moc-*: follows block theme scopes */
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -142,23 +142,24 @@
     margin-top: 0.35em;
   }
 
+  /* --moc-* (not --color-*): block themes re-map them on the block, --color-* resolve at :root */
   .cms-prose a {
     text-decoration: underline;
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--moc-accent);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
 
   .cms-prose blockquote {
-    border-inline-start: 4px solid var(--color-accent);
+    border-inline-start: 4px solid var(--moc-accent);
     padding-inline-start: 1em;
-    color: var(--color-muted);
+    color: var(--moc-text-muted);
     font-style: italic;
   }
 
   .cms-prose hr {
     margin-block: 2em;
-    border-color: var(--color-border);
+    border-color: var(--moc-border);
   }
 
   .cms-prose > :first-child {

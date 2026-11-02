@@ -75,3 +75,104 @@ def test_rich_text_and_heading_shapes():
     assert heading["value"]["level"] == "h3" and heading["value"]["align"] == "center"
     assert heading["value"]["options"]["theme"] == "default"  # defaults fill missing options
     check_against_schema(heading["value"], "HeadingBlock")
+
+
+# ── Library blocks (US4) ──────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("url", "video_id"),
+    [
+        ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"),
+        ("https://youtu.be/dQw4w9WgXcQ?t=10", "dQw4w9WgXcQ"),
+        ("https://m.youtube.com/watch?v=dQw4w9WgXcQ&list=x", "dQw4w9WgXcQ"),
+        ("https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"),
+        ("https://youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"),
+        ("https://vimeo.com/123", None),
+        ("https://www.youtube.com/watch?v=short", None),
+    ],
+)
+def test_youtube_ids(url, video_id):
+    from cms.blocks.video import youtube_id
+
+    assert youtube_id(url) == video_id
+
+
+def test_video_block_validates_and_exposes_the_id():
+    from wagtail.blocks import StructBlockValidationError
+
+    from cms.blocks.video import VideoBlock
+
+    block = VideoBlock()
+    with pytest.raises(StructBlockValidationError):
+        block.clean(block.to_python({"url": "https://vimeo.com/1", "title": "x"}))
+    value = block.to_python({"url": "https://youtu.be/dQw4w9WgXcQ", "title": "Intro"})
+    data = block.get_api_representation(value)
+    assert data["video_id"] == "dQw4w9WgXcQ" and data["poster"] is None
+    check_against_schema(data, "VideoBlock")
+
+
+def test_testimonials_latest_and_manual_follow_the_language():
+    from django.utils import translation
+    from wagtail.models import Locale
+
+    from cms.blocks.testimonials import TestimonialsBlock
+    from cms.models import Testimonial
+
+    en, hi = Locale.objects.get(language_code="en"), Locale.objects.get(language_code="hi")
+    first = Testimonial.objects.create(locale=en, quote="Great notes", name="Asha", role="Student")
+    Testimonial.objects.create(locale=en, quote="Clear videos", name="Ravi")
+    hindi = first.copy_for_translation(hi)
+    hindi.quote = "बढ़िया नोट्स"
+    hindi.save()
+
+    block = TestimonialsBlock()
+    latest = block.to_python({"source": "latest", "count": 1, "variant": "single"})
+    with translation.override("en"):
+        data = block.get_api_representation(latest)
+    assert [item["name"] for item in data["items"]] == ["Ravi"]  # newest first, count respected
+    check_against_schema(data, "TestimonialsBlock")
+
+    manual = block.to_python({"source": "manual", "items": [first.pk], "count": 6})
+    with translation.override("hi"):
+        assert block.get_api_representation(manual)["items"][0]["quote"] == "बढ़िया नोट्स"
+        # "latest" in Hindi only has the one translated item
+        assert (
+            len(block.get_api_representation(block.to_python({"source": "latest"}))["items"]) == 1
+        )
+
+
+def test_columns_nest_simple_blocks():
+    from cms.blocks.columns import ColumnsBlock
+
+    block = ColumnsBlock()
+    value = block.to_python(
+        {
+            "ratio": "1-1",
+            "columns": [
+                {"blocks": [{"type": "rich_text", "value": {"body": "<p>Left</p>"}}]},
+                {"blocks": [{"type": "callout", "value": {"kind": "tip", "body": "<p>Right</p>"}}]},
+            ],
+        }
+    )
+    data = block.get_api_representation(value)
+    assert data["columns"][0]["blocks"][0]["type"] == "rich_text"
+    assert data["columns"][1]["blocks"][0]["value"]["kind"] == "tip"
+    nested = page_body_components()["Column"]["properties"]["blocks"]["items"]["oneOf"]
+    assert [item["properties"]["type"]["enum"][0] for item in nested] == [
+        "rich_text", "heading", "callout", "quote", "video", "image_text",
+    ]  # fmt: skip
+
+
+def test_every_library_block_is_documented():
+    components = page_body_components()
+    for name in [
+        "TestimonialsBlock", "TimelineBlock", "ImageTextBlock", "GalleryBlock", "VideoBlock",
+        "QuoteBlock", "CalloutBlock", "AnnouncementBlock", "DividerBlock", "ColumnsBlock",
+    ]:  # fmt: skip
+        assert components[name]["properties"]["options"] == {
+            "$ref": "#/components/schemas/CommonOptions"
+        }
+    assert components["CalloutBlock"]["properties"]["kind"]["enum"] == [
+        "note", "tip", "warning", "important", "exam-tip",
+    ]  # fmt: skip

@@ -16,9 +16,9 @@ class HeroBlock(LibraryBlock):
         ],
         default="gradient-mesh",
     )
-    eyebrow = blocks.CharBlock(required=False, max_length=80)
+    eyebrow = blocks.CharBlock(required=False, default="", max_length=80)
     title = blocks.CharBlock(max_length=120)
-    subtitle = blocks.TextBlock(required=False, max_length=300)
+    subtitle = blocks.TextBlock(required=False, default="", max_length=300)
     primary_cta = CtaBlock(label="Primary button")
     secondary_cta = CtaBlock(label="Secondary button")
     image = ImageBlock(optional=True, help_text="Used by the split-image variant")

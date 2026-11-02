@@ -8,9 +8,9 @@ class HeadingBlock(LibraryBlock):
 
     api_component = "HeadingBlock"
 
-    eyebrow = blocks.CharBlock(required=False, max_length=80)
+    eyebrow = blocks.CharBlock(required=False, default="", max_length=80)
     title = blocks.CharBlock(max_length=120)
-    subtitle = blocks.TextBlock(required=False, max_length=300)
+    subtitle = blocks.TextBlock(required=False, default="", max_length=300)
     align = blocks.ChoiceBlock(choices=[("start", "Start"), ("center", "Center")], default="start")
     level = blocks.ChoiceBlock(choices=[("h2", "Heading 2"), ("h3", "Heading 3")], default="h2")
 

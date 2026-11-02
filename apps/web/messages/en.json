@@ -159,24 +159,6 @@
       "useEmail": "Sign in with email"
     }
   },
-  "legal": {
-    "draftNotice": "Draft — this text will be replaced by the final legal version before launch.",
-    "version": "Version {version}",
-    "terms": {
-      "title": "Terms of use",
-      "p1": "Malay Online Classes provides free courses for learning. You may watch and read them for personal, non-commercial study.",
-      "p2": "When you create an account, keep your password safe and don't share your account.",
-      "p3": "Be respectful in comments. We may remove content or accounts that break these rules or the law.",
-      "p4": "Course content belongs to Malay Online Classes and its teachers. Don't republish it without permission."
-    },
-    "privacy": {
-      "title": "Privacy notice",
-      "p1": "We collect only what we need to run your account: your name, email, optional phone number, language and learning activity.",
-      "p2": "We use it to sign you in, save your progress and contact you about your account. We don't sell your data.",
-      "p3": "You can download your data or delete your account at any time from My account → Privacy.",
-      "p4": "For privacy questions, contact us using the details on our contact page."
-    }
-  },
   "me": {
     "title": "My account",
     "nav": {
@@ -330,5 +312,10 @@
       "important": "Important",
       "exam-tip": "Exam tip"
     }
+  },
+  "devBlocks": {
+    "title": "Block gallery",
+    "intro": "All {count} blocks in every variant and theme (development only).",
+    "index": "Blocks"
   }
 }
