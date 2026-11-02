@@ -127,3 +127,35 @@ def purge_deleted_accounts(now: Any = None) -> int:
         count += 1
         log.info("purged account %s", label)
     return count
+
+
+UNVERIFIED_TTL = timedelta(days=7)
+
+
+def purge_unverified_accounts(now: Any = None) -> int:
+    """Deletes sign-ups that never verified an email within 7 days (spec edge case).
+
+    Conservative: never staff or role holders, never anyone who has signed in, never accounts
+    with a social login or any verified address (e.g. users made with `createsuperuser`
+    have no EmailAddress row but are staff, so they are skipped).
+    """
+    now = now or timezone.now()
+    stale = (
+        User.objects.filter(
+            date_joined__lte=now - UNVERIFIED_TTL,
+            last_login__isnull=True,
+            is_staff=False,
+            is_superuser=False,
+            groups__isnull=True,
+            deletion_scheduled_for__isnull=True,
+        )
+        .exclude(emailaddress__verified=True)
+        .exclude(socialaccount__isnull=False)
+    )
+    count = 0
+    for user in stale:
+        user.delete()
+        count += 1
+    if count:
+        log.info("purged %d never-verified sign-ups", count)
+    return count

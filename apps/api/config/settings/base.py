@@ -182,6 +182,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.purge_expired_exports",
         "schedule": crontab(minute=15),  # hourly
     },
+    "accounts-purge-unverified-accounts": {
+        "task": "accounts.purge_unverified_accounts",
+        "schedule": crontab(hour=2, minute=45),  # daily, UTC
+    },
     "accounts-purge-deleted-accounts": {
         "task": "accounts.purge_deleted_accounts",
         "schedule": crontab(hour=2, minute=30),  # daily, UTC

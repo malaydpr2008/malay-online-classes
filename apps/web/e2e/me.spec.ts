@@ -53,6 +53,14 @@ test("anonymous /me goes to sign-in and comes back", async ({ page }) => {
   await expect(page).toHaveURL(/\/auth\/login\?next=%2Fme/);
 });
 
+test("/me/learning needs sign-in and is still coming soon (FR-026)", async ({ page }) => {
+  await ready(page, "/me/learning");
+  await expect(page).toHaveURL(/\/auth\/login\?next=%2Fme%2Flearning/);
+  await signUpAndVerify(page, "learning");
+  await ready(page, "/me/learning");
+  await expect(page.getByTestId("coming-soon")).toBeVisible();
+});
+
 test("social-only user can't remove their last sign-in method", async ({ page }) => {
   await ready(page, "/auth/login");
   await page.getByRole("button", { name: en.auth.common.continueWith.replace("{provider}", "Dummy") }).click();

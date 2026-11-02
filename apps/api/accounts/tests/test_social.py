@@ -2,6 +2,7 @@
 runs end to end with the dummy provider; Google/Facebook-specific adapter logic is unit-tested.
 """
 
+from datetime import timedelta
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
@@ -9,10 +10,12 @@ import pytest
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import Client, RequestFactory
+from django.utils import timezone
 
 from accounts.adapters import SocialAccountAdapter
-from accounts.models import ConsentRecord
+from accounts.models import AuthEvent, ConsentRecord
 
 from .conftest import BROWSER, last_code, post, signup
 
@@ -155,3 +158,23 @@ def test_facebook_name_from_first_and_last():
         "facebook", {"id": "9", "first_name": "Kabir"}, {"first_name": "Kabir", "last_name": "Das"}
     )
     assert login.user.full_name == "Kabir Das"
+
+
+def test_social_sign_in_cancels_a_pending_deletion():
+    """Edge case "signed in elsewhere": a provider sign-in also reactivates the account."""
+    first = Client()
+    social_login(first, 404, "nisha@x.com")
+    user = User.objects.get(email="nisha@x.com")
+    user.is_active = False
+    user.deletion_scheduled_for = timezone.now() + timedelta(days=30)
+    user.save()
+    mail.outbox.clear()
+
+    client = Client()
+    social_login(client, 404, "nisha@x.com")
+
+    assert session(client).status_code == 200
+    user.refresh_from_db()
+    assert user.is_active and user.deletion_scheduled_for is None
+    assert AuthEvent.objects.filter(event="deletion_cancelled", actor=user).exists()
+    assert [m.to for m in mail.outbox] == [["nisha@x.com"]]

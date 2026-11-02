@@ -5,7 +5,6 @@ export const UPCOMING_ROUTES = [
   { path: "/answers", label: { namespace: "nav", key: "answers" } },
   { path: "/institute", label: { namespace: "nav", key: "institute" } },
   { path: "/donate", label: { namespace: "nav", key: "donate" } },
-  { path: "/me/learning", label: { namespace: "nav", key: "myLearning" } },
 ] as const;
 
 export type UpcomingRoute = (typeof UPCOMING_ROUTES)[number];

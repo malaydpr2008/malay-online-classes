@@ -123,3 +123,13 @@ def test_grant_role_command(user):
     call_command("grant_role", user.email, roles.TEACHER, "--revoke")
     user.refresh_from_db()
     assert not user.is_staff
+
+
+def test_admins_can_read_the_audit_trails():
+    admin_group = Group.objects.get(name=roles.ADMIN)
+    codenames = set(admin_group.permissions.values_list("content_type__app_label", "codename"))
+    assert {
+        ("accounts", "view_authevent"),
+        ("accounts", "view_consentrecord"),
+        ("auditlog", "view_logentry"),
+    } <= codenames

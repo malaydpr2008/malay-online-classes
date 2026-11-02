@@ -10,7 +10,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | # | Slice | Depends on | Status |
 |---|---|---|---|
 | 000 | Foundation | — | ✅ |
-| 001 | Accounts & auth | 000 | 🟨 |
+| 001 | Accounts & auth | 000 | ✅ |
 | 002 | CMS core + Home | 001 | ⬜ |
 | 003 | Course structure & catalog | 002 | ⬜ |
 | 004 | Video pipeline & player | 003 | ⬜ |

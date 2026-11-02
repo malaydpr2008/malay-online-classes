@@ -22,7 +22,7 @@ test("account screens: en/hi × light/dark", async ({ browser, page }) => {
     const context = await browser.newContext({ colorScheme: theme, storageState });
     const themed = await context.newPage();
     for (const prefix of ["", "/hi"]) {
-      for (const path of ["/me", "/me/security", "/me/privacy"]) {
+      for (const path of ["/me", "/me/security", "/me/privacy", "/me/learning"]) {
         await test.step(`${prefix}${path} (${theme})`, async () => {
           await ready(themed, `${prefix}${path}`);
           await expect(themed.getByRole("heading", { level: 1 })).toBeVisible();

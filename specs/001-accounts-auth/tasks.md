@@ -201,7 +201,7 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 - [x] T052 [P] Update `CLAUDE.md` (auth conventions: `createAuthClient`, `RequireAuth`, staff policy reuse for Wagtail) and the `README.md` (Mailpit, social setup runbook link).
 - [x] T053 [P] Update `docs/04-roles-permissions.md` with the seeded group names (Reviewer = "Reviewer / Moderator") and the admin 2FA policy; add `docs/adr/0006-admin-2fa-policy.md`.
 - [x] T054 CI: Mailpit in `compose.ci.yml` E2E; `ENABLE_DUMMY_SOCIAL=true` only in CI/dev; contract job covers `auth.yml`; confirm the run stays < 10 min (move Lighthouse to one URL per run on PRs if needed).
-- [ ] T055 Run the full [quickstart.md](quickstart.md); record the results in `specs/001-accounts-auth/validation.md` (SC-001…SC-007, budgets); Constitution re-check; set slice 001 ✅ in `docs/08-slice-roadmap.md`.
+- [x] T055 Run the full [quickstart.md](quickstart.md); record the results in `specs/001-accounts-auth/validation.md` (SC-001…SC-007, budgets); Constitution re-check; set slice 001 ✅ in `docs/08-slice-roadmap.md`.
 
 ---
 
@@ -213,3 +213,10 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 ## Notes
 - The real Google and Facebook keys are supplied by the Maintainer (runbook T031). Until then the buttons are hidden, and all automated tests use mocks or the dummy provider.
 - The decision about minors (spec Assumptions) has no tasks: there is intentionally no age gate.
+
+## Phase 9: Convergence
+
+- [x] T056 Add a daily beat task that deletes never-verified accounts older than 7 days (no verified email, no social account), with a test, per spec Edge Cases "Unverified account" (missing)
+- [x] T057 Make `/me/learning` require sign-in (anonymous → `/auth/login?next=/me/learning`) while it still shows "coming soon", per FR-026 (partial)
+- [x] T058 Grant the Admin role `auditlog.view_logentry` (data migration) so Admins can read the model-change audit trail, per FR-018 (partial)
+- [x] T059 Add a test that a pending-deletion account signing in through a social provider is reactivated and gets the "deletion cancelled" email, per spec Edge Cases "Signed in elsewhere" (partial)

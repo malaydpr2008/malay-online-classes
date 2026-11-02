@@ -48,3 +48,10 @@ def purge_deleted_accounts() -> int:
     from . import privacy
 
     return privacy.purge_deleted_accounts()
+
+
+@shared_task(name="accounts.purge_unverified_accounts", ignore_result=True)
+def purge_unverified_accounts() -> int:
+    from . import privacy
+
+    return privacy.purge_unverified_accounts()

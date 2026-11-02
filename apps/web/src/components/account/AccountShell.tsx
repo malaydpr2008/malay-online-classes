@@ -17,6 +17,7 @@ const SECTIONS = [
   { href: "/me", key: "profile" },
   { href: "/me/security", key: "security" },
   { href: "/me/privacy", key: "privacy" },
+  { href: "/me/learning", key: "learning" },
 ] as const;
 
 /** Requires sign-in (anonymous → /auth/login?next=…) and renders the account sub-navigation. */

@@ -213,3 +213,32 @@ def test_purge_skips_accounts_still_in_their_grace_period():
     user.save()
     assert privacy.purge_deleted_accounts() == 0
     assert User.objects.filter(pk=user.pk).exists()
+
+
+# ── never-verified sign-ups ─────────────────────────────────────────────────────────────────
+
+
+def test_unverified_sign_ups_are_removed_after_7_days():
+    old = timezone.now() - timedelta(days=8)
+
+    def joined(email: str, *, verified: bool | None, **extra: object) -> User:
+        user = User.objects.create_user(email=email, password=PASSWORD, **extra)
+        User.objects.filter(pk=user.pk).update(date_joined=old)
+        if verified is not None:
+            EmailAddress.objects.create(user=user, email=email, verified=verified, primary=True)
+        return user
+
+    stale = joined("stale@x.com", verified=False)
+    keep = [
+        joined("verified@x.com", verified=True),
+        joined("staff@x.com", verified=None, is_staff=True),  # e.g. createsuperuser
+        joined("used@x.com", verified=False, last_login=old),
+    ]
+    teacher = joined("teacher@x.com", verified=False)
+    teacher.groups.add(Group.objects.get(name=roles.TEACHER))
+    recent = User.objects.create_user(email="new@x.com", password=PASSWORD)
+    EmailAddress.objects.create(user=recent, email=recent.email, verified=False, primary=True)
+
+    assert privacy.purge_unverified_accounts() == 1
+    assert not User.objects.filter(pk=stale.pk).exists()
+    assert User.objects.filter(pk__in=[u.pk for u in [*keep, teacher, recent]]).count() == 5
