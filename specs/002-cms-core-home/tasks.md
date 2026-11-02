@@ -113,14 +113,14 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 7: User Story 5 — Standard/legal pages, chrome, translations (P2)
 
-- [ ] T031 [US5] Shell chrome from the CMS:
+- [x] T031 [US5] Shell chrome from the CMS:
   - `LocaleDocument` fetches `getSiteChrome`; `SiteShell` → `Header`/`NavLinks`/`MobileTabBar`/`MenuSheet` take `navItems`; `Footer` renders the CMS footer columns, contact and social links (fallbacks kept);
   - the site-wide `AnnouncementBar` above the header.
 
   Update `tests/unit/shell.test.tsx`.
-- [ ] T032 [US5] Seed the Legal pages (`/legal` container + `privacy`, `terms` with the current en/hi text and version), the navigation (en/hi), the footer (en/hi) and the settings defaults. Remove `app/[locale]/legal/{privacy,terms}/page.tsx` and the now-unused `legal.privacy/terms` message keys (keep `legal.draftNotice` and `version` if they are reused by the Legal template). Legal page template: version + last updated
-- [ ] T033 [US5] Translation admin flow: wagtail-localize "Translate" for pages and snippets (localize settings and permissions for Editors). Test in `cms/tests/test_translation.py`: a translated page via `TranslationCreator` resolves in hi; the snippet is localized in the site API
-- [ ] T034 [US5] E2E `e2e/cms-pages.spec.ts`:
+- [x] T032 [US5] Seed the Legal pages (`/legal` container + `privacy`, `terms` with the current en/hi text and version), the navigation (en/hi), the footer (en/hi) and the settings defaults. Remove `app/[locale]/legal/{privacy,terms}/page.tsx` and the now-unused `legal.privacy/terms` message keys (keep `legal.draftNotice` and `version` if they are reused by the Legal template). Legal page template: version + last updated
+- [x] T033 [US5] Translation admin flow: wagtail-localize "Translate" for pages and snippets (localize settings and permissions for Editors). Test in `cms/tests/test_translation.py`: a translated page via `TranslationCreator` resolves in hi; the snippet is localized in the site API
+- [x] T034 [US5] E2E `e2e/cms-pages.spec.ts`:
   - Hindi fallback notice + `lang="en"` on a page without a translation;
   - a 404 for an unknown path;
   - the "coming soon" pages still work;

@@ -1,27 +1,29 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { PRIMARY_NAV, isActivePath } from "@/config/nav";
+import { isActivePath, type NavItem } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
+/** Primary navigation links; the items come from the CMS (or the built-in fallback) via SiteShell. */
 export function NavLinks({
+  items,
   variant = "header",
   onNavigate,
 }: {
+  items: NavItem[];
   variant?: "header" | "sheet";
   onNavigate?: () => void;
 }) {
-  const t = useTranslations("nav");
   const pathname = usePathname();
   const isSheet = variant === "sheet";
 
   return (
     <ul className={isSheet ? "flex flex-col gap-1" : "flex items-center gap-1"}>
-      {PRIMARY_NAV.map((item) => {
-        const active = isActivePath(pathname, item.href);
+      {items.map((item) => {
+        const active = !item.external && isActivePath(pathname, item.href);
+        const LinkTag = item.external ? "a" : Link;
         return (
           <li key={item.href}>
-            <Link
+            <LinkTag
               href={item.href}
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
@@ -31,8 +33,8 @@ export function NavLinks({
                 active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2 hover:text-text",
               ].join(" ")}
             >
-              {t(item.labelKey)}
-            </Link>
+              {item.label}
+            </LinkTag>
           </li>
         );
       })}
