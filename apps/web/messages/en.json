@@ -34,24 +34,6 @@
     "en": "English",
     "hi": "हिन्दी"
   },
-  "home": {
-    "metaTitle": "Free video and text courses",
-    "metaDescription": "Learn for free with well-structured video and text courses in English and Hindi from Malay Online Classes.",
-    "eyebrow": "Learning that is free for everyone",
-    "heroTitle": "Learn anything, in your language — free.",
-    "heroSubtitle": "Clear, well-structured video and text courses in English and Hindi. No fees, no sign-up needed to start.",
-    "ctaBrowse": "Browse free courses",
-    "ctaInstitute": "Visit our institute",
-    "comingSoonStrip": "We are building the course library right now. The first courses arrive soon.",
-    "highlights": {
-      "freeTitle": "Always free",
-      "freeBody": "Every course is free to watch and read. Donations keep it that way.",
-      "bilingualTitle": "English and Hindi",
-      "bilingualBody": "Switch language any time — the whole site follows you.",
-      "structuredTitle": "Well structured",
-      "structuredBody": "Chapters, notes and masterclasses designed by experienced teachers."
-    }
-  },
   "comingSoon": {
     "eyebrow": "Coming soon",
     "title": "{section} is on its way",
@@ -306,6 +288,47 @@
       "deleteConfirm": "Yes, delete my account",
       "deleted": "Your account is deactivated and will be deleted on {date}. We've emailed you the details. Changed your mind? Just sign in before then.",
       "home": "Go to the home page"
+    }
+  },
+  "cms": {
+    "fallbackNotice": "This page is not available in Hindi yet, so it is shown in English.",
+    "legalMeta": "Version {version} · Last updated {date}",
+    "preview": {
+      "banner": "Preview — this draft is not published",
+      "expiredTitle": "This preview has expired",
+      "expiredBody": "Preview links work for one hour. Open the preview again from the content admin."
+    }
+  },
+  "blocks": {
+    "learnMore": "Learn more",
+    "video": {
+      "play": "Play video: {title}",
+      "watchOnYouTube": "Watch on YouTube"
+    },
+    "gallery": {
+      "open": "Open image {index} of {total}",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image",
+      "counter": "{index} of {total}"
+    },
+    "announcement": {
+      "dismiss": "Dismiss announcement"
+    },
+    "testimonials": {
+      "region": "Testimonials (scroll sideways for more)"
+    },
+    "timeline": {
+      "done": "Done",
+      "in_progress": "In progress",
+      "planned": "Planned"
+    },
+    "callout": {
+      "note": "Note",
+      "tip": "Tip",
+      "warning": "Warning",
+      "important": "Important",
+      "exam-tip": "Exam tip"
     }
   }
 }

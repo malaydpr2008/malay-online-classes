@@ -1,0 +1,38 @@
+from wagtail import blocks
+
+from .common import ImageBlock, LibraryBlock, LinkBlock
+
+# Curated Lucide icons (the web maps each name to its component; keep both lists in sync).
+FEATURE_ICONS = [
+    "award", "book-open", "calculator", "circle-check", "clock", "globe", "graduation-cap",
+    "heart-handshake", "languages", "laptop", "layout-list", "lightbulb", "map-pin",
+    "message-circle", "pencil", "phone", "rocket", "shield-check", "sparkles", "star", "target",
+    "trophy", "users", "video",
+]  # fmt: skip
+
+
+class FeatureItemBlock(blocks.StructBlock):
+    api_component = "FeatureItem"
+
+    icon = blocks.ChoiceBlock(choices=[(name, name) for name in FEATURE_ICONS], required=False)
+    image = ImageBlock(optional=True, widths=(480, 800))
+    title = blocks.CharBlock(max_length=80)
+    body = blocks.TextBlock(required=False, max_length=300)
+    link = LinkBlock()
+
+
+class FeatureGridBlock(LibraryBlock):
+    """#4 Feature grid — why us, benefits."""
+
+    api_component = "FeatureGridBlock"
+
+    heading = blocks.CharBlock(required=False, max_length=120)
+    columns = blocks.ChoiceBlock(choices=[("2", "2"), ("3", "3"), ("4", "4")], default="3")
+    style = blocks.ChoiceBlock(
+        choices=[("icon", "Icon"), ("image", "Image"), ("numbered", "Numbered")], default="icon"
+    )
+    items = blocks.ListBlock(FeatureItemBlock(), min_num=1, max_num=12)
+
+    class Meta:
+        icon = "table"
+        label = "Feature grid"

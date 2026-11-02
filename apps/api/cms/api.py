@@ -1,0 +1,179 @@
+"""Payload builders for the CMS API (contracts/cms-api.md).
+
+Call them inside `translation.override(language)`.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.utils import timezone
+from wagtail.models import Page
+
+from .models import (
+    Announcement,
+    BasePage,
+    Footer,
+    HomePage,
+    LegalPage,
+    NavigationMenu,
+    SiteSettings,
+    StandardPage,
+)
+from .paths import DEFAULT_LANGUAGE, canonical_path
+
+PAGE_TYPES: dict[type[BasePage], str] = {HomePage: "home", LegalPage: "legal"}
+
+
+def page_type(page: BasePage) -> str:
+    return PAGE_TYPES.get(type(page), "standard")
+
+
+def og_image(image: Any) -> dict[str, Any] | None:
+    if image is None:
+        return None
+    try:
+        rendition = image.get_rendition("fill-1200x630|format-jpeg")
+    except Exception:
+        return None
+    return {
+        "src": rendition.url,
+        "width": rendition.width,
+        "height": rendition.height,
+        "alt": "",
+        "sources": [],
+    }
+
+
+def translations_of(page: Page, path: str) -> list[dict[str, str]]:
+    languages = (
+        Page.objects.live()
+        .filter(translation_key=page.translation_key)
+        .values_list("locale__language_code", flat=True)
+    )
+    return [{"locale": code, "path": path} for code in sorted(set(languages))]
+
+
+def page_payload(page: BasePage, *, language: str, fallback: bool, path: str) -> dict[str, Any]:
+    body = page.body.stream_block.get_api_representation(page.body) if page.body else []
+    legal = None
+    if isinstance(page, LegalPage):
+        legal = {"version": page.version, "last_updated": page.last_updated}
+    return {
+        "id": page.pk or 0,
+        "page_type": page_type(page),
+        "title": page.title,
+        "path": path,
+        "locale": language,
+        "content_locale": page.locale.language_code,
+        "fallback": fallback,
+        "seo": {
+            "title": page.seo_title or page.title,
+            "description": page.search_description or "",
+            "noindex": page.noindex,
+            "image": og_image(page.social_image),
+        },
+        "translations": translations_of(page, path) if page.pk else [],
+        "legal": legal,
+        "last_published_at": page.last_published_at,
+        "body": body,
+    }
+
+
+def _in_language(queryset: Any, language: str) -> Any:
+    """Objects in `language`, falling back to the default language when there are none."""
+    localized = queryset.filter(locale__language_code=language)
+    if language != DEFAULT_LANGUAGE and not localized.exists():
+        return queryset.filter(locale__language_code=DEFAULT_LANGUAGE)
+    return localized
+
+
+def stream_links(stream: Any) -> list[dict[str, Any]]:
+    links = (child.block.get_api_representation(child.value) for child in stream)
+    return [link for link in links if link]
+
+
+def footer_payload(footer: Footer | None) -> dict[str, Any] | None:
+    if footer is None:
+        return None
+    columns = []
+    for child in footer.columns:
+        link_block = child.block.child_blocks["links"].child_block
+        column_links = (link_block.get_api_representation(link) for link in child.value["links"])
+        columns.append(
+            {"title": child.value["title"], "links": [link for link in column_links if link]}
+        )
+    return {"about": footer.about, "columns": columns, "copyright": footer.copyright}
+
+
+def active_announcement(language: str) -> dict[str, Any] | None:
+    now = timezone.now()
+    active = Announcement.objects.filter(starts_at__lte=now, ends_at__gt=now).order_by("-starts_at")
+    announcement = _in_language(active, language).first()
+    if announcement is None:
+        return None
+    return {
+        "id": announcement.dismiss_key,
+        "message": announcement.message,
+        "link": announcement.link(),
+        "level": announcement.level,
+        "dismissible": announcement.dismissible,
+        "ends_at": announcement.ends_at,
+    }
+
+
+def site_payload(language: str) -> dict[str, Any]:
+    settings = SiteSettings.load()
+    menu = _in_language(
+        NavigationMenu.objects.filter(key=NavigationMenu.Key.HEADER), language
+    ).first()
+    footer = _in_language(Footer.objects.all(), language).first()
+    return {
+        "settings": {
+            "contact_email": settings.contact_email,
+            "phone": settings.phone,
+            "whatsapp": settings.whatsapp,
+            "address": settings.address,
+            "social": {
+                "facebook": settings.facebook_url,
+                "youtube": settings.youtube_url,
+                "instagram": settings.instagram_url,
+            },
+            "upi_vpa": settings.upi_vpa,
+            "like_threshold": settings.like_threshold,
+        },
+        "navigation": stream_links(menu.items) if menu else [],
+        "footer": footer_payload(footer),
+        "announcement": active_announcement(language),
+    }
+
+
+def paths_payload() -> list[dict[str, Any]]:
+    from .paths import site_root
+
+    root = site_root()
+    if root is None:
+        return []
+    pages = (
+        Page.objects.live()
+        .descendant_of(root, inclusive=True)
+        .filter(locale__language_code=DEFAULT_LANGUAGE)
+        .type(HomePage, StandardPage, LegalPage)
+        .specific()
+    )
+    languages: dict[Any, set[str]] = {}
+    for key, code in Page.objects.live().values_list("translation_key", "locale__language_code"):
+        languages.setdefault(key, set()).add(code)
+    result = []
+    for page in pages:
+        path = canonical_path(page, root)
+        if path is not None:
+            result.append(
+                {
+                    "path": path,
+                    "page_type": page_type(page),
+                    "locales": sorted(languages.get(page.translation_key, {DEFAULT_LANGUAGE})),
+                    "last_published_at": page.last_published_at,
+                }
+            )
+    return result

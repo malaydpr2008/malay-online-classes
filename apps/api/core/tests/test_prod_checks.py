@@ -15,6 +15,7 @@ GOOD: dict[str, Any] = {
     "mfa_encryption_key": "dGVzdC1vbmx5LWtleS1ub3Qtc2VjcmV0LTAxMjM0NTY=",
     "dummy_social": False,
     "email_backend": "django.core.mail.backends.smtp.EmailBackend",
+    "cms_revalidate_secret": "r" * 40,
 }
 
 
@@ -35,6 +36,8 @@ def test_valid_production_settings_have_no_errors():
         ({"dummy_social": True}, "ENABLE_DUMMY_SOCIAL"),
         ({"email_backend": "django.core.mail.backends.console.EmailBackend"}, "EMAIL_URL"),
         ({"email_backend": "django.core.mail.backends.locmem.EmailBackend"}, "EMAIL_URL"),
+        ({"cms_revalidate_secret": ""}, "CMS_REVALIDATE_SECRET"),
+        ({"cms_revalidate_secret": "too-short"}, "CMS_REVALIDATE_SECRET"),
     ],
 )
 def test_each_unsafe_setting_is_reported(change, fragment):
@@ -63,8 +66,10 @@ def test_system_check_reports_errors_in_production():
         ALLOWED_HOSTS=[],
         MFA_ENCRYPTION_KEY="",
         ENABLE_DUMMY_SOCIAL=True,
+        CMS_REVALIDATE_SECRET="",
     ):
         errors = check_production_settings(None)
     assert {e.id for e in errors} == {"moc.E001"}
-    assert len(errors) == 6  # debug, secret, hosts, mfa key, dummy, locmem email (test backend)
+    # debug, secret, hosts, mfa key, dummy, locmem email (test backend), empty revalidate secret
+    assert len(errors) == 7
     assert all(e.level >= 40 for e in errors)  # ERROR

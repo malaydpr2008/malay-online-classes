@@ -1,0 +1,293 @@
+"""CMS content model (specs/002-cms-core-home/data-model.md)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import models
+from django.http import HttpRequest
+from django.utils import timezone
+from django.utils.http import urlencode
+from wagtail import blocks
+from wagtail.admin.forms import WagtailAdminPageForm
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from wagtail.fields import StreamField
+from wagtail.models import Page, TranslatableMixin
+from wagtail_headless_preview.models import HeadlessPreviewMixin
+
+from .blocks import PageBodyBlock
+from .blocks.common import LinkBlock, link_payload
+from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
+
+
+def reserved_slug_error(slug: str, parent: Page | None) -> str | None:
+    """FR-013: top-level slugs (children of a HomePage) must not shadow app routes."""
+    if (
+        parent is not None
+        and isinstance(parent.specific, HomePage)
+        and slug.lower() in RESERVED_SLUGS
+    ):
+        return f"“{slug}” is reserved for a section of the website. Choose another slug."
+    return None
+
+
+class CmsPageForm(WagtailAdminPageForm):
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean()
+        error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page)
+        if error:
+            self.add_error("slug", error)
+        return cleaned
+
+
+class BasePage(HeadlessPreviewMixin, Page):
+    body = StreamField(PageBodyBlock(), blank=True)
+    social_image = models.ForeignKey(
+        "wagtailimages.Image",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Shown when the page is shared (cropped to 1200 by 630)",
+    )
+    noindex = models.BooleanField(default=False, verbose_name="Hide from search engines")
+
+    base_form_class = CmsPageForm
+    content_panels = [*Page.content_panels, FieldPanel("body")]
+    promote_panels = [
+        *Page.promote_panels,
+        MultiFieldPanel(
+            [FieldPanel("social_image"), FieldPanel("noindex")], heading="Sharing & indexing"
+        ),
+    ]
+
+    class Meta:
+        abstract = True
+
+    def get_preview_url(self, request: HttpRequest, token: str) -> str:
+        """Relative, locale-prefixed preview route on the website (research R6)."""
+        language = self.locale.language_code if self.locale_id else DEFAULT_LANGUAGE
+        prefix = "" if language == DEFAULT_LANGUAGE else f"/{language}"
+        query = urlencode({"content_type": self.get_content_type_str(), "token": token})
+        return f"{prefix}/cms-preview?{query}"
+
+    def clean(self) -> None:
+        super().clean()
+        parent = self.get_parent() if self.pk and self.depth else None
+        error = reserved_slug_error(self.slug or "", parent)
+        if error:
+            raise ValidationError({"slug": error})
+
+
+class HomePage(BasePage):
+    parent_page_types = ["wagtailcore.Page"]
+    subpage_types = ["cms.StandardPage", "cms.LegalPage"]
+    max_count = len(LANGUAGES)  # one per language
+
+    class Meta:
+        verbose_name = "Home page"
+
+    def clean(self) -> None:
+        super().clean()
+        others = HomePage.objects.filter(locale_id=self.locale_id).exclude(pk=self.pk)
+        if self.locale_id and others.exists():
+            raise ValidationError("There is already a home page in this language.")
+
+
+class StandardPage(BasePage):
+    parent_page_types = ["cms.HomePage", "cms.StandardPage"]
+    subpage_types = ["cms.StandardPage", "cms.LegalPage"]
+
+    class Meta:
+        verbose_name = "Standard page"
+
+
+class LegalPage(BasePage):
+    version = models.CharField(
+        max_length=20,
+        help_text=(
+            "Shown on the page. Keep LEGAL_TERMS_VERSION / LEGAL_PRIVACY_VERSION (consent) in sync."
+        ),
+    )
+    last_updated = models.DateField(default=timezone.localdate)
+
+    parent_page_types = ["cms.HomePage", "cms.StandardPage"]
+    subpage_types: list[str] = []
+    content_panels = [
+        *Page.content_panels,
+        MultiFieldPanel([FieldPanel("version"), FieldPanel("last_updated")], heading="Version"),
+        FieldPanel("body"),
+    ]
+
+    class Meta:
+        verbose_name = "Legal page"
+
+
+# ── Snippets (translatable) ────────────────────────────────────────────────────────────────
+
+
+class Testimonial(TranslatableMixin, models.Model):
+    quote = models.TextField(max_length=600)
+    name = models.CharField(max_length=80)
+    role = models.CharField(max_length=120, blank=True)
+    photo = models.ForeignKey(
+        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    panels = [FieldPanel("quote"), FieldPanel("name"), FieldPanel("role"), FieldPanel("photo")]
+
+    class Meta(TranslatableMixin.Meta):
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.name}: {self.quote[:40]}"
+
+
+class NavigationMenu(TranslatableMixin, models.Model):
+    class Key(models.TextChoices):
+        HEADER = "header", "Header"
+
+    key = models.CharField(max_length=20, choices=Key.choices, default=Key.HEADER)
+    items = StreamField(
+        [("link", LinkBlock(optional=False))],
+        blank=True,
+        max_num=6,
+        help_text="Up to 6 links, in order",
+    )
+
+    panels = [FieldPanel("key"), FieldPanel("items")]
+
+    class Meta(TranslatableMixin.Meta):
+        verbose_name = "Navigation menu"
+        constraints = [
+            models.UniqueConstraint(fields=["key", "locale"], name="cms_navmenu_key_locale")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_key_display()} ({self.locale})"
+
+
+class FooterColumnBlock(blocks.StructBlock):
+    title = blocks.CharBlock(max_length=60)
+    links = blocks.ListBlock(LinkBlock(optional=False), max_num=8)
+
+
+class Footer(TranslatableMixin, models.Model):
+    about = models.TextField(max_length=300, blank=True)
+    columns = StreamField([("column", FooterColumnBlock())], blank=True, max_num=3)
+    copyright = models.CharField(
+        max_length=120, blank=True, help_text="“{year}” is replaced by the year"
+    )
+
+    panels = [FieldPanel("about"), FieldPanel("columns"), FieldPanel("copyright")]
+
+    class Meta(TranslatableMixin.Meta):
+        constraints = [models.UniqueConstraint(fields=["locale"], name="cms_footer_locale")]
+
+    def __str__(self) -> str:
+        return f"Footer ({self.locale})"
+
+
+class Announcement(TranslatableMixin, models.Model):
+    class Level(models.TextChoices):
+        INFO = "info", "Info"
+        SUCCESS = "success", "Success"
+        URGENT = "urgent", "Urgent"
+
+    message = models.CharField(max_length=200)
+    link_label = models.CharField(max_length=60, blank=True)
+    link_page = models.ForeignKey(
+        "wagtailcore.Page", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    link_url = models.CharField(max_length=500, blank=True, help_text="/path or https://…")
+    level = models.CharField(max_length=10, choices=Level.choices, default=Level.INFO)
+    starts_at = models.DateTimeField(default=timezone.now)
+    ends_at = models.DateTimeField()
+    dismissible = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    panels = [
+        FieldPanel("message"),
+        MultiFieldPanel(
+            [FieldPanel("link_label"), FieldPanel("link_page"), FieldPanel("link_url")],
+            heading="Link (optional)",
+        ),
+        FieldPanel("level"),
+        MultiFieldPanel([FieldPanel("starts_at"), FieldPanel("ends_at")], heading="Show between"),
+        FieldPanel("dismissible"),
+    ]
+
+    class Meta(TranslatableMixin.Meta):
+        ordering = ["-starts_at"]
+
+    def __str__(self) -> str:
+        return self.message[:60]
+
+    def clean(self) -> None:
+        super().clean()
+        if self.ends_at and self.starts_at and self.ends_at <= self.starts_at:
+            raise ValidationError({"ends_at": "The end must be after the start."})
+        if self.link_page_id and self.link_url:
+            raise ValidationError({"link_url": "Choose a page or enter a URL, not both."})
+        if (self.link_page_id or self.link_url) and not self.link_label:
+            raise ValidationError({"link_label": "A link needs a label."})
+
+    def is_active(self, at: Any = None) -> bool:
+        at = at or timezone.now()
+        return bool(self.starts_at <= at < self.ends_at)
+
+    @property
+    def dismiss_key(self) -> str:
+        """Changes whenever the announcement is edited, so a new version shows again (FR-015)."""
+        return f"{self.translation_key}:{int(self.updated_at.timestamp())}"
+
+    def link(self) -> dict[str, Any] | None:
+        return link_payload(self.link_label, self.link_page, self.link_url)
+
+
+# ── Settings (not translated) ──────────────────────────────────────────────────────────────
+
+upi_validator = RegexValidator(r"^[\w.\-]{2,256}@[a-zA-Z]{2,64}$", "Enter a UPI ID like name@bank.")
+whatsapp_validator = RegexValidator(
+    r"^\d{8,15}$", "Digits only, with country code (e.g. 919876543210)."
+)
+
+
+@register_setting(icon="cog")
+class SiteSettings(BaseGenericSetting):
+    contact_email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    whatsapp = models.CharField(max_length=15, blank=True, validators=[whatsapp_validator])
+    address = models.TextField(max_length=300, blank=True)
+    facebook_url = models.URLField(blank=True)
+    youtube_url = models.URLField(blank=True)
+    instagram_url = models.URLField(blank=True)
+    upi_vpa = models.CharField("UPI ID", max_length=320, blank=True, validators=[upi_validator])
+    like_threshold = models.PositiveSmallIntegerField(
+        default=10, help_text="Likes needed before a comment is highlighted (slice 006)"
+    )
+
+    panels = [
+        MultiFieldPanel(
+            [
+                FieldPanel("contact_email"),
+                FieldPanel("phone"),
+                FieldPanel("whatsapp"),
+                FieldPanel("address"),
+            ],
+            heading="Contact",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("facebook_url"), FieldPanel("youtube_url"), FieldPanel("instagram_url")],
+            heading="Social",
+        ),
+        FieldPanel("upi_vpa"),
+        FieldPanel("like_threshold"),
+    ]
+
+    class Meta:
+        verbose_name = "Site settings"

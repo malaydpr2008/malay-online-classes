@@ -1,0 +1,91 @@
+import type { Schemas } from "@moc/api-client";
+import type { Locale } from "@/i18n/routing";
+import { serverApi } from "@/lib/api";
+
+/**
+ * Typed CMS reads (specs/002-cms-core-home/contracts/cms-api.md, research R7/R8).
+ * - Every read is cached by Next with the tag `cms` (expired by POST /cms-revalidate on publish) and
+ *   refreshed at least every 5 minutes as a safety net.
+ * - `next build` may run without an API (Docker image, CI web job): reads then fail soft, so pages
+ *   render on their first request instead. At runtime errors throw, so ISR keeps the last good page.
+ */
+export type CmsPage = Schemas["CmsPage"];
+export type PageBlock = Schemas["PageBodyBlock"];
+export type SiteChrome = Schemas["SiteChrome"];
+export type CmsLinkData = Schemas["Link"];
+export type CmsImage = Schemas["Image"];
+
+export const CMS_TAG = "cms";
+export const CMS_REVALIDATE_SECONDS = 300;
+const TIMEOUT_MS = 3000;
+
+export function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
+function cachedFetch(request: Request): Promise<Response> {
+  return fetch(request, {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    next: { tags: [CMS_TAG], revalidate: CMS_REVALIDATE_SECONDS },
+  });
+}
+
+function uncachedFetch(request: Request): Promise<Response> {
+  return fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+}
+
+async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (isBuildPhase()) return fallback;
+    throw error;
+  }
+}
+
+/** The page at a canonical path (`/`, `/about`) in a language; null when there is none. */
+export function getPage(path: string, locale: Locale): Promise<CmsPage | null> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/cms/pages/resolve/", {
+      params: { query: { path, locale } },
+    });
+    if (response.status === 404) return null;
+    if (!data) throw new Error(`CMS: resolving ${path} failed (HTTP ${response.status})`);
+    return data;
+  }, null);
+}
+
+/** Published page paths (for static params); empty when the API is unreachable at build time. */
+export function getPagePaths(): Promise<Schemas["PagePath"][]> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/cms/pages/paths/");
+    if (!data) throw new Error(`CMS: listing paths failed (HTTP ${response.status})`);
+    return data;
+  }, []);
+}
+
+/** Header navigation, footer, active announcement and settings; null → the shell's built-in chrome. */
+export function getSiteChrome(locale: Locale): Promise<SiteChrome | null> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/cms/site/", {
+      params: { query: { locale } },
+    });
+    if (!data) throw new Error(`CMS: site chrome failed (HTTP ${response.status})`);
+    return data;
+  }, null);
+}
+
+/** An unsaved draft from the admin's preview; null when the token is invalid or expired. Never cached. */
+export async function getPreview(contentType: string, token: string): Promise<CmsPage | null> {
+  const { data, response } = await serverApi({ fetch: uncachedFetch }).GET("/api/v1/cms/preview/", {
+    params: { query: { content_type: contentType, token } },
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`CMS: preview failed (HTTP ${response.status})`);
+  return data;
+}
+
+/** Path segments → canonical path ("/" for the home page). */
+export function pathFromSegments(segments: string[] | undefined): string {
+  return segments?.length ? `/${segments.map(decodeURIComponent).join("/")}` : "/";
+}

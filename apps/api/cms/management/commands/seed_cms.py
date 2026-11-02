@@ -1,0 +1,109 @@
+"""Seed the default CMS content (FR-026). Idempotent: existing content is left alone."""
+
+from __future__ import annotations
+
+import datetime
+from typing import Any
+
+from django.core.management.base import BaseCommand, CommandParser
+from django.db import transaction
+from wagtail.models import Locale
+
+from cms import seed_content as content
+from cms.models import Footer, HomePage, LegalPage, NavigationMenu, StandardPage
+from cms.paths import find_live_page
+from cms.site_setup import ensure_home, ensure_translation
+
+LEGAL_DATE = datetime.date(2026, 11, 2)
+
+
+class Command(BaseCommand):
+    help = "Create the home page (en+hi), legal pages, navigation and footer if they don't exist."
+
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument(
+            "--force", action="store_true", help="Reset the home page body to the default"
+        )
+
+    @transaction.atomic
+    def handle(self, *args: Any, force: bool = False, **options: Any) -> None:
+        home = self.seed_home(force)
+        self.seed_legal(home)
+        self.seed_chrome()
+        self.stdout.write(self.style.SUCCESS("CMS seed complete."))
+
+    def seed_home(self, force: bool) -> HomePage:
+        en, hi = content.HOME["en"], content.HOME["hi"]
+        existed = HomePage.objects.filter(locale__language_code="en").exists()
+        home = ensure_home(
+            en["title"],
+            content.home_body(en),
+            seo_title=en["seo_title"],
+            search_description=en["search_description"],
+        )
+        hi_home = ensure_translation(
+            home,
+            "hi",
+            title=hi["title"],
+            body=content.home_body(hi),
+            seo_title=hi["seo_title"],
+            search_description=hi["search_description"],
+        )
+        if existed and force:
+            for page, texts in ((home, en), (hi_home, hi)):
+                page.body = content.home_body(texts)
+                page.save_revision().publish()
+            self.stdout.write("Home page reset to the default composition.")
+        return home
+
+    def seed_legal(self, home: HomePage) -> None:
+        if find_live_page("/legal") is not None:
+            return
+        en, hi = content.LEGAL["en"], content.LEGAL["hi"]
+        container = StandardPage(title=en["container"], slug="legal")
+        home.add_child(instance=container)
+        container.save_revision().publish()
+        ensure_translation(container, "hi", title=hi["container"])
+        for slug in ("terms", "privacy"):
+            title, paragraphs = en[slug]
+            page = LegalPage(
+                title=title,
+                slug=slug,
+                version=content.LEGAL_VERSION,
+                last_updated=LEGAL_DATE,
+                body=content.legal_body(en["draft"], paragraphs),
+            )
+            container.add_child(instance=page)
+            page.save_revision().publish()
+            hi_title, hi_paragraphs = hi[slug]
+            ensure_translation(
+                page, "hi", title=hi_title, body=content.legal_body(hi["draft"], hi_paragraphs)
+            )
+
+    def seed_chrome(self) -> None:
+        en, hi = Locale.objects.get(language_code="en"), Locale.objects.get(language_code="hi")
+        menu, _ = NavigationMenu.objects.get_or_create(
+            key=NavigationMenu.Key.HEADER, locale=en, defaults={"items": content.nav_items("en")}
+        )
+        self.translate(menu, hi, items=content.nav_items("hi"))
+        footer, _ = Footer.objects.get_or_create(locale=en, defaults=self.footer_fields("en"))
+        self.translate(footer, hi, **self.footer_fields("hi"))
+
+    @staticmethod
+    def footer_fields(language: str) -> dict[str, Any]:
+        footer = content.FOOTER[language]
+        return {
+            "about": footer["about"],
+            "copyright": footer["copyright"],
+            "columns": content.footer_columns(language),
+        }
+
+    @staticmethod
+    def translate(source: Any, locale: Locale, **fields: Any) -> None:
+        """A translation sharing the source's translation key (so wagtail-localize links them)."""
+        if source.get_translation_or_none(locale) is not None:
+            return
+        translation = source.copy_for_translation(locale)
+        for name, value in fields.items():
+            setattr(translation, name, value)
+        translation.save()

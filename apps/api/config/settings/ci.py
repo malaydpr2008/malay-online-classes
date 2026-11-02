@@ -8,7 +8,14 @@ be `Secure` there.
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, EMAIL_BACKEND, ENABLE_DUMMY_SOCIAL, MFA_ENCRYPTION_KEY, SECRET_KEY
+from .base import (
+    ALLOWED_HOSTS,
+    CMS_REVALIDATE_SECRET,
+    EMAIL_BACKEND,
+    ENABLE_DUMMY_SOCIAL,
+    MFA_ENCRYPTION_KEY,
+    SECRET_KEY,
+)
 from .guards import production_settings_errors
 from .hardening import *  # noqa: F403
 
@@ -24,6 +31,7 @@ _errors = production_settings_errors(
     mfa_encryption_key=MFA_ENCRYPTION_KEY,
     dummy_social=ENABLE_DUMMY_SOCIAL,
     email_backend=EMAIL_BACKEND,
+    cms_revalidate_secret=CMS_REVALIDATE_SECRET,
     allow_test_features=True,
 )
 if _errors:

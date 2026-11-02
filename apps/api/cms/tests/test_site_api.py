@@ -1,0 +1,91 @@
+"""FR-014 / FR-015: site chrome per language (navigation, footer, announcement, settings)."""
+
+from datetime import timedelta
+
+import pytest
+from django.test import Client
+from django.utils import timezone
+from wagtail.models import Locale
+
+from cms.models import Announcement, Footer, NavigationMenu, SiteSettings
+
+from .factories import build_site, link
+
+pytestmark = pytest.mark.django_db
+
+
+def site(locale: str = "en"):
+    response = Client().get("/api/v1/cms/site/", {"locale": locale})
+    assert response.status_code == 200
+    return response.json()
+
+
+def locale(code: str) -> Locale:
+    return Locale.objects.get(language_code=code)
+
+
+def test_empty_site_has_defaults():
+    data = site()
+    assert data["navigation"] == [] and data["footer"] is None and data["announcement"] is None
+    assert data["settings"]["like_threshold"] == 10
+
+
+def test_navigation_per_language_with_english_fallback():
+    pages = build_site()
+    NavigationMenu.objects.create(
+        locale=locale("en"),
+        items=[{"type": "link", "value": link("About", page=pages["about"].pk)},
+               {"type": "link", "value": link("Courses", "/courses")}],
+    )  # fmt: skip
+    assert site()["navigation"] == [
+        {"label": "About", "href": "/about", "external": False},
+        {"label": "Courses", "href": "/courses", "external": False},
+    ]
+    assert [item["label"] for item in site("hi")["navigation"]] == ["About", "Courses"]  # fallback
+    NavigationMenu.objects.create(
+        locale=locale("hi"), items=[{"type": "link", "value": link("कोर्स", "/courses")}]
+    )
+    assert [item["label"] for item in site("hi")["navigation"]] == ["कोर्स"]
+
+
+def test_footer_and_settings():
+    Footer.objects.create(
+        locale=locale("en"),
+        about="Free classes",
+        copyright="© {year} MOC",
+        columns=[
+            {"type": "column", "value": {"title": "Learn", "links": [link("Courses", "/courses")]}}
+        ],
+    )
+    settings = SiteSettings.load()
+    settings.whatsapp = "919876543210"
+    settings.save()
+    data = site()
+    assert data["footer"]["columns"] == [
+        {"title": "Learn", "links": [{"label": "Courses", "href": "/courses", "external": False}]}
+    ]
+    assert data["settings"]["whatsapp"] == "919876543210"
+
+
+def test_newest_active_announcement_wins_and_window_is_respected():
+    now = timezone.now()
+    common = {"locale": locale("en"), "ends_at": now + timedelta(days=1)}
+    Announcement.objects.create(message="old", starts_at=now - timedelta(days=2), **common)
+    Announcement.objects.create(
+        message="new",
+        starts_at=now - timedelta(hours=1),
+        link_label="Apply",
+        link_url="/institute",
+        **common,
+    )
+    Announcement.objects.create(message="future", starts_at=now + timedelta(hours=1), **common)
+    Announcement.objects.create(
+        message="past",
+        starts_at=now - timedelta(days=3),
+        locale=locale("en"),
+        ends_at=now - timedelta(days=1),
+    )
+    data = site()["announcement"]
+    assert data["message"] == "new"
+    assert data["link"] == {"label": "Apply", "href": "/institute", "external": False}
+    assert data["level"] == "info" and data["dismissible"] is True and data["id"]
