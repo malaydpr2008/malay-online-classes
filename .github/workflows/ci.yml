@@ -160,7 +160,7 @@ jobs:
         run: docker compose -p moc-ci -f infra/docker/compose.ci.yml logs --tail 200
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-reports
           path: apps/web/playwright-report
@@ -198,7 +198,7 @@ jobs:
           pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-${{ matrix.name }}
           path: |
