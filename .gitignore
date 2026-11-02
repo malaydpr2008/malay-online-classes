@@ -39,3 +39,6 @@ playwright-report/
 test-results/
 .lighthouseci/
 .lighthouseci-lcp/
+
+# just verify logs
+.verify/

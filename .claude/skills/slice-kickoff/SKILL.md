@@ -13,4 +13,6 @@ argument-hint: "<NNN> slice number, e.g. 003"
 5. Run `/speckit-clarify` and resolve open questions with the user.
 6. Run `/speckit-plan`. The plan must include the Constitution Check, the en/hi strings, the API endpoints (OpenAPI), the tests that prove each acceptance criterion, and how the slice keeps the performance budgets. Reuse the patterns proven in `specs/000-foundation/` (research decisions, validation.md format).
 7. Run `/speckit-tasks`, then `/speckit-analyze`.
-8. Set the slice's status in `docs/08-slice-roadmap.md` to 🟨 and summarise for the user. **Do not run `/speckit-implement` until the user approves.**
+8. Set the slice's status in `docs/08-slice-roadmap.md` to 🟨, commit the spec on the slice branch, and summarise for the user (decisions they should check, not the whole plan). **Do not run `/speckit-implement` until the user approves.**
+9. After approval, implement story by story with `/speckit-implement`: after each story run `just verify --fast` (and `just verify` when it has E2E), commit (`feat: … (NNN USx)`), and continue to the next story without waiting for "continue". Use `/new-api-resource` and `/new-cms-block` for every new resource or block.
+10. When all tasks are done, run `/slice-wrapup`.

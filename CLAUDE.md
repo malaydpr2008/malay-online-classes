@@ -30,12 +30,31 @@ over everything else.
 2. Specs live in `specs/NNN-name/`. Branch name = spec folder name. Open a PR to `main`; CI must be green.
 3. Record measurements in the slice's `validation.md`; update the slice status in `docs/08-slice-roadmap.md`.
 
+## Skills: when to use them (automatic, don't wait to be asked)
+| Situation | Use |
+|---|---|
+| "start/next slice", "kick off NNN" | `/slice-kickoff NNN` (spec → plan → tasks; then implement story by story) |
+| A slice needs a new model or endpoint | `/new-api-resource <app> <Model>` |
+| Adding or changing a CMS or lesson block | `/new-cms-block <Block>` |
+| A page or component is visually done | `/ui-review <route>` |
+| All tasks of a slice done, or "wrap up / ship / merge" | `/slice-wrapup` (converge → verify → validation → PR → merge) |
+| Spec or plan questions mid-slice | `/speckit-clarify`, `/speckit-analyze` |
+
+## Token discipline (quality first: never skip a check, just read less)
+- Check work with `just verify` (`--fast` while iterating). Lighthouse and the JS budget are decided by CI on Linux; local `--lighthouse` is advisory because Windows builds chunk differently. It prints PASS/FAIL plus the failing lines. Open `.verify/*.log` only when the excerpt isn't enough. Don't tail raw test output.
+- Read files by section (`offset`/`limit`, `grep -n`), not whole. Read a doc from the table below only when touching its area. Use `bash scripts/slice-brief.sh NNN`, not the whole roadmap.
+- Long runs (`just verify`, CI watch) go in one background command. Don't poll.
+- Edit with targeted replacements; don't rewrite files to change a few lines.
+- Work through a slice's stories without stopping for "continue" (commit per story). Stop only for real decisions: spec approval, missing keys or credentials.
+- One slice per session: the specs, `validation.md` and this file carry the state between sessions.
+- GitHub (PRs, merges, Actions) is delegated: decide and report, don't ask. Merge only on green CI.
+
 ## Conventions
 - Business rules live in the backend (permissions, like threshold, fee math). The UI never re-implements them.
 - The web app calls the API only through `@/lib/api` (`serverApi()` / `browserApi()`), which wraps `@moc/api-client`.
 - All UI strings go through next-intl (`apps/web/messages/en.json` and `hi.json`). Add both languages (`just i18n-check`). Client components only receive the namespaces listed in `src/components/shell/LocaleDocument.tsx`.
 - Locale-aware links: `Link` from `@/i18n/navigation` (never `next/link` in shared components; it adds a chunk to every page).
-- Shell links (header, tab bar, menu) to auth or account routes use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (79 B of headroom left after slice 001).
+- Shell links (header, tab bar, menu) to auth or account routes use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
 - Use design tokens only (`bg-surface`, `text-muted`, `bg-accent`…). AA contrast is enforced by `tests/unit/tokens-contrast.test.ts`.
 - **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Avoid new global client providers or dependencies on every page.
 - Money is integer **paise**. Timezone is `Asia/Kolkata` for display and UTC in the DB.
@@ -64,6 +83,6 @@ over everything else.
 - Shell heredocs with apostrophes or backslashes get mangled by the Bash tool: write files with the file tools instead.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
-`just ci` (run before pushing) · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
+`just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
 `just seed` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

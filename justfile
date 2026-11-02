@@ -105,6 +105,10 @@ lighthouse:
 	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
 	pnpm --filter web lhci
 
+# Ship check with a short summary: ci + e2e-ci (--fast: ci only; --lighthouse: + Lighthouse). Logs in .verify/
+verify *args:
+	bash scripts/verify.sh {{args}}
+
 # Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
 ci: lint test i18n-check
 	cd apps/api && uv run python manage.py makemigrations --check --dry-run
