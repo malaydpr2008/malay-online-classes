@@ -1,0 +1,33 @@
+# Dev router: one published port for the whole platform (same-origin /api, like prod).
+{
+	auto_https off
+	admin localhost:2019
+}
+
+:80 {
+	encode zstd gzip
+
+	# Internal-only endpoints are never reachable through the router.
+	handle /api/v1/internal/* {
+		respond 404
+	}
+
+	@api path /api/* /admin/* /static/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle /uploads* {
+		reverse_proxy tusd:8080
+	}
+
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	# Everything else (pages, Next.js assets, HMR websocket) goes to the web app.
+	handle {
+		reverse_proxy web:3000
+	}
+}

@@ -71,12 +71,14 @@ def _database_url() -> str:
 DATABASES = {"default": env.db_url_config(_database_url())}
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 2
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": env("CACHE_URL", default="redis://redis:6379/3"),
         "KEY_PREFIX": "moc",
+        "KEY_FUNCTION": "core.cache.make_key",
         "OPTIONS": {
             "SOCKET_CONNECT_TIMEOUT": 1,
             "SOCKET_TIMEOUT": 1,
@@ -121,6 +123,15 @@ CELERY_RESULT_BACKEND = CELERY_BROKER_URL
 CELERY_TIMEZONE = "UTC"
 CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 1, "socket_timeout": 2}
+CELERY_BEAT_SCHEDULE = {
+    "core-heartbeat": {"task": "core.heartbeat", "schedule": 60.0},
+}
+
+# Uploads (tusd) and dev seeding
+TUSD_HOOK_SECRET = env("TUSD_HOOK_SECRET", default="")
+DEV_ADMIN_EMAIL = env("DEV_ADMIN_EMAIL", default="")
+DEV_ADMIN_PASSWORD = env("DEV_ADMIN_PASSWORD", default="")
 
 LOGGING = {
     "version": 1,

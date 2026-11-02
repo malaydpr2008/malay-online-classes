@@ -2,10 +2,12 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
-api_v1: list = []
+api_v1 = [
+    path("", include("core.urls")),
+]
 
 urlpatterns = [
-    path("api/v1/", include((api_v1, "api"), namespace="v1")),
+    path("api/v1/", include(api_v1)),
 ]
 
 if settings.DEBUG:

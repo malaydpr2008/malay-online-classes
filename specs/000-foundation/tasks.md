@@ -70,35 +70,35 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T017 [P] [US1] Write a contract test in `apps/api/core/tests/test_health.py`: `GET /api/v1/health/` returns 200 with the `ServiceStatus` shape from [contracts/health.openapi.yaml](contracts/health.openapi.yaml) when everything is ok; returns 503 with `status: "down"` when the database check fails, and `"degraded"` when the cache or worker fails (mock the checks); `detail` is present only when DEBUG or the requester is staff; `GET /api/v1/health/live/` always returns 200 `{"status":"ok"}`
-- [ ] T018 [P] [US1] Write a settings-guard test in `apps/api/core/tests/test_prod_checks.py`: the deploy check errors when `DEBUG=True`, when `SECRET_KEY` is missing, shorter than 50 chars or starts with `django-insecure`, or when `ALLOWED_HOSTS` is empty (FR-008)
-- [ ] T019 [P] [US1] Write a heartbeat test in `apps/api/core/tests/test_tasks.py`: `core.heartbeat` writes `moc:worker:last_heartbeat` with a TTL of 300 s
+- [X] T017 [P] [US1] Write a contract test in `apps/api/core/tests/test_health.py`: `GET /api/v1/health/` returns 200 with the `ServiceStatus` shape from [contracts/health.openapi.yaml](contracts/health.openapi.yaml) when everything is ok; returns 503 with `status: "down"` when the database check fails, and `"degraded"` when the cache or worker fails (mock the checks); `detail` is present only when DEBUG or the requester is staff; `GET /api/v1/health/live/` always returns 200 `{"status":"ok"}`
+- [X] T018 [P] [US1] Write a settings-guard test in `apps/api/core/tests/test_prod_checks.py`: the deploy check errors when `DEBUG=True`, when `SECRET_KEY` is missing, shorter than 50 chars or starts with `django-insecure`, or when `ALLOWED_HOSTS` is empty (FR-008)
+- [X] T019 [P] [US1] Write a heartbeat test in `apps/api/core/tests/test_tasks.py`: `core.heartbeat` writes `moc:worker:last_heartbeat` with a TTL of 300 s
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Implement the health checks in `apps/api/core/health.py`: DB `SELECT 1`, cache set/get of `moc:health:probe` (TTL 10 s), and Celery `control.ping(timeout=1.0)`, each time-boxed with latency in ms and a total under 2 s. Aggregate: `ok` if all pass, `down` if the DB fails, otherwise `degraded`
-- [ ] T021 [US1] Implement the views and URLs in `apps/api/core/views.py` and `apps/api/core/urls.py` (`health/`, `health/live/`; AllowAny; 200 vs 503; `version` from `APP_VERSION`; `time` in UTC ISO-8601). Include them under `api/v1/` in `apps/api/config/urls.py`. Make T017 pass
-- [ ] T022 [P] [US1] Implement the prod settings in `apps/api/config/settings/prod.py` and the deploy system check in `apps/api/core/checks.py`. Make T018 pass
-- [ ] T023 [P] [US1] Implement the `core.heartbeat` task in `apps/api/core/tasks.py` and the beat schedule (every 60 s) in `apps/api/config/settings/base.py`. Make T019 pass
-- [ ] T024 [P] [US1] Add a stub upload hook `POST /api/v1/internal/uploads/hook/` in `apps/api/core/views.py`. It logs and returns 200, and accepts only requests from the internal network (shared-secret header from `TUSD_HOOK_SECRET`)
-- [ ] T025 [P] [US1] Add a management command `apps/api/core/management/commands/seed_demo.py` that creates or updates the dev superuser from `DEV_ADMIN_EMAIL`/`DEV_ADMIN_PASSWORD` (idempotent)
-- [ ] T026 [P] [US1] Create `apps/api/Dockerfile` (multi-stage: `base` with uv and Python 3.13-slim; `dev` target that runs `manage.py runserver 0.0.0.0:8000`; `prod` target with gunicorn; runs as a non-root user)
-- [ ] T027 [P] [US1] Create `apps/web/Dockerfile` (multi-stage: `dev` target with `pnpm dev` and `WATCHPACK_POLLING=true`; `prod` target from the standalone output; Node 24-slim; non-root)
-- [ ] T028 [P] [US1] Create `infra/docker/caddy/Caddyfile.dev`: route `/api/*`, `/admin/*`, `/static/*` → `api:8000`; `/uploads/*` → `tusd:8080`; `/media/*` → file_server on the `media` volume; everything else → `web:3000` (websocket HMR supported); gzip/zstd
-- [ ] T029 [US1] Create `infra/docker/compose.dev.yml`:
+- [X] T020 [US1] Implement the health checks in `apps/api/core/health.py`: DB `SELECT 1`, cache set/get of `moc:health:probe` (TTL 10 s), and Celery `control.ping(timeout=1.0)`, each time-boxed with latency in ms and a total under 2 s. Aggregate: `ok` if all pass, `down` if the DB fails, otherwise `degraded`
+- [X] T021 [US1] Implement the views and URLs in `apps/api/core/views.py` and `apps/api/core/urls.py` (`health/`, `health/live/`; AllowAny; 200 vs 503; `version` from `APP_VERSION`; `time` in UTC ISO-8601). Include them under `api/v1/` in `apps/api/config/urls.py`. Make T017 pass
+- [X] T022 [P] [US1] Implement the prod settings in `apps/api/config/settings/prod.py` and the deploy system check in `apps/api/core/checks.py`. Make T018 pass
+- [X] T023 [P] [US1] Implement the `core.heartbeat` task in `apps/api/core/tasks.py` and the beat schedule (every 60 s) in `apps/api/config/settings/base.py`. Make T019 pass
+- [X] T024 [P] [US1] Add a stub upload hook `POST /api/v1/internal/uploads/hook/` in `apps/api/core/views.py`. It logs and returns 200, and accepts only requests from the internal network (shared-secret header from `TUSD_HOOK_SECRET`)
+- [X] T025 [P] [US1] Add a management command `apps/api/core/management/commands/seed_demo.py` that creates or updates the dev superuser from `DEV_ADMIN_EMAIL`/`DEV_ADMIN_PASSWORD` (idempotent)
+- [X] T026 [P] [US1] Create `apps/api/Dockerfile` (multi-stage: `base` with uv and Python 3.13-slim; `dev` target that runs `manage.py runserver 0.0.0.0:8000`; `prod` target with gunicorn; runs as a non-root user)
+- [X] T027 [P] [US1] Create `apps/web/Dockerfile` (multi-stage: `dev` target with `pnpm dev` and `WATCHPACK_POLLING=true`; `prod` target from the standalone output; Node 24-slim; non-root)
+- [X] T028 [P] [US1] Create `infra/docker/caddy/Caddyfile.dev`: route `/api/*`, `/admin/*`, `/static/*` → `api:8000`; `/uploads/*` → `tusd:8080`; `/media/*` → file_server on the `media` volume; everything else → `web:3000` (websocket HMR supported); gzip/zstd
+- [X] T029 [US1] Create `infra/docker/compose.dev.yml`:
   - Services: `web`, `api`, `worker` (`watchfiles --force-polling` wrapping `celery worker -c 2`), `beat`, `tusd` (`tusproject/tusd:v2`, `-base-path /uploads/`, `-max-size ${TUS_MAX_SIZE}`, http hook → api), `caddy`. Use `env_file: ../../.env`, `${VAR:?msg}` guards for required keys, and the external network `shared_data_net`.
   - Bind-mount the source with named volumes for `node_modules`, `.next` and `.venv`. Volumes `media` and `uploads`.
   - Only caddy publishes `${DEV_BIND_IP:-127.0.0.1}:${DEV_HTTP_PORT:-8080}:80`.
   - Healthchecks: api → `/api/v1/health/live/`, web → `/`, caddy, tusd. Polling env vars per research R3.
-- [ ] T030 [US1] Create `scripts/db-bootstrap.sh`, which verifies or creates (idempotent, never drops) per [contracts/tasks.md](contracts/tasks.md):
+- [X] T030 [US1] Create `scripts/db-bootstrap.sh`, which verifies or creates (idempotent, never drops) per [contracts/tasks.md](contracts/tasks.md):
   - the hub `postgres` and `redis` containers are healthy, otherwise exit 1 with a clear reason;
   - `shared_data_net` exists and both containers are on it;
   - the role and DB exist, otherwise call `C:/AI/all-in-one-database/central-database-hub/create-app-db.sh malay_online_classes <password from DATABASE_URL>` (the hub path is configurable via `HUB_DIR`);
   - the extensions `vector`, `pg_trgm` and `unaccent` are present.
 
   Prints the one-line summary from quickstart.md.
-- [ ] T031 [US1] Extend the `justfile` with the recipes `db-bootstrap`, `dev-up` (inject `APP_VERSION` from `git describe --tags --always --dirty`, `up -d --build --wait`, print the URLs), `dev-down`, `ps`, `logs`, `migrate`, `makemigrations`, `seed`, `shell`, per [contracts/tasks.md](contracts/tasks.md)
-- [ ] T032 [US1] Validate US1 by running quickstart.md § US1 end to end on this PC, timing the first and second `dev-up`, checking the reload-after-edit time for web and api, the Redis disconnect → 503 `degraded`, and that `dev-down` leaves the hub up. Record the results in `specs/000-foundation/validation.md`
+- [X] T031 [US1] Extend the `justfile` with the recipes `db-bootstrap`, `dev-up` (inject `APP_VERSION` from `git describe --tags --always --dirty`, `up -d --build --wait`, print the URLs), `dev-down`, `ps`, `logs`, `migrate`, `makemigrations`, `seed`, `shell`, per [contracts/tasks.md](contracts/tasks.md)
+- [X] T032 [US1] Validate US1 by running quickstart.md § US1 end to end on this PC, timing the first and second `dev-up`, checking the reload-after-edit time for web and api, the Redis disconnect → 503 `degraded`, and that `dev-down` leaves the hub up. Record the results in `specs/000-foundation/validation.md`
 
 **Checkpoint**: the platform runs with one command, and health reports the hub dependencies correctly. MVP done.
 
