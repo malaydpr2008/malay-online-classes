@@ -101,8 +101,8 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 5: User Story 3 — Preview (P2)
 
-- [ ] T025 [US3] `BasePage.get_preview_url` override (locale-prefixed `/cms-preview`), the `preview` API view (token `max_age=3600`, no-store) + URL. Tests first in `cms/tests/test_preview.py` (valid draft, expired, forged, wrong content type, Hindi draft)
-- [ ] T026 [US3] `app/[locale]/cms-preview/page.tsx` (force-dynamic, noindex, "preview expired" state, `cms.preview*` i18n) + E2E `e2e/cms-preview.spec.ts` (draft visible via the admin preview URL, public page unchanged)
+- [x] T025 [US3] `BasePage.get_preview_url` override (locale-prefixed `/cms-preview`), the `preview` API view (token `max_age=3600`, no-store) + URL. Tests first in `cms/tests/test_preview.py` (valid draft, expired, forged, wrong content type, Hindi draft)
+- [x] T026 [US3] `app/[locale]/cms-preview/page.tsx` (force-dynamic, noindex, "preview expired" state, `cms.preview*` i18n) + E2E `e2e/cms-preview.spec.ts` (draft visible via the admin preview URL, public page unchanged)
 
 ## Phase 6: User Story 4 — Full block library + gallery (P2)
 

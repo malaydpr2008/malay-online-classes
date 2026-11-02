@@ -39,13 +39,16 @@ export const PNG_1PX = Buffer.from(
  * Staff roles can't be self-assigned through the UI, so tests seed them like an operator would.
  */
 export function grantRole(email: string, role: string) {
+  manage("grant_role", email, role);
+}
+
+/** Runs `manage.py <args>` in the compose.ci.yml api container and returns its output. */
+export function manage(...args: string[]): string {
   const compose = fileURLToPath(new URL("../../../../infra/docker/compose.ci.yml", import.meta.url));
-  execFileSync(
+  return execFileSync(
     "docker",
     // -p: never the dev project (the root .env's COMPOSE_PROJECT_NAME would otherwise win)
-    ["compose", "-p", "moc-ci", "-f", compose, "exec", "-T", "api", "python", "manage.py", "grant_role", email, role],
-    {
-      stdio: "pipe",
-    },
+    ["compose", "-p", "moc-ci", "-f", compose, "exec", "-T", "api", "python", "manage.py", ...args],
+    { stdio: "pipe", encoding: "utf8" },
   );
 }
