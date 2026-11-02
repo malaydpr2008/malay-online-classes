@@ -44,7 +44,8 @@ The exact request and response shapes come from the generated `auth.d.ts`. Field
 
 ## Error mapping
 - **allauth errors** (`errors[].code`, e.g. `invalid_code`, `too_many_login_attempts`, `email_password_mismatch`) map to `auth.errors.<code>` message keys in en/hi, with a generic fallback.
-- **Rate limit:** HTTP 429 → `auth.errors.rateLimited`.
+- **Rate limit:** HTTP 429, or 400 with code `too_many_login_attempts` (allauth's login lockout) → `auth.errors.rateLimited`.
+- **Password reset request:** answers 401 with a pending `password_reset_by_code` flow (same for unknown emails).
 - **Enumeration safety:** these responses are identical, as asserted in the tests:
   - signup with an existing email → the same "check your email" step (the owner gets an "account exists" email);
   - reset for an unknown email → the same success message;

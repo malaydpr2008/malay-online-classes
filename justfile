@@ -113,6 +113,14 @@ ci: lint test i18n-check
 
 # ── Project ──────────────────────────────────────────────────────────────────────────────────
 
+# Print the dev mail catcher URL (all emails in dev land in Mailpit)
+mail:
+	@echo "Mailpit: http://127.0.0.1:${MAILPIT_HTTP_PORT:-8025}"
+
+# Print the current 6-digit TOTP code for a 2FA secret (testing staff 2FA locally)
+totp secret:
+	@cd apps/api && uv run python -c "import pyotp, sys; print(pyotp.TOTP(sys.argv[1]).now())" {{secret}}
+
 # Print the roadmap brief for a slice, e.g. `just slice 003`
 slice num:
 	@bash scripts/slice-brief.sh {{num}}

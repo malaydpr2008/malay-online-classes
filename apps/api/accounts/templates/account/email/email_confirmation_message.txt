@@ -1,0 +1,9 @@
+{% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}अपना ईमेल पता पक्का करने के लिए यह कोड डालें:
+
+    {{ code }}
+
+यह कोड 15 मिनट तक मान्य है।{% else %}Enter this code to confirm your email address:
+
+    {{ code }}
+
+The code is valid for 15 minutes.{% endif %}{% endblock content %}

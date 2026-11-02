@@ -15,30 +15,30 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the API dependencies in `apps/api/pyproject.toml`: `django-allauth[headless,headless-spec,mfa,socialaccount]~=65.21`, `django-auditlog~=3.4`, `pillow`, `cryptography`; dev group: `responses`, `pyotp`. Then `uv lock` and `uv sync`
-- [ ] T002 [P] Add the `mailpit` service (`axllent/mailpit:v1.33`, UI bound to `127.0.0.1:${MAILPIT_HTTP_PORT:-8025}`, SMTP 1025 internal) to `infra/docker/compose.dev.yml` and `infra/docker/compose.ci.yml`. Add a private `exports` volume to the API services (dev and CI)
-- [ ] T003 [P] Route `/_allauth/*` to `api:8000` in `infra/docker/caddy/Caddyfile.dev` (keep `/api/v1/internal/*` blocked)
-- [ ] T004 [P] Add the new keys from [contracts/env.md](contracts/env.md) to `.env.example`, and generate local values in `.env` (Fernet key; `EMAIL_URL=smtp://mailpit:1025`; `ENABLE_DUMMY_SOCIAL=true`)
-- [ ] T005 [P] Add `just` recipes in `justfile`: `mail` (prints the Mailpit URL), `totp secret` (prints the current TOTP code via `uv run python -c` with `pyotp`)
+- [X] T001 Add the API dependencies in `apps/api/pyproject.toml`: `django-allauth[headless,headless-spec,mfa,socialaccount]~=65.21`, `django-auditlog~=3.4`, `pillow`, `cryptography`; dev group: `responses`, `pyotp`. Then `uv lock` and `uv sync`
+- [X] T002 [P] Add the `mailpit` service (`axllent/mailpit:v1.33`, UI bound to `127.0.0.1:${MAILPIT_HTTP_PORT:-8025}`, SMTP 1025 internal) to `infra/docker/compose.dev.yml` and `infra/docker/compose.ci.yml`. Add a private `exports` volume to the API services (dev and CI)
+- [X] T003 [P] Route `/_allauth/*` to `api:8000` in `infra/docker/caddy/Caddyfile.dev` (keep `/api/v1/internal/*` blocked)
+- [X] T004 [P] Add the new keys from [contracts/env.md](contracts/env.md) to `.env.example`, and generate local values in `.env` (Fernet key; `EMAIL_URL=smtp://mailpit:1025`; `ENABLE_DUMMY_SOCIAL=true`)
+- [X] T005 [P] Add `just` recipes in `justfile`: `mail` (prints the Mailpit URL), `totp secret` (prints the current TOTP code via `uv run python -c` with `pyotp`)
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T006 Write settings in `apps/api/config/settings/base.py`:
+- [X] T006 Write settings in `apps/api/config/settings/base.py`:
   - **Apps and middleware:** add allauth apps (`allauth`, `allauth.account`, `allauth.socialaccount`, `.providers.google`, `.providers.facebook`, `allauth.mfa`, `allauth.headless`, `auditlog`); add `allauth.account.middleware.AccountMiddleware`.
   - **Headless:** `HEADLESS_ONLY=True`, `HEADLESS_SERVE_SPECIFICATION=True`, `HEADLESS_FRONTEND_URLS` (web routes from contracts/auth-flows.md).
   - **Account:** `ACCOUNT_LOGIN_METHODS={"email"}`, `ACCOUNT_SIGNUP_FIELDS=["email*","password1*"]`, `ACCOUNT_EMAIL_VERIFICATION="mandatory"`, verification and reset **by code** (15 min, 5 attempts), `ACCOUNT_RATE_LIMITS` (research R10), `ACCOUNT_USER_MODEL_USERNAME_FIELD=None`.
   - **Social:** settings from R4 (dummy provider only if `ENABLE_DUMMY_SOCIAL`).
   - **MFA:** `MFA_SUPPORTED_TYPES=["totp","recovery_codes"]`.
   - **Sessions, email, legal:** `SESSION_ENGINE=cached_db`, `EMAIL_URL` via environ, `DEFAULT_FROM_EMAIL`, `LEGAL_*_VERSION`.
-- [ ] T007 Wire the URLs in `apps/api/config/urls.py`: `path("_allauth/", include("allauth.headless.urls"))`, `api/v1/me/` (accounts.urls), and `admin/` served by `SecureAdminSite` **in all environments** (no longer DEBUG-only)
-- [ ] T008 [P] Extend the prod guard in `apps/api/config/settings/guards.py` and `prod.py` (R15): reject a missing `MFA_ENCRYPTION_KEY`, `ENABLE_DUMMY_SOCIAL=true`, and the console or locmem email backends. Write the tests in `apps/api/core/tests/test_prod_checks.py` first
-- [ ] T009 Write the model tests in `apps/api/accounts/tests/test_models_slice1.py`:
+- [X] T007 Wire the URLs in `apps/api/config/urls.py`: `path("_allauth/", include("allauth.headless.urls"))`, `api/v1/me/` (accounts.urls), and `admin/` served by `SecureAdminSite` **in all environments** (no longer DEBUG-only)
+- [X] T008 [P] Extend the prod guard in `apps/api/config/settings/guards.py` and `prod.py` (R15): reject a missing `MFA_ENCRYPTION_KEY`, `ENABLE_DUMMY_SOCIAL=true`, and the console or locmem email backends. Write the tests in `apps/api/core/tests/test_prod_checks.py` first
+- [X] T009 Write the model tests in `apps/api/accounts/tests/test_models_slice1.py`:
   - ConsentRecord and AuthEvent are append-only (no update or delete through the model API or admin);
   - the `DataExport.expires_at` rule;
   - the `User.deletion_scheduled_for` invariant (requires `is_active=False`).
 
   Then implement in `apps/api/accounts/models.py`: `avatar`, `deletion_scheduled_for`, and the models `ConsentRecord`, `AuthEvent`, `DataExport` as specified in [data-model.md](data-model.md). Then `just makemigrations accounts`.
-- [ ] T010 Write the roles tests in `apps/api/accounts/tests/test_roles.py`, covering the invariants in [contracts/roles.md](contracts/roles.md):
+- [X] T010 Write the roles tests in `apps/api/accounts/tests/test_roles.py`, covering the invariants in [contracts/roles.md](contracts/roles.md):
   - seeding creates 9 groups and is idempotent;
   - `is_staff` stays in sync on group add, remove and clear;
   - Super Admin ⇔ `is_superuser`;
@@ -46,14 +46,14 @@ description: "Task list for Slice 001 · Accounts & Authentication"
   - the last superuser can't drop Super Admin.
 
   Then implement `apps/api/accounts/roles.py`, the `m2m_changed` signal in `signals.py`, and the data migration `0003_seed_roles`.
-- [ ] T011 [P] Implement the allauth adapters in `apps/api/accounts/adapters.py`:
+- [X] T011 [P] Implement the allauth adapters in `apps/api/accounts/adapters.py`:
   - **AccountAdapter:** `send_mail` → Celery `send_email`; language selection; on login, cancel a pending deletion.
   - **SocialAccountAdapter:** minimised `extra_data`; email-verified rules (R4).
   - **MFAAdapter:** Fernet `encrypt`/`decrypt` (R8).
 
   Unit tests: `apps/api/accounts/tests/test_adapters.py`.
-- [ ] T012 [P] Implement `apps/api/accounts/tasks.py` `send_email`, using Celery with retry and backoff.
-- [ ] T013 [P] Add the bilingual email templates listed in [contracts/emails.md](contracts/emails.md): `apps/api/accounts/templates/account/email/*.txt|html` plus Hindi translations in `apps/api/locale/hi/LC_MESSAGES/django.po`. Compile them in the Dockerfile and in CI.
+- [X] T012 [P] Implement `apps/api/accounts/tasks.py` `send_email`, using Celery with retry and backoff.
+- [X] T013 [P] Add the bilingual email templates listed in [contracts/emails.md](contracts/emails.md): `apps/api/accounts/templates/account/email/*.txt|html` plus Hindi translations in `apps/api/locale/hi/LC_MESSAGES/django.po`. Compile them in the Dockerfile and in CI.
 - [ ] T014 Extend the client generation in `packages/api-client/scripts/generate.mjs`, `src/index.ts` and the `justfile` `gen-client` recipe:
   - export allauth's spec (`manage.py` command or `GET /_allauth/openapi.json` via the test client) to `auth.yml`;
   - generate `src/auth.d.ts`;
@@ -79,15 +79,15 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 **Independent test:** [quickstart.md](quickstart.md) § US1.
 
 ### Tests first
-- [ ] T018 [P] [US1] `apps/api/accounts/tests/test_signup_login.py` covering:
+- [X] T018 [P] [US1] `apps/api/accounts/tests/test_signup_login.py` covering:
   - sign-up through the headless API (requires full_name and accept_terms);
   - the code email is sent, in the right language;
   - verify by code, with expiry and 5 attempts;
   - login/logout with a case-insensitive email;
   - reset by code, which signs out other sessions;
   - unverified users can only finish verification.
-- [ ] T019 [P] [US1] `apps/api/accounts/tests/test_enumeration.py`: identical status codes and bodies for existing versus unknown emails on sign-up, failed login and reset request (SC-004).
-- [ ] T020 [P] [US1] `apps/api/accounts/tests/test_rate_limits.py`: the login, code-resend and reset limits return 429 (FR-007).
+- [X] T019 [P] [US1] `apps/api/accounts/tests/test_enumeration.py`: identical status codes and bodies for existing versus unknown emails on sign-up, failed login and reset request (SC-004).
+- [X] T020 [P] [US1] `apps/api/accounts/tests/test_rate_limits.py`: the login, code-resend and reset limits return 429 (FR-007).
 - [ ] T021 [P] [US1] `apps/web/e2e/auth-email.spec.ts`:
   - full sign-up with the code read via the Mailpit API helper (`e2e/helpers/mailpit.ts`);
   - sign out and sign in;
@@ -96,7 +96,7 @@ description: "Task list for Slice 001 · Accounts & Authentication"
   - axe on each auth page in both themes.
 
 ### Implementation
-- [ ] T022 [US1] `apps/api/accounts/forms.py` SignupForm (full_name, accept_terms); the `account_already_exists` email on duplicate sign-up (adapter).
+- [X] T022 [US1] `apps/api/accounts/forms.py` SignupForm (full_name, accept_terms); the `account_already_exists` email on duplicate sign-up (adapter).
 - [ ] T023 [US1] Pages `apps/web/src/app/[locale]/auth/signup/page.tsx`, `verify/page.tsx`, `login/page.tsx` (email/password; 2FA step placeholder until US4), `reset/page.tsx`, `reset/confirm/page.tsx`. Each is a client component with lazy-loaded auth code; `safeNext` redirects.
 - [ ] T024 [US1] `apps/web/src/components/shell/AccountMenu.tsx`: a client island in the Header with plain `fetch` of the session, fixed-size slot, initials/avatar menu (My account, Sign out), "Sign in" link when anonymous; gzipped under 2 KB. Remove `/auth/login` from `src/config/upcoming-routes.ts`. Vitest tests in `tests/unit/account-menu.test.tsx`.
 - [ ] T025 [US1] `apps/web/src/app/[locale]/legal/terms/page.tsx` and `legal/privacy/page.tsx`: static, versioned v0.1 drafts in en and hi, linked from the sign-up form and the footer.

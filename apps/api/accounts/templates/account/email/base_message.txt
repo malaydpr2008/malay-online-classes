@@ -1,0 +1,6 @@
+{% load i18n %}{% get_current_language as lang %}{% autoescape off %}{% if lang == "hi" %}नमस्ते,{% else %}Hello,{% endif %}
+
+{% block content %}{% endblock content %}
+
+{% if lang == "hi" %}— मलय ऑनलाइन क्लासेस{% else %}— Malay Online Classes{% endif %}
+{% endautoescape %}

@@ -1,0 +1,140 @@
+"""allauth adapters: async bilingual mail, deletion cancel on sign-in, encrypted TOTP, session."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from allauth.account.adapter import DefaultAccountAdapter
+from allauth.headless.adapter import DefaultHeadlessAdapter
+from allauth.mfa.adapter import DefaultMFAAdapter
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from cryptography.fernet import Fernet
+from django.conf import settings
+from django.http import HttpRequest, HttpResponse
+from django.utils import translation
+
+from . import audit
+from .models import AuthEvent, User
+from .roles import role_names
+
+
+def _language_for(email: str | list[str]) -> str:
+    """Users get mail in their preferred language; new sign-ups in the request language."""
+    address = email[0] if isinstance(email, list) else email
+    user = User.objects.filter(email__iexact=address).only("preferred_language").first()
+    if user is not None:
+        return user.preferred_language
+    return "hi" if (translation.get_language() or "").startswith("hi") else "en"
+
+
+def _six_digit_code() -> str:
+    import secrets
+
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+class AccountAdapter(DefaultAccountAdapter):
+    # 6-digit numeric codes (spec FR-002): easy to type on a phone keypad, `one-time-code` friendly.
+    def generate_email_verification_code(self) -> str:
+        return _six_digit_code()
+
+    def generate_password_reset_code(self) -> str:
+        return _six_digit_code()
+
+    def render_mail(
+        self,
+        template_prefix: str,
+        email: str | list[str],
+        context: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> Any:
+        with translation.override(_language_for(email)):
+            return super().render_mail(template_prefix, email, context, headers)
+
+    def send_mail(self, template_prefix: str, email: str, context: dict) -> None:
+        # Render now (request context available), deliver from Celery (SMTP never blocks a request).
+        from allauth.core import context as allauth_context
+        from django.contrib.sites.shortcuts import get_current_site
+
+        request = allauth_context.request
+        ctx = {"request": request, "email": email, "current_site": get_current_site(request)}
+        ctx.update(context)
+        msg = self.render_mail(template_prefix, email, ctx)
+        html = next(
+            (content for content, mime in getattr(msg, "alternatives", []) if mime == "text/html"),
+            None,
+        )
+        from .tasks import send_email
+
+        send_email.delay(
+            subject=msg.subject,
+            body=msg.body,
+            to=list(msg.to),
+            from_email=msg.from_email,
+            html=html,
+        )
+
+    def pre_login(self, request: HttpRequest, user: Any, **kwargs: Any) -> HttpResponse | None:
+        # Signing in during the 30-day grace period cancels a requested deletion (spec US5).
+        if not user.is_active and getattr(user, "deletion_scheduled_for", None):
+            user.is_active = True
+            user.deletion_scheduled_for = None
+            user.save(update_fields=["is_active", "deletion_scheduled_for"])
+            audit.record(AuthEvent.Event.DELETION_CANCELLED, actor=user, request=request)
+            self.send_mail("account/email/deletion_cancelled", user.email, {"user": user})
+        return super().pre_login(request, user, **kwargs)
+
+
+class SocialAccountAdapter(DefaultSocialAccountAdapter):
+    KEEP_EXTRA = (
+        "id",
+        "sub",
+        "email",
+        "name",
+        "given_name",
+        "family_name",
+        "picture",
+        "first_name",
+    )
+
+    def populate_user(self, request: HttpRequest, sociallogin: Any, data: dict) -> Any:
+        user = super().populate_user(request, sociallogin, data)
+        name = data.get("name") or " ".join(
+            part for part in (data.get("first_name"), data.get("last_name")) if part
+        )
+        if name and not user.full_name:
+            user.full_name = name[:150]
+        if (translation.get_language() or "").startswith("hi"):
+            user.preferred_language = "hi"
+        # Data minimisation: keep only what we show or need to match the account.
+        extra = sociallogin.account.extra_data or {}
+        sociallogin.account.extra_data = {k: v for k, v in extra.items() if k in self.KEEP_EXTRA}
+        return user
+
+
+class MFAAdapter(DefaultMFAAdapter):
+    """TOTP secrets are stored Fernet-encrypted (key: MFA_ENCRYPTION_KEY)."""
+
+    def _fernet(self) -> Fernet:
+        return Fernet(settings.MFA_ENCRYPTION_KEY.encode())
+
+    def encrypt(self, text: str) -> str:
+        return self._fernet().encrypt(text.encode()).decode()
+
+    def decrypt(self, encrypted_text: str) -> str:
+        return self._fernet().decrypt(encrypted_text.encode()).decode()
+
+
+class HeadlessAdapter(DefaultHeadlessAdapter):
+    def serialize_user(self, user: Any) -> dict[str, Any]:
+        data = super().serialize_user(user)
+        data.update(
+            {
+                "full_name": user.full_name,
+                "preferred_language": user.preferred_language,
+                "avatar_url": user.avatar.url if user.avatar else None,
+                "is_staff": user.is_staff,
+                "roles": role_names(user),
+            }
+        )
+        return data

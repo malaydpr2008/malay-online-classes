@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}किसी ने आपके ईमेल से साइन अप करने की कोशिश की{% else %}Someone tried to sign up with your email{% endif %}

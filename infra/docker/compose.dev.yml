@@ -16,11 +16,13 @@ x-api-common: &api-common
     CACHE_URL: ${CACHE_URL:?set CACHE_URL in .env}
     CELERY_BROKER_URL: ${CELERY_BROKER_URL:?set CELERY_BROKER_URL in .env}
     MEDIA_ROOT: /srv/media
+    EXPORTS_ROOT: /srv/exports
     WATCHFILES_FORCE_POLLING: "true"
   volumes:
     - ../../apps/api:/app
     - media:/srv/media
     - uploads:/srv/uploads
+    - exports:/srv/exports
   networks: [default, shared_data_net]
   restart: unless-stopped
 
@@ -100,6 +102,18 @@ services:
       retries: 6
     restart: unless-stopped
 
+  # Catches every email in dev (no real mail is ever sent). UI: http://127.0.0.1:8025
+  mailpit:
+    image: axllent/mailpit:v1.33
+    ports:
+      - "127.0.0.1:${MAILPIT_HTTP_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8025/livez || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
   caddy:
     image: caddy:2-alpine
     ports:
@@ -121,6 +135,7 @@ services:
 volumes:
   media:
   uploads:
+  exports:
 
 networks:
   default: {}

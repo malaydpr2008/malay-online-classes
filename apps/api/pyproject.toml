@@ -12,6 +12,10 @@ dependencies = [
     "django-redis>=5.4",
     "psycopg[binary]~=3.2",
     "argon2-cffi>=23.1",
+    "django-allauth[headless,headless-spec,mfa,socialaccount]~=65.21",
+    "django-auditlog~=3.4",
+    "pillow>=11",
+    "cryptography>=44",
 ]
 
 [dependency-groups]
@@ -25,6 +29,8 @@ dev = [
     "django-stubs>=5.1",
     "djangorestframework-stubs>=3.15",
     "watchfiles>=1.0",
+    "responses>=0.25",
+    "pyotp>=2.9",
 ]
 prod = [
     "gunicorn>=23",
@@ -51,7 +57,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S101", "S105", "S106"] # asserts and dummy passwords are fine in tests
+"**/tests/**" = ["S101", "S105", "S106", "S107"] # asserts and dummy passwords are fine in tests
 "config/settings/*.py" = ["F405"]        # star import from base settings
 
 [tool.ruff.lint.isort]
@@ -73,7 +79,7 @@ module = ["*.tests.*", "conftest"]
 disallow_untyped_defs = false
 
 [[tool.mypy.overrides]]
-module = ["environ.*", "celery.*", "drf_spectacular.*"]
+module = ["environ.*", "celery.*", "drf_spectacular.*", "allauth.*", "auditlog.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
