@@ -10,6 +10,7 @@ import {
   authenticate2fa,
   errorKey,
   isRateLimited,
+  reauthenticate2fa,
   requestPasswordReset,
   resendVerification,
   resetPassword,
@@ -236,8 +237,10 @@ export function LoginForm() {
   const router = useRouter();
   const next = useNext();
   const mapErrors = useErrorMapper();
+  // ?reauth=mfa: already signed in, but the admin needs a 2FA code in this session
+  const reauthMfa = useSearchParams().get("reauth") === "mfa";
   const [pending, setPending] = useState(false);
-  const [step, setStep] = useState<"password" | "mfa">("password");
+  const [step, setStep] = useState<"password" | "mfa">(reauthMfa ? "mfa" : "password");
   const [summary, setSummary] = useState<string[]>([]);
   const [email, setEmail] = useState("");
   const codeRef = useRef<HTMLInputElement>(null);
@@ -271,9 +274,13 @@ export function LoginForm() {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
     setPending(true);
-    const result = await authenticate2fa(code);
+    const result = reauthMfa ? await reauthenticate2fa(code) : await authenticate2fa(code);
     setPending(false);
     if (result.status === 200 && result.user) return finish(result, next);
+    if (reauthMfa && result.status === 401 && !result.user) {
+      setSummary([]); // the session ended meanwhile: sign in from the start
+      return setStep("password");
+    }
     setSummary(mapErrors(result).summary);
   }
 

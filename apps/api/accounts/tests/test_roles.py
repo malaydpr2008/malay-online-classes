@@ -112,3 +112,14 @@ def test_role_changes_are_audited(user):
         ("role_granted", "Accountant"),
         ("role_revoked", "Accountant"),
     ]
+
+
+def test_grant_role_command(user):
+    from django.core.management import call_command
+
+    call_command("grant_role", user.email.upper(), roles.TEACHER)
+    user.refresh_from_db()
+    assert user.is_staff and roles.TEACHER in roles.role_names(user)
+    call_command("grant_role", user.email, roles.TEACHER, "--revoke")
+    user.refresh_from_db()
+    assert not user.is_staff

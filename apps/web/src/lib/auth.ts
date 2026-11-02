@@ -156,6 +156,74 @@ export async function changePassword(newPassword: string, currentPassword?: stri
   return call(api().POST("/_allauth/{client}/v1/account/password/change", { ...CLIENT, body }));
 }
 
+// ── two-step verification (TOTP + recovery codes) ─────────────────────────────────────────
+
+/** allauth asks for a fresh confirmation before security changes: 401 while still signed in. */
+export function needsReauth(result: AuthResult): boolean {
+  return result.status === 401 && result.user !== null;
+}
+
+async function raw(promise: Promise<{ response: Response; data?: unknown; error?: unknown }>) {
+  try {
+    const { response, data, error } = await promise;
+    const body = (data ?? error ?? {}) as { data?: unknown; meta?: Record<string, unknown> };
+    return { status: response.status, body, result: toResult(response.status, body) };
+  } catch {
+    return { status: 0, body: {}, result: toResult(0, { errors: [{ code: "network", message: "" }] }) };
+  }
+}
+
+export type TwoFactorStatus = { totp: boolean; recoveryUnused: number | null };
+
+export async function getTwoFactorStatus(): Promise<TwoFactorStatus | null> {
+  const { status, body } = await raw(api().GET("/_allauth/{client}/v1/account/authenticators", CLIENT));
+  if (status !== 200) return null;
+  const list = (body.data ?? []) as { type: string; unused_code_count?: number }[];
+  const codes = list.find((a) => a.type === "recovery_codes");
+  return { totp: list.some((a) => a.type === "totp"), recoveryUnused: codes?.unused_code_count ?? null };
+}
+
+/** A new secret + otpauth:// URL to show as a QR code (allauth answers 404 "not set up yet"). */
+export async function startTotpSetup(): Promise<{ secret: string; url: string } | null> {
+  const { status, body } = await raw(api().GET("/_allauth/{client}/v1/account/authenticators/totp", CLIENT));
+  const meta = body.meta as { secret?: string; totp_url?: string } | undefined;
+  return status === 404 && meta?.secret && meta.totp_url ? { secret: meta.secret, url: meta.totp_url } : null;
+}
+
+export async function activateTotp(code: string) {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/account/authenticators/totp", { ...CLIENT, body: { code } }));
+}
+
+export async function deactivateTotp() {
+  await getConfig();
+  return call(api().DELETE("/_allauth/{client}/v1/account/authenticators/totp", CLIENT));
+}
+
+/** Unused recovery codes; `result` carries a reauthentication requirement (401) if any. */
+export async function getRecoveryCodes(): Promise<{ codes: string[] | null; result: AuthResult }> {
+  const { status, body, result } = await raw(
+    api().GET("/_allauth/{client}/v1/account/authenticators/recovery-codes", CLIENT),
+  );
+  const data = body.data as { unused_codes?: string[] } | undefined;
+  return { codes: status === 200 ? (data?.unused_codes ?? []) : null, result };
+}
+
+export async function regenerateRecoveryCodes() {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/account/authenticators/recovery-codes", CLIENT));
+}
+
+export async function reauthenticate(password: string) {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/auth/reauthenticate", { ...CLIENT, body: { password } }));
+}
+
+export async function reauthenticate2fa(code: string) {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/auth/2fa/reauthenticate", { ...CLIENT, body: { code } }));
+}
+
 /** Remember the signed-in user's language so "/" opens in it (proxy rule, research R11). */
 export function syncLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
@@ -186,6 +254,7 @@ export const KNOWN_ERROR_CODES = [
   "invalid",
   "required",
   "rate_limited",
+  "cannot_delete_authenticator",
   "network",
 ] as const;
 

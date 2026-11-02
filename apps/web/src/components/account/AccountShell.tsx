@@ -29,7 +29,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     getMe().then((result) => {
       if (result) return setMe(result);
-      router.replace({ pathname: "/auth/login", query: { next: window.location.pathname } });
+      router.replace({ pathname: "/auth/login", query: { next: window.location.pathname + window.location.search } });
     });
   }, [router]);
 

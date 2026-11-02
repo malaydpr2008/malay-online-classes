@@ -145,30 +145,30 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 **Independent test:** [quickstart.md](quickstart.md) § US4.
 
-- [ ] T038 [P] [US4] `apps/api/accounts/tests/test_admin_2fa.py`, parametrised over **every** URL registered on the admin site (SC-003):
+- [x] T038 [P] [US4] `apps/api/accounts/tests/test_admin_2fa.py`, parametrised over **every** URL registered on the admin site (SC-003):
   - anonymous → login redirect;
   - staff without TOTP → setup redirect;
   - staff with TOTP but no MFA in the session → reauth;
   - fully authenticated → 200;
   - non-staff → 403.
-- [ ] T039 [P] [US4] `apps/api/accounts/tests/test_audit.py`:
+- [x] T039 [P] [US4] `apps/api/accounts/tests/test_audit.py`:
   - AuthEvent written for staff login success/failure (IP, user agent), MFA enable/fail/reset, role grant/revoke, password change;
   - learner successful logins are not recorded;
   - admin views are read-only.
-- [ ] T040 [US4] `apps/api/accounts/policy.py` `staff_admin_allowed()` + `admin_site.py` `SecureAdminSite` (login → web sign-in redirect; `has_permission` policy). Register all models on it, and replace the default admin site in `config/urls.py`.
-- [ ] T041 [US4] `apps/api/accounts/middleware.py` `StaffSessionPolicyMiddleware`: 12 h staff and 30 day learner expiry. Tests in `test_sessions.py`.
-- [ ] T042 [US4] `apps/api/accounts/admin.py`:
+- [x] T040 [US4] `apps/api/accounts/policy.py` `staff_admin_allowed()` + `admin_site.py` `SecureAdminSite` (login → web sign-in redirect; `has_permission` policy). Register all models on it, and replace the default admin site in `config/urls.py`.
+- [x] T041 [US4] `apps/api/accounts/middleware.py` `StaffSessionPolicyMiddleware`: 12 h staff and 30 day learner expiry. Tests in `test_sessions.py`.
+- [x] T042 [US4] `apps/api/accounts/admin.py`:
   - User admin with a roles field validated by `can_assign`, and a "reset 2FA" admin action (audited, emails the user);
   - read-only admins for AuthEvent, ConsentRecord and auditlog;
   - auditlog registration for User and groups.
-- [ ] T043 [US4] `apps/api/accounts/signals.py`: login, failed login, logout and MFA events → AuthEvent (staff scope per data-model.md).
-- [ ] T044 [US4] `/me/security` (part 2):
+- [x] T043 [US4] `apps/api/accounts/signals.py`: login, failed login, logout and MFA events → AuthEvent (staff scope per data-model.md).
+- [x] T044 [US4] `/me/security` (part 2):
   - TOTP setup (QR from the otpauth URL rendered as inline SVG, using a small QR encoder loaded only on this page, plus the secret text);
   - code confirm, recovery codes shown once with download/copy, regenerate, disable (non-staff only);
   - a "required for staff" banner when `?setup=2fa`.
 
   Also the login 2FA step in `auth/login/page.tsx` (TOTP or recovery code).
-- [ ] T045 [P] [US4] `apps/web/e2e/staff-2fa.spec.ts`:
+- [x] T045 [P] [US4] `apps/web/e2e/staff-2fa.spec.ts`:
   - a seeded staff user opens `/admin/` and is redirected to setup;
   - the test reads the secret and generates the TOTP with `otpauth`/`pyotp` logic in JS;
   - setup, then admin opens;

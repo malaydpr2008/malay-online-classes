@@ -124,6 +124,10 @@ class MFAAdapter(DefaultMFAAdapter):
     def decrypt(self, encrypted_text: str) -> str:
         return self._fernet().decrypt(encrypted_text.encode()).decode()
 
+    def can_delete_authenticator(self, authenticator: Any) -> bool:
+        # 2FA is mandatory for staff (FR-016); only an admin's "reset 2FA" action removes it
+        return not (authenticator.type == "totp" and authenticator.user.is_staff)
+
 
 class HeadlessAdapter(DefaultHeadlessAdapter):
     def serialize_user(self, user: Any) -> dict[str, Any]:

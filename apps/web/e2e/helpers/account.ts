@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 import en from "../../messages/en.json" with { type: "json" };
 import { uniqueEmail, waitForCode } from "./mailpit";
@@ -31,3 +33,18 @@ export const PNG_1PX = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
+
+/**
+ * Grants a role on the compose.ci.yml stack (`just e2e-ci` / CI) via `manage.py grant_role`.
+ * Staff roles can't be self-assigned through the UI, so tests seed them like an operator would.
+ */
+export function grantRole(email: string, role: string) {
+  const compose = fileURLToPath(new URL("../../../../infra/docker/compose.ci.yml", import.meta.url));
+  execFileSync(
+    "docker",
+    ["compose", "-f", compose, "exec", "-T", "api", "python", "manage.py", "grant_role", email, role],
+    {
+      stdio: "pipe",
+    },
+  );
+}

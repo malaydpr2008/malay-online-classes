@@ -25,7 +25,9 @@ class AdminDecision:
 def session_used_mfa(request: HttpRequest) -> bool:
     from allauth.account.authentication import get_authentication_records
 
-    return any(record.get("method") == "mfa" for record in get_authentication_records(request))
+    # records are tied to the user they were made for (allauth checks the stored user id)
+    records = get_authentication_records(request, request.user)
+    return any(record.get("method") == "mfa" for record in records)
 
 
 def _with_next(path: str, next_url: str, **extra: str) -> str:

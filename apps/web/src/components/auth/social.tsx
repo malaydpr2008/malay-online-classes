@@ -23,7 +23,9 @@ const REDIRECT = "/_allauth/browser/v1/auth/provider/redirect";
 export function SocialButtons() {
   const t = useTranslations("auth.common");
   const locale = useLocale();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const reauthMfa = params.get("reauth") === "mfa"; // only the code step is shown then
   const [providers, setProviders] = useState<{ id: string; name: string }[]>([]);
   const [csrf, setCsrf] = useState("");
 
@@ -36,7 +38,7 @@ export function SocialButtons() {
       .catch(() => setProviders([]));
   }, []);
 
-  if (!providers.length) return null;
+  if (!providers.length || reauthMfa) return null;
   const prefix = locale === "en" ? "" : `/${locale}`;
   const callback = `${prefix}/auth/callback?next=${encodeURIComponent(next)}`;
 

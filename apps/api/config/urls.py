@@ -12,6 +12,7 @@ urlpatterns = [
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     # allauth headless: /_allauth/browser/v1/... (web) and /_allauth/app/v1/... (mobile)
+    path("_allauth/", include("accounts.headless_views")),  # stricter overrides first
     path("_allauth/", include("allauth.headless.urls")),
     # provider login/callback URLs only (HEADLESS_ONLY): e.g. /accounts/google/login/callback/
     path("accounts/", include("allauth.urls")),
