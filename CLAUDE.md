@@ -5,10 +5,11 @@ A free bilingual (en/hi) course platform plus offline institute management. Deve
 over everything else.
 
 ## Stack
-- `apps/web`: Next.js (App Router, TS strict), Tailwind, shadcn/ui, next-intl, TanStack Query
-- `apps/api`: Django 5 + DRF + Wagtail (headless) + allauth headless + Celery
-- `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit it.
-- `infra/docker`: compose files. Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
+- `apps/web`: Next.js 16 (App Router, TS strict), Tailwind v4 tokens (`src/styles/tokens.css`), next-intl (en/hi, `src/proxy.ts`), next-themes
+- `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery (Wagtail and allauth arrive in slices 002/001)
+- `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit `src/schema.d.ts` / `schema.yml`.
+- `infra/docker`: `compose.dev.yml` (dev, hot reload), `compose.ci.yml` (production images and their own DB, used by CI / `just e2e-ci`).
+- Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
 
 ## Read before touching
 | Area | Doc |
@@ -21,22 +22,34 @@ over everything else.
 | Institute (fees, attendance…) | `docs/07-institute.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
 | Server, backups, deploy | `docs/09-ops.md` |
-| Why a choice was made | `docs/adr/` |
+| Why a choice was made | `docs/adr/`, `specs/000-foundation/research.md` |
+| Measured results / known issues | `specs/*/validation.md` |
 
 ## Workflow
 1. Work slice by slice with Spec Kit: use the `slice-kickoff` skill, or run `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
-2. Specs live in `specs/NNN-name/`. Branch name = spec folder name.
-3. Update the slice status in `docs/08-slice-roadmap.md` when a slice moves stage.
+2. Specs live in `specs/NNN-name/`. Branch name = spec folder name. Open a PR to `main`; CI must be green.
+3. Record measurements in the slice's `validation.md`; update the slice status in `docs/08-slice-roadmap.md`.
 
 ## Conventions
 - Business rules live in the backend (permissions, like threshold, fee math). The UI never re-implements them.
-- All UI strings go through next-intl (`messages/en.json` and `messages/hi.json`). Add both languages.
+- The web app calls the API only through `@/lib/api` (`serverApi()` / `browserApi()`), which wraps `@moc/api-client`.
+- All UI strings go through next-intl (`apps/web/messages/en.json` and `hi.json`). Add both languages (`just i18n-check`). Client components only receive the namespaces listed in `src/components/shell/LocaleDocument.tsx`.
+- Locale-aware links: `Link` from `@/i18n/navigation` (never `next/link` in shared components; it adds a chunk to every page).
+- Use design tokens only (`bg-surface`, `text-muted`, `bg-accent`…). AA contrast is enforced by `tests/unit/tokens-contrast.test.ts`.
+- **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Avoid new global client providers or dependencies on every page.
 - Money is integer **paise**. Timezone is `Asia/Kolkata` for display and UTC in the DB.
 - One StreamField block = one React component (use the `new-cms-block` skill).
 - New API resource → use the `new-api-resource` skill (model, serializer, viewset, permissions, tests).
-- Python: Ruff + mypy, pytest. TS: ESLint + Prettier, Vitest, Playwright for E2E.
-- Conventional Commits. Never commit `.env` files or media.
+- Python: Ruff + mypy (typed defs), pytest. TS: ESLint (incl. jsx-a11y) + Prettier, Vitest, Playwright.
+- Conventional Commits. Never commit `.env` files or media (a pre-commit hook blocks `.env*`).
+
+## Environment gotchas (Windows dev PC)
+- Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
+- The dev web server polls (`dev:poll`, webpack, 300 ms) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
+- Browser E2E against the dev server is flaky. `just e2e` uses a production build.
+- Shell heredocs with apostrophes or backslashes get mangled by the Bash tool: write files with the file tools instead.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
-`just dev-up` · `just dev-down` · `just logs <svc>` · `just migrate` · `just makemigrations` ·
-`just seed` · `just gen-client` · `just test` · `just lint` · `just e2e` · `just slice <NNN>` (prints a slice's roadmap brief) · `just backup`
+`just ci` (run before pushing) · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
+`just seed` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
+`just e2e` · `just e2e-ci` · `just lighthouse` · `just slice <NNN>` · `just db-bootstrap`
