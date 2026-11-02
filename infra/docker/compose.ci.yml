@@ -1,0 +1,100 @@
+# CI / production-like stack for E2E and Lighthouse (research R15).
+# Self-contained: its own throwaway Postgres (pgvector) + Redis — never the central database hub.
+#   docker compose -f infra/docker/compose.ci.yml up -d --build --wait
+name: moc-ci
+
+x-api-env: &api-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${CI_DJANGO_SECRET_KEY:-ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
+  DJANGO_DEBUG: "false"
+  DJANGO_ALLOWED_HOSTS: api,localhost,127.0.0.1
+  DATABASE_URL: postgres://moc:moc@postgres:5432/malay_online_classes_db
+  CACHE_URL: redis://redis:6379/3
+  CELERY_BROKER_URL: redis://redis:6379/4
+  APP_VERSION: ${APP_VERSION:-ci}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: moc
+      POSTGRES_PASSWORD: moc
+      POSTGRES_DB: malay_online_classes_db
+    volumes:
+      - ./ci/init-extensions.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moc -d malay_online_classes_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../../apps/api
+      target: prod
+    image: moc-api:ci
+    environment: *api-env
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live/', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  worker:
+    build:
+      context: ../../apps/api
+      target: prod
+    image: moc-api:ci
+    environment: *api-env
+    command: ["celery", "-A", "config", "worker", "-l", "INFO", "-c", "1"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: prod
+      args:
+        NEXT_PUBLIC_SITE_URL: ${CI_SITE_URL:-http://127.0.0.1:8080}
+        NEXT_PUBLIC_SHOW_DEV_STATUS: "false"
+    image: moc-web:ci
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1:${CI_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

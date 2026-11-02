@@ -4,7 +4,13 @@ import { useTranslations } from "next-intl";
 import { PRIMARY_NAV, isActivePath } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export function NavLinks({ variant = "header", onNavigate }: { variant?: "header" | "sheet"; onNavigate?: () => void }) {
+export function NavLinks({
+  variant = "header",
+  onNavigate,
+}: {
+  variant?: "header" | "sheet";
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const isSheet = variant === "sheet";

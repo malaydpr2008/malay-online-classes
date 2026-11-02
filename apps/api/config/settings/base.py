@@ -1,4 +1,7 @@
-"""Settings shared by every environment. Values come from environment variables (contracts/env.md)."""
+"""Settings shared by every environment.
+
+Values come from environment variables (specs/000-foundation/contracts/env.md).
+"""
 
 from pathlib import Path
 
@@ -93,7 +96,10 @@ PASSWORD_HASHERS = [
 ]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
@@ -121,7 +127,8 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Malay Online Classes API",
     "DESCRIPTION": "REST API shared by the web app and the future mobile app.",
-    "VERSION": "1.0.0",  # contract version; never the app build version (keeps the client deterministic)
+    # contract version, never the app build version (keeps the generated client deterministic)
+    "VERSION": "1.0.0",
     "OAS_VERSION": "3.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],

@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useId, useState } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 const OPTIONS = [
   { value: "light", Icon: Sun },
@@ -16,9 +16,13 @@ export function ThemeToggle({ showLabels = false }: { showLabels?: boolean }) {
   const t = useTranslations("theme");
   const { theme, setTheme } = useTheme();
   const name = useId();
-  // The stored theme is only known on the client; avoid a hydration mismatch.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // The stored theme is only known on the client: render "unchecked" on the server and during
+  // hydration, then the real value (hydration-safe, no setState-in-effect).
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const current = mounted ? (theme ?? "system") : undefined;
 
   return (

@@ -42,7 +42,10 @@ export default async function UpcomingSectionPage({ params }: Props) {
   const section = await sectionLabel(locale, route);
 
   return (
-    <section data-testid="coming-soon" className="mx-auto flex max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6 md:py-28">
+    <section
+      data-testid="coming-soon"
+      className="mx-auto flex max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6 md:py-28"
+    >
       <span className="grid size-14 place-items-center rounded-xl bg-accent-soft text-text shadow-sm">
         <Hourglass aria-hidden="true" className="size-7" />
       </span>

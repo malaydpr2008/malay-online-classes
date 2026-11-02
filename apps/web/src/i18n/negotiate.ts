@@ -12,7 +12,7 @@ export function negotiateLocale(header: string | null | undefined): Locale | und
     })
     .filter((entry) => entry.lang && entry.q > 0)
     .sort((a, b) => b.q - a.q || a.index - b.index);
-  return ranked.map((entry) => entry.lang).find((lang): lang is Locale =>
-    (routing.locales as readonly string[]).includes(lang),
-  );
+  return ranked
+    .map((entry) => entry.lang)
+    .find((lang): lang is Locale => (routing.locales as readonly string[]).includes(lang));
 }

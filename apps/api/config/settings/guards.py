@@ -1,9 +1,14 @@
-"""Pure validation of production settings (no Django imports, so prod.py can use it at load time)."""
+"""Pure validation of production settings.
+
+No Django imports, so prod.py can use it while settings are still loading.
+"""
 
 MIN_SECRET_KEY_LENGTH = 50
 
 
-def production_settings_errors(*, debug: bool, secret_key: str, allowed_hosts: list[str]) -> list[str]:
+def production_settings_errors(
+    *, debug: bool, secret_key: str, allowed_hosts: list[str]
+) -> list[str]:
     errors: list[str] = []
     if debug:
         errors.append("DEBUG must be False in production (DJANGO_DEBUG).")

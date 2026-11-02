@@ -94,7 +94,9 @@ def test_detail_shown_in_debug(client):
 
 @pytest.mark.django_db
 def test_detail_shown_to_staff(client):
-    staff = get_user_model().objects.create_user(email="staff@x.com", password="pw-123456789", is_staff=True)
+    staff = get_user_model().objects.create_user(
+        email="staff@x.com", password="pw-123456789", is_staff=True
+    )
     client.force_authenticate(staff)
     with _patch_checks(cache=FAIL):
         body = client.get(READINESS).json()
@@ -136,7 +138,9 @@ def test_run_checks_times_out_slow_check():
         return OK
 
     started = time.monotonic()
-    with patch.multiple(health, check_database=slow, check_cache=lambda: OK, check_worker=lambda: OK):
+    with patch.multiple(
+        health, check_database=slow, check_cache=lambda: OK, check_worker=lambda: OK
+    ):
         results = health.run_checks(timeout=0.5)
     assert time.monotonic() - started < 2
     assert results["database"].status == "fail"

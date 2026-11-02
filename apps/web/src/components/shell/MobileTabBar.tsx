@@ -40,7 +40,11 @@ export function MobileTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={`${itemClass} ${active ? "text-text" : "text-muted hover:text-text"}`}
               >
-                <Icon aria-hidden="true" className={`size-5 ${active ? "text-accent" : ""}`} strokeWidth={active ? 2.4 : 2} />
+                <Icon
+                  aria-hidden="true"
+                  className={`size-5 ${active ? "text-accent" : ""}`}
+                  strokeWidth={active ? 2.4 : 2}
+                />
                 {t(`nav.${labelKey}`)}
               </Link>
             );

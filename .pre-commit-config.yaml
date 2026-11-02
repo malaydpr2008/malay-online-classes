@@ -1,0 +1,42 @@
+# Local quality gate (research R16). Install once: `uv tool install pre-commit && pre-commit install`
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: ["--allow-multiple-documents"] # pnpm-lock.yaml is multi-document
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+        exclude: ^pnpm-lock\.yaml$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+        files: ^apps/api/
+      - id: ruff-format
+        files: ^apps/api/
+
+  - repo: local
+    hooks:
+      # Constitution VI: secrets never reach git. Only .env.example may be committed.
+      - id: block-env-files
+        name: block .env files (secrets)
+        language: fail
+        entry: "Refusing to commit an .env file (secrets). Only .env.example may be committed:"
+        files: (^|/)\.env(\..+)?$
+        exclude: (^|/)\.env\.example$
+
+      - id: lint-staged
+        name: eslint + prettier (staged web/package files)
+        language: system
+        entry: pnpm exec lint-staged
+        pass_filenames: false
+        files: ^(apps/web|packages|scripts)/.*\.(ts|tsx|mjs|js|json|css)$

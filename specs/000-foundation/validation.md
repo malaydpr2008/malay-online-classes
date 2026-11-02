@@ -96,3 +96,24 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 - **Measurement noise on this PC:** with the dev stack running (API's polling reloader at about 40% CPU), the simulated `/hi` score drops to 85–89. Even with the stack stopped, blocking time varied from 240 to 930 ms between runs. `/hi` has little margin on this machine. The CI runs (US4) are the authoritative numbers; if `/hi` is tight there too, the next lever is less Devanagari text-layout and hydration work.
 - **Design change from tasks.md:** the badge doesn't use TanStack Query (that would add about 13 KB for every visitor). It's a small `useEffect` poller over the generated client, compiled only into dev builds.
 - `just gen-client` runs on the host rather than in the container, so CI and developers use the same command (contract tasks.md updated).
+
+## US4: automated quality gate (T057–T062 validated locally 2026-11-02; T063 pending GitHub)
+
+| Check | Result | Status |
+|---|---|---|
+| Ruff (lint + format) | clean (rules E, F, I, UP, B, DJ, S, SIM, RUF; line length 100) | ✅ |
+| Mypy (django-stubs + drf-stubs, `disallow_untyped_defs`) | no issues in 36 files | ✅ |
+| ESLint (next core-web-vitals + typescript + full jsx-a11y recommended) | clean | ✅ |
+| Prettier (incl. Tailwind class sorting) | all files formatted | ✅ |
+| Pre-commit (`pre-commit run --all-files`) | all hooks pass. Staging `.env.local` → **blocked** ("Refusing to commit an .env file") | ✅ |
+| `compose.ci.yml` (production images, own Postgres + Redis) | healthy in 42 s (cached build); readiness 200; prod settings guard satisfied; `/admin/` → 404 in prod; **E2E 29/29** against it | ✅ |
+| CI workflow lint (`actionlint`) | clean | ✅ |
+| CI-style API commands without the local `.env` | `makemigrations --check`: no changes; `spectacular --validate --fail-on-warn`: ok | ✅ |
+| GitHub Actions run (SC-005 < 10 min, SC-006 deliberate breaks) | T063: needs the private GitHub repo | ⏳ |
+
+### Fixes made during validation
+- `typedRoutes` turned off: it doesn't understand next-intl's `app/[locale]` routing and rejected plain paths; all navigation uses next-intl's `Link`.
+- Theme toggle: the `setState`-in-effect mount check was replaced by `useSyncExternalStore` (React lint rule; hydration-safe).
+- 404 page uses `next/link`. The menu-sheet backdrop click has a documented a11y lint exception (Esc closes the native dialog).
+- Root `.dockerignore` added: the web image (built from the repo root) was copying Windows `node_modules` over the Linux ones.
+- ESLint pinned to 9 (`eslint-plugin-jsx-a11y` does not support ESLint 10 yet).

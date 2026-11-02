@@ -11,7 +11,9 @@ GOOD_HOSTS = ["malayonlineclasses.example"]
 
 
 def test_valid_production_settings_have_no_errors():
-    assert production_settings_errors(debug=False, secret_key=GOOD_KEY, allowed_hosts=GOOD_HOSTS) == []
+    assert (
+        production_settings_errors(debug=False, secret_key=GOOD_KEY, allowed_hosts=GOOD_HOSTS) == []
+    )
 
 
 @pytest.mark.parametrize(
@@ -37,7 +39,9 @@ def test_system_check_inactive_outside_production():
 
 
 def test_system_check_reports_errors_in_production():
-    with override_settings(MOC_ENFORCE_PROD_CHECKS=True, DEBUG=True, SECRET_KEY="short", ALLOWED_HOSTS=[]):
+    with override_settings(
+        MOC_ENFORCE_PROD_CHECKS=True, DEBUG=True, SECRET_KEY="short", ALLOWED_HOSTS=[]
+    ):
         errors = check_production_settings(None)
     ids = {e.id for e in errors}
     assert ids == {"moc.E001"}

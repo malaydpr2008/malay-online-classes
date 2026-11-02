@@ -8,7 +8,9 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 MOC_ENFORCE_PROD_CHECKS = True
 
 # Refuse to start at all with unsafe settings (FR-008); `manage.py check` reports the same errors.
-_errors = production_settings_errors(debug=DEBUG, secret_key=SECRET_KEY, allowed_hosts=ALLOWED_HOSTS)
+_errors = production_settings_errors(
+    debug=DEBUG, secret_key=SECRET_KEY, allowed_hosts=ALLOWED_HOSTS
+)
 if _errors:
     raise ImproperlyConfigured("Unsafe production settings:\n- " + "\n- ".join(_errors))
 

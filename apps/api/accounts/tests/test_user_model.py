@@ -76,6 +76,7 @@ def test_phone_rejects_non_e164(phone):
 
 def test_preferred_language_choices_are_en_and_hi():
     field = User._meta.get_field("preferred_language")
+    assert field.choices is not None
     assert [c[0] for c in field.choices] == ["en", "hi"]
     assert field.default == "en"
     user = User(email="l@x.com", preferred_language="fr")

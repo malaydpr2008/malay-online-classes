@@ -23,6 +23,8 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
   if (!open) return null;
 
   return (
+    // Backdrop click is a pointer convenience only; keyboard users close the native dialog with Esc.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
       aria-label={t("common.menu")}

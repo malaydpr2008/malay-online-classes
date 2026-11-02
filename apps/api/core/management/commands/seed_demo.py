@@ -4,7 +4,9 @@ from django.core.management.base import BaseCommand, CommandError
 
 
 class Command(BaseCommand):
-    help = "Create or update the dev superuser from DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD (idempotent)."
+    help = (
+        "Create or update the dev superuser from DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD (idempotent)."
+    )
 
     def handle(self, *args: object, **options: object) -> None:
         email = settings.DEV_ADMIN_EMAIL

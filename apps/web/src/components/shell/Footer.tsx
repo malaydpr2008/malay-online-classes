@@ -21,7 +21,10 @@ export function Footer() {
           <ul className="space-y-1 text-sm">
             {PRIMARY_NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center text-muted hover:text-text md:min-h-8">
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center text-muted hover:text-text md:min-h-8"
+                >
                   {t(`nav.${item.labelKey}`)}
                 </Link>
               </li>

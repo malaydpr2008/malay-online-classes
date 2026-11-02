@@ -29,7 +29,8 @@ const devStatusModule =
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  typedRoutes: true,
+  // typedRoutes is off: navigation goes through next-intl's locale-aware Link (not checked by it),
+  // and it rejects plain paths like "/" because every page lives under app/[locale].
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins,

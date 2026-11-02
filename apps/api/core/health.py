@@ -87,7 +87,9 @@ def run_checks(timeout: float = DEFAULT_TIMEOUT) -> dict[str, CheckResult]:
         try:
             results[name] = future.result(timeout=max(0.0, deadline - time.monotonic()))
         except FutureTimeout:
-            results[name] = CheckResult("fail", round(timeout * 1000), f"timed out after {timeout}s")
+            results[name] = CheckResult(
+                "fail", round(timeout * 1000), f"timed out after {timeout}s"
+            )
     pool.shutdown(wait=False, cancel_futures=True)
     return results
 

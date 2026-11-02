@@ -1,4 +1,4 @@
-"""Response shapes for the health API (contracts/health.openapi.yaml). Used for the OpenAPI schema."""
+"""Response shapes for the health API (contracts/health.openapi.yaml), used for the schema."""
 
 from rest_framework import serializers
 

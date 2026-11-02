@@ -1,0 +1,13 @@
+# generated / vendored
+pnpm-lock.yaml
+**/.next/
+**/node_modules/
+packages/api-client/src/schema.d.ts
+packages/api-client/schema.yml
+apps/api/
+.specify/
+**/playwright-report/
+**/test-results/
+**/.lighthouseci*/
+# docs are hand-formatted markdown
+*.md
