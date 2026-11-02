@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against the running dev stack by default (`just dev-up`); CI points E2E_BASE_URL at compose.ci.yml.
-const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:8080";
+// Default (`just e2e`): Playwright starts the local *production* build on :3100 itself — the dev
+// server reloads while compiling and makes E2E flaky. CI (and `just e2e-ci`) set E2E_BASE_URL to
+// the compose.ci.yml stack instead.
+const externalBaseURL = process.env.E2E_BASE_URL;
+const baseURL = externalBaseURL ?? "http://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,6 +18,15 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
   },
+  webServer: externalBaseURL
+    ? undefined
+    : {
+        command: "pnpm start --port 3100",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+        env: { NEXT_PUBLIC_SITE_URL: baseURL },
+      },
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
     {

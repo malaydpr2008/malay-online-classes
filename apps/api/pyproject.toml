@@ -36,7 +36,8 @@ package = false
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "-q --reuse-db"
+# --ds wins over a DJANGO_SETTINGS_MODULE exported from .env (e.g. by `just`)
+addopts = "-q --reuse-db --ds=config.settings.test"
 
 [tool.ruff]
 line-length = 100

@@ -127,3 +127,25 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 - **Run 2 failed** on CLS 0.139 (`/`). Inter's metric-matched fallback relies on Arial, which Linux and Android lack, so the font swap shifted the layout. Fonts now use `display: "optional"` (Inter preloaded again), and the English copy no longer embeds Devanagari. CLS is 0.
 - Lighthouse reports are now uploaded (`include-hidden-files`). One CI run per branch: the PR run and the push run share a concurrency group.
 - Follow-up: GitHub warns that the v4 actions run on Node 20 (deprecated). Dependabot (github-actions, weekly) will propose the upgrades.
+
+## US5: repeatable task commands (validated 2026-11-02)
+
+| Check | Result | Status |
+|---|---|---|
+| `just` | lists 21 recipes in groups, each with a description | ✅ |
+| `just ci` | **green in 38 s**: ruff, mypy, ESLint, Prettier, tsc, 50 + 41 tests, i18n, `makemigrations --check`, production build, client drift | ✅ |
+| `just e2e` | 29 passed in **21 s** total; Playwright starts and stops the production server (port 3100 free afterwards) | ✅ |
+| `just e2e-ci` | 29 passed in **68 s** on the production-image stack; stack removed afterwards (0 containers left) | ✅ |
+| `just fmt` on clean code | no changes | ✅ |
+| Stack-dependent recipes, stack **up** | `migrate` ("No migrations to apply"), `makemigrations` ("No changes detected"), `seed` (idempotent update), `shell` (runs piped code) | ✅ |
+| Stack-dependent recipes, stack **down** | `migrate`, `makemigrations`, `seed`, `shell` → `environment not running — run "just dev-up" first`, exit 1 | ✅ |
+| Host recipes with the stack down | `test`, `gen-client`, `i18n-check`, `slice 001` all work | ✅ |
+
+### Fixes made during validation
+- **pytest ran with dev settings under `just`:** `set dotenv-load` exports `DJANGO_SETTINGS_MODULE=config.settings.dev` from `.env`, and pytest-django prefers the environment variable over the ini setting, so the heartbeat test tried to reach the real Redis broker. `addopts` now passes `--ds=config.settings.test`, which always wins.
+- **`just e2e` no longer targets the dev stack** (flaky: the dev server reloads while compiling). It uses a local production build that Playwright manages; `just e2e-ci` reproduces CI exactly.
+
+### Notes
+- `just dev-up` after a dependency change rebuilds the web image (about 8 min this time); without dependency changes it takes 37–46 s.
+- While validating, the dev stack was found partly stopped (API, web, worker and Caddy not running) after the earlier Lighthouse runs and the API stop/start test. The cause wasn't captured (`dev-down` removed the containers). Watch for it; `just ps` shows the state.
+- `just lighthouse` reuses the gate commands already validated in US2/US3 (both gates pass locally and on CI).

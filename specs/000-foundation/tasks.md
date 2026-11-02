@@ -192,9 +192,9 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 ### Implementation for User Story 5
 
-- [ ] T064 [US5] Add a stack-running guard to the `justfile` (a private `_require-up` recipe that checks `docker compose ps --status running api` and prints `environment not running — run "just dev-up" first`, then exits 1) and apply it to every ● recipe
-- [ ] T065 [US5] Complete the remaining recipes in the `justfile`: `test` (in containers when up, otherwise on the host: `uv run pytest`, `pnpm -r test`), `lint`, `fmt`, `i18n-check`, `e2e`, `ci` (local mirror of the CI jobs except e2e), `slice`. Give every recipe a doc comment
-- [ ] T066 [US5] Validate: run `just` and every recipe against a running and a stopped stack, per quickstart.md § US5. Record the results in `specs/000-foundation/validation.md`
+- [X] T064 [US5] Add a stack-running guard to the `justfile` (a private `_require-up` recipe that checks `docker compose ps --status running api` and prints `environment not running — run "just dev-up" first`, then exits 1) and apply it to every ● recipe
+- [X] T065 [US5] Complete the remaining recipes in the `justfile`: `test` (in containers when up, otherwise on the host: `uv run pytest`, `pnpm -r test`), `lint`, `fmt`, `i18n-check`, `e2e`, `ci` (local mirror of the CI jobs except e2e), `slice`. Give every recipe a doc comment
+- [X] T066 [US5] Validate: run `just` and every recipe against a running and a stopped stack, per quickstart.md § US5. Record the results in `specs/000-foundation/validation.md`
 
 **Checkpoint**: all task commands work and are self-describing.
 

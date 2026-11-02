@@ -7,10 +7,14 @@ set windows-shell := ["C:/Program Files/Git/bin/bash.exe", "-cu"]
 export APP_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
 dc := "docker compose --env-file .env -f infra/docker/compose.dev.yml"
+dc_ci := "docker compose -f infra/docker/compose.ci.yml"
+prettier_globs := '"apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"'
 
 # List all recipes
 default:
 	@just --list --unsorted
+
+# ── Environment ─────────────────────────────────────────────────────────────────────────────
 
 # Verify/create network, DB role, database and extensions on the central database hub (idempotent)
 db-bootstrap:
@@ -37,6 +41,8 @@ ps:
 logs svc="api":
 	{{dc}} logs -f --tail 100 {{svc}}
 
+# ── Database (needs the dev stack) ───────────────────────────────────────────────────────────
+
 # Apply database migrations
 migrate: _require-up
 	{{dc}} exec api python manage.py migrate
@@ -53,14 +59,59 @@ seed: _require-up
 shell: _require-up
 	{{dc}} exec api python manage.py shell
 
-# Regenerate packages/api-client from the Django OpenAPI schema (runs on the host; no stack needed)
+# ── Code quality (host; no stack needed) ─────────────────────────────────────────────────────
+
+# Regenerate packages/api-client from the Django OpenAPI schema
 gen-client:
 	cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml
 	pnpm --filter @moc/api-client generate
 
-# Run API tests on the host (web tests are added in US2)
+# Run all unit/API tests (pytest + vitest)
 test:
 	cd apps/api && uv run pytest
+	pnpm --filter web test
+
+# Lint and type-check everything (ruff, mypy, eslint, prettier, tsc)
+lint:
+	cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy .
+	pnpm --filter web lint
+	pnpm exec prettier --check {{prettier_globs}}
+	pnpm --filter web typecheck
+
+# Auto-fix formatting and fixable lint issues
+fmt:
+	cd apps/api && uv run ruff check --fix . && uv run ruff format .
+	pnpm --filter web exec eslint --fix .
+	pnpm exec prettier --write {{prettier_globs}}
+
+# Check that English and Hindi messages have identical keys
+i18n-check:
+	node scripts/check-i18n.mjs
+
+# E2E smoke tests against a local production build (Playwright starts/stops the server itself)
+e2e:
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	pnpm --filter web e2e
+
+# E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
+e2e-ci:
+	CI_HTTP_PORT=8090 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
+	E2E_BASE_URL=http://127.0.0.1:8090 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+
+# Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
+lighthouse:
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	pnpm --filter web lhci
+
+# Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
+ci: lint test i18n-check
+	cd apps/api && uv run python manage.py makemigrations --check --dry-run
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	just gen-client
+	git diff --exit-code -- packages/api-client || { echo 'packages/api-client is stale — commit the regenerated client' >&2; exit 1; }
+	@echo "ci: all local checks passed"
+
+# ── Project ──────────────────────────────────────────────────────────────────────────────────
 
 # Print the roadmap brief for a slice, e.g. `just slice 003`
 slice num:
