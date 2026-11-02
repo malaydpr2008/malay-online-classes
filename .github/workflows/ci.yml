@@ -4,8 +4,11 @@
 name: CI
 
 on:
+  # PRs run via pull_request; push only for main (after merge), so a PR branch isn't tested twice
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   # one run per branch: a PR run and the push run for its branch share a group, so the older is cancelled
