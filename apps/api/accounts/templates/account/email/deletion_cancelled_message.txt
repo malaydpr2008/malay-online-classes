@@ -1,0 +1,1 @@
+{% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}आपने फिर से साइन इन किया, इसलिए आपका खाता नहीं हटाया जाएगा। आपका फिर से स्वागत है!{% else %}You signed in again, so your account will not be deleted. Welcome back!{% endif %}{% endblock content %}

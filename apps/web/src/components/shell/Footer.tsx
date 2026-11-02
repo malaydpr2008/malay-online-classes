@@ -43,7 +43,15 @@ export function Footer() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>{t("footer.rights", { year })}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p>{t("footer.rights", { year })}</p>
+            <Link href="/legal/terms" className="inline-flex min-h-11 items-center hover:text-text">
+              {t("common.terms")}
+            </Link>
+            <Link href="/legal/privacy" className="inline-flex min-h-11 items-center hover:text-text">
+              {t("common.privacy")}
+            </Link>
+          </div>
           <div className="flex items-center gap-4">
             {/* resolves to the real badge only when NEXT_PUBLIC_SHOW_DEV_STATUS=true (next.config.ts) */}
             <DevStatus />

@@ -7,7 +7,8 @@ set windows-shell := ["C:/Program Files/Git/bin/bash.exe", "-cu"]
 export APP_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
 dc := "docker compose --env-file .env -f infra/docker/compose.dev.yml"
-dc_ci := "docker compose -f infra/docker/compose.ci.yml"
+# -p: the root .env sets COMPOSE_PROJECT_NAME (dev), which would otherwise override `name: moc-ci`
+dc_ci := "docker compose -p moc-ci -f infra/docker/compose.ci.yml"
 prettier_globs := '"apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"'
 
 # List all recipes
@@ -64,6 +65,7 @@ shell: _require-up
 # Regenerate packages/api-client from the Django OpenAPI schema
 gen-client:
 	cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml
+	cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json
 	pnpm --filter @moc/api-client generate
 
 # Run all unit/API tests (pytest + vitest)
@@ -95,8 +97,8 @@ e2e:
 
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
 e2e-ci:
-	CI_HTTP_PORT=8090 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
-	E2E_BASE_URL=http://127.0.0.1:8090 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
+	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
@@ -112,6 +114,14 @@ ci: lint test i18n-check
 	@echo "ci: all local checks passed"
 
 # ── Project ──────────────────────────────────────────────────────────────────────────────────
+
+# Print the dev mail catcher URL (all emails in dev land in Mailpit)
+mail:
+	@echo "Mailpit: http://127.0.0.1:${MAILPIT_HTTP_PORT:-8025}"
+
+# Print the current 6-digit TOTP code for a 2FA secret (testing staff 2FA locally)
+totp secret:
+	@cd apps/api && uv run python -c "import pyotp, sys; print(pyotp.TOTP(sys.argv[1]).now())" {{secret}}
 
 # Print the roadmap brief for a slice, e.g. `just slice 003`
 slice num:

@@ -11,7 +11,8 @@ const TABS = [
   { href: "/", labelKey: "home", Icon: House },
   { href: "/courses", labelKey: "courses", Icon: BookOpen },
   { href: "/answers", labelKey: "answers", Icon: MessageCircleQuestion },
-  { href: "/me/learning", labelKey: "myLearning", Icon: GraduationCap },
+  // account route: not prefetched, or its chunk would count against every page's JS budget
+  { href: "/me/learning", labelKey: "myLearning", Icon: GraduationCap, prefetch: false },
 ] as const;
 
 const itemClass =
@@ -31,12 +32,13 @@ export function MobileTabBar() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <div className="mx-auto flex h-16 max-w-lg items-stretch gap-1 px-2 py-1">
-          {TABS.map(({ href, labelKey, Icon }) => {
+          {TABS.map(({ href, labelKey, Icon, ...tab }) => {
             const active = isActivePath(pathname, href);
             return (
               <Link
                 key={href}
                 href={href}
+                prefetch={"prefetch" in tab ? tab.prefetch : undefined}
                 aria-current={active ? "page" : undefined}
                 className={`${itemClass} ${active ? "text-text" : "text-muted hover:text-text"}`}
               >

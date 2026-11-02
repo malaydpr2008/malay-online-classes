@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}आपका खाता {{ date }} को हटा दिया जाएगा{% else %}Your account will be deleted on {{ date }}{% endif %}

@@ -1,0 +1,17 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.MeView.as_view(), name="me"),
+    path("avatar/", views.AvatarView.as_view(), name="me-avatar"),
+    path("consents/", views.ConsentListView.as_view(), name="me-consents"),
+    path("export/", views.ExportCreateView.as_view(), name="me-export"),
+    path("export/<uuid:id>/", views.ExportDetailView.as_view(), name="me-export-detail"),
+    path(
+        "export/<uuid:id>/download/",
+        views.ExportDownloadView.as_view(),
+        name="me-export-download",
+    ),
+    path("deletion/", views.DeletionView.as_view(), name="me-deletion"),
+]

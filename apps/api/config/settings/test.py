@@ -1,4 +1,5 @@
 from .base import *  # noqa: F403
+from .base import INSTALLED_APPS as _BASE_APPS
 
 DEBUG = False
 SECRET_KEY = "test-only-secret-key-not-used-anywhere-else-0123456789"  # noqa: S105
@@ -14,3 +15,10 @@ CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # fast tests only
 TUSD_HOOK_SECRET = "test-hook-secret"  # noqa: S105
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+MFA_ENCRYPTION_KEY = "dGVzdC1vbmx5LWtleS1ub3Qtc2VjcmV0LTAxMjM0NTY="
+EXPORTS_ROOT = "/tmp/moc-test-exports"  # noqa: S108
+# Tests drive the real social pipeline through allauth's dummy provider (never enabled in prod).
+ENABLE_DUMMY_SOCIAL = True
+_DUMMY = "allauth.socialaccount.providers.dummy"
+INSTALLED_APPS = [*_BASE_APPS, _DUMMY] if _DUMMY not in _BASE_APPS else list(_BASE_APPS)

@@ -1,5 +1,6 @@
 # Quality gate for every push and pull request (constitution: CI must be green to merge).
-# Jobs: api · web · contract (client drift) · e2e (Playwright + Lighthouse on the production-like stack).
+# Jobs: api · web · contract (client drift) · e2e (Playwright on the production-like stack) ·
+# lighthouse (one leg per URL, in parallel with e2e, to keep the run under 10 minutes).
 name: CI
 
 on:
@@ -116,6 +117,7 @@ jobs:
       - name: Regenerate schema + client (same steps as `just gen-client`)
         run: |
           (cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml)
+          (cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json)
           pnpm --filter @moc/api-client generate
       - name: Fail if the committed client is stale
         run: |
@@ -125,10 +127,10 @@ jobs:
           fi
 
   e2e:
-    name: E2E · Playwright + Lighthouse
+    name: E2E · Playwright
     needs: [api, web]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -138,7 +140,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Start the production-like stack (own Postgres + Redis)
-        run: docker compose -f infra/docker/compose.ci.yml up -d --build --wait
+        run: docker compose -p moc-ci -f infra/docker/compose.ci.yml up -d --build --wait
         env:
           APP_VERSION: ${{ github.sha }}
       - name: Readiness check
@@ -150,24 +152,54 @@ jobs:
         env:
           CI: "true"
           E2E_BASE_URL: http://127.0.0.1:8080
-      - name: Build web for Lighthouse
-        run: pnpm --filter web build
-        env:
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
-      - name: Lighthouse (simulated gate + real-throttling LCP gate)
-        run: pnpm --filter web lhci
       - name: Stack logs on failure
         if: failure()
-        run: docker compose -f infra/docker/compose.ci.yml logs --tail 200
+        run: docker compose -p moc-ci -f infra/docker/compose.ci.yml logs --tail 200
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-reports
+          path: apps/web/playwright-report
+          if-no-files-found: ignore
+
+  lighthouse:
+    # The pages under test are static (no API needed): a local production build is enough.
+    name: Lighthouse · ${{ matrix.name }} (simulated gate + real-throttling LCP gate)
+    needs: [web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: en, path: / }
+          - { name: hi, path: /hi }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build web
+        run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      - name: Lighthouse
+        working-directory: apps/web
+        run: |
+          url="http://127.0.0.1:3100${{ matrix.path }}"
+          pnpm exec lhci autorun --collect.url="$url"
+          pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ matrix.name }}
           path: |
-            apps/web/playwright-report
             apps/web/.lighthouseci
             apps/web/.lighthouseci-lcp
           if-no-files-found: ignore
           include-hidden-files: true # .lighthouseci* are dot-folders
-          retention-days: 14

@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}आपका दो-चरणीय सत्यापन (2FA) रीसेट किया गया{% else %}Your two-factor authentication was reset{% endif %}

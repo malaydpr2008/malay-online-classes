@@ -13,8 +13,8 @@ paths:
       tags:
       - health
       security:
-      - cookieAuth: []
-      - basicAuth: []
+      - sessionCookie: []
+      - sessionToken: []
       - {}
       responses:
         '200':
@@ -46,8 +46,182 @@ paths:
               schema:
                 $ref: '#/components/schemas/Liveness'
           description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/me/avatar/:
+    put:
+      operationId: me_avatar_update
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvatarUploadRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    delete:
+      operationId: me_avatar_destroy
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/consents/:
+    get:
+      operationId: me_consents_list
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentRecord'
+          description: ''
+  /api/v1/me/deletion/:
+    post:
+      operationId: me_deletion_create
+      description: Requires a recent re-authentication (allauth reauthenticate, ≤
+        5 min).
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionScheduled'
+          description: ''
+        '403':
+          description: Re-authentication required
+        '409':
+          description: Staff with roles cannot self-delete
+  /api/v1/me/export/:
+    post:
+      operationId: me_export_create
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExport'
+          description: ''
+        '429':
+          description: Max 3 per day
+  /api/v1/me/export/{id}/:
+    get:
+      operationId: me_export_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExport'
+          description: ''
+  /api/v1/me/export/{id}/download/:
+    get:
+      operationId: me_export_download
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          description: JSON file attachment
 components:
   schemas:
+    AvatarUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
     CheckResult:
       type: object
       properties:
@@ -70,6 +244,83 @@ components:
       description: |-
         * `ok` - ok
         * `fail` - fail
+    ConsentRecord:
+      type: object
+      properties:
+        purpose:
+          allOf:
+          - $ref: '#/components/schemas/PurposeEnum'
+          readOnly: true
+        terms_version:
+          type: string
+          readOnly: true
+        privacy_version:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        granted_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - granted_at
+      - privacy_version
+      - purpose
+      - source
+      - terms_version
+    DataExport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataExportStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        download_url:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+      required:
+      - created_at
+      - download_url
+      - expires_at
+      - id
+      - status
+    DataExportStatusEnum:
+      enum:
+      - pending
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `ready` - Ready
+        * `failed` - Failed
+    DeletionScheduled:
+      type: object
+      properties:
+        deletion_scheduled_for:
+          type: string
+          format: date-time
+      required:
+      - deletion_scheduled_for
     HealthChecks:
       type: object
       properties:
@@ -83,6 +334,14 @@ components:
       - cache
       - database
       - worker
+    LanguageEnum:
+      enum:
+      - en
+      - hi
+      type: string
+      description: |-
+        * `en` - English
+        * `hi` - हिन्दी
     Liveness:
       type: object
       properties:
@@ -95,6 +354,87 @@ components:
       - ok
       type: string
       description: '* `ok` - ok'
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        email_verified:
+          type: boolean
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        preferred_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          readOnly: true
+        avatar_url:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        has_usable_password:
+          type: boolean
+          readOnly: true
+        mfa_enabled:
+          type: boolean
+          readOnly: true
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - avatar_url
+      - date_joined
+      - email
+      - email_verified
+      - full_name
+      - has_usable_password
+      - id
+      - is_staff
+      - mfa_enabled
+      - phone
+      - preferred_language
+      - roles
+    PatchedMeUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          oneOf:
+          - type: string
+            pattern: ^\+[1-9]\d{7,14}$
+            maxLength: 20
+          - type: string
+            maxLength: 0
+        preferred_language:
+          $ref: '#/components/schemas/LanguageEnum'
+    PurposeEnum:
+      enum:
+      - account
+      type: string
+      description: '* `account` - Account (terms & privacy)'
     ServiceStatus:
       type: object
       properties:
@@ -122,11 +462,24 @@ components:
         * `ok` - ok
         * `degraded` - degraded
         * `down` - down
+    SourceEnum:
+      enum:
+      - email_signup
+      - google
+      - facebook
+      - dummy
+      type: string
+      description: |-
+        * `email_signup` - Email sign-up
+        * `google` - Google
+        * `facebook` - Facebook
+        * `dummy` - Dummy (tests)
   securitySchemes:
-    basicAuth:
-      type: http
-      scheme: basic
-    cookieAuth:
+    sessionCookie:
       type: apiKey
       in: cookie
       name: sessionid
+    sessionToken:
+      type: apiKey
+      in: header
+      name: X-Session-Token

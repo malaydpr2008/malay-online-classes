@@ -4,8 +4,12 @@ Free video and text courses in English and Hindi, plus management of the institu
 classes. Self-hosted with Docker.
 
 ## Status
-**Slice 000 (Foundation) is done:** dev stack, health API, bilingual site shell, generated API
-client and CI. Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
+- **Slice 000 (Foundation):** dev stack, health API, bilingual site shell, generated API client and CI.
+- **Slice 001 (Accounts & auth):** email sign-up with a 6-digit code, Google/Facebook sign-in,
+  profile, roles, mandatory 2FA for staff, and privacy rights (consent record, data export,
+  account deletion).
+
+Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 
 ## Getting started
 
@@ -23,10 +27,21 @@ client and CI. Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-ro
 4. `pnpm install && (cd apps/api && uv sync --group dev)`: host tooling for tests, lint and the generated client.
 5. `pre-commit install`
 6. `just dev-up`: builds and starts web, API, worker, beat, uploads and the router, then waits until healthy.
-7. `just migrate && just seed`: database tables plus a dev admin from `DEV_ADMIN_EMAIL` / `DEV_ADMIN_PASSWORD`.
+7. `just migrate && just seed`: database tables plus a dev Super Admin from `DEV_ADMIN_EMAIL` / `DEV_ADMIN_PASSWORD`.
 8. Open <http://localhost:8080> (English) and <http://localhost:8080/hi> (Hindi). The API health check is at `/api/v1/health/`, and API docs at `/api/docs/`.
+9. Admin: sign in at `/auth/login`, then open `/admin/`. Staff must set up two-step verification first
+   (you are sent to `/me/security`); any authenticator app works, or `just totp <secret>`.
 
 The first `just dev-up` builds the images (several minutes); later starts take under a minute.
+
+## Accounts in development
+- **Emails** (verification and reset codes, notices) never leave the machine: Mailpit catches them at
+  <http://127.0.0.1:8025> (`just mail`).
+- **Roles:** grant them in the admin (Users → Roles), or `just shell` →
+  `python manage.py grant_role someone@example.com Teacher`. Never set `is_staff` / `is_superuser` by hand;
+  they follow the roles.
+- **Google / Facebook sign-in:** see [docs/runbooks/social-login-setup.md](docs/runbooks/social-login-setup.md).
+  Without keys, the buttons are simply hidden.
 
 ## Everyday commands
 Run `just` to list them all.
@@ -39,6 +54,7 @@ Run `just` to list them all.
 | `just e2e` · `just e2e-ci` · `just lighthouse` | Browser tests (local production build / CI stack) · Lighthouse gates |
 | `just gen-client` | Regenerate `packages/api-client` after an API change (CI fails if it is stale) |
 | `just migrate` · `just makemigrations` · `just seed` · `just shell` | Database and Django tasks (need `just dev-up`) |
+| `just mail` · `just totp <secret>` | Mailpit URL · current 2FA code for a TOTP secret |
 | `just slice 003` | Print a slice's brief from the roadmap |
 
 ## Project layout

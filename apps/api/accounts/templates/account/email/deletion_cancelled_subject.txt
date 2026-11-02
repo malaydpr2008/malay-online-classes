@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}खाता हटाना रद्द किया गया{% else %}Account deletion cancelled{% endif %}

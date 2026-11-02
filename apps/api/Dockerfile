@@ -8,9 +8,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
-    PATH="/opt/venv/bin:$PATH"
+    PATH="/opt/venv/bin:$PATH" \
+    MEDIA_ROOT=/srv/media \
+    EXPORTS_ROOT=/srv/exports
 RUN groupadd --system app && useradd --system --gid app --create-home app \
-    && mkdir -p /srv/media /srv/uploads && chown app:app /srv/media /srv/uploads
+    && mkdir -p /srv/media /srv/uploads /srv/exports \
+    && chown app:app /srv/media /srv/uploads /srv/exports
 WORKDIR /app
 
 # ---- dev: deps only in the image; source is bind-mounted at /app ----
