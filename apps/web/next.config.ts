@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins,
+  experimental: {
+    // Inline the (small, ~7 KB gz) stylesheet into the HTML: on slow mobile networks the separate
+    // render-blocking CSS request competed with the JS chunks and delayed first paint by ~0.7 s.
+    inlineCss: true,
+  },
 };
 
 export default withNextIntl(nextConfig);

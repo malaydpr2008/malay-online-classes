@@ -38,3 +38,4 @@ staticfiles/
 playwright-report/
 test-results/
 .lighthouseci/
+.lighthouseci-lcp/

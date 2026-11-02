@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "lhci": "lhci autorun",
+    "lhci": "lhci autorun && lhci autorun --config=./lighthouserc.lcp.json",
     "i18n:check": "node ../../scripts/check-i18n.mjs"
   },
   "dependencies": {

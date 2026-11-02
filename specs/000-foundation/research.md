@@ -84,6 +84,11 @@ Versions are the target lines. Pin exact patch versions in lockfiles at implemen
   - **Performance and a11y:** Lighthouse CI (`@lhci/cli`) on `/` and `/hi` with assertions for ≥ 0.9 per category and `total-byte-weight` / script budgets. `@axe-core/playwright` runs in the E2E smoke tests.
 - **Rationale:** FR-019, FR-021, SC-003 and SC-006.
 
+- **Lighthouse measurement (decided 2026-11-02):** two gates.
+  - `lighthouserc.lcp.json` uses **devtools throttling**, which actually slows the network and CPU, and **fails** if LCP is over 2.0 s. It is the gate for FR-015 and SC-003.
+  - `lighthouserc.json` uses **simulated throttling** and fails on category scores below 0.9, CLS over 0.1 or script size over 150 KB. LCP there is only a **warning** at 2.5 s (Google's "good" threshold). On localhost the simulated estimate counts script execution that a real slow network would not, so it reads about 0.6–1.3 s higher than the real-throttling measurement.
+  - `pnpm --filter web lhci` runs both.
+
 ## R15 · CI (clarified: GitHub private + Actions)
 - **Decision:** `.github/workflows/ci.yml` runs on push and PR, with concurrency cancel-in-progress. Jobs:
   1. `api`: services `pgvector/pgvector:pg17` and `redis:7`; uv sync; `ruff check`, `ruff format --check`, `mypy`; `makemigrations --check --dry-run`; `pytest`; `spectacular --validate`.

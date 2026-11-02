@@ -52,10 +52,10 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 | └ keyboard | skip link is the first Tab stop, with a visible focus ring | ✅ |
 | └ axe (WCAG 2.2 A/AA) | no serious or critical violations on `/` and `/hi`, light and dark | ✅ |
 | └ routes | 6 upcoming sections → 200 coming-soon (en and hi); `/random-xyz`, `/hi/random-xyz`, `/fr/courses` → 404 branded page | ✅ |
-| Lighthouse (mobile, simulated 4G, median of 3) | Performance **90–96** (`/`), **87–92** (`/hi`); Accessibility **100**; Best practices **96**; CLS **0** | ✅ |
+| Lighthouse gate 1, simulated (`lighthouserc.json`, median of 3) | Performance **94–96** (`/`), **91–93** (`/hi`); Accessibility **100**; Best practices **96**; CLS **0** | ✅ |
 | └ script transfer size | **149 KB** (budget ≤ 150 KB) | ✅ |
-| └ LCP (simulated throttling) | `/` **2.47–2.80 s**, `/hi` **2.75–3.17 s** (budget ≤ 2.0 s) | ❌ |
-| └ LCP (devtools throttling, a real slowed network) | `/` **2.13–2.15 s**, `/hi` 2.38–2.75 s | ⚠️ |
+| └ LCP (simulated, warning only, at 2.5 s) | `/` 2.57–2.69 s, `/hi` 2.86 s; this localhost estimate counts JS execution (research R14) | ⚠️ |
+| Lighthouse gate 2, real throttling (`lighthouserc.lcp.json`): LCP ≤ 2.0 s | `/` **1.30–1.33 s**, `/hi` **1.54–1.61 s** (before CSS inlining: 2.02 s and 2.31 s) | ✅ |
 | └ SEO | 66: only `is-crawlable` fails, because the dev placeholder `robots.txt` disallows everything (real robots and sitemap are slice 008). Asserted as a warning | ⚠️ |
 
 ### Fixes made during validation
@@ -72,7 +72,8 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
   - Only 4 message namespaces go to the client.
   - next-intl message **precompilation** removes the ICU parser from the browser bundle (−17 KB gzipped).
   - Result: JS 169 → 149 KB, performance 88 → 90–96.
+  - **CSS inlined into the HTML** (`experimental.inlineCss`). The separate 7 KB render-blocking stylesheet competed with the JS chunks on slow networks and held first paint back by about 0.7 s. LCP with real throttling went from 2.02/2.31 s to **1.30/1.56 s**.
 
 ### Open items
-- **LCP budget (FR-015 / SC-003) is not met yet.** LCP is now the hero text at first paint (LCP = FCP with real throttling). The simulated metric on localhost still counts script execution. See the Lighthouse notes in the summary. Decision needed: optimise further, or re-baseline how and where LCP is measured (CI on Linux runners).
+- ~~LCP budget~~ **resolved** (decision 2026-11-02, option 2): LCP ≤ 2.0 s is enforced with real throttling (gate 2, passing), and the simulated LCP is a warning at 2.5 s (research R14).
 - T044 deviation: shadcn/ui `dropdown-menu` and `sheet` were not added. The shell uses a native `<dialog>` sheet and a token-based `buttonClasses()` helper, which avoids Radix dependencies and their bundle cost (Principle VIII; home JS budget).

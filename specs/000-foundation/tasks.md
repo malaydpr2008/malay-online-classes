@@ -130,7 +130,7 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 - [X] T045 [US2] Build the home placeholder `apps/web/src/app/[locale]/page.tsx`: hero (headline, subline, CTAs → `/courses`, `/institute`) and a coming-soon strip. The LCP element is text, there are no client components above the fold
 - [X] T046 [P] [US2] Add the upcoming-routes config `apps/web/src/config/upcoming-routes.ts` (`/courses`, `/answers`, `/institute`, `/donate`, `/me/learning`, `/auth/login`) and the coming-soon page `apps/web/src/app/[locale]/[...slug]/page.tsx`. It returns the coming-soon page for listed paths and calls `notFound()` otherwise
 - [X] T047 [P] [US2] Add the branded not-found pages `apps/web/src/app/[locale]/not-found.tsx` and `apps/web/src/app/not-found.tsx` (root fallback, English), each with a link home
-- [ ] T048 [US2] *(partial: E2E all green; Lighthouse passes except LCP ≤ 2.0 s, see validation.md)* Run `just e2e` and LHCI locally against the dev stack in prod mode (`next build && next start` via `infra/docker/compose.ci.yml` or locally). Fix issues until T036 and T037 pass. Record the scores in `specs/000-foundation/validation.md`
+- [X] T048 [US2] *(both Lighthouse gates pass; LCP measured with real throttling, see research R14)* Run `just e2e` and LHCI locally against the dev stack in prod mode (`next build && next start` via `infra/docker/compose.ci.yml` or locally). Fix issues until T036 and T037 pass. Record the scores in `specs/000-foundation/validation.md`
 
 **Checkpoint**: the shell is complete in en/hi, light/dark, desktop/mobile, with a11y and performance budgets met.
 
