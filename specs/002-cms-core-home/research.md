@@ -97,3 +97,8 @@ Each entry: decision · rationale · alternatives rejected.
   - replace those with the page's localized canonical path (`/hi/about` for Hindi);
   - sanitise with `nh3`: allow-listed tags, `href` only, `rel="noopener"` added to external links.
 - **Rejected:** returning Wagtail's `expand_db_html` as is (internal links point to Wagtail URLs, not locale paths; no output sanitising).
+
+## R15 · Static files: WhiteNoise in the api container
+- **Decision:** `whitenoise` middleware + `CompressedStaticFilesStorage`; the prod image runs `collectstatic` at build time. Caddy keeps routing `/static/*` to the api.
+- **Why:** the Wagtail editor is JavaScript-driven (StreamField, choosers, preview panel); the prod/CI images served no static files at all (the Django admin was unstyled). Non-hashed storage needs no manifest, so tests and dev work without `collectstatic`.
+- **Rejected:** a shared volume + Caddy `file_server` (one more moving part per environment); hashed manifest storage (breaks tests that render admin templates without `collectstatic`).

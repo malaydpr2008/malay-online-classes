@@ -82,7 +82,7 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 4: User Story 2 — Edit and publish ≤ 10 s (P1)
 
-- [ ] T022 [US2] Admin experience in `cms/wagtail_hooks.py` and the panels in `models.py`:
+- [x] T022 [US2] Admin experience in `cms/wagtail_hooks.py` and the panels in `models.py`:
   - the dashboard lists the home pages;
   - the Legal page help text;
   - block options collapsed;
@@ -90,8 +90,8 @@ description: "Task list for Slice 002 · CMS Core + Home"
   - log entries visible to Admins (Wagtail reports).
 
   Test in `cms/tests/test_admin_views.py`: an Admin with MFA can open the edit view of home; a publish writes a `PageLogEntry`.
-- [ ] T023 [US2] Moderation test in `cms/tests/test_moderation.py`: an Editor submits → the live revision is unchanged → a Reviewer approves → live → revalidation scheduled
-- [ ] T024 [US2] E2E `apps/web/e2e/cms-publish.spec.ts`:
+- [x] T023 [US2] Moderation test in `cms/tests/test_moderation.py`: an Editor submits → the live revision is unchanged → a Reviewer approves → live → revalidation scheduled
+- [x] T024 [US2] E2E `apps/web/e2e/cms-publish.spec.ts`:
   - an Admin with TOTP edits the home hero title in `/cms-admin/`, publishes, and `/` shows it within 10 s (measured);
   - the Hindi page is unchanged;
   - the original title is restored at the end;

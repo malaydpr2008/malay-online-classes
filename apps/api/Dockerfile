@@ -30,6 +30,8 @@ FROM base AS prod
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --group prod --no-install-project
 COPY --chown=app:app . .
+# admin assets (Django + Wagtail) served by WhiteNoise; build-time settings need no real secrets or DB
+RUN DJANGO_SETTINGS_MODULE=config.settings.base DJANGO_SECRET_KEY=collectstatic-only     DATABASE_URL=sqlite:///:memory: python manage.py collectstatic --noinput --verbosity 0
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 USER app
 EXPOSE 8000

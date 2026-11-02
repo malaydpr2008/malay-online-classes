@@ -66,6 +66,8 @@ if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guar
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # serves /static/ (Django + Wagtail admin assets) from the api container (research R15)
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",  # Accept-Language → emails/sign-up language
     "django.middleware.common.CommonMiddleware",
@@ -148,6 +150,11 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # compressed, not hashed: no manifest needed, so tests and dev work without collectstatic
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 

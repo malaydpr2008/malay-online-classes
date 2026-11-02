@@ -20,6 +20,7 @@ dependencies = [
     "wagtail-localize~=1.14",
     "wagtail-headless-preview~=0.9",
     "nh3>=0.2",
+    "whitenoise~=6.9",
 ]
 
 [dependency-groups]
