@@ -181,26 +181,26 @@ description: "Task list for Slice 001 · Accounts & Authentication"
 
 **Independent test:** [quickstart.md](quickstart.md) § US5.
 
-- [ ] T046 [P] [US5] `apps/api/accounts/tests/test_privacy.py`:
+- [x] T046 [P] [US5] `apps/api/accounts/tests/test_privacy.py`:
   - consent record on email and social sign-up (versions, IP, source);
   - export lifecycle (queued → ready ≤ 1 min in eager mode; contents exclude secrets; owner-only download; 404 after expiry; 3 per day limit);
   - deletion: reauth required, then deactivated, emailed and scheduled;
   - signing in during the grace period cancels it;
   - purge after 30 days removes the user and anonymises AuthEvent;
   - staff → 409.
-- [ ] T047 [US5] `apps/api/accounts/signals.py` `user_signed_up` → ConsentRecord (email and social).
-- [ ] T048 [US5] `views.py` export endpoints and `tasks.py` `build_export` and `purge_expired_exports`; private storage on the `exports` volume.
-- [ ] T049 [US5] `views.py` deletion endpoint and `tasks.py` `purge_deleted` (daily beat schedule), plus the adapter hook that cancels a pending deletion on login (T011).
-- [ ] T050 [US5] `apps/web/src/app/[locale]/me/privacy/page.tsx`: consent history, "Download my data" (request → poll → download), and "Delete my account" (explains the 30 days, reauthenticates, confirms).
-- [ ] T051 [P] [US5] `apps/web/e2e/privacy.spec.ts`: export download contents; deletion → signed out → deletion email in Mailpit → sign in cancels it.
+- [x] T047 [US5] `apps/api/accounts/signals.py` `user_signed_up` → ConsentRecord (email and social).
+- [x] T048 [US5] `views.py` export endpoints and `tasks.py` `build_export` and `purge_expired_exports`; private storage on the `exports` volume.
+- [x] T049 [US5] `views.py` deletion endpoint and `tasks.py` `purge_deleted` (daily beat schedule), plus the adapter hook that cancels a pending deletion on login (T011).
+- [x] T050 [US5] `apps/web/src/app/[locale]/me/privacy/page.tsx`: consent history, "Download my data" (request → poll → download), and "Delete my account" (explains the 30 days, reauthenticates, confirms).
+- [x] T051 [P] [US5] `apps/web/e2e/privacy.spec.ts`: export download contents; deletion → signed out → deletion email in Mailpit → sign in cancels it.
 
 ---
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T052 [P] Update `CLAUDE.md` (auth conventions: `createAuthClient`, `RequireAuth`, staff policy reuse for Wagtail) and the `README.md` (Mailpit, social setup runbook link).
-- [ ] T053 [P] Update `docs/04-roles-permissions.md` with the seeded group names (Reviewer = "Reviewer / Moderator") and the admin 2FA policy; add `docs/adr/0006-admin-2fa-policy.md`.
-- [ ] T054 CI: Mailpit in `compose.ci.yml` E2E; `ENABLE_DUMMY_SOCIAL=true` only in CI/dev; contract job covers `auth.yml`; confirm the run stays < 10 min (move Lighthouse to one URL per run on PRs if needed).
+- [x] T052 [P] Update `CLAUDE.md` (auth conventions: `createAuthClient`, `RequireAuth`, staff policy reuse for Wagtail) and the `README.md` (Mailpit, social setup runbook link).
+- [x] T053 [P] Update `docs/04-roles-permissions.md` with the seeded group names (Reviewer = "Reviewer / Moderator") and the admin 2FA policy; add `docs/adr/0006-admin-2fa-policy.md`.
+- [x] T054 CI: Mailpit in `compose.ci.yml` E2E; `ENABLE_DUMMY_SOCIAL=true` only in CI/dev; contract job covers `auth.yml`; confirm the run stays < 10 min (move Lighthouse to one URL per run on PRs if needed).
 - [ ] T055 Run the full [quickstart.md](quickstart.md); record the results in `specs/001-accounts-auth/validation.md` (SC-001…SC-007, budgets); Constitution re-check; set slice 001 ✅ in `docs/08-slice-roadmap.md`.
 
 ---

@@ -1,7 +1,12 @@
 # 04 · Roles & Permissions
 
-Roles are Django **Groups** seeded by a migration (`accounts.0002_seed_roles`). Wagtail page
-permissions are set per subtree. A user can hold several roles. Staff roles **require 2FA**.
+Roles are Django **Groups** seeded by a migration (`accounts.0003_seed_roles`; names in
+`accounts/roles.py`). Wagtail page permissions are set per subtree. A user can hold several roles.
+Staff roles **require 2FA**.
+
+Seeded group names: `Super Admin`, `Admin`, `Content Editor`, `Reviewer` (the Reviewer / Moderator
+role), `Instructor`, `Front Desk`, `Accountant`, `Teacher`, `Student`. "Learner" is not a group: it is
+any signed-in user.
 
 ## Roles
 | Role | Purpose |
@@ -47,3 +52,27 @@ permissions are set per subtree. A user can hold several roles. Staff roles **re
   No `django-guardian` unless it is needed.
 - Role changes and logins of staff are audit-logged. A staff session expires after 12 h idle.
 - Initially only Super Admin and Admin are used. The other roles are ready for delegation.
+
+## Role rules (slice 001, `accounts/roles.py`)
+- `is_superuser` ⇔ the user holds **Super Admin**; `is_staff` ⇔ any role except Student. Both flags are
+  derived from the groups on every change and are never edited by hand.
+- Only a Super Admin can grant or remove **Super Admin**; Admins manage every other role. The admin form
+  rejects anything else.
+- The last active Super Admin can't lose the role.
+- Staff can't delete their own account (HTTP 409). An Admin removes their roles first.
+- Every role change is recorded as an `AuthEvent` (`role_granted` / `role_revoked`) and in auditlog.
+- Bootstrap or scripting: `python manage.py grant_role <email> "<Role>" [--revoke]`.
+
+## Admin 2FA policy ([ADR-0006](adr/0006-admin-2fa-policy.md))
+`/admin/` (and, from slice 002, the Wagtail admin) opens only when **all** of these hold:
+
+| Check | If it fails |
+|---|---|
+| Signed in | → `/auth/login?next=…` (the web sign-in; the admin has no login form of its own) |
+| Active staff | 403 |
+| TOTP set up | → `/me/security?setup=2fa&next=…` |
+| A 2FA code was used in **this** session | → `/auth/login?reauth=mfa&next=…` (code only) |
+
+- Staff can't switch off their own TOTP. An Admin can reset it ("Reset two-factor authentication" action,
+  audited, the user is emailed).
+- Staff sessions expire after 12 h without activity; learners stay signed in for 30 days.

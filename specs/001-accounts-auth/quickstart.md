@@ -48,7 +48,7 @@ Automated coverage: `just ci` (pytest + Vitest) and `just e2e` / `just e2e-ci` (
 | `/me/privacy` → Download my data | Ready ≤ 1 min; JSON contains profile, providers (no tokens), consents, roles |
 | Delete account (re-enter password) | Signed out; Mailpit: "deletion scheduled" with date +30 d |
 | Sign in again | Reactivated; "deletion cancelled" email |
-| Request again; run `just shell` → `accounts.tasks.purge_deleted(now=+31d)` | User removed; AuthEvent `deletion_completed` with an anonymised label |
+| Request again; run `just shell` → `accounts.privacy.purge_deleted_accounts(now=timezone.now() + timedelta(days=31))` (beat runs `accounts.purge_deleted_accounts` daily at 02:30 UTC) | User removed; AuthEvent `deletion_completed` with an anonymised label |
 | Staff with roles → delete | 409 "remove your roles first" |
 
 ## Budgets and quality
@@ -56,4 +56,4 @@ Automated coverage: `just ci` (pytest + Vitest) and `just e2e` / `just e2e-ci` (
 |---|---|
 | `just lighthouse` / CI | Home JS ≤ 150 KB (AccountMenu island counted), CLS ≤ 0.1, LCP ≤ 2.0 s |
 | Playwright axe on all auth/me pages (en/hi, light/dark) | No serious or critical violations |
-| `just gen-client` twice | No diff in `schema.yml`, `auth.yml`, `*.d.ts` |
+| `just gen-client` twice | No diff in `schema.yml`, `auth.json`, `*.d.ts` |

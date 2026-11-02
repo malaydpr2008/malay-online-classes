@@ -1,6 +1,6 @@
 // US4: staff must set up two-step verification before the admin opens (needs the compose.ci.yml
 // stack: API + Mailpit, and `docker compose exec` to grant the role).
-import { expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import { grantRole, PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { freshTotp, totp } from "./helpers/totp";
@@ -9,17 +9,22 @@ test.skip(({ browserName }) => browserName === "webkit", "staff flows run once (
 
 const ADMIN_HEADING = "Administration"; // SecureAdminSite.index_title
 
-async function signIn(page: Page, email: string, secondStep: string) {
-  await page.context().clearCookies();
+/** Signs in from a brand-new browser context (no cookies), with a second-step code. */
+async function signIn(browser: Browser, email: string, secondStep: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
   await ready(page, "/auth/login?next=%2Fadmin%2F");
   await page.getByLabel(en.auth.login.email).fill(email);
   await page.getByLabel(en.auth.login.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: en.auth.login.submit }).click();
   await page.getByLabel(en.auth.login.twoFactorCode).fill(secondStep);
   await page.getByRole("button", { name: en.auth.login.twoFactorSubmit }).click();
+  return page;
 }
 
-test("staff: forced 2FA setup → admin; sign in again with TOTP; a recovery code works once", async ({ page }) => {
+test("staff: forced 2FA setup → admin; sign in again with TOTP; a recovery code works once", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(150_000); // each fresh TOTP code may wait up to one 30 s window
 
   const email = await signUpAndVerify(page, "staff", "Staff Member");
@@ -63,14 +68,14 @@ test("staff: forced 2FA setup → admin; sign in again with TOTP; a recovery cod
   await expect(page.getByRole("heading", { name: ADMIN_HEADING })).toBeVisible();
 
   // a new session: password + authenticator code → admin
-  await signIn(page, email, await freshTotp(secret, secondCode));
-  await expect(page.getByRole("heading", { name: ADMIN_HEADING })).toBeVisible();
+  const withTotp = await signIn(browser, email, await freshTotp(secret, secondCode));
+  await expect(withTotp.getByRole("heading", { name: ADMIN_HEADING })).toBeVisible();
 
   // a recovery code works instead of the app code …
-  await signIn(page, email, recoveryCode);
-  await expect(page.getByRole("heading", { name: ADMIN_HEADING })).toBeVisible();
+  const withRecovery = await signIn(browser, email, recoveryCode);
+  await expect(withRecovery.getByRole("heading", { name: ADMIN_HEADING })).toBeVisible();
 
   // … but only once
-  await signIn(page, email, recoveryCode);
-  await expect(page.getByRole("alert").filter({ hasText: en.auth.errors.incorrect_code })).toBeVisible();
+  const reused = await signIn(browser, email, recoveryCode);
+  await expect(reused.getByRole("alert").filter({ hasText: en.auth.errors.incorrect_code })).toBeVisible();
 });

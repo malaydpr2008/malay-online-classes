@@ -75,6 +75,8 @@ services:
       target: prod
     image: moc-api:ci
     environment: *api-env
+    volumes:
+      - exports:/srv/exports # the worker writes "download my data" files the api serves
     command: ["celery", "-A", "config", "worker", "-l", "INFO", "-c", "1"]
     depends_on:
       api: { condition: service_healthy }

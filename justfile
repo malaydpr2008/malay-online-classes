@@ -7,7 +7,8 @@ set windows-shell := ["C:/Program Files/Git/bin/bash.exe", "-cu"]
 export APP_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
 dc := "docker compose --env-file .env -f infra/docker/compose.dev.yml"
-dc_ci := "docker compose -f infra/docker/compose.ci.yml"
+# -p: the root .env sets COMPOSE_PROJECT_NAME (dev), which would otherwise override `name: moc-ci`
+dc_ci := "docker compose -p moc-ci -f infra/docker/compose.ci.yml"
 prettier_globs := '"apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"'
 
 # List all recipes

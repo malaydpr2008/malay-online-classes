@@ -8,7 +8,7 @@ from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
 from rest_framework import serializers
 
-from .models import DataExport, User
+from .models import ConsentRecord, DataExport, User
 from .roles import role_names
 
 
@@ -90,3 +90,10 @@ class DataExportSerializer(serializers.ModelSerializer):
 
 class DeletionScheduledSerializer(serializers.Serializer):
     deletion_scheduled_for = serializers.DateTimeField()
+
+
+class ConsentRecordSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ConsentRecord
+        fields = ["purpose", "terms_version", "privacy_version", "source", "granted_at"]
+        read_only_fields = fields

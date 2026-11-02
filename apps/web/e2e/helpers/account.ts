@@ -42,7 +42,8 @@ export function grantRole(email: string, role: string) {
   const compose = fileURLToPath(new URL("../../../../infra/docker/compose.ci.yml", import.meta.url));
   execFileSync(
     "docker",
-    ["compose", "-f", compose, "exec", "-T", "api", "python", "manage.py", "grant_role", email, role],
+    // -p: never the dev project (the root .env's COMPOSE_PROJECT_NAME would otherwise win)
+    ["compose", "-p", "moc-ci", "-f", compose, "exec", "-T", "api", "python", "manage.py", "grant_role", email, role],
     {
       stdio: "pipe",
     },

@@ -46,3 +46,35 @@ export async function deleteAvatar(): Promise<boolean> {
   const { response } = await api().DELETE("/api/v1/me/avatar/");
   return response.status === 204;
 }
+
+// ── privacy (US5) ───────────────────────────────────────────────────────────────────────────
+
+export type ConsentRecord = Schemas["ConsentRecord"];
+export type DataExport = Schemas["DataExport"];
+
+export async function listConsents(): Promise<ConsentRecord[]> {
+  const { data } = await api().GET("/api/v1/me/consents/");
+  return data ?? [];
+}
+
+export async function requestExport(): Promise<{ export?: DataExport; status: number }> {
+  await getConfig();
+  const { data, response } = await api().POST("/api/v1/me/export/");
+  return { export: data, status: response.status };
+}
+
+export async function getExport(id: string): Promise<DataExport | null> {
+  const { data } = await api().GET("/api/v1/me/export/{id}/", { params: { path: { id } } });
+  return data ?? null;
+}
+
+/** 202 scheduled · 403 {code: "reauthentication_required"} · 409 staff */
+export async function requestDeletion(): Promise<{ status: number; scheduledFor?: string; code?: string }> {
+  await getConfig();
+  const { data, error, response } = await api().POST("/api/v1/me/deletion/");
+  return {
+    status: response.status,
+    scheduledFor: data?.deletion_scheduled_for,
+    code: (error as { code?: string } | undefined)?.code,
+  };
+}

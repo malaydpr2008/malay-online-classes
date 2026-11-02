@@ -19,3 +19,32 @@ def send_email(
     if html:
         message.attach_alternative(html, "text/html")
     message.send()
+
+
+@shared_task(name="accounts.build_export", ignore_result=True)
+def build_export(export_id: str) -> None:
+    from . import privacy
+    from .models import DataExport
+
+    export = DataExport.objects.select_related("user").filter(pk=export_id).first()
+    if export is None or export.status != DataExport.Status.PENDING:
+        return
+    try:
+        privacy.build_export(export)
+    except Exception:
+        DataExport.objects.filter(pk=export_id).update(status=DataExport.Status.FAILED)
+        raise
+
+
+@shared_task(name="accounts.purge_expired_exports", ignore_result=True)
+def purge_expired_exports() -> int:
+    from . import privacy
+
+    return privacy.purge_expired_exports()
+
+
+@shared_task(name="accounts.purge_deleted_accounts", ignore_result=True)
+def purge_deleted_accounts() -> int:
+    from . import privacy
+
+    return privacy.purge_deleted_accounts()

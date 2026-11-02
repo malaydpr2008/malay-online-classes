@@ -46,6 +46,13 @@ paths:
       responses:
         '204': { description: Avatar removed }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/me/consents/:
+    get:
+      operationId: me_consents_list
+      tags: [me]
+      responses:
+        '200': { description: The caller's consent history (newest first), content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ConsentRecord' } } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
   /api/v1/me/export/:
     post:
       operationId: me_export_create
@@ -121,6 +128,15 @@ components:
         created_at: { type: string, format: date-time }
         expires_at: { type: [string, 'null'], format: date-time }
         download_url: { type: [string, 'null'] }
+    ConsentRecord:
+      type: object
+      required: [purpose, terms_version, privacy_version, source, granted_at]
+      properties:
+        purpose: { type: string, enum: [account] }
+        terms_version: { type: string }
+        privacy_version: { type: string }
+        source: { type: string, enum: [email_signup, google, facebook, dummy] }
+        granted_at: { type: string, format: date-time }
     DeletionScheduled:
       type: object
       required: [deletion_scheduled_for]

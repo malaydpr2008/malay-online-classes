@@ -6,7 +6,7 @@ over everything else.
 
 ## Stack
 - `apps/web`: Next.js 16 (App Router, TS strict), Tailwind v4 tokens (`src/styles/tokens.css`), next-intl (en/hi, `src/proxy.ts`), next-themes
-- `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery (Wagtail and allauth arrive in slices 002/001)
+- `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery + django-allauth headless (accounts, MFA). Wagtail arrives in slice 002
 - `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit `src/schema.d.ts` / `schema.yml`.
 - `infra/docker`: `compose.dev.yml` (dev, hot reload), `compose.ci.yml` (production images and their own DB, used by CI / `just e2e-ci`).
 - Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
@@ -43,6 +43,19 @@ over everything else.
 - Python: Ruff + mypy (typed defs), pytest. TS: ESLint (incl. jsx-a11y) + Prettier, Vitest, Playwright.
 - Conventional Commits. Never commit `.env` files or media (a pre-commit hook blocks `.env*`).
 
+## Accounts & auth (slice 001)
+- Auth flows go through allauth headless (`/_allauth/browser/v1/...`), called only via `@/lib/auth` (`createAuthClient`).
+  Our own account API (`/api/v1/me/...`) is called via `@/lib/me`. The contract is `specs/001-accounts-auth/contracts/`.
+- Auth and account pages are client components wrapped in `AuthMessages` (scoped messages) and kept out of the shared shell.
+  Signed-in pages use `AccountShell` (it redirects anonymous users to `/auth/login?next=…` and provides `useMe()`).
+- Security changes can answer 401 "reauthenticate": check `needsReauth()`, show `<ReauthForm>`, then retry.
+- Roles are Django groups (`accounts/roles.py`). `is_staff` and `is_superuser` follow the groups, so never set them directly.
+  Grant roles in the admin or with `manage.py grant_role`.
+- Staff policy: `accounts.policy.staff_admin_allowed()` (staff + TOTP + MFA used this session) guards `/admin/`.
+  Reuse it for the Wagtail admin (slice 002).
+- Audit: `accounts.audit.record()`. `AuthEvent` and `ConsentRecord` are append-only. Emails are bilingual `.txt` templates
+  under `accounts/templates/`, rendered in the user's language and sent by Celery. Mailpit catches them in dev and CI.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 300 ms) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
@@ -52,4 +65,4 @@ over everything else.
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just ci` (run before pushing) · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
 `just seed` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
-`just e2e` · `just e2e-ci` · `just lighthouse` · `just slice <NNN>` · `just db-bootstrap`
+`just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

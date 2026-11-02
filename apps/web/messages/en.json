@@ -276,6 +276,36 @@
       "fullName": "Please enter your name (up to 150 characters).",
       "fileTooLarge": "The image must be 2 MB or smaller.",
       "fileInvalid": "This file is not a valid JPG, PNG or WebP image."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "consentsTitle": "What you agreed to",
+      "consentsBody": "We keep this record to show when you accepted our terms and privacy notice.",
+      "consentLine": "{date}: Terms of use v{terms} and Privacy notice v{privacy}, {source}",
+      "source": {
+        "email_signup": "via email sign-up",
+        "google": "via Google",
+        "facebook": "via Facebook",
+        "dummy": "via the test provider"
+      },
+      "consentsEmpty": "No records yet.",
+      "exportTitle": "Download my data",
+      "exportBody": "Get a copy of your account data as a JSON file: profile, sign-in methods, consents and security events. The download link works for 24 hours.",
+      "exportStart": "Prepare my data",
+      "exportPreparing": "Preparing your file…",
+      "exportReady": "Your file is ready.",
+      "exportDownload": "Download my data (JSON)",
+      "exportValidUntil": "The link works until {time}.",
+      "exportLimit": "You can request your data 3 times a day. Please try again tomorrow.",
+      "exportFailed": "We couldn't prepare your file. Please try again later.",
+      "deleteTitle": "Delete my account",
+      "deleteBody": "Your account is deactivated right away and permanently deleted after 30 days. Until then, signing in again cancels the deletion.",
+      "deleteStaff": "Staff accounts can't be deleted here. Ask an admin to remove your roles first.",
+      "deleteStart": "Delete my account",
+      "deleteUnderstand": "I understand that my account and data will be deleted after 30 days.",
+      "deleteConfirm": "Yes, delete my account",
+      "deleted": "Your account is deactivated and will be deleted on {date}. We've emailed you the details. Changed your mind? Just sign in before then.",
+      "home": "Go to the home page"
     }
   }
 }

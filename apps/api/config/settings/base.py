@@ -6,6 +6,7 @@ Values come from environment variables (specs/000-foundation/contracts/env.md).
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # apps/api
 REPO_ROOT = BASE_DIR.parent.parent
@@ -177,6 +178,14 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 1, "socket_timeout": 2}
 CELERY_BEAT_SCHEDULE = {
     "core-heartbeat": {"task": "core.heartbeat", "schedule": 60.0},
+    "accounts-purge-expired-exports": {
+        "task": "accounts.purge_expired_exports",
+        "schedule": crontab(minute=15),  # hourly
+    },
+    "accounts-purge-deleted-accounts": {
+        "task": "accounts.purge_deleted_accounts",
+        "schedule": crontab(hour=2, minute=30),  # daily, UTC
+    },
 }
 
 # Uploads (tusd) and dev seeding
@@ -221,6 +230,7 @@ DEFAULT_FROM_EMAIL = env(
 LEGAL_TERMS_VERSION = env("LEGAL_TERMS_VERSION", default="0.1")
 LEGAL_PRIVACY_VERSION = env("LEGAL_PRIVACY_VERSION", default="0.1")
 EXPORTS_ROOT = env("EXPORTS_ROOT", default=str(BASE_DIR / "exports"))
+ACCOUNT_DELETION_GRACE_DAYS = 30  # sign in before then to cancel (spec US5)
 
 ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = ""  # subjects already name the brand
