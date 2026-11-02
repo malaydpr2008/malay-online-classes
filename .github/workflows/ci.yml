@@ -7,7 +7,8 @@ on:
   pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # one run per branch: a PR run and the push run for its branch share a group, so the older is cancelled
+  group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
