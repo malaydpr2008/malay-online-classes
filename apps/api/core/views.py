@@ -3,12 +3,14 @@ import logging
 
 from django.conf import settings
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import health
+from .serializers import LivenessSerializer, ServiceStatusSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +20,12 @@ class HealthReadinessView(APIView):
 
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        operation_id="health_readiness",
+        tags=["health"],
+        summary="Readiness — checks database, cache and worker",
+        responses={200: ServiceStatusSerializer, 503: ServiceStatusSerializer},
+    )
     def get(self, request: Request) -> Response:
         results = health.run_checks()
         overall = health.aggregate(results)
@@ -43,10 +51,17 @@ class HealthLivenessView(APIView):
     permission_classes = [AllowAny]
     authentication_classes: list[type] = []
 
+    @extend_schema(
+        operation_id="health_liveness",
+        tags=["health"],
+        summary="Liveness — process is up (no dependency checks)",
+        responses={200: LivenessSerializer},
+    )
     def get(self, request: Request) -> Response:
         return Response({"status": "ok"})
 
 
+@extend_schema(exclude=True)  # internal: never part of the public contract or client
 class UploadHookView(APIView):
     """tusd hook receiver (stub until slice 004). Internal only and secret-protected."""
 

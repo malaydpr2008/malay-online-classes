@@ -15,7 +15,7 @@ If the stack is not running, they exit 1 with the message `environment not runni
 | ● `just makemigrations [app]` | Creates migrations | 0 |
 | ● `just seed` | Creates the dev superuser from `DEV_ADMIN_EMAIL`/`DEV_ADMIN_PASSWORD` (idempotent) | 0 |
 | ● `just shell` | Opens a Django shell | — |
-| ● `just gen-client` | Generates `packages/api-client` from the API schema | 0 |
+| `just gen-client` | Generates `packages/api-client` from the API schema. Runs on the host (no stack needed), so CI uses the same command | 0 |
 | `just test` | Runs API pytest and web vitest (in containers if the stack is up, otherwise on the host) | 0 when all pass |
 | `just lint` / `just fmt` | Lints / auto-formats both apps | 0 when clean |
 | `just i18n-check` | Checks that the en and hi key sets match | 0 when they match |

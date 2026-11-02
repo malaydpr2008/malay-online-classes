@@ -53,9 +53,10 @@ seed: _require-up
 shell: _require-up
 	{{dc}} exec api python manage.py shell
 
-# Regenerate the TypeScript API client from the OpenAPI schema (completed in US3)
-gen-client: _require-up
-	@echo "gen-client: implemented in User Story 3 (T054)" && exit 1
+# Regenerate packages/api-client from the Django OpenAPI schema (runs on the host; no stack needed)
+gen-client:
+	cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml
+	pnpm --filter @moc/api-client generate
 
 # Run API tests on the host (web tests are added in US2)
 test:

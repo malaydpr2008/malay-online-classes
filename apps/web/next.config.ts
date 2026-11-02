@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -19,12 +20,26 @@ try {
   // no/invalid NEXT_PUBLIC_SITE_URL: loopback only
 }
 
+// The dev status badge is chosen at build time: with the flag off, "@moc/dev-status" resolves to a
+// no-op, so production bundles contain neither the badge nor the API client it uses.
+const devStatusModule =
+  process.env.NEXT_PUBLIC_SHOW_DEV_STATUS === "true"
+    ? "./src/components/shell/DevStatus.tsx"
+    : "./src/components/shell/DevStatusOff.tsx";
+
 const nextConfig: NextConfig = {
   output: "standalone",
   typedRoutes: true,
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins,
+  // workspace package shipped as TypeScript source
+  transpilePackages: ["@moc/api-client"],
+  turbopack: { resolveAlias: { "@moc/dev-status": devStatusModule } },
+  webpack: (config) => {
+    config.resolve.alias["@moc/dev-status"] = path.resolve(process.cwd(), devStatusModule);
+    return config;
+  },
   experimental: {
     // Inline the (small, ~7 KB gz) stylesheet into the HTML: on slow mobile networks the separate
     // render-blocking CSS request competed with the JS chunks and delayed first paint by ~0.7 s.

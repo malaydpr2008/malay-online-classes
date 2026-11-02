@@ -44,7 +44,7 @@ is `localhost` here, or the server's LAN IP later.
 | Check | Expected |
 |---|---|
 | `just gen-client && git status --short packages/api-client` | No changes (byte-identical) |
-| Footer badge in dev | Green "API healthy". Stop `api` and it shows "API unavailable" within 30 s |
+| Footer badge in dev | Green "API healthy". Stop `api` and it shows "API unavailable" within 30 s (polls every 15 s) |
 | `http://<HOST>:8080/api/docs/` | Swagger UI lists `health_readiness` and `health_liveness` |
 
 ### US4: quality gate

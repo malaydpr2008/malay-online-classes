@@ -16,6 +16,7 @@
     "i18n:check": "node ../../scripts/check-i18n.mjs"
   },
   "dependencies": {
+    "@moc/api-client": "workspace:*",
     "@tanstack/react-query": "^5.105.0",
     "lucide-react": "^1.66.0",
     "next": "^16.4.3",

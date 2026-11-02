@@ -117,6 +117,24 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
 
+# OpenAPI schema (drf-spectacular) -> packages/api-client via `just gen-client`
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Malay Online Classes API",
+    "DESCRIPTION": "REST API shared by the web app and the future mobile app.",
+    "VERSION": "1.0.0",  # contract version; never the app build version (keeps the client deterministic)
+    "OAS_VERSION": "3.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    # stable enum component names (avoids collisions between the several `status` fields)
+    "ENUM_NAME_OVERRIDES": {
+        "ServiceStatusEnum": ["ok", "degraded", "down"],
+        "CheckStatusEnum": ["ok", "fail"],
+        "LivenessStatusEnum": ["ok"],
+    },
+}
+
 # Celery (broker = Redis DB 4 on the hub)
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://redis:6379/4")
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL

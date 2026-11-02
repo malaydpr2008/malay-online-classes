@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { PRIMARY_NAV } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
+import { DevStatus } from "@moc/dev-status";
 import { LocaleSwitchLink } from "./LanguageToggle";
 import { Wordmark } from "./Wordmark";
 
-export function Footer({ devStatus }: { devStatus?: ReactNode }) {
+export function Footer() {
   const t = useTranslations();
   const year = new Date().getFullYear();
 
@@ -42,7 +42,8 @@ export function Footer({ devStatus }: { devStatus?: ReactNode }) {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>{t("footer.rights", { year })}</p>
           <div className="flex items-center gap-4">
-            {devStatus}
+            {/* resolves to the real badge only when NEXT_PUBLIC_SHOW_DEV_STATUS=true (next.config.ts) */}
+            <DevStatus />
             <nav aria-label={t("language.label")} className="flex gap-3">
               <LocaleSwitchLink locale="en" className="inline-flex min-h-11 items-center hover:text-text">
                 {t("language.en")}

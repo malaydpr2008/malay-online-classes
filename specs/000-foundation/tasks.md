@@ -144,17 +144,17 @@ Monorepo (see plan.md § Project Structure): `apps/api/` (Django), `apps/web/` (
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T049 [P] [US3] Write a schema test in `apps/api/core/tests/test_schema.py`: the generated OpenAPI (`SpectacularAPIView`) validates, and contains `health_readiness` (200 and 503 → `ServiceStatus`) and `health_liveness` with the property names and enums from [contracts/health.openapi.yaml](contracts/health.openapi.yaml)
-- [ ] T050 [P] [US3] Write a Vitest test in `apps/web/tests/unit/dev-status.test.tsx`: `DevStatus` shows ok, degraded, down and "API unavailable" (fetch rejects) states with the i18n labels; it renders nothing when `NEXT_PUBLIC_SHOW_DEV_STATUS` is not `true`
+- [X] T049 [P] [US3] Write a schema test in `apps/api/core/tests/test_schema.py`: the generated OpenAPI (`SpectacularAPIView`) validates, and contains `health_readiness` (200 and 503 → `ServiceStatus`) and `health_liveness` with the property names and enums from [contracts/health.openapi.yaml](contracts/health.openapi.yaml)
+- [X] T050 [P] [US3] Write a Vitest test in `apps/web/tests/unit/dev-status.test.tsx`: `DevStatus` shows ok, degraded, down and "API unavailable" (fetch rejects) states with the i18n labels; it renders nothing when `NEXT_PUBLIC_SHOW_DEV_STATUS` is not `true`
 
 ### Implementation for User Story 3
 
-- [ ] T051 [US3] Configure drf-spectacular in `apps/api/config/settings/base.py` (title, version `1.0.0`, OpenAPI 3.1, `COMPONENT_SPLIT_REQUEST`). Add `/api/schema/` and dev-only `/api/docs/` (Swagger UI) in `apps/api/config/urls.py`
-- [ ] T052 [US3] Add `extend_schema` annotations and serializers (`ServiceStatusSerializer`, `CheckResultSerializer`, `LivenessSerializer`) in `apps/api/core/serializers.py` and `apps/api/core/views.py`, so operationIds and shapes match the contract. Make T049 pass
-- [ ] T053 [US3] Implement the client package: `packages/api-client/scripts/generate.mjs` (schema.yml → `src/schema.d.ts` via openapi-typescript, with deterministic output), `packages/api-client/src/index.ts` (`createApiClient({ baseUrl, headers })` wrapping openapi-fetch, re-exporting the `paths` and `components` types). Commit `packages/api-client/schema.yml` and the generated `src/schema.d.ts`
-- [ ] T054 [US3] Replace the `gen-client` recipe in the `justfile`: `manage.py spectacular --validate --fail-on-warn --file` → `packages/api-client/schema.yml`, then `pnpm --filter @moc/api-client generate`. Re-run it and confirm `git diff --exit-code packages/api-client` is clean (US3 scenario 2)
-- [ ] T055 [P] [US3] Create the web API helper `apps/web/src/lib/api.ts`: a server-side client with `API_INTERNAL_URL` and a browser client with a same-origin base URL. Add `@moc/api-client` (`workspace:*`) to `apps/web/package.json`
-- [ ] T056 [US3] Build the `DevStatus` client island `apps/web/src/components/shell/DevStatus.tsx` (TanStack Query, polls `/api/v1/health/` every 30 s, coloured badge plus a text label) and render it in `Footer.tsx` only when `NEXT_PUBLIC_SHOW_DEV_STATUS=true`. Make T050 pass
+- [X] T051 [US3] Configure drf-spectacular in `apps/api/config/settings/base.py` (title, version `1.0.0`, OpenAPI 3.1, `COMPONENT_SPLIT_REQUEST`). Add `/api/schema/` and dev-only `/api/docs/` (Swagger UI) in `apps/api/config/urls.py`
+- [X] T052 [US3] Add `extend_schema` annotations and serializers (`ServiceStatusSerializer`, `CheckResultSerializer`, `LivenessSerializer`) in `apps/api/core/serializers.py` and `apps/api/core/views.py`, so operationIds and shapes match the contract. Make T049 pass
+- [X] T053 [US3] Implement the client package: `packages/api-client/scripts/generate.mjs` (schema.yml → `src/schema.d.ts` via openapi-typescript, with deterministic output), `packages/api-client/src/index.ts` (`createApiClient({ baseUrl, headers })` wrapping openapi-fetch, re-exporting the `paths` and `components` types). Commit `packages/api-client/schema.yml` and the generated `src/schema.d.ts`
+- [X] T054 [US3] Replace the `gen-client` recipe in the `justfile`: `manage.py spectacular --validate --fail-on-warn --file` → `packages/api-client/schema.yml`, then `pnpm --filter @moc/api-client generate`. Re-run it and confirm `git diff --exit-code packages/api-client` is clean (US3 scenario 2)
+- [X] T055 [P] [US3] Create the web API helper `apps/web/src/lib/api.ts`: a server-side client with `API_INTERNAL_URL` and a browser client with a same-origin base URL. Add `@moc/api-client` (`workspace:*`) to `apps/web/package.json`
+- [X] T056 [US3] Build the `DevStatus` client island `apps/web/src/components/shell/DevStatus.tsx` (TanStack Query, polls `/api/v1/health/` every 30 s, coloured badge plus a text label) and render it in `Footer.tsx` only when `NEXT_PUBLIC_SHOW_DEV_STATUS=true`. Make T050 pass
 
 **Checkpoint**: the contract-first pipeline works end to end.
 

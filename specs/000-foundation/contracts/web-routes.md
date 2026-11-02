@@ -29,7 +29,7 @@ The coming-soon paths are a **config list** in `src/config/upcoming-routes.ts`. 
 | Mobile (≤ 768 px) | Header nav collapses into the Menu sheet. Bottom tab bar: Home, Courses, Answers, My Learning, Menu. `main` gets bottom padding equal to the tab bar height plus the safe-area inset |
 | ThemeToggle | Selects light / dark / system, stored in localStorage under `theme`. No flash on load |
 | LanguageToggle | Shows "हिन्दी" on en pages and "English" on hi pages, with `hreflang` set on the link |
-| Footer | About text, nav links, social placeholders, © year, language links. **Dev only:** a `DevStatus` badge (green/amber/red from `/api/v1/health/` via `@moc/api-client`, polled every 30 s) |
+| Footer | About text, nav links, social placeholders, © year, language links. **Dev only:** a `DevStatus` badge (green/amber/red from `/api/v1/health/` via `@moc/api-client`, polled every 15 s; the code is excluded from production builds) |
 | Active nav | `aria-current="page"` on the current section |
 
 ## Message key namespaces (minimum)

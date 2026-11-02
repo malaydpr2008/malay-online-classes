@@ -77,3 +77,22 @@ the dev server is flaky by nature: it full-reloads while compiling pages under p
 ### Open items
 - ~~LCP budget~~ **resolved** (decision 2026-11-02, option 2): LCP ≤ 2.0 s is enforced with real throttling (gate 2, passing), and the simulated LCP is a warning at 2.5 s (research R14).
 - T044 deviation: shadcn/ui `dropdown-menu` and `sheet` were not added. The shell uses a native `<dialog>` sheet and a token-based `buttonClasses()` helper, which avoids Radix dependencies and their bundle cost (Principle VIII; home JS budget).
+
+## US3: shared API contract and generated client (validated 2026-11-02)
+
+| Check | Result | Status |
+|---|---|---|
+| API tests | **50 passed**, including 8 schema-contract tests (paths, operationIds, 200/503 → `ServiceStatus`, enums, liveness shape, internal hook excluded, `/api/schema/` served) | ✅ |
+| `manage.py spectacular --validate --fail-on-warn` | valid, no warnings (fixed enum names via `ENUM_NAME_OVERRIDES`) | ✅ |
+| `just gen-client` run twice | byte-identical `schema.d.ts`; `git status` clean after regeneration (LF normalised) | ✅ |
+| `/api/docs/` (dev) | Swagger UI 200; lists `health_readiness`, `health_liveness` | ✅ |
+| Dev footer badge (via `@moc/api-client`) | "API healthy" / "API ठीक है"; API container stopped → "API unavailable" after **31.9 s** with the original 30 s poll. The poll is now **15 s**, so worst case is about 17 s. Recovers by itself | ✅ |
+| Badge excluded from production | `@moc/dev-status` resolves to a no-op unless `NEXT_PUBLIC_SHOW_DEV_STATUS=true` (turbopack and webpack alias): **0** production chunks contain the badge or openapi-fetch; JS stays **149 KB** | ✅ |
+| Web unit tests | **41 passed** (badge states ok/degraded/down/unavailable, polite status role, production stand-in) | ✅ |
+| E2E on the production build | 29 passed | ✅ |
+| Lighthouse gates (dev stack paused, as on a CI runner) | both pass. Simulated: `/` 89–92, `/hi` 88–90; real-throttling LCP `/` 1.51–1.62 s, `/hi` **1.97–2.02 s** (median passes) | ⚠️ |
+
+### Notes
+- **Measurement noise on this PC:** with the dev stack running (API's polling reloader at about 40% CPU), the simulated `/hi` score drops to 85–89. Even with the stack stopped, blocking time varied from 240 to 930 ms between runs. `/hi` has little margin on this machine. The CI runs (US4) are the authoritative numbers; if `/hi` is tight there too, the next lever is less Devanagari text-layout and hydration work.
+- **Design change from tasks.md:** the badge doesn't use TanStack Query (that would add about 13 KB for every visitor). It's a small `useEffect` poller over the generated client, compiled only into dev builds.
+- `just gen-client` runs on the host rather than in the container, so CI and developers use the same command (contract tasks.md updated).

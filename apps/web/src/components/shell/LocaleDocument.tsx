@@ -9,7 +9,14 @@ import "@/styles/globals.css";
 
 // Only the namespaces used by client components are sent to the browser (keeps the HTML small);
 // server components read every namespace directly.
-const CLIENT_NAMESPACES = ["common", "nav", "theme", "language"] as const;
+const CLIENT_NAMESPACES = [
+  "common",
+  "nav",
+  "theme",
+  "language",
+  // footer strings are only needed client-side by the dev status badge
+  ...(process.env.NEXT_PUBLIC_SHOW_DEV_STATUS === "true" ? ["footer"] : []),
+];
 
 /** The full <html> document with providers and the site shell — shared by the locale layout and the 404 page. */
 export async function LocaleDocument({ locale, children }: { locale: Locale; children: ReactNode }) {

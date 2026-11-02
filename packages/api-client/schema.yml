@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: Malay Online Classes API
+  version: 1.0.0
+  description: REST API shared by the web app and the future mobile app.
+paths:
+  /api/v1/health/:
+    get:
+      operationId: health_readiness
+      description: 'Readiness: database, cache and worker. 200 only when everything
+        is ok, otherwise 503.'
+      summary: Readiness — checks database, cache and worker
+      tags:
+      - health
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceStatus'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceStatus'
+          description: ''
+  /api/v1/health/live/:
+    get:
+      operationId: health_liveness
+      description: 'Liveness: the process is up. No dependency checks (used by Docker
+        healthchecks).'
+      summary: Liveness — process is up (no dependency checks)
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Liveness'
+          description: ''
+components:
+  schemas:
+    CheckResult:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/CheckStatusEnum'
+        latency_ms:
+          type: integer
+          minimum: 0
+        detail:
+          type: string
+          description: Error detail; present only in DEBUG or for staff requests.
+      required:
+      - latency_ms
+      - status
+    CheckStatusEnum:
+      enum:
+      - ok
+      - fail
+      type: string
+      description: |-
+        * `ok` - ok
+        * `fail` - fail
+    HealthChecks:
+      type: object
+      properties:
+        database:
+          $ref: '#/components/schemas/CheckResult'
+        cache:
+          $ref: '#/components/schemas/CheckResult'
+        worker:
+          $ref: '#/components/schemas/CheckResult'
+      required:
+      - cache
+      - database
+      - worker
+    Liveness:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LivenessStatusEnum'
+      required:
+      - status
+    LivenessStatusEnum:
+      enum:
+      - ok
+      type: string
+      description: '* `ok` - ok'
+    ServiceStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ServiceStatusEnum'
+        version:
+          type: string
+        time:
+          type: string
+          format: date-time
+        checks:
+          $ref: '#/components/schemas/HealthChecks'
+      required:
+      - checks
+      - status
+      - time
+      - version
+    ServiceStatusEnum:
+      enum:
+      - ok
+      - degraded
+      - down
+      type: string
+      description: |-
+        * `ok` - ok
+        * `degraded` - degraded
+        * `down` - down
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

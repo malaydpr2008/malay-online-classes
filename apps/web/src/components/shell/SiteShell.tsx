@@ -5,7 +5,7 @@ import { MobileTabBar } from "./MobileTabBar";
 import { SkipLink } from "./SkipLink";
 
 /** Header, main landmark, footer and mobile tab bar shared by every page. */
-export function SiteShell({ children, devStatus }: { children: ReactNode; devStatus?: ReactNode }) {
+export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SkipLink />
@@ -18,7 +18,7 @@ export function SiteShell({ children, devStatus }: { children: ReactNode; devSta
       >
         {children}
       </main>
-      <Footer devStatus={devStatus} />
+      <Footer />
       <MobileTabBar />
     </>
   );
