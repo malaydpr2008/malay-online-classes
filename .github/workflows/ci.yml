@@ -58,6 +58,8 @@ jobs:
           enable-cache: true
           python-version: ${{ env.PYTHON_VERSION }}
       - run: uv sync --frozen --group dev
+      - name: ffmpeg (video pipeline tests process generated clips, slice 004)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Ruff (lint + format)
         run: uv run ruff check . && uv run ruff format --check .
       - name: Mypy
@@ -133,7 +135,7 @@ jobs:
     name: E2E · Playwright
     needs: [api, web]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20 # + video upload with a 60 s offline window (slice 004)
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -142,6 +144,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: ffmpeg (the video E2E generates its test clips)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Start the production-like stack (own Postgres + Redis)
         run: docker compose -p moc-ci -f infra/docker/compose.ci.yml up -d --build --wait
         env:
