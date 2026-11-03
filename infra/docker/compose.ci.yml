@@ -17,6 +17,11 @@ x-api-env: &api-env
   ENABLE_DUMMY_SOCIAL: "true"
   EXPORTS_ROOT: /srv/exports
   MEDIA_ROOT: /srv/media
+  TUSD_HOOK_SECRET: &hook-secret ${CI_TUSD_HOOK_SECRET:-ci-only-tusd-hook-secret-0123456789}
+  # 1 MB chunks so the upload E2E (30 MB file, offline window) exercises resume (004 research R16)
+  VIDEO_CHUNK_BYTES: ${CI_VIDEO_CHUNK_BYTES:-1048576}
+  VIDEO_FETCH_YOUTUBE_POSTERS: "false"
+  VIDEO_FFMPEG_THREADS: "2"
   CMS_REVALIDATE_SECRET: &revalidate-secret ${CI_CMS_REVALIDATE_SECRET:-ci-only-revalidate-secret-0123456789abcdef}
   WEB_REVALIDATE_URL: http://web:3000/cms-revalidate
 
@@ -62,6 +67,8 @@ services:
     volumes:
       - media:/srv/media
       - exports:/srv/exports
+      - uploads:/srv/uploads
+      - video_originals:/srv/video-originals
     # seed_cms + seed_courses are idempotent: CMS pages, chrome and demo courses exist before web starts
     command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
@@ -89,6 +96,40 @@ services:
       interval: 10s
       timeout: 15s
       retries: 12
+
+  worker-video:
+    build:
+      context: ../../apps/api
+      target: video
+    image: moc-api-video:ci
+    environment: *api-env
+    volumes:
+      - media:/srv/media
+      - video_originals:/srv/video-originals
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+
+  tusd:
+    image: tusproject/tusd:v2
+    user: "999:999" # the api's app user: both write the shared uploads volume (004)
+    command:
+      - -host=0.0.0.0
+      - -port=8080
+      - -base-path=/uploads/
+      - -upload-dir=/srv/uploads
+      - -max-size=5368709120
+      - -behind-proxy
+      - -hooks-http=http://api:8000/api/v1/internal/uploads/hook/?token=${CI_TUSD_HOOK_SECRET:-ci-only-tusd-hook-secret-0123456789}
+      - -hooks-enabled-events=pre-create,post-finish
+    volumes:
+      - uploads:/srv/uploads
+    depends_on:
+      api: { condition: service_healthy }
 
   web:
     build:
@@ -122,6 +163,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
       web: { condition: service_healthy }
+      tusd: { condition: service_started }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ || exit 1"]
       interval: 5s
@@ -131,3 +173,5 @@ services:
 volumes:
   media:
   exports:
+  uploads:
+  video_originals:

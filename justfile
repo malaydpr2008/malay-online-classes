@@ -29,10 +29,10 @@ dev-up:
 # (API: ECONNREFUSED; web: a CPU core busy). No image rebuild.
 # Restart api/worker/beat/web: run after every branch switch or pull
 dev-restart: _require-up
-	{{dc}} restart api worker beat web
+	{{dc}} restart api worker worker-video beat web
 	{{dc}} up -d --wait
 	@echo ""
-	@echo "web/api/worker/beat/tusd/caddy healthy · version $APP_VERSION"
+	@echo "web/api/worker/worker-video/beat/tusd/caddy healthy · version $APP_VERSION"
 	@echo "  site    http://localhost:${DEV_HTTP_PORT:-8080}/"
 	@echo "  health  http://localhost:${DEV_HTTP_PORT:-8080}/api/v1/health/"
 	@echo "  admin   http://localhost:${DEV_HTTP_PORT:-8080}/admin/"
@@ -70,6 +70,18 @@ seed-cms *args: _require-up
 # Demo subjects, courses (en + hi) and a learning path (run after seed-cms)
 seed-courses: _require-up
 	{{dc}} exec api python manage.py seed_courses
+
+# Demo videos (generated clip processed to Ready, a YouTube video, a video course, a masterclass)
+seed-videos: _require-up
+	{{dc}} exec worker-video python manage.py seed_videos
+
+# Video library status (title, provider, status, progress, error)
+video-status: _require-up
+	{{dc}} exec api python manage.py video_status
+
+# Generate the ffmpeg test clips into .test-clips/ (pytest makes its own; for manual checks)
+test-clips *args:
+	bash scripts/make-test-clips.sh {{args}}
 
 # Make the website refetch all CMS content now (e.g. after a deploy)
 cms-revalidate: _require-up

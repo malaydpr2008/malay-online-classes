@@ -63,7 +63,7 @@ class HealthLivenessView(APIView):
 
 @extend_schema(exclude=True)  # internal: never part of the public contract or client
 class UploadHookView(APIView):
-    """tusd hook receiver (stub until slice 004). Internal only and secret-protected."""
+    """tusd hook receiver (videos.hooks, slice 004). Internal only and secret-protected."""
 
     permission_classes = [AllowAny]
     authentication_classes: list[type] = []
@@ -73,7 +73,9 @@ class UploadHookView(APIView):
         supplied = request.headers.get("X-Hook-Secret") or request.query_params.get("token", "")
         if not expected or not hmac.compare_digest(supplied.encode(), expected.encode()):
             return Response({"detail": "forbidden"}, status=403)
+        from videos.hooks import handle
+
         data = request.data if isinstance(request.data, dict) else {}
         upload = (data.get("Event") or {}).get("Upload") or {}
         logger.info("tusd hook received: type=%s upload=%s", data.get("Type"), upload.get("ID"))
-        return Response({})
+        return Response(handle(data))

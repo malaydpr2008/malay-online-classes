@@ -1,0 +1,24 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load static %}
+
+{% block main_content %}
+<form method="post" novalidate id="youtube-form" data-testid="youtube-form">
+  {% csrf_token %}
+  {% for field in form %}
+    <div class="w-field__wrapper">
+      <label class="w-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+      {% for error in field.errors %}<p class="error-message">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  <p class="help" id="youtube-probe" aria-live="polite"></p>
+  <button type="submit" class="button">Add video</button>
+</form>
+<div id="youtube-probe-player" hidden></div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'videos/youtube-add.js' %}" defer></script>
+{% endblock %}

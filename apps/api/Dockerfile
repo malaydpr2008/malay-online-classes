@@ -11,9 +11,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH" \
     MEDIA_ROOT=/srv/media \
     EXPORTS_ROOT=/srv/exports
-RUN groupadd --system app && useradd --system --gid app --create-home app \
-    && mkdir -p /srv/media /srv/uploads /srv/exports \
-    && chown app:app /srv/media /srv/uploads /srv/exports
+# uid/gid 999 pinned: tusd runs as the same user, so both can write the shared uploads volume (004)
+RUN groupadd --system --gid 999 app && useradd --system --uid 999 --gid app --create-home app \
+    && mkdir -p /srv/media /srv/uploads /srv/exports /srv/video-originals \
+    && chown app:app /srv/media /srv/uploads /srv/exports /srv/video-originals
 WORKDIR /app
 
 # ---- dev: deps only in the image; source is bind-mounted at /app ----
@@ -36,3 +37,15 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 USER app
 EXPOSE 8000
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+
+# ---- video workers (slice 004, research R4): ffmpeg only where transcoding runs ----
+FROM dev AS video-dev
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+USER app
+
+FROM prod AS video
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+USER app
+CMD ["nice", "-n", "10", "celery", "-A", "config", "worker", "-l", "INFO", "-Q", "video", "-c", "1"]

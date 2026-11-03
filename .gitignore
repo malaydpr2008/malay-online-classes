@@ -42,3 +42,4 @@ test-results/
 
 # just verify logs
 .verify/
+.test-clips/

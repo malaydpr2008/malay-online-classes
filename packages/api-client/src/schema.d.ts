@@ -406,6 +406,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/videos/{id}/retry/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Process a failed video again (or re-process a ready one) */
+        post: operations["videos_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/{id}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Processing status of a video (staff; polled by the admin) */
+        get: operations["videos_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/upload-tickets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authorise one resumable video upload (staff) */
+        post: operations["videos_upload_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/uploads/{upload_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The video created from a finished upload (staff; 404 until it exists) */
+        get: operations["videos_by_upload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -833,6 +901,10 @@ export interface components {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        Error: {
+            code: string;
+            detail: string;
         };
         FacetOption: {
             /** @description Matches with every other facet applied */
@@ -1537,6 +1609,20 @@ export interface components {
             locale: components["schemas"]["LanguageEnum"];
             path: string;
         };
+        UploadTicket: {
+            chunk_size: number;
+            endpoint: string;
+            /** Format: date-time */
+            expires_at: string;
+            max_size: number;
+            ticket: string;
+        };
+        UploadTicketRequestRequest: {
+            filename: string;
+            size: number;
+            /** @default  */
+            type: string;
+        };
         VideoBlock: {
             caption: string;
             options: components["schemas"]["CommonOptions"];
@@ -1547,6 +1633,29 @@ export interface components {
             url: string;
             video_id: string;
         };
+        VideoStatus: {
+            duplicate_of: number | null;
+            /** Format: double */
+            duration_seconds: number | null;
+            error: string;
+            id: number;
+            poster: components["schemas"]["Image"] | null;
+            progress: number;
+            renditions: {
+                [key: string]: unknown;
+            }[];
+            status: components["schemas"]["VideoStatusEnum"];
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /**
+         * @description * `uploaded` - Uploaded
+         *     * `processing` - Processing
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        VideoStatusEnum: "uploaded" | "processing" | "ready" | "failed";
     };
     responses: never;
     parameters: never;
@@ -2233,6 +2342,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    videos_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    videos_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+        };
+    };
+    videos_upload_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadTicketRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UploadTicketRequestRequest"];
+                "multipart/form-data": components["schemas"]["UploadTicketRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadTicket"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    videos_by_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
             };
         };
     };

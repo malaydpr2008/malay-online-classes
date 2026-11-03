@@ -7,6 +7,7 @@ original file path.
 ## Staff endpoints (session + staff 2FA policy, `videos` permissions)
 
 ### `POST /videos/upload-tickets/` — `add_videoasset`
+Optional query `?asset={id}` ("Replace with upload", FR-012a; needs `change_videoasset`).
 Request `{filename: str, size: int, type: str}` → `201 {ticket: str, endpoint: "/uploads/", chunk_size: int,
 max_size: 5368709120, expires_at: datetime}`. `400` when size > max or the extension/type is not
 MP4/MOV/MKV/WebM (`code: "too_large" | "unsupported_type"`). `403` without permission or 2FA session.
@@ -14,6 +15,10 @@ MP4/MOV/MKV/WebM (`code: "too_large" | "unsupported_type"`). `403` without permi
 ### `GET /videos/{id}/status/` — `view_videoasset`
 `200 {id, status, progress, error, duration_seconds, poster: Image|null, renditions[], duplicate_of: int|null,
 updated_at}`. Polled by the admin every 3 s while processing.
+
+### `GET /videos/uploads/{upload_id}/` — `view_videoasset`
+The asset created from a finished tus upload (same body as status); `404` until the post-finish hook has run.
+Polled by the upload page to open the new asset.
 
 ### `POST /videos/{id}/retry/` — `change_videoasset`
 Allowed when `failed` (or `ready` for re-process). `202 {status: "processing"}`; `409` otherwise.
@@ -39,7 +44,7 @@ Allowed when `failed` (or `ready` for re-process). `202 {status: "processing"}`;
   "duration_seconds": 1834.2,
   "aspect_ratio": 1.7778,
   "has_audio": true,
-  "poster": {"src": "/media/images/…avif", "srcset": "…", "width": 1280, "height": 720, "alt": ""},
+  "poster": {"src": "/media/images/…jpg", "width": 1280, "height": 720, "alt": "", "sources": [{"type": "image/avif", "srcset": "…"}]},
   "hls_url": "/media/videos/3Zr…/master.m3u8",
   "thumbnails_url": "/media/videos/3Zr…/thumbnails.vtt",
   "youtube_id": null,

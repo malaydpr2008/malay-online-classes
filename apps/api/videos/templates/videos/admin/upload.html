@@ -1,0 +1,40 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load static %}
+
+{% block main_content %}
+<div class="video-upload" id="video-upload"
+     data-ticket-url="/api/v1/videos/upload-tickets/{% if replace %}?asset={{ replace.pk }}{% endif %}"
+     data-lookup-url="/api/v1/videos/uploads/"
+     data-edit-url="{{ edit_url_template }}"
+     data-max-bytes="{{ max_bytes }}"
+     data-testid="video-upload">
+  {% if replace %}
+    <p class="help-block help-info">Replacing the uploaded file of <strong>{{ replace.title }}</strong>.
+      It keeps playing as it does now until the new file is processed{% if replace.provider == "youtube" %} and you switch its provider to self-hosted{% endif %}.</p>
+  {% endif %}
+  <p>MP4, MOV, MKV or WebM, up to 5 GB. The upload resumes by itself if the connection drops; after a
+    reload, choose the same file again to continue.</p>
+
+  <p>
+    <label class="w-field__label" for="video-file">Video file</label>
+    <input type="file" id="video-file" accept="{{ extensions }},video/*" data-testid="video-file">
+  </p>
+
+  <div class="video-upload__progress" hidden data-testid="upload-progress">
+    <progress max="100" value="0" style="width: 100%; height: 1.25rem"></progress>
+    <p aria-live="polite" class="video-upload__status" data-testid="upload-status"></p>
+    <p>
+      <button type="button" class="button button-secondary" data-action="pause">Pause</button>
+      <button type="button" class="button button-secondary" data-action="resume" hidden>Resume</button>
+      <button type="button" class="button no" data-action="cancel">Cancel</button>
+    </p>
+  </div>
+  <p class="error-message" role="alert" hidden data-testid="upload-error"></p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'videos/tus.min.js' %}" defer></script>
+  <script src="{% static 'videos/upload.js' %}" defer></script>
+{% endblock %}

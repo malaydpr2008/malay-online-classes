@@ -1,0 +1,24 @@
+{% load static %}
+<div class="video-status" data-testid="video-status" data-status-url="{{ status_url }}" data-retry-url="{{ retry_url }}">
+  {% if video.pk %}
+    <p>
+      <strong data-field="status">{{ video.get_status_display }}</strong>
+      <span data-field="progress"{% if video.status != "processing" %} hidden{% endif %}> · {{ video.progress }} %</span>
+      {% if video.duration_seconds %} · {{ video.duration_seconds|floatformat:0 }} s{% endif %}
+      {% if video.renditions %} · {% for r in video.renditions %}{{ r.height }}p{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+    </p>
+    <progress max="100" value="{{ video.progress }}" data-field="bar" style="width:100%"{% if video.status != "processing" %} hidden{% endif %}></progress>
+    <p class="error-message" data-field="error"{% if not video.error %} hidden{% endif %}>{{ video.error }}</p>
+    <p class="help-block help-warning" data-field="duplicate" hidden>A video with the same file already exists in the library.</p>
+    <p>
+      {% if video.original_path %}
+        <button type="button" class="button button-small button-secondary" data-action="retry"
+                {% if video.status == "processing" or video.status == "uploaded" %}hidden{% endif %}>
+          {% if video.status == "failed" %}Retry{% else %}Process again{% endif %}
+        </button>
+      {% endif %}
+      <a class="button button-small button-secondary" href="{{ replace_url }}">Replace with upload</a>
+    </p>
+  {% endif %}
+</div>
+<script src="{% static 'videos/status.js' %}" defer></script>

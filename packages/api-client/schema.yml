@@ -715,6 +715,112 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/videos/{id}/retry/:
+    post:
+      operationId: videos_retry
+      summary: Process a failed video again (or re-process a ready one)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/videos/{id}/status/:
+    get:
+      operationId: videos_status
+      summary: Processing status of a video (staff; polled by the admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
+  /api/v1/videos/upload-tickets/:
+    post:
+      operationId: videos_upload_ticket
+      summary: Authorise one resumable video upload (staff)
+      tags:
+      - videos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTicket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/videos/uploads/{upload_id}/:
+    get:
+      operationId: videos_by_upload
+      summary: The video created from a finished upload (staff; 404 until it exists)
+      parameters:
+      - in: path
+        name: upload_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
 components:
   schemas:
     Announcement:
@@ -1299,6 +1405,16 @@ components:
       - size_bytes
       - title
       - url
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - detail
     FacetOption:
       type: object
       properties:
@@ -2074,6 +2190,98 @@ components:
       required:
       - locale
       - path
+    UploadTicket:
+      type: object
+      properties:
+        ticket:
+          type: string
+        endpoint:
+          type: string
+        chunk_size:
+          type: integer
+        max_size:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - chunk_size
+      - endpoint
+      - expires_at
+      - max_size
+      - ticket
+    UploadTicketRequestRequest:
+      type: object
+      properties:
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+        size:
+          type: integer
+          minimum: 1
+        type:
+          type: string
+          default: ''
+          maxLength: 100
+      required:
+      - filename
+      - size
+    VideoStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/VideoStatusEnum'
+        progress:
+          type: integer
+        error:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        renditions:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        duplicate_of:
+          type:
+          - integer
+          - 'null'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - duplicate_of
+      - duration_seconds
+      - error
+      - id
+      - poster
+      - progress
+      - renditions
+      - status
+      - updated_at
+    VideoStatusEnum:
+      enum:
+      - uploaded
+      - processing
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `uploaded` - Uploaded
+        * `processing` - Processing
+        * `ready` - Ready
+        * `failed` - Failed
     AnnouncementBlock:
       type: object
       properties:
