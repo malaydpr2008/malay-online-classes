@@ -159,7 +159,7 @@ infra/docker/                              # Caddy: /cms-admin/*, block /cms-rev
 ## Performance plan
 
 - **Server-only blocks:** every block is a server component. Interactivity is native HTML: `<details>` (FAQ), CSS scroll-snap (testimonials), and CSS `@property` count-up (stats, disabled under reduced motion).
-- **Islands:** the only islands are `VideoFacade` (click-to-load YouTube) and `GalleryLightbox` (`<dialog>`). They are imported only by their blocks, so their chunks load only on pages that render them. The home seed uses neither.
+- **Islands (superseded by research R16: no client components in blocks; popover lightbox + inline video script):** the only islands were to be `VideoFacade` (click-to-load YouTube) and `GalleryLightbox` (`<dialog>`). They are imported only by their blocks, so their chunks load only on pages that render them. The home seed uses neither.
 - **Announcement dismiss:** a ~300 B inline script placed right after the bar (no chunk, no layout shift: it hides before first paint).
 - **Images:** `<picture>` with AVIF/WebP `srcset`, explicit width/height, `loading="lazy"` except in the hero (`fetchpriority="high"`). No `next/image` runtime.
 - **Shell:** nav items come from CMS props instead of message lookups, so the client code doesn't grow. The footer stays a server component. The CI budget is the authority; if it is exceeded, recover bytes by moving the footer's `LocaleSwitchLink` usage to plain server links (R12).

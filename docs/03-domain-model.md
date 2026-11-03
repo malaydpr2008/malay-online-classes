@@ -29,6 +29,11 @@ erDiagram
 - `EMBEDDING(content_type, object_id, lang, vector(384), updated_at)` is a single table for semantic search.
 
 ## CMS
+Built in slice 002 (`apps/api/cms/`, `specs/002-cms-core-home/data-model.md`): `HomePage`, `StandardPage`,
+`LegalPage` (version + last updated), snippets `Testimonial`, `NavigationMenu`, `Footer`,
+`Announcement` (all translatable), and generic `SiteSettings`. Paths follow the English tree; Hindi
+pages mirror them. `CoursesIndexPage` and `AnswersIndexPage` arrive with slices 003/007.
+
 `HomePage`, `StandardPage` (About, Goals, Donate…), `LegalPage`, `CoursesIndexPage`,
 `AnswersIndexPage` are Wagtail pages with a `body` StreamField of blocks (see
 `06-cms-blocks.md`). Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,

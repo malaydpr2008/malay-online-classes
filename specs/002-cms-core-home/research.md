@@ -102,3 +102,13 @@ Each entry: decision · rationale · alternatives rejected.
 - **Decision:** `whitenoise` middleware + `CompressedStaticFilesStorage`; the prod image runs `collectstatic` at build time. Caddy keeps routing `/static/*` to the api.
 - **Why:** the Wagtail editor is JavaScript-driven (StreamField, choosers, preview panel); the prod/CI images served no static files at all (the Django admin was unstyled). Non-hashed storage needs no manifest, so tests and dev work without `collectstatic`.
 - **Rejected:** a shared volume + Caddy `file_server` (one more moving part per environment); hashed manifest storage (breaks tests that render admin templates without `collectstatic`).
+
+## R16 · No client components inside CMS blocks (supersedes the islands in the plan)
+- **Finding (CI, after US4):** Next/Turbopack puts every client component reachable from the CMS catch-all route's
+  module graph into that route's entry chunk, also through `next/dynamic` from a server component. The video and
+  lightbox islands therefore loaded on the home page (+2.2 KB gz: 155,816 B > 153,600 B).
+- **Decision:** blocks ship no client components. Gallery lightbox = native `popover` (buttons open, step and
+  close; Esc and light dismiss; images load only when opened). Video facade = a real YouTube link upgraded by a
+  ~400 B inline script to the youtube-nocookie player on click (same pattern as the announcement dismiss).
+- **Trade-off:** no arrow-key navigation inside the lightbox (Previous/Next buttons instead); scripts only run on
+  full page loads (after a client-side navigation the video falls back to the YouTube link).

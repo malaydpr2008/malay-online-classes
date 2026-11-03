@@ -144,3 +144,7 @@ description: "Task list for Slice 002 · CMS Core + Home"
 ## Notes
 - Deferred by design: Hero `video-bg` and uploaded-video embeds (slice 004), blocks 6–9, 24–28, 30, 31 (their slices).
 - Seeded content is honest (no fabricated testimonials or numeric claims).
+
+## Phase 9: Convergence
+
+- [x] T038 Point the compose.ci.yml web healthcheck at a static route (`/auth/login`) so a health probe never renders (and caches) a CMS page before the API is seeded, per T004 / plan risk "404 cached while the API is still seeding" (partial)

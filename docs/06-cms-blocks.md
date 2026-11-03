@@ -4,6 +4,12 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 002)
+Built: blocks 1–5, 10–16, 20, 23, 29, 32, 33 (backend `apps/api/cms/blocks/`, web `apps/web/src/blocks/`,
+contract `specs/002-cms-core-home/contracts/blocks.md`). Deferred: Hero `video-bg` and uploaded-video
+embeds (slice 004); blocks 6–9, 24–28, 30, 31 arrive with their slices. All blocks render on the server
+with no client JavaScript: the lightbox uses native popovers, the video facade a tiny inline script. Gallery: `/dev/blocks` (dev/CI builds).
+
 ## Shared block options (every block)
 | Option | Values |
 |---|---|
