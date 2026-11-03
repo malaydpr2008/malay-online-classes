@@ -26,7 +26,7 @@ jobs:
   api:
     name: API · lint, types, migrations, tests, schema
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # slice 004 adds ffmpeg processing tests (6–11 min on runners)
     services:
       postgres:
         image: pgvector/pgvector:pg17
