@@ -11,6 +11,11 @@
 on 404s · 5 anonymous 401s · 6 `/en` redirect hop · 7 dev API stuck after a branch switch (documented recovery in
 CLAUDE.md; root cause is Django's dev autoreloader) · 8 dev-only preload notices (documented, not a production issue).
 
+## Follow-up after merge
+Switching to `main` after the merge left the web compiler at ~90 % CPU (polling webpack doesn't settle after a mass file
+change) and the API reloader down. A restart clears both (fresh container with 14 routes compiled: steady ~12–14 %,
+brief spikes on rescans): `just dev-restart`, documented in CLAUDE.md.
+
 ## Decisions
 - One shell script with `data-enhance` handlers instead of per-block inline scripts; its text is a `Providers` prop
   (HTML, not the JS budget) and executable only as server-rendered HTML.

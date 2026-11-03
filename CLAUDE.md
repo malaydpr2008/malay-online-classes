@@ -116,13 +116,14 @@ over everything else.
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
   Container healthchecks hit `/healthz` (renders nothing): a page-rendering probe kept a CPU core busy (003a).
-- After a branch switch or pull, if pages show `ECONNREFUSED api:8000`, the API dev server died on a half-applied
-  checkout and waits for another file change: `docker restart moc-api-1` (or `just dev-up`). New web dependencies need
-  `just dev-up` too (the dev web container keeps its own `node_modules`).
+- **After every branch switch or pull run `just dev-restart`.** A mass file change leaves the API dev server dead
+  (`ECONNREFUSED api:8000`: it died on a half-applied checkout) and the polling web compiler busy (~a CPU core; a
+  fresh container idles at ~12 % with all main routes compiled). New web dependencies need `just dev-up` (the dev web
+  container keeps its own `node_modules`).
 - Browser E2E against the dev server is flaky. `just e2e` uses a production build.
 - Shell heredocs with apostrophes or backslashes get mangled by the Bash tool: write files with the file tools instead.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
-`just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
+`just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-restart` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
 `just seed` · `just seed-cms` · `just seed-courses` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`
