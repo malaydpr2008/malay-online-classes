@@ -39,6 +39,14 @@ CLIP_TITLE = "Demo · Shapes (generated test clip)"
 YOUTUBE_TITLE = "Demo · Big Buck Bunny (YouTube)"
 YOUTUBE_SECONDS = 634.0
 COURSE_SLUG = "shapes-on-video"
+MASTERCLASS_SLUG = "thinking-with-shapes"
+OPTIONS = {
+    "theme": "default",
+    "spacing": "md",
+    "width": "default",
+    "anchor_id": "",
+    "visible_on": "all",
+}
 
 CAPTIONS = {
     "en": "WEBVTT\n\n00:00:00.500 --> 00:00:04.000\nToday we look at simple shapes.\n\n"
@@ -65,6 +73,7 @@ class Command(BaseCommand):
         clip = self.clip()
         youtube = self.youtube()
         self.course(clip, youtube)
+        self.masterclass(clip)
         self.stdout.write(
             self.style.SUCCESS(f"videos ready: #{clip.pk} (self), #{youtube.pk} (YouTube)")
         )
@@ -145,12 +154,44 @@ class Command(BaseCommand):
         recompute(page)
         return page
 
+    def masterclass(self, clip: VideoAsset) -> CoursePage:
+        """One masterclass (US4): one chapter, one video lesson with markers and notes."""
+        en = Locale.objects.get(language_code="en")
+        page = CoursePage.objects.filter(slug=MASTERCLASS_SLUG, locale=en).first()
+        if page is None:
+            subject = Subject.objects.get(slug="mathematics", locale=en)
+            page = CoursePage(
+                title="Thinking with shapes", slug=MASTERCLASS_SLUG, format="masterclass",
+                level="all", content_language="bilingual", subject=subject,
+                cover=cover("Thinking with shapes cover", (91, 33, 182)), cover_alt="Shapes on a board",
+                short_description="A masterclass in one sitting: how shapes help us reason.",
+                outcomes=[("outcome", text) for text in
+                          ["See shapes everywhere", "Reason about sides", "Explain a proof",
+                           "Use chapters to revise"]],
+            )  # fmt: skip
+            ensure_courses_index().add_child(instance=page)
+            page.save_revision().publish()
+        ensure_translation(page, "hi", title="आकृतियों से सोचना",
+                           short_description="एक बैठक में मास्टरक्लास: आकृतियाँ सोचने में कैसे मदद करती हैं।")  # fmt: skip
+        chapter = ChapterPage.objects.child_of(page).first()
+        if chapter is None:
+            chapter = ChapterPage(title="Masterclass", slug="masterclass")
+            page.add_child(instance=chapter)
+            chapter.save_revision().publish()
+        ensure_translation(chapter, "hi", title="मास्टरक्लास")
+        notes = [{"type": "rich_text", "value": {"body": "<h2>Before you watch</h2><p>Have paper and a"
+                  " pencil ready: pause at each chapter and draw along.</p>", "options": OPTIONS}}]  # fmt: skip
+        self.lesson(chapter, "full-session", "The full session", "पूरा सत्र", clip, captions=True,
+                    body=notes)  # fmt: skip
+        recompute(page)
+        return page
+
     def lesson(self, chapter: ChapterPage, slug: str, title: str, hindi: str, video: VideoAsset,
-               captions: bool = False) -> None:  # fmt: skip
+               captions: bool = False, body: list[Any] | None = None) -> None:  # fmt: skip
         lesson = LessonPage.objects.child_of(chapter).filter(slug=slug).first()
         if lesson is None:
             lesson = LessonPage(title=title, slug=slug, kind="video", video=video,
-                                markers=markers("en"))  # fmt: skip
+                                markers=markers("en"), body=body or [])  # fmt: skip
             chapter.add_child(instance=lesson)
             lesson.save_revision().publish()
         if captions and not LessonCaption.objects.filter(page=lesson).exists():

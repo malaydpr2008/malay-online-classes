@@ -380,3 +380,23 @@
     }
   }
 }
+
+/* Masterclass chapters rail on the dark player band (slice 004 US4): unlayered so it wins over the
+   marker list's light-theme utilities; video tokens keep AA contrast in every theme. */
+.masterclass-rail h2 {
+  color: var(--color-on-video);
+}
+.masterclass-rail button {
+  color: var(--color-video-muted);
+}
+.masterclass-rail button:hover {
+  background: color-mix(in srgb, var(--color-on-video) 12%, transparent);
+  color: var(--color-on-video);
+}
+.masterclass-rail button[aria-current] {
+  background: var(--color-video-accent);
+  color: var(--color-video);
+}
+.masterclass-rail button[aria-current] span {
+  color: inherit;
+}

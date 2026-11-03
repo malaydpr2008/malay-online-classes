@@ -438,6 +438,40 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/masterclasses/{slug}/:
+    get:
+      operationId: courses_masterclass
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - masterclasses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Masterclass'
+          description: ''
+        '404':
+          description: not_found
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -1821,6 +1855,16 @@ components:
       required:
       - label
       - time
+    Masterclass:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseDetail'
+        lesson:
+          $ref: '#/components/schemas/LessonBody'
+      required:
+      - course
+      - lesson
     Me:
       type: object
       properties:

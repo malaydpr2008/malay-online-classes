@@ -9,6 +9,7 @@ from .views import (
     LearningPathDetailView,
     LearningPathListView,
     LessonDetailView,
+    MasterclassView,
     RedirectResolveView,
     SubjectDetailView,
     SubjectListView,
@@ -27,6 +28,7 @@ urlpatterns = [
     ),
     path("subjects/<slug:slug>/", SubjectDetailView.as_view(), name="subjects-detail"),
     path("courses/paths/", CoursePathsView.as_view(), name="courses-paths"),
+    path("masterclasses/<slug:slug>/", MasterclassView.as_view(), name="masterclasses-detail"),
     path("courses/<slug:slug>/", CourseDetailView.as_view(), name="courses-detail"),
     path(
         "courses/<slug:slug>/lessons/<slug:lesson>/",

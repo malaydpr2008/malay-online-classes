@@ -74,7 +74,7 @@ test("unknown filter values are ignored", async ({ page }) => {
 test("subject pages in English and Hindi", async ({ page }) => {
   await page.goto("/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1, name: "Mathematics" })).toBeVisible();
-  await expect(page.getByTestId("course-card")).toHaveCount(2);
+  await expect(page.getByTestId("course-card")).toHaveCount(3); // + the seeded video course and masterclass
   await page.goto("/hi/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEVANAGARI);
   expect((await page.goto("/subjects/no-such-subject"))?.status()).toBe(404);

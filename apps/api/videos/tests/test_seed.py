@@ -17,9 +17,10 @@ def test_seed_videos_twice(volumes, clips, settings):
     for _ in range(2):
         call_command("seed_videos", verbosity=0)
     assert VideoAsset.objects.count() == 2
+    assert Client().get("/api/v1/masterclasses/thinking-with-shapes/").status_code == 200
     assert VideoAsset.objects.filter(status=Status.READY).count() == 2
-    assert LessonPage.objects.filter(kind="video").count() == 4  # 2 lessons, en + hi
-    assert LessonCaption.objects.count() == 4  # en + hi tracks, synced onto the Hindi lesson too
+    assert LessonPage.objects.filter(kind="video").count() == 6  # 3 lessons, en + hi
+    assert LessonCaption.objects.count() == 8  # en + hi tracks, synced onto the Hindi lesson too
     body = Client().get("/api/v1/courses/shapes-on-video/lessons/shapes-video/",
                         {"locale": "hi"}).json()  # fmt: skip
     video = body["lesson"]["video"]

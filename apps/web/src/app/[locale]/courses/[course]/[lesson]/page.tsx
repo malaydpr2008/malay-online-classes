@@ -16,7 +16,7 @@ import { VideoPoster } from "@/components/video/VideoPoster";
 import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCoursePaths, getLesson, type LessonDetail, resolveRedirect } from "@/lib/courses";
+import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
@@ -73,6 +73,7 @@ export default async function LessonReader({ params }: Props) {
     if (target) permanentRedirect(target);
     notFound();
   }
+  if (data.course.format === "masterclass") permanentRedirect(localeUrl(data.course.path, locale));
   const t = await getTranslations("lesson");
   const tCourse = await getTranslations("course");
   const tDuration = await getTranslations("duration");

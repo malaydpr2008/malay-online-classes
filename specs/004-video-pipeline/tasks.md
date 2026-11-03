@@ -86,9 +86,9 @@ Use `/new-api-resource` for each new model/endpoint and `/new-cms-block` for blo
 **Goal**: masterclass courses become public on their own cinematic page.
 **Independent test**: spec US4 independent test.
 
-- [ ] T036 [US4] Masterclass rules in `courses/models.py` (exactly one chapter and one video lesson; admin help text) and `courses/public.py` (remove "never public"); `courses/paths.py` returns `/masterclass/{slug}`; redirects for course and lesson URLs; `GET /api/v1/masterclasses/{slug}/`. Tests first in `courses/tests/test_masterclass.py` (rules, endpoint 200/404, card path, redirect resolve en/hi, renames create masterclass-path redirects)
-- [ ] T037 [US4] Route `apps/web/src/app/[locale]/masterclass/[course]/page.tsx` (hero player, `ChaptersRail` with current highlight, notes, transcript, resources, instructors, facts, metadata + alternates) + `masterclass.*` strings; course landing and lesson routes `permanentRedirect` masterclass courses; seed adds a masterclass (T030 extension)
-- [ ] T038 [US4] E2E `apps/web/e2e/masterclass.spec.ts` (`/courses/{slug}` and lesson URL → 308 in en/hi; catalog card links directly; rail seek + highlight; axe)
+- [x] T036 [US4] Masterclass rules in `courses/models.py` (exactly one chapter and one video lesson; admin help text) and `courses/public.py` (remove "never public"); `courses/paths.py` returns `/masterclass/{slug}`; redirects for course and lesson URLs; `GET /api/v1/masterclasses/{slug}/`. Tests first in `courses/tests/test_masterclass.py` (rules, endpoint 200/404, card path, redirect resolve en/hi, renames create masterclass-path redirects)
+- [x] T037 [US4] Route `apps/web/src/app/[locale]/masterclass/[course]/page.tsx` (hero player, `ChaptersRail` with current highlight, notes, transcript, resources, instructors, facts, metadata + alternates) + `masterclass.*` strings; course landing and lesson routes `permanentRedirect` masterclass courses; seed adds a masterclass (T030 extension)
+- [x] T038 [US4] E2E `apps/web/e2e/masterclass.spec.ts` (`/courses/{slug}` and lesson URL → 308 in en/hi; catalog card links directly; rail seek + highlight; axe)
 
 ## Phase 7: User Story 5 — Video embed block and trailers (P2)
 

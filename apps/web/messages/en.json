@@ -509,5 +509,10 @@
     "transcript": "Transcript",
     "transcriptFallback": "Shown in English: there is no transcript in this language yet.",
     "noTranscript": "There is no transcript for this video yet."
+  },
+  "masterclass": {
+    "chapters": "Chapters",
+    "notes": "Notes",
+    "transcript": "Transcript"
   }
 }

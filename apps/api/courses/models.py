@@ -395,6 +395,16 @@ class ChapterPage(CoursePageBase):
     class Meta:
         verbose_name = "Chapter"
 
+    def clean(self) -> None:
+        super().clean()
+        course = self.get_parent().specific if self.path and self.depth else None
+        if isinstance(course, CoursePage) and course.format == Format.MASTERCLASS:
+            others = ChapterPage.objects.child_of(course).exclude(pk=self.pk)
+            if others.exists():
+                raise ValidationError(
+                    "A masterclass has exactly one chapter, with one video lesson."
+                )
+
 
 def course_of(page: Page) -> Page | None:
     """The CoursePage above a lesson or chapter (specific), or None."""
@@ -542,6 +552,12 @@ class LessonPage(CoursePageBase):
             and self.kind != LessonKind.VIDEO
         ):
             errors["kind"] = "A masterclass has exactly one lesson, and it is a video lesson."
+        if (
+            isinstance(course, CoursePage)
+            and course.format == Format.MASTERCLASS
+            and LessonPage.objects.descendant_of(course).exclude(pk=self.pk).exists()
+        ):
+            errors["title"] = "A masterclass has exactly one lesson: edit the existing one."
         if self.kind == LessonKind.VIDEO and not self.video_id:
             errors["video"] = "Choose the video for this lesson."
         if errors:

@@ -58,8 +58,9 @@ Allowed when `failed` (or `ready` for re-process). `202 {status: "processing"}`;
 are empty/null outside lessons. Labels in `captions[].label` are in the requested locale.
 
 ### `GET /courses/{slug}/lessons/{lesson}/?locale=` (existing, extended)
-`lesson.kind = "video"` ⇒ `lesson.video: Playable` (with markers, captions, transcript). Masterclass courses
-answer `404` here with `redirect: "/masterclass/{slug}"` resolved by `/redirects/resolve/`.
+`lesson.kind = "video"` ⇒ `lesson.video: Playable` (with markers, captions, transcript). Masterclass lessons
+are still served; `course.format = "masterclass"` and `course.path = "/masterclass/{slug}"` tell the web to
+redirect permanently.
 
 ### `GET /courses/{slug}/?locale=` (existing, extended)
 Adds `trailer: Playable | null`; masterclass courses carry `path: "/masterclass/{slug}"` (also in every card).

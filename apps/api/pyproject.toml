@@ -68,6 +68,7 @@ ignore = [
 "**/tests/**" = ["S101", "S105", "S106", "S107"] # asserts and dummy passwords are fine in tests
 "cms/seed_content.py" = ["E501"] # editorial copy (en/hi) reads better unwrapped
 "courses/seed_content.py" = ["E501", "RUF001"]  # editorial copy, incl. × in maths text
+"videos/management/commands/seed_videos.py" = ["E501"]  # editorial copy (en/hi)
 "config/settings/*.py" = ["F405"]        # star import from base settings
 # ffmpeg/ffprobe from PATH with argument lists (no shell); inputs are our own file paths
 "videos/ffmpeg.py" = ["S603", "S607"]

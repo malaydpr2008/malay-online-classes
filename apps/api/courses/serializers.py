@@ -168,6 +168,11 @@ class LessonDetailSerializer(serializers.Serializer):
     translations = TranslationLinkSerializer(many=True)
 
 
+class MasterclassSerializer(serializers.Serializer):
+    course = CourseDetailSerializer()
+    lesson = LessonBodySerializer()
+
+
 class CoursePathsSerializer(serializers.Serializer):
     course = serializers.CharField()
     lessons = serializers.ListField(child=serializers.CharField())
@@ -259,5 +264,6 @@ __all__ = [
     "ImageField",
     "LessonDetailSerializer",
     "LocaleQuerySerializer",
+    "MasterclassSerializer",
     "PathCardSerializer",
 ]

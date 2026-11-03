@@ -222,6 +222,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/masterclasses/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_masterclass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -1211,6 +1227,10 @@ export interface components {
             /** @description Seconds from the start */
             time: number;
         };
+        Masterclass: {
+            course: components["schemas"]["CourseDetail"];
+            lesson: components["schemas"]["LessonBody"];
+        };
         MathBlock: {
             caption: string;
             latex: string;
@@ -2108,6 +2128,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningPathDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    courses_masterclass: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Masterclass"];
                 };
             };
             /** @description not_found */

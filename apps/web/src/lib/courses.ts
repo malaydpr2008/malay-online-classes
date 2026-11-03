@@ -10,6 +10,7 @@ import { cachedFetch, softAtBuild } from "@/lib/cms";
 export type CourseCard = Schemas["CourseCard"];
 export type CourseDetail = Schemas["CourseDetail"];
 export type LessonDetail = Schemas["LessonDetail"];
+export type Masterclass = Schemas["Masterclass"];
 export type LessonRef = Schemas["LessonRef"];
 export type Chapter = Schemas["Chapter"];
 export type DocumentRef = Schemas["DocumentRef"];
@@ -50,6 +51,23 @@ export function getCourse(slug: string, locale: Locale): Promise<CourseDetail | 
     if (!data) throw new Error(`courses: reading ${slug} failed (HTTP ${response.status})`);
     return data;
   }, null);
+}
+
+/** A public masterclass: course facts + its one video lesson (slice 004 US4); null otherwise. */
+export function getMasterclass(slug: string, locale: Locale): Promise<Masterclass | null> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/masterclasses/{slug}/", {
+      params: { path: { slug }, query: { locale } },
+    });
+    if (response.status === 404) return null;
+    if (!data) throw new Error(`courses: reading masterclass ${slug} failed (HTTP ${response.status})`);
+    return data;
+  }, null);
+}
+
+/** Locale-prefixed URL of a locale-free path. */
+export function localeUrl(path: string, locale: Locale): string {
+  return locale === "en" ? path : `/${locale}${path}`;
 }
 
 /** A lesson with its neighbours and the course curriculum; null when it is not public. */

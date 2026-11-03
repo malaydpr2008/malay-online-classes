@@ -14,7 +14,7 @@ import { PathCard } from "@/components/courses/PathCard";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { type CourseDetail, getCourse, getCoursePaths, resolveRedirect } from "@/lib/courses";
+import { type CourseDetail, getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
@@ -109,6 +109,7 @@ export default async function CourseLanding({ params }: Props) {
     if (target) permanentRedirect(target);
     notFound();
   }
+  if (course.format === "masterclass") permanentRedirect(localeUrl(course.path, locale));
   const t = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const format = await getFormatter();

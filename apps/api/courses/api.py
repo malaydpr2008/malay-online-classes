@@ -332,6 +332,17 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
     }
 
 
+def masterclass_payload(course: CoursePage, language: str) -> dict[str, Any] | None:
+    """Course facts + its one video lesson for the masterclass page (004 FR-023)."""
+    lessons = public_lessons(course)
+    if course.format != "masterclass" or not lessons:
+        return None
+    lesson = lesson_payload(course, lessons[0].slug, language)
+    if lesson is None or lesson["lesson"]["video"] is None:
+        return None
+    return {"course": course_payload(course, language), "lesson": lesson["lesson"]}
+
+
 def course_paths_payload() -> list[dict[str, Any]]:
     """Public course and lesson slugs (generateStaticParams)."""
     result = []
@@ -352,6 +363,7 @@ __all__ = [
     "course_payload",
     "document_ref",
     "lesson_payload",
+    "masterclass_payload",
     "path_cards",
 ]
 
