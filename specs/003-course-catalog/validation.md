@@ -7,7 +7,7 @@
 | SC-001 slice acceptance | 3-chapter text course browsable, filterable, readable en/hi | `courses-author.spec.ts` (CI stack, 54 s): draft course with 3 chapters × 2 lessons + Hindi translation; an Admin (TOTP) publishes it in `/cms-admin/`; within 10 s it appears in `/courses?subject=mathematics&format=text&level=intermediate` and `/hi/courses?format=text`; every lesson read with Next in `/` and `/hi`. API level: `test_permissions.py::test_acceptance_us1_…` (Editor submits, Reviewer approves, 3 chapters, 7 lessons, Hindi) | ✅ |
 | SC-002 authoring in < 30 min | quickstart walk-through | Admin form panels, workflow and translation verified by automation; the timed manual walk-through by the Maintainer is still to do | ⚠️ manual timing pending |
 | SC-003 URL reproduces results | 100% of tested combinations | `test_catalog.py` (OR/AND, counts, sorts, paging, unknown values, en = hi); `courses-catalog.spec.ts`: filtered URL opened in a fresh context shows identical titles; no-JS form submit | ✅ |
-| SC-004 catalog Lighthouse + budgets | ≥ 90; LCP ≤ 2.0 s; CLS ≤ 0.1; home JS ≤ 153,600 B | Gated in CI (matrix `catalog-en`, `catalog-hi`; `course-landing` advisory). Local Lighthouse is advisory on Windows (slice-002 note). Home budget: blocks ship no client JS (registry adds server components only; catalog/reader client code is route-local) | ⏳ CI on the PR |
+| SC-004 catalog Lighthouse + budgets | ≥ 90; LCP ≤ 2.0 s; CLS ≤ 0.1; home JS ≤ 153,600 B | CI run 41628570083: `/courses` and `/hi/courses` passed the simulated gate (perf, a11y, BP ≥ 0.9); real-throttling LCP **1.44–1.46 s**, performance 0.98–1.0, CLS **0**, JS **153,546 B** (equal to the home page: the catalog ships no client component). Home `/` and `/hi`: JS 153,546 B (unchanged from slice 002), LCP 0.86–0.90 s. Course landing (advisory): LCP **0.86 s**, performance 0.99–1.0. One rerun of the `/hi` home leg: a slow runner (CPU benchmark 1566 vs ~2370) scored 0.79–0.89 simulated with identical page bytes | ✅ |
 | SC-005 a11y | 0 serious/critical axe; landing/lesson ≥ 90 a11y | axe: catalog (en/hi, filtered), subject page, course landing (en/hi), lesson, path page, `/dev/blocks` (25 blocks × variants × 6 themes, en/hi × light/dark): **0 serious/critical** after one fix (block ids with spaces → invalid IDREFs; ids sanitised) | ✅ |
 | SC-006 publish/unpublish ≤ 10 s | 100% of E2E runs | `courses-author.spec.ts`: published course visible and unpublished course 404 + gone from the catalog, each within the 10 s deadline | ✅ |
 | SC-007 renamed URLs redirect in one hop | 100%, both languages | `test_redirects.py` (10 tests: lesson/course rename, chain A→B→C, move between chapters, move between courses, stale redirect removed, unpublished target, CMS page, subject/path, admin-only); `courses-redirects.spec.ts`: 308 in `/` and `/hi` | ✅ |
@@ -28,7 +28,7 @@ on the CI stack (`just verify`, 40 skipped by design: admin and content-changing
 - **VI:** authoring behind the staff 2FA policy and role permissions (Instructors excluded); drafts never served; documents only for public content.
 - **VII:** no new services. **VIII:** Wagtail pages/snippets/redirects/ReferenceIndex; MathML instead of KaTeX CSS. **IX:** `just seed-courses`, updated `new-cms-block` skill.
 
-**PASS**, with SC-002's timed walk-through pending and SC-004 decided by CI.
+**PASS**, with SC-002's timed walk-through pending.
 
 ## Quickstart results
 | Story | Check | Result |
@@ -60,4 +60,4 @@ on the CI stack (`just verify`, 40 skipped by design: admin and content-changing
   404. The course-landing leg is advisory: it reports misses as warnings.
 
 ## CI
-Local `just verify`: ci 609 s, e2e 242 s. PR CI timing is recorded in the PR.
+Local `just verify`: ci 609 s, e2e 242 s. PR #17 CI (run 41628570083): 9 jobs green; E2E 14 min 19 s is the longest job; Lighthouse legs 3.5–4 min each in parallel.
