@@ -69,6 +69,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `/courses` with facets, sort and paging (FR-018, FR-019); unknown values are ignored. */
+        get: operations["courses_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/{slug}/": {
         parameters: {
             query?: never;
@@ -109,6 +126,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["courses_paths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_rows"];
         put?: never;
         post?: never;
         delete?: never;
@@ -270,6 +303,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subjects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subjects_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subjects_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -299,6 +364,14 @@ export interface components {
          * @enum {string}
          */
         AnnouncementLevelEnum: "info" | "success" | "urgent";
+        Applied: {
+            duration: string[];
+            format: string[];
+            language: string[];
+            level: string[];
+            sort: components["schemas"]["SortEnum"];
+            subject: string[];
+        };
         AvatarUploadRequest: {
             /** Format: binary */
             file: string;
@@ -310,6 +383,20 @@ export interface components {
             kind: "note" | "tip" | "warning" | "important" | "exam-tip";
             options: components["schemas"]["CommonOptions"];
             title: string;
+        };
+        Catalog: {
+            /** @description The recognised filters (unknown values are dropped) */
+            applied: components["schemas"]["Applied"];
+            count: number;
+            facets: components["schemas"]["Facets"];
+            next_page: number | null;
+            page: number;
+            results: components["schemas"]["CourseCard"][];
+        };
+        CatalogRows: {
+            featured: components["schemas"]["CourseCard"][];
+            paths: components["schemas"]["PathCard"][];
+            subjects: components["schemas"]["SubjectRow"][];
         };
         Chapter: {
             lessons: components["schemas"]["LessonRef"][];
@@ -583,6 +670,20 @@ export interface components {
             title: string;
             /** @description Download URL (public content only) */
             url: string;
+        };
+        FacetOption: {
+            /** @description Matches with every other facet applied */
+            count: number;
+            /** @description Subject name; other facets: the value (the UI translates it) */
+            label: string;
+            value: string;
+        };
+        Facets: {
+            duration: components["schemas"]["FacetOption"][];
+            format: components["schemas"]["FacetOption"][];
+            language: components["schemas"]["FacetOption"][];
+            level: components["schemas"]["FacetOption"][];
+            subject: components["schemas"]["FacetOption"][];
         };
         FaqBlock: {
             faq_schema: boolean;
@@ -984,6 +1085,13 @@ export interface components {
             youtube: string;
         };
         /**
+         * @description * `recommended` - recommended
+         *     * `newest` - newest
+         *     * `shortest` - shortest
+         * @enum {string}
+         */
+        SortEnum: "recommended" | "newest" | "shortest";
+        /**
          * @description * `email_signup` - Email sign-up
          *     * `google` - Google
          *     * `facebook` - Facebook
@@ -1002,11 +1110,37 @@ export interface components {
             items: components["schemas"]["StatItem"][];
             options: components["schemas"]["CommonOptions"];
         };
+        Subject: {
+            colour: string;
+            course_count: number;
+            fallback: boolean;
+            icon: string;
+            name: string;
+            short_description: string;
+            slug: string;
+        };
+        SubjectDetail: {
+            colour: string;
+            course_count: number;
+            fallback: boolean;
+            icon: string;
+            intro: components["schemas"]["PageBodyBlock"][];
+            name: string;
+            seo: components["schemas"]["CourseSeo"];
+            short_description: string;
+            slug: string;
+            translations: components["schemas"]["TranslationLink"][];
+        };
         SubjectRef: {
             colour: string;
             icon: string;
             name: string;
             slug: string;
+        };
+        SubjectRow: {
+            courses: components["schemas"]["CourseCard"][];
+            subject: components["schemas"]["SubjectRef"];
+            total: number;
         };
         TagRef: {
             name: string;
@@ -1187,6 +1321,49 @@ export interface operations {
             };
         };
     };
+    courses_catalog: {
+        parameters: {
+            query?: {
+                /** @description lt1h | 1to5h | gt5h (OR) */
+                duration?: string[];
+                featured?: boolean;
+                /** @description series | masterclass | text (OR) */
+                format?: string[];
+                /** @description en | hi | bilingual (OR) */
+                language?: string[];
+                /** @description beginner | intermediate | advanced | all (OR) */
+                level?: string[];
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                /** @description 1-based; 24 per page */
+                page?: number;
+                sort?: "newest" | "recommended" | "shortest";
+                /** @description Subject slugs (OR) */
+                subject?: string[];
+                /** @description Tag slugs (OR); for carousels, not a visible facet */
+                tag?: string[];
+                /** @description Return pages 1 to `page` (max 10) */
+                through_page?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Catalog"];
+                };
+            };
+        };
+    };
     courses_detail: {
         parameters: {
             query?: {
@@ -1271,6 +1448,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CoursePaths"][];
+                };
+            };
+        };
+    };
+    courses_rows: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRows"];
                 };
             };
         };
@@ -1518,6 +1720,65 @@ export interface operations {
         responses: {
             /** @description JSON file attachment */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    subjects_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"][];
+                };
+            };
+        };
+    };
+    subjects_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

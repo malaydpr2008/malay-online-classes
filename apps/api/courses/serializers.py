@@ -11,6 +11,7 @@ from cms.serializers import (
     LessonBodyField,
     LocaleQuerySerializer,
     NullableImageField,
+    PageBodyField,
     TranslationLinkSerializer,
 )
 
@@ -169,6 +170,64 @@ class CoursePathsSerializer(serializers.Serializer):
     course = serializers.CharField()
     lessons = serializers.ListField(child=serializers.CharField())
     last_published_at = serializers.DateTimeField(allow_null=True)
+
+
+class FacetOptionSerializer(serializers.Serializer):
+    value = serializers.CharField()
+    label = serializers.CharField(  # type: ignore[assignment]  # shadows Field.label (typing only)
+        help_text="Subject name; other facets: the value (the UI translates it)"
+    )
+    count = serializers.IntegerField(help_text="Matches with every other facet applied")
+
+
+class FacetsSerializer(serializers.Serializer):
+    subject = FacetOptionSerializer(many=True)
+    format = FacetOptionSerializer(many=True)
+    level = FacetOptionSerializer(many=True)
+    language = FacetOptionSerializer(many=True)
+    duration = FacetOptionSerializer(many=True)
+
+
+class AppliedSerializer(serializers.Serializer):
+    subject = serializers.ListField(child=serializers.CharField())
+    format = serializers.ListField(child=serializers.CharField())
+    level = serializers.ListField(child=serializers.CharField())
+    language = serializers.ListField(child=serializers.CharField())
+    duration = serializers.ListField(child=serializers.CharField())
+    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest"])
+
+
+class CatalogSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    page = serializers.IntegerField()
+    next_page = serializers.IntegerField(allow_null=True)
+    results = CourseCardSerializer(many=True)
+    facets = FacetsSerializer()
+    applied = AppliedSerializer(help_text="The recognised filters (unknown values are dropped)")
+
+
+class SubjectRowSerializer(serializers.Serializer):
+    subject = SubjectRefSerializer()
+    courses = CourseCardSerializer(many=True)
+    total = serializers.IntegerField()
+
+
+class CatalogRowsSerializer(serializers.Serializer):
+    featured = CourseCardSerializer(many=True)
+    paths = PathCardSerializer(many=True)
+    subjects = SubjectRowSerializer(many=True)
+
+
+class SubjectSerializer(SubjectRefSerializer):
+    short_description = serializers.CharField(allow_blank=True)
+    course_count = serializers.IntegerField()
+    fallback = serializers.BooleanField()
+
+
+class SubjectDetailSerializer(SubjectSerializer):
+    intro = PageBodyField()
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
 
 
 __all__ = [

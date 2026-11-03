@@ -14,6 +14,30 @@ export type LessonRef = Schemas["LessonRef"];
 export type Chapter = Schemas["Chapter"];
 export type DocumentRef = Schemas["DocumentRef"];
 export type PathCard = Schemas["PathCard"];
+export type Catalog = Schemas["Catalog"];
+export type CatalogRows = Schemas["CatalogRows"];
+export type SubjectDetail = Schemas["SubjectDetail"];
+
+/** Catalog query parameters taken from the page URL; the API decides what is valid. */
+export const CATALOG_PARAMS = ["subject", "format", "level", "language", "duration", "sort", "page"] as const;
+export type SearchParams = Record<string, string | string[] | undefined>;
+
+/** URL search params → the API query (repeatable values kept; unknown keys dropped). */
+export function catalogQuery(searchParams: SearchParams, fixed: Record<string, string> = {}): URLSearchParams {
+  const query = new URLSearchParams();
+  for (const key of CATALOG_PARAMS) {
+    if (key in fixed) continue;
+    const value = searchParams[key];
+    for (const item of Array.isArray(value) ? value : value ? [value] : []) query.append(key, item);
+  }
+  for (const [key, value] of Object.entries(fixed)) query.set(key, value);
+  return query;
+}
+
+/** True when the URL asks for anything other than the default catalog (rows view). */
+export function hasCatalogFilters(searchParams: SearchParams): boolean {
+  return CATALOG_PARAMS.some((key) => searchParams[key] !== undefined && searchParams[key] !== "");
+}
 
 /** The landing data of a public course; null when there is none (404). */
 export function getCourse(slug: string, locale: Locale): Promise<CourseDetail | null> {
@@ -46,6 +70,48 @@ export function getCoursePaths(): Promise<Schemas["CoursePaths"][]> {
     if (!data) throw new Error(`courses: listing paths failed (HTTP ${response.status})`);
     return data;
   }, []);
+}
+
+/** Filtered, sorted catalog results with facet counts (pages 1…page, for "Load more"). */
+export async function getCatalog(query: URLSearchParams, locale: Locale): Promise<Catalog> {
+  const list = (key: string) => query.getAll(key);
+  const page = query.get("page");
+  const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/courses/", {
+    params: {
+      query: {
+        locale,
+        subject: list("subject"),
+        format: list("format"),
+        level: list("level"),
+        language: list("language"),
+        duration: list("duration"),
+        sort: (query.get("sort") ?? undefined) as "recommended" | "newest" | "shortest" | undefined,
+        page: page ? Number(page) || 1 : undefined,
+        through_page: page ? true : undefined,
+      },
+    },
+  });
+  if (!data) throw new Error(`courses: catalog failed (HTTP ${response.status})`);
+  return data;
+}
+
+/** The unfiltered catalog's rows: featured, learning paths, one row per subject. */
+export async function getCatalogRows(locale: Locale): Promise<CatalogRows> {
+  const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/courses/rows/", {
+    params: { query: { locale } },
+  });
+  if (!data) throw new Error(`courses: catalog rows failed (HTTP ${response.status})`);
+  return data;
+}
+
+/** A subject page's data; null when the subject doesn't exist or is archived. */
+export async function getSubject(slug: string, locale: Locale): Promise<SubjectDetail | null> {
+  const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/subjects/{slug}/", {
+    params: { path: { slug }, query: { locale } },
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`courses: subject ${slug} failed (HTTP ${response.status})`);
+  return data;
 }
 
 /** Old path → current path (research R11). Null until redirects ship (US6) or when there is none. */

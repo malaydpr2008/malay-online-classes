@@ -386,5 +386,41 @@
   "paths": {
     "eyebrow": "Learning path",
     "summary": "{count, plural, one {# course} other {# courses}} · {duration}"
+  },
+  "catalog": {
+    "title": "Courses",
+    "intro": "Free, well-structured courses in English and Hindi. Filter by subject, format, level or length.",
+    "filters": "Filters",
+    "apply": "Apply filters",
+    "clear": "Clear filters",
+    "sortBy": "Sort by",
+    "sort": {
+      "recommended": "Recommended",
+      "newest": "Newest",
+      "shortest": "Shortest"
+    },
+    "facet": {
+      "subject": "Subject",
+      "format": "Format",
+      "level": "Level",
+      "language": "Course language",
+      "duration": "Length"
+    },
+    "duration": {
+      "lt1h": "Under 1 hour",
+      "1to5h": "1 to 5 hours",
+      "gt5h": "Over 5 hours"
+    },
+    "option": "{label} ({count})",
+    "results": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
+    "emptyTitle": "No courses match these filters",
+    "emptyBody": "Try removing a filter, or clear them all.",
+    "loadMore": "Show more courses",
+    "featured": "Featured courses",
+    "paths": "Learning paths",
+    "seeAll": "All {subject} courses",
+    "allSubjects": "Browse by subject",
+    "resultsHeading": "Results",
+    "allPaths": "All learning paths"
   }
 }

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from django.utils import translation
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -11,12 +12,16 @@ from rest_framework.response import Response
 from cms.views import PublicCmsView
 
 from . import api
-from .public import public_course
+from .public import public_course, public_subjects
 from .serializers import (
+    CatalogRowsSerializer,
+    CatalogSerializer,
     CourseDetailSerializer,
     CoursePathsSerializer,
     LessonDetailSerializer,
     LocaleQuerySerializer,
+    SubjectDetailSerializer,
+    SubjectSerializer,
 )
 
 CACHE_CONTROL = "public, max-age=60"
@@ -71,3 +76,79 @@ class CoursePathsView(PublicCmsView):
     @extend_schema(operation_id="courses_paths", responses={200: CoursePathsSerializer(many=True)})
     def get(self, request: Request) -> Response:
         return cached(Response(CoursePathsSerializer(api.course_paths_payload(), many=True).data))
+
+
+def _many(name: str, description: str) -> OpenApiParameter:
+    return OpenApiParameter(
+        name, OpenApiTypes.STR, many=True, explode=True, description=description
+    )
+
+
+class CatalogView(PublicCmsView):
+    """`/courses` with facets, sort and paging (FR-018, FR-019); unknown values are ignored."""
+
+    @extend_schema(
+        operation_id="courses_catalog",
+        parameters=[
+            LocaleQuerySerializer,
+            _many("subject", "Subject slugs (OR)"),
+            _many("format", "series | masterclass | text (OR)"),
+            _many("level", "beginner | intermediate | advanced | all (OR)"),
+            _many("language", "en | hi | bilingual (OR)"),
+            _many("duration", "lt1h | 1to5h | gt5h (OR)"),
+            _many("tag", "Tag slugs (OR); for carousels, not a visible facet"),
+            OpenApiParameter("featured", OpenApiTypes.BOOL),
+            OpenApiParameter("sort", OpenApiTypes.STR, enum=["recommended", "newest", "shortest"]),
+            OpenApiParameter("page", OpenApiTypes.INT, description="1-based; 24 per page"),
+            OpenApiParameter(
+                "through_page", OpenApiTypes.BOOL, description="Return pages 1 to `page` (max 10)"
+            ),
+        ],
+        responses={200: CatalogSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        language = language_of(request)
+        with translation.override(language):
+            payload = api.catalog_payload(request.query_params, language)
+        return cached(Response(CatalogSerializer(payload).data))
+
+
+class CatalogRowsView(PublicCmsView):
+    @extend_schema(
+        operation_id="courses_rows",
+        parameters=[LocaleQuerySerializer],
+        responses={200: CatalogRowsSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        language = language_of(request)
+        with translation.override(language):
+            payload = api.rows_payload(language)
+        return cached(Response(CatalogRowsSerializer(payload).data))
+
+
+class SubjectListView(PublicCmsView):
+    @extend_schema(
+        operation_id="subjects_list",
+        parameters=[LocaleQuerySerializer],
+        responses={200: SubjectSerializer(many=True)},
+    )
+    def get(self, request: Request) -> Response:
+        language = language_of(request)
+        subjects = [api.subject_payload(s, language, full=False) for s in public_subjects()]
+        return cached(Response(SubjectSerializer(subjects, many=True).data))
+
+
+class SubjectDetailView(PublicCmsView):
+    @extend_schema(
+        operation_id="subjects_detail",
+        parameters=[LocaleQuerySerializer],
+        responses={200: SubjectDetailSerializer, 404: OpenApiResponse(description="not_found")},
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        language = language_of(request)
+        subject = public_subjects().filter(slug=slug).select_related("locale").first()
+        if subject is None:
+            raise NotFound("not_found")
+        with translation.override(language):
+            payload = api.subject_payload(subject, language, full=True)
+        return cached(Response(SubjectDetailSerializer(payload).data))

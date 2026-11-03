@@ -386,5 +386,41 @@
   "paths": {
     "eyebrow": "लर्निंग पाथ",
     "summary": "{count, plural, one {# कोर्स} other {# कोर्स}} · {duration}"
+  },
+  "catalog": {
+    "title": "कोर्स",
+    "intro": "अंग्रेज़ी और हिंदी में मुफ़्त, सुव्यवस्थित कोर्स। विषय, प्रकार, स्तर या अवधि के अनुसार छाँटें।",
+    "filters": "फ़िल्टर",
+    "apply": "फ़िल्टर लागू करें",
+    "clear": "फ़िल्टर हटाएँ",
+    "sortBy": "क्रम",
+    "sort": {
+      "recommended": "सुझाए गए",
+      "newest": "सबसे नए",
+      "shortest": "सबसे छोटे"
+    },
+    "facet": {
+      "subject": "विषय",
+      "format": "प्रकार",
+      "level": "स्तर",
+      "language": "कोर्स की भाषा",
+      "duration": "अवधि"
+    },
+    "duration": {
+      "lt1h": "1 घंटे से कम",
+      "1to5h": "1 से 5 घंटे",
+      "gt5h": "5 घंटे से ज़्यादा"
+    },
+    "option": "{label} ({count})",
+    "results": "{count, plural, =0 {कोई कोर्स नहीं} one {# कोर्स} other {# कोर्स}}",
+    "emptyTitle": "इन फ़िल्टर से कोई कोर्स नहीं मिला",
+    "emptyBody": "कोई फ़िल्टर हटाकर देखें, या सभी हटा दें।",
+    "loadMore": "और कोर्स दिखाएँ",
+    "featured": "चुने हुए कोर्स",
+    "paths": "लर्निंग पाथ",
+    "seeAll": "{subject} के सभी कोर्स",
+    "allSubjects": "विषय के अनुसार देखें",
+    "resultsHeading": "नतीजे",
+    "allPaths": "सभी लर्निंग पाथ"
   }
 }

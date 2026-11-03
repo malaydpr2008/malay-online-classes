@@ -352,3 +352,81 @@ __all__ = [
     "lesson_payload",
     "path_cards",
 ]
+
+
+# ── Catalog and subjects ───────────────────────────────────────────────────────────────────
+
+
+def catalog_payload(params: Any, language: str) -> dict[str, Any]:
+    from . import catalog
+
+    query = catalog.parse(params)
+    courses, count, next_page = catalog.results(query)
+    return {
+        "count": count,
+        "page": query.page,
+        "next_page": next_page,
+        "results": course_cards(courses, language),
+        "facets": catalog.facet_counts(query, language),
+        "applied": {**query.applied, "sort": query.sort},
+    }
+
+
+def rows_payload(language: str) -> dict[str, Any]:
+    from .public import public_paths, public_subjects
+
+    recommended = ["-featured", "sort_priority", "-first_published_at", "pk"]
+    courses = card_queryset(public_courses())
+    featured = list(courses.filter(featured=True).order_by(*recommended)[:12])
+    subjects = list(public_subjects())
+    names = localized_snippets(subjects, language)
+    rows = []
+    for subject in subjects:
+        in_subject = courses.filter(subject=subject).order_by(*recommended)
+        total = in_subject.count()
+        if total:
+            rows.append(
+                {
+                    "subject": subject_ref(names[subject.translation_key]) | {"slug": subject.slug},
+                    "courses": course_cards(in_subject[:12], language),
+                    "total": total,
+                }
+            )
+    return {
+        "featured": course_cards(featured, language),
+        "paths": path_cards(public_paths()[:6], language),
+        "subjects": rows,
+    }
+
+
+def subject_payload(subject: Any, language: str, *, full: bool) -> dict[str, Any]:
+    from .paths import subject_path
+
+    served = localized_snippets([subject], language)[subject.translation_key]
+    data = {
+        **subject_ref(served),
+        "slug": subject.slug,
+        "short_description": served.short_description,
+        "course_count": public_courses().filter(subject=subject).count(),
+        "fallback": served.pk == subject.pk and language != subject.locale.language_code,
+    }
+    if full:
+        path = subject_path(subject)
+        data["intro"] = stream_api(served.intro)
+        data["seo"] = {
+            "title": served.name,
+            "description": served.short_description,
+            "noindex": False,
+            "image": None,
+        }
+        data["translations"] = [
+            {"locale": code, "path": path}
+            for code in sorted(
+                set(
+                    type(subject)
+                    .objects.filter(translation_key=subject.translation_key)
+                    .values_list("locale__language_code", flat=True)
+                )
+            )
+        ]
+    return data

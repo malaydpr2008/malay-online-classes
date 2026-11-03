@@ -173,12 +173,18 @@ jobs:
     needs: [web]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    continue-on-error: ${{ matrix.advisory == true }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: en, path: / }
           - { name: hi, path: /hi }
+          # slice 003: the catalog has the same budgets as home (constitution V)
+          - { name: catalog-en, path: /courses }
+          - { name: catalog-hi, path: /hi/courses }
+          # course landing: LCP target 2.5 s, reported but not a merge gate (FR-031)
+          - { name: course-landing, path: /courses/algebra-basics, advisory: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17

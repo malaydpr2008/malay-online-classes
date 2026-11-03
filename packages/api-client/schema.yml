@@ -118,6 +118,105 @@ paths:
               schema:
                 $ref: '#/components/schemas/SiteChrome'
           description: ''
+  /api/v1/courses/:
+    get:
+      operationId: courses_catalog
+      description: '`/courses` with facets, sort and paging (FR-018, FR-019); unknown
+        values are ignored.'
+      parameters:
+      - in: query
+        name: duration
+        schema:
+          type: array
+          items:
+            type: string
+        description: lt1h | 1to5h | gt5h (OR)
+        explode: true
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - in: query
+        name: format
+        schema:
+          type: array
+          items:
+            type: string
+        description: series | masterclass | text (OR)
+        explode: true
+      - in: query
+        name: language
+        schema:
+          type: array
+          items:
+            type: string
+        description: en | hi | bilingual (OR)
+        explode: true
+      - in: query
+        name: level
+        schema:
+          type: array
+          items:
+            type: string
+        description: beginner | intermediate | advanced | all (OR)
+        explode: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: 1-based; 24 per page
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - newest
+          - recommended
+          - shortest
+      - in: query
+        name: subject
+        schema:
+          type: array
+          items:
+            type: string
+        description: Subject slugs (OR)
+        explode: true
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: string
+        description: Tag slugs (OR); for carousels, not a visible facet
+        explode: true
+      - in: query
+        name: through_page
+        schema:
+          type: boolean
+        description: Return pages 1 to `page` (max 10)
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
   /api/v1/courses/{slug}/:
     get:
       operationId: courses_detail
@@ -206,6 +305,33 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CoursePaths'
+          description: ''
+  /api/v1/courses/rows/:
+    get:
+      operationId: courses_rows
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogRows'
           description: ''
   /api/v1/health/:
     get:
@@ -415,6 +541,69 @@ paths:
       responses:
         '200':
           description: JSON file attachment
+  /api/v1/subjects/:
+    get:
+      operationId: subjects_list
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+          description: ''
+  /api/v1/subjects/{slug}/:
+    get:
+      operationId: subjects_detail
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - subjects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubjectDetail'
+          description: ''
+        '404':
+          description: not_found
 components:
   schemas:
     Announcement:
@@ -453,6 +642,38 @@ components:
         * `info` - info
         * `success` - success
         * `urgent` - urgent
+    Applied:
+      type: object
+      properties:
+        subject:
+          type: array
+          items:
+            type: string
+        format:
+          type: array
+          items:
+            type: string
+        level:
+          type: array
+          items:
+            type: string
+        language:
+          type: array
+          items:
+            type: string
+        duration:
+          type: array
+          items:
+            type: string
+        sort:
+          $ref: '#/components/schemas/SortEnum'
+      required:
+      - duration
+      - format
+      - language
+      - level
+      - sort
+      - subject
     AvatarUploadRequest:
       type: object
       properties:
@@ -461,6 +682,53 @@ components:
           format: binary
       required:
       - file
+    Catalog:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        facets:
+          $ref: '#/components/schemas/Facets'
+        applied:
+          allOf:
+          - $ref: '#/components/schemas/Applied'
+          description: The recognised filters (unknown values are dropped)
+      required:
+      - applied
+      - count
+      - facets
+      - next_page
+      - page
+      - results
+    CatalogRows:
+      type: object
+      properties:
+        featured:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        paths:
+          type: array
+          items:
+            $ref: '#/components/schemas/PathCard'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectRow'
+      required:
+      - featured
+      - paths
+      - subjects
     Chapter:
       type: object
       properties:
@@ -920,6 +1188,50 @@ components:
       - size_bytes
       - title
       - url
+    FacetOption:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+          description: 'Subject name; other facets: the value (the UI translates it)'
+        count:
+          type: integer
+          description: Matches with every other facet applied
+      required:
+      - count
+      - label
+      - value
+    Facets:
+      type: object
+      properties:
+        subject:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetOption'
+        format:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetOption'
+        level:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetOption'
+        language:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetOption'
+        duration:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetOption'
+      required:
+      - duration
+      - format
+      - language
+      - level
+      - subject
     FaqEntry:
       type: object
       properties:
@@ -1405,6 +1717,16 @@ components:
       - facebook
       - instagram
       - youtube
+    SortEnum:
+      enum:
+      - recommended
+      - newest
+      - shortest
+      type: string
+      description: |-
+        * `recommended` - recommended
+        * `newest` - newest
+        * `shortest` - shortest
     SourceEnum:
       enum:
       - email_signup
@@ -1417,6 +1739,69 @@ components:
         * `google` - Google
         * `facebook` - Facebook
         * `dummy` - Dummy (tests)
+    Subject:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        colour:
+          type: string
+        icon:
+          type: string
+        short_description:
+          type: string
+        course_count:
+          type: integer
+        fallback:
+          type: boolean
+      required:
+      - colour
+      - course_count
+      - fallback
+      - icon
+      - name
+      - short_description
+      - slug
+    SubjectDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        colour:
+          type: string
+        icon:
+          type: string
+        short_description:
+          type: string
+        course_count:
+          type: integer
+        fallback:
+          type: boolean
+        intro:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+        seo:
+          $ref: '#/components/schemas/CourseSeo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+      required:
+      - colour
+      - course_count
+      - fallback
+      - icon
+      - intro
+      - name
+      - seo
+      - short_description
+      - slug
+      - translations
     SubjectRef:
       type: object
       properties:
@@ -1433,6 +1818,21 @@ components:
       - icon
       - name
       - slug
+    SubjectRow:
+      type: object
+      properties:
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        total:
+          type: integer
+      required:
+      - courses
+      - subject
+      - total
     TagRef:
       type: object
       properties:

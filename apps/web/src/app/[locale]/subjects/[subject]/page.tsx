@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BlockStream } from "@/blocks/BlockStream";
+import { CatalogBrowser } from "@/components/courses/CatalogBrowser";
+import { FallbackNotice } from "@/components/courses/FallbackNotice";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import {
+  catalogQuery,
+  getCatalog,
+  getSubject,
+  hasCatalogFilters,
+  resolveRedirect,
+  type SearchParams,
+} from "@/lib/courses";
+import { localeAlternates } from "@/lib/seo";
+
+type Props = { params: Promise<{ locale: Locale; subject: string }>; searchParams: Promise<SearchParams> };
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { locale, subject: slug } = await params;
+  const subject = await getSubject(slug, locale);
+  if (!subject) return {};
+  return {
+    title: subject.seo.title,
+    description: subject.seo.description || undefined,
+    alternates: localeAlternates(`/subjects/${slug}`, locale),
+    robots: subject.fallback || hasCatalogFilters(await searchParams) ? { index: false, follow: true } : undefined,
+  };
+}
+
+/** /subjects/[subject] (US3-7): the subject's introduction and the catalog with the subject fixed. */
+export default async function SubjectPage({ params, searchParams }: Props) {
+  const { locale, subject: slug } = await params;
+  setRequestLocale(locale);
+  const subject = await getSubject(slug, locale);
+  if (!subject) {
+    const target = await resolveRedirect(`/subjects/${slug}`);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
+  const t = await getTranslations("catalog");
+  const basePath = `/subjects/${slug}`;
+  const catalog = await getCatalog(catalogQuery(await searchParams, { subject: slug }), locale);
+
+  return (
+    <>
+      {subject.fallback && <FallbackNotice />}
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <nav aria-label={t("title")} className="mb-4 text-sm text-muted">
+          <Link href="/courses" className="underline-offset-4 hover:underline">
+            {t("title")}
+          </Link>
+        </nav>
+        <header className="mb-8 max-w-3xl" lang={subject.fallback ? "en" : undefined}>
+          <h1 className="text-3xl font-bold text-text md:text-4xl">{subject.name}</h1>
+          {subject.short_description && <p className="mt-3 text-lg text-muted">{subject.short_description}</p>}
+        </header>
+        {subject.intro.length > 0 && (
+          <div className="mb-10" lang={subject.fallback ? "en" : undefined}>
+            <BlockStream blocks={subject.intro} locale={locale} nested />
+          </div>
+        )}
+        <CatalogBrowser
+          data={catalog}
+          basePath={basePath}
+          formAction={locale === "hi" ? `/hi${basePath}` : basePath}
+          fixed={["subject"]}
+        />
+      </div>
+    </>
+  );
+}
