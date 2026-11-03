@@ -2038,6 +2038,67 @@ components:
       - title
       - body
       - options
+    CodeBlock:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+          - text
+          - python
+          - javascript
+          - typescript
+          - html
+          - css
+          - java
+          - c
+          - cpp
+          - csharp
+          - php
+          - sql
+          - bash
+          - json
+          - yaml
+          - go
+          - kotlin
+          - swift
+          - ruby
+          - rust
+        filename:
+          type: string
+        code:
+          type: string
+        highlight_lines:
+          type: string
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        lines:
+          type: array
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                c:
+                  type: string
+                  description: 'Token class: k s c n o f v t p, or empty'
+                t:
+                  type: string
+              required:
+              - c
+              - t
+        highlight:
+          type: array
+          items:
+            type: integer
+      required:
+      - language
+      - filename
+      - code
+      - highlight_lines
+      - options
+      - lines
+      - highlight
     Column:
       type: object
       properties:
@@ -2125,6 +2186,76 @@ components:
                   type: string
                 value:
                   $ref: '#/components/schemas/ImageTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - figure
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FigureBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - code
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CodeBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - math
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/MathBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - table
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TableBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - downloads
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DownloadsBlock'
               required:
               - type
               - id
@@ -2229,11 +2360,67 @@ components:
           type:
             type: string
             enum:
-            - quote
+            - code
           id:
             type: string
           value:
-            $ref: '#/components/schemas/QuoteBlock'
+            $ref: '#/components/schemas/CodeBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - math
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/MathBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - table
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TableBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - tabs
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TabsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - figure
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FigureBlock'
         required:
         - type
         - id
@@ -2248,6 +2435,34 @@ components:
             type: string
           value:
             $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - downloads
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DownloadsBlock'
         required:
         - type
         - id
@@ -2280,6 +2495,66 @@ components:
         - type
         - id
         - value
+    CourseCarouselBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - featured
+          - newest
+          - subject
+          - tag
+          - manual
+        subject:
+          type:
+          - string
+          - 'null'
+          description: Subject slug
+        tag:
+          type:
+          - string
+          - 'null'
+          description: Tag slug
+        courses:
+          type: array
+          items:
+            type: string
+          description: Course slugs
+        limit:
+          type: integer
+        card_size:
+          type: string
+          enum:
+          - s
+          - m
+          - l
+        see_all:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        see_all_href:
+          type:
+          - string
+          - 'null'
+      required:
+      - heading
+      - source
+      - subject
+      - tag
+      - courses
+      - limit
+      - card_size
+      - see_all
+      - options
+      - cards
+      - see_all_href
     Cta:
       type: object
       properties:
@@ -2339,6 +2614,21 @@ components:
           $ref: '#/components/schemas/CommonOptions'
       required:
       - style
+      - options
+    DownloadsBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - items
       - options
     FaqBlock:
       type: object
@@ -2451,6 +2741,19 @@ components:
       - title
       - body
       - link
+    FigureBlock:
+      type: object
+      properties:
+        image:
+          $ref: '#/components/schemas/Image'
+        caption:
+          type: string
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - image
+      - caption
+      - options
     GalleryBlock:
       type: object
       properties:
@@ -2647,11 +2950,67 @@ components:
           type:
             type: string
             enum:
-            - quote
+            - code
           id:
             type: string
           value:
-            $ref: '#/components/schemas/QuoteBlock'
+            $ref: '#/components/schemas/CodeBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - math
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/MathBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - table
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TableBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - tabs
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TabsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - figure
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FigureBlock'
         required:
         - type
         - id
@@ -2666,6 +3025,34 @@ components:
             type: string
           value:
             $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - downloads
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DownloadsBlock'
         required:
         - type
         - id
@@ -2697,6 +3084,19 @@ components:
       - label
       - href
       - external
+    MathBlock:
+      type: object
+      properties:
+        latex:
+          type: string
+        caption:
+          type: string
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - latex
+      - caption
+      - options
     PageBodyBlock:
       oneOf:
       - type: object
@@ -2937,6 +3337,148 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - figure
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FigureBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - code
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CodeBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - math
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/MathBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - table
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TableBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - tabs
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TabsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - downloads
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DownloadsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - course_carousel
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CourseCarouselBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - path_showcase
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/PathShowcaseBlock'
+        required:
+        - type
+        - id
+        - value
+    PathShowcaseBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        variant:
+          type: string
+          enum:
+          - stepper
+          - cards
+        paths:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/PathCard'
+            - type: object
+              properties:
+                courses:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CourseCard'
+              required:
+              - courses
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - variant
+      - paths
+      - options
     QuoteBlock:
       type: object
       properties:
@@ -3007,6 +3549,170 @@ components:
       required:
       - heading
       - items
+      - options
+    Tab:
+      type: object
+      properties:
+        title:
+          type: string
+        blocks:
+          type: array
+          items:
+            oneOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - rich_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/RichTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - callout
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CalloutBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - code
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CodeBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - math
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/MathBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - table
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TableBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - figure
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FigureBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - quote
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/QuoteBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - downloads
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DownloadsBlock'
+              required:
+              - type
+              - id
+              - value
+      required:
+      - title
+      - blocks
+    TableBlock:
+      type: object
+      properties:
+        caption:
+          type: string
+        header_row:
+          type: boolean
+        first_col_header:
+          type: boolean
+        striped:
+          type: boolean
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - caption
+      - header_row
+      - first_col_header
+      - striped
+      - rows
+      - options
+    TabsBlock:
+      type: object
+      properties:
+        tabs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tab'
+          minItems: 2
+          maxItems: 6
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - tabs
       - options
     TestimonialsBlock:
       type: object

@@ -480,6 +480,20 @@ export interface components {
             title: string;
             translations: components["schemas"]["TranslationLink"][];
         };
+        CodeBlock: {
+            code: string;
+            filename: string;
+            highlight: number[];
+            highlight_lines: string;
+            /** @enum {string} */
+            language: "text" | "python" | "javascript" | "typescript" | "html" | "css" | "java" | "c" | "cpp" | "csharp" | "php" | "sql" | "bash" | "json" | "yaml" | "go" | "kotlin" | "swift" | "ruby" | "rust";
+            lines: {
+                /** @description Token class: k s c n o f v t p, or empty */
+                c: string;
+                t: string;
+            }[][];
+            options: components["schemas"]["CommonOptions"];
+        };
         Column: {
             blocks: ({
                 id: string;
@@ -511,6 +525,31 @@ export interface components {
                 /** @enum {string} */
                 type: "image_text";
                 value: components["schemas"]["ImageTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
             })[];
         };
         ColumnsBlock: {
@@ -558,13 +597,43 @@ export interface components {
         } | {
             id: string;
             /** @enum {string} */
-            type: "quote";
-            value: components["schemas"]["QuoteBlock"];
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
         } | {
             id: string;
             /** @enum {string} */
             type: "video";
             value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
         } | {
             id: string;
             /** @enum {string} */
@@ -593,6 +662,24 @@ export interface components {
             subtitle: string;
             title: string;
             total_minutes: number;
+        };
+        CourseCarouselBlock: {
+            /** @enum {string} */
+            card_size: "s" | "m" | "l";
+            cards: components["schemas"]["CourseCard"][];
+            /** @description Course slugs */
+            courses: string[];
+            heading: string;
+            limit: number;
+            options: components["schemas"]["CommonOptions"];
+            see_all: boolean;
+            see_all_href: string | null;
+            /** @enum {string} */
+            source: "featured" | "newest" | "subject" | "tag" | "manual";
+            /** @description Subject slug */
+            subject: string | null;
+            /** @description Tag slug */
+            tag: string | null;
         };
         CourseDetail: {
             about: components["schemas"]["CourseAboutBlock"][];
@@ -703,6 +790,11 @@ export interface components {
             /** @description Download URL (public content only) */
             url: string;
         };
+        DownloadsBlock: {
+            heading: string;
+            items: components["schemas"]["DocumentRef"][];
+            options: components["schemas"]["CommonOptions"];
+        };
         FacetOption: {
             /** @description Matches with every other facet applied */
             count: number;
@@ -749,6 +841,11 @@ export interface components {
             image: components["schemas"]["Image"] | null;
             link: components["schemas"]["Link"] | null;
             title: string;
+        };
+        FigureBlock: {
+            caption: string;
+            image: components["schemas"]["Image"];
+            options: components["schemas"]["CommonOptions"];
         };
         Footer: {
             about: string;
@@ -877,13 +974,43 @@ export interface components {
         } | {
             id: string;
             /** @enum {string} */
-            type: "quote";
-            value: components["schemas"]["QuoteBlock"];
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
         } | {
             id: string;
             /** @enum {string} */
             type: "video";
             value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
         } | {
             id: string;
             /** @enum {string} */
@@ -936,6 +1063,11 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        MathBlock: {
+            caption: string;
+            latex: string;
+            options: components["schemas"]["CommonOptions"];
+        };
         Me: {
             readonly avatar_url: string | null;
             /** Format: date-time */
@@ -1040,6 +1172,46 @@ export interface components {
             /** @enum {string} */
             type: "columns";
             value: components["schemas"]["ColumnsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "course_carousel";
+            value: components["schemas"]["CourseCarouselBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "path_showcase";
+            value: components["schemas"]["PathShowcaseBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -1073,6 +1245,15 @@ export interface components {
             title: string;
             /** @description Sum of the public courses' durations */
             total_minutes: number;
+        };
+        PathShowcaseBlock: {
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+            paths: (components["schemas"]["PathCard"] & {
+                courses: components["schemas"]["CourseCard"][];
+            })[];
+            /** @enum {string} */
+            variant: "stepper" | "cards";
         };
         PathStep: {
             course: components["schemas"]["CourseCard"];
@@ -1194,6 +1375,62 @@ export interface components {
             courses: components["schemas"]["CourseCard"][];
             subject: components["schemas"]["SubjectRef"];
             total: number;
+        };
+        Tab: {
+            blocks: ({
+                id: string;
+                /** @enum {string} */
+                type: "rich_text";
+                value: components["schemas"]["RichTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "callout";
+                value: components["schemas"]["CalloutBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "quote";
+                value: components["schemas"]["QuoteBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
+            })[];
+            title: string;
+        };
+        TableBlock: {
+            caption: string;
+            first_col_header: boolean;
+            header_row: boolean;
+            options: components["schemas"]["CommonOptions"];
+            rows: string[][];
+            striped: boolean;
+        };
+        TabsBlock: {
+            options: components["schemas"]["CommonOptions"];
+            tabs: components["schemas"]["Tab"][];
         };
         TagRef: {
             name: string;

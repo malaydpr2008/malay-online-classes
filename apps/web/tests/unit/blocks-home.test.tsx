@@ -85,8 +85,8 @@ const CTA: PageBlock = {
 
 describe("block runtime", () => {
   it("has a component for every block type the API documents", () => {
-    // docs/06-cms-blocks.md v1: blocks 1–5, 10–16, 20, 23, 29, 32, 33
-    expect(Object.keys(BLOCKS)).toHaveLength(17);
+    // docs/06-cms-blocks.md: v1 (1–5, 10–16, 20, 23, 29, 32, 33) + slice 003 (6, 7, 17–19, 21, 22, image)
+    expect(Object.keys(BLOCKS)).toHaveLength(25);
   });
 
   it("renders blocks in order inside frames with their options", () => {

@@ -1,11 +1,16 @@
 from wagtail import blocks
 
 from .callout import CalloutBlock
+from .code import CodeBlock
 from .common import LibraryBlock
+from .downloads import DownloadsBlock
+from .figure import FigureBlock
 from .heading import HeadingBlock
 from .image_text import ImageTextBlock
+from .math import MathBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
+from .table import TableBlock
 from .video import VideoBlock
 
 
@@ -18,6 +23,11 @@ class ColumnContentBlock(blocks.StreamBlock):
     quote = QuoteBlock()
     video = VideoBlock()
     image_text = ImageTextBlock()
+    figure = FigureBlock()
+    code = CodeBlock()
+    math = MathBlock()
+    table = TableBlock()
+    downloads = DownloadsBlock()
 
 
 class ColumnBlock(blocks.StructBlock):

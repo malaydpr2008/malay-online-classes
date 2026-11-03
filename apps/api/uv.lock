@@ -848,6 +848,7 @@ dependencies = [
     { name = "nh3" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "pygments" },
     { name = "wagtail" },
     { name = "wagtail-headless-preview" },
     { name = "wagtail-localize" },
@@ -866,6 +867,7 @@ dev = [
     { name = "pytest-django" },
     { name = "responses" },
     { name = "ruff" },
+    { name = "types-pygments" },
     { name = "watchfiles" },
 ]
 prod = [
@@ -887,6 +889,7 @@ requires-dist = [
     { name = "nh3", specifier = ">=0.2" },
     { name = "pillow", specifier = ">=11" },
     { name = "psycopg", extras = ["binary"], specifier = "~=3.2" },
+    { name = "pygments", specifier = ">=2.19" },
     { name = "wagtail", specifier = "~=8.1" },
     { name = "wagtail-headless-preview", specifier = "~=0.9" },
     { name = "wagtail-localize", specifier = "~=1.14" },
@@ -905,6 +908,7 @@ dev = [
     { name = "pytest-django", specifier = ">=4.9" },
     { name = "responses", specifier = ">=0.25" },
     { name = "ruff", specifier = ">=0.8" },
+    { name = "types-pygments", specifier = ">=2.21.0.20260819" },
     { name = "watchfiles", specifier = ">=1.0" },
 ]
 prod = [{ name = "gunicorn", specifier = ">=23" }]
@@ -1405,6 +1409,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/65/58/5de8765687d6f9dfcbb72c89251036c3b901126404f872b936b13377a3fe/telepath-0.3.1.tar.gz", hash = "sha256:925c0609e0a8a6488ec4a55b19d485882cf72223b2b19fe2359a50fddd813c9c", size = 11622, upload-time = "2023-06-12T12:07:42.559Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5f/50/0f246d316f223b14ba5a88fbe2ff0b480d4a6064b866d48008dd57fd5930/telepath-0.3.1-py38-none-any.whl", hash = "sha256:c280aa8e77ad71ce80e96500a4e4d4a32f35b7e0b52e896bb5fde9a5bcf0699a", size = 10926, upload-time = "2023-06-12T12:07:41.443Z" },
+]
+
+[[package]]
+name = "types-pygments"
+version = "2.21.0.20260819"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/84/2b/b3e929c39fb056f0e44560acbe53a7c3f28f428af5362d043642d80b31ec/types_pygments-2.21.0.20260819.tar.gz", hash = "sha256:68e0cb27115b08b681c843e30a153b5d9850c048e1158623ada36ccd4cf7e89b", size = 21509, upload-time = "2026-08-19T02:47:15.827Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d9/a5/10a2de06b53a36f4334391fcf292b51877cbc71d3f6eac353e7b87a0a17e/types_pygments-2.21.0.20260819-py3-none-any.whl", hash = "sha256:85e216770d616db6a7e96fb70c2de9d9f283b746c37edb7768ce645bdbcaddb2", size = 29099, upload-time = "2026-08-19T02:47:14.81Z" },
 ]
 
 [[package]]

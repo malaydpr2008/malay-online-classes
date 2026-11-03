@@ -26,6 +26,15 @@ def callout(kind: str, title: str, body: str) -> Raw:
     }
 
 
+def code(language: str, source: str, filename: str = "") -> Raw:
+    value = {"language": language, "filename": filename, "code": source, "highlight_lines": ""}
+    return {"type": "code", "value": {**value, "options": OPTIONS}}
+
+
+def math(latex: str, caption: str = "") -> Raw:
+    return {"type": "math", "value": {"latex": latex, "caption": caption, "options": OPTIONS}}
+
+
 def items(name: str, texts: list[str]) -> list[Raw]:
     return [{"type": name, "value": text} for text in texts]
 
@@ -247,7 +256,8 @@ ALGEBRA: Raw = {
                         [
                             rich(
                                 "<h2>Undo in reverse order</h2><p>For 2x + 1 = 7, subtract 1, then divide by 2: x = 3.</p><h2>Check your answer</h2><p>2 × 3 + 1 = 7, so x = 3 is correct.</p>"
-                            )
+                            ),
+                            math(r"2x + 1 = 7 \;\Rightarrow\; x = \frac{7 - 1}{2} = 3"),
                         ],
                     ),
                     (
@@ -255,7 +265,8 @@ ALGEBRA: Raw = {
                         [
                             rich(
                                 "<h2>उल्टे क्रम में हटाएँ</h2><p>2x + 1 = 7 के लिए 1 घटाएँ, फिर 2 से भाग दें: x = 3।</p><h2>उत्तर जाँचें</h2><p>2 × 3 + 1 = 7, इसलिए x = 3 सही है।</p>"
-                            )
+                            ),
+                            math(r"2x + 1 = 7 \;\Rightarrow\; x = \frac{7 - 1}{2} = 3"),
                         ],
                     ),
                 ),
@@ -317,7 +328,8 @@ PYTHON: Raw = {
                         [
                             rich(
                                 '<h2>Your first line</h2><p>print("Hello, world") shows text on the screen.</p>'
-                            )
+                            ),
+                            code("python", 'print("Hello, world")', "hello.py"),
                         ],
                     ),
                     (
@@ -325,7 +337,8 @@ PYTHON: Raw = {
                         [
                             rich(
                                 '<h2>आपकी पहली पंक्ति</h2><p>print("Hello, world") स्क्रीन पर लिखा हुआ दिखाता है।</p>'
-                            )
+                            ),
+                            code("python", 'print("Hello, world")', "hello.py"),
                         ],
                     ),
                 ),

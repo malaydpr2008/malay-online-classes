@@ -2,17 +2,24 @@ import type { ComponentType } from "react";
 import { Accordion } from "./Accordion";
 import { AnnouncementBlock } from "./AnnouncementBar";
 import { Callout } from "./Callout";
+import { Code } from "./Code";
 import { Columns } from "./Columns";
+import { CourseCarousel, PathShowcase } from "./CourseListing";
 import { CtaBanner } from "./CtaBanner";
 import { Divider } from "./Divider";
+import { Downloads } from "./Downloads";
 import { FeatureGrid } from "./FeatureGrid";
+import { Figure } from "./Figure";
 import { Gallery } from "./Gallery";
 import { HeadingIntro } from "./HeadingIntro";
 import { Hero, heroFrameClass } from "./Hero";
 import { ImageTextSplit } from "./ImageTextSplit";
+import { MathFormula } from "./MathFormula";
 import { Quote } from "./Quote";
 import { RichTextBlock } from "./RichTextBlock";
 import { StatsCounter } from "./StatsCounter";
+import { Table } from "./Table";
+import { Tabs } from "./Tabs";
 import { Testimonials } from "./Testimonials";
 import { Timeline } from "./Timeline";
 import { VideoEmbed } from "./VideoEmbed";
@@ -40,6 +47,15 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   announcement: AnnouncementBlock,
   divider: Divider,
   columns: Columns,
+  // slice 003
+  figure: Figure,
+  code: Code,
+  math: MathFormula,
+  table: Table,
+  tabs: Tabs,
+  downloads: Downloads,
+  course_carousel: CourseCarousel,
+  path_showcase: PathShowcase,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */

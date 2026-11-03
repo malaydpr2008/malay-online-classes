@@ -27,6 +27,19 @@
   --moc-focus: #2563eb;
 
   color-scheme: light;
+  /* code block (slice 003, research R9): its own panel, AA against --moc-code-bg */
+  --moc-code-bg: #f6f8fa;
+  --moc-code-text: #1f2328;
+  --moc-code-line: #fff8c5;
+  --moc-code-k: #cf222e;
+  --moc-code-s: #0a3069;
+  --moc-code-c: #57606a;
+  --moc-code-n: #0550ae;
+  --moc-code-o: #1f2328;
+  --moc-code-f: #8250df;
+  --moc-code-v: #953800;
+  --moc-code-t: #116329;
+  --moc-code-p: #24292f;
 }
 
 .dark {
@@ -47,6 +60,18 @@
   --moc-focus: #93c5fd;
 
   color-scheme: dark;
+  --moc-code-bg: #0d1117;
+  --moc-code-text: #e6edf3;
+  --moc-code-line: #2a2200;
+  --moc-code-k: #ff7b72;
+  --moc-code-s: #a5d6ff;
+  --moc-code-c: #8b949e;
+  --moc-code-n: #79c0ff;
+  --moc-code-o: #e6edf3;
+  --moc-code-f: #d2a8ff;
+  --moc-code-v: #ffa657;
+  --moc-code-t: #7ee787;
+  --moc-code-p: #c9d1d9;
 }
 
 /*

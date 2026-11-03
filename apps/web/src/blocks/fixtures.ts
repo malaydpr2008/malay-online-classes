@@ -247,6 +247,143 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         })) as BlockValue<"columns">["columns"],
       }),
     })),
+    // slice 003
+    figure: [{ label: "with caption", block: block("figure", { image: image(2, t.caption), caption: t.caption }) }],
+    code: [
+      {
+        label: "python, highlighted line",
+        block: block("code", {
+          language: "python",
+          filename: "hello.py",
+          code: 'name = "Asha"\nprint(f"Hello, {name}")',
+          highlight_lines: "2",
+          highlight: [2],
+          lines: [
+            [
+              { c: "v", t: "name" },
+              { c: "", t: " " },
+              { c: "o", t: "=" },
+              { c: "", t: " " },
+              { c: "s", t: '"Asha"' },
+            ],
+            [
+              { c: "t", t: "print" },
+              { c: "p", t: "(" },
+              { c: "s", t: 'f"Hello, {name}"' },
+              { c: "p", t: ")" },
+              { c: "", t: "  " },
+              { c: "c", t: "# greet" },
+            ],
+          ],
+        }),
+      },
+    ],
+    math: [
+      {
+        label: "display",
+        block: block("math", { latex: String.raw`x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}`, caption: t.caption }),
+      },
+      { label: "invalid", block: block("math", { latex: String.raw`\frac{1}{`, caption: "" }) },
+    ],
+    table: [true, false].map((striped) => ({
+      label: striped ? "striped, header row" : "plain, header column",
+      block: block("table", {
+        caption: t.caption,
+        header_row: striped,
+        first_col_header: !striped,
+        striped,
+        rows: TABLE,
+      }),
+    })),
+    tabs: [
+      {
+        label: "2 tabs",
+        block: block("tabs", {
+          tabs: [t.feature[0]!, t.feature[1]!].map((title, i) => ({
+            title,
+            blocks: [{ type: "rich_text", id: `tab${i}`, value: { body: `<p>${t.paragraph}</p>`, options: OPTIONS } }],
+          })) as BlockValue<"tabs">["tabs"],
+        }),
+      },
+    ],
+    downloads: [
+      {
+        label: "list",
+        block: block("downloads", {
+          heading: t.title,
+          items: [
+            { title: t.feature[0]!, url: "/dev/sample-1.svg", extension: "pdf", size_bytes: 245_760 },
+            { title: t.feature[1]!, url: "/dev/sample-2.svg", extension: "docx", size_bytes: 2_516_582 },
+          ],
+        }),
+      },
+    ],
+    course_carousel: (["s", "m", "l"] as const).map((card_size) => ({
+      label: `cards ${card_size}`,
+      block: block("course_carousel", {
+        heading: t.title,
+        source: "featured",
+        subject: null,
+        tag: null,
+        courses: [],
+        limit: 8,
+        card_size,
+        see_all: true,
+        see_all_href: "/courses",
+        cards: [0, 1, 2, 3].map((i) => sampleCourse(t, i)),
+      }),
+    })),
+    path_showcase: (["cards", "stepper"] as const).map((variant) => ({
+      label: variant,
+      block: block("path_showcase", {
+        heading: t.title,
+        variant,
+        paths: [{ ...samplePath(t), courses: [sampleCourse(t, 0), sampleCourse(t, 1)] }],
+      }),
+    })),
   };
   return samples;
+}
+
+const TABLE = [
+  ["Course", "Lessons", "Length"],
+  ["Algebra", "6", "1 h"],
+  ["Python", "4", "45 min"],
+];
+
+type Text = (typeof TEXT)[keyof typeof TEXT];
+
+function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
+  return {
+    slug: `sample-${i}`,
+    title: `${t.feature[i % 3]} ${i + 1}`,
+    subtitle: t.subtitle,
+    short_description: t.subtitle,
+    format: (["text", "series", "masterclass"] as const)[i % 3]!,
+    level: "beginner",
+    content_language: "bilingual",
+    cover: { ...image(((i % 3) + 1) as 1 | 2 | 3, ""), width: 1600, height: 900 },
+    subject: { slug: "mathematics", name: t.eyebrow, colour: "navy", icon: "calculator" },
+    instructors: [t.person],
+    lesson_count: 6 + i,
+    total_minutes: 45 + i * 30,
+    featured: i === 0,
+    path: "/courses",
+    fallback: false,
+  };
+}
+
+function samplePath(t: Text): Schemas["PathCard"] {
+  return {
+    slug: "sample-path",
+    title: t.title,
+    description: t.subtitle,
+    cover: null,
+    level: "all",
+    course_count: 2,
+    estimated_hours: 1.5,
+    total_minutes: 90,
+    path: "/paths",
+    fallback: false,
+  };
 }

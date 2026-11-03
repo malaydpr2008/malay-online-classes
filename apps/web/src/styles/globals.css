@@ -165,6 +165,48 @@
   .cms-prose > :first-child {
     margin-top: 0;
   }
+  /* code block (research R9): token colours from tokens.css; highlighted lines use a border too */
+  .code-block pre {
+    background: var(--moc-code-bg);
+    color: var(--moc-code-text);
+  }
+  .code-line[data-highlight] {
+    background: var(--moc-code-line);
+    box-shadow: inset 3px 0 0 var(--moc-accent);
+  }
+  .tok-k {
+    color: var(--moc-code-k);
+  }
+  .tok-s {
+    color: var(--moc-code-s);
+  }
+  .tok-c {
+    color: var(--moc-code-c);
+    font-style: italic;
+  }
+  .tok-n {
+    color: var(--moc-code-n);
+  }
+  .tok-o {
+    color: var(--moc-code-o);
+  }
+  .tok-f {
+    color: var(--moc-code-f);
+  }
+  .tok-v {
+    color: var(--moc-code-v);
+  }
+  .tok-t {
+    color: var(--moc-code-t);
+  }
+  .tok-p {
+    color: var(--moc-code-p);
+  }
+  .math-block math,
+  .cms-prose math {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  }
+
   /* tabs upgraded by blocks/tabs-script.ts (research R10) */
   [data-tab-panel][data-inactive] {
     display: none;

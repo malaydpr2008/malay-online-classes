@@ -311,6 +311,27 @@
       "warning": "चेतावनी",
       "important": "ज़रूरी",
       "exam-tip": "परीक्षा सुझाव"
+    },
+    "code": {
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "codeLabel": "{name} कोड"
+    },
+    "math": {
+      "error": "सूत्र नहीं दिखाया जा सका"
+    },
+    "table": {
+      "label": "तालिका"
+    },
+    "tabs": {
+      "label": "हिस्से"
+    },
+    "carousel": {
+      "label": "कोर्स",
+      "seeAll": "सभी देखें"
+    },
+    "paths": {
+      "step": "चरण {number}"
     }
   },
   "devBlocks": {

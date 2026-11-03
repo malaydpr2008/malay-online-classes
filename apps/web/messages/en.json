@@ -311,6 +311,27 @@
       "warning": "Warning",
       "important": "Important",
       "exam-tip": "Exam tip"
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "codeLabel": "{name} code"
+    },
+    "math": {
+      "error": "formula could not be displayed"
+    },
+    "table": {
+      "label": "Table"
+    },
+    "tabs": {
+      "label": "Sections"
+    },
+    "carousel": {
+      "label": "Courses",
+      "seeAll": "See all"
+    },
+    "paths": {
+      "step": "Step {number}"
     }
   },
   "devBlocks": {
