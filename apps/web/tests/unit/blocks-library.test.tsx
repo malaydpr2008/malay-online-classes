@@ -97,7 +97,8 @@ describe("library blocks", () => {
     );
     const close = last.getByRole("button", { name: en.blocks.gallery.close, hidden: true });
     expect(close).toHaveAttribute("popovertargetaction", "hide");
-    expect(container.querySelector("script")).toBeNull(); // no JavaScript at all
+    // stepping hides the current image first (inline script, no client component)
+    expect(container.querySelector("script")!.textContent).toContain("hidePopover");
   });
 
   it("announcement: the dismiss button stays hidden until its script runs; the script is inline", () => {

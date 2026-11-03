@@ -6,6 +6,16 @@ import type { BlockProps, BlockValue } from "./types";
 type GalleryItem = BlockValue<"gallery">["items"][number];
 type Item = GalleryItem & { image: NonNullable<GalleryItem["image"]> };
 
+/**
+ * Previous/Next inside an open popover would *nest* the next popover (both stay open, Esc closes only
+ * the top one). This tiny script hides the current image before showing the next; without JavaScript
+ * the buttons still work, just stacked.
+ */
+function stepScript(prefix: string): string {
+  const selector = JSON.stringify(`[id^="${prefix}-"] [data-step]`);
+  return `(function(){document.querySelectorAll(${selector}).forEach(function(b){b.addEventListener("click",function(e){var c=b.closest("[popover]"),t=document.getElementById(b.getAttribute("popovertarget"));if(!c||!t)return;e.preventDefault();c.hidePopover();t.showPopover();t.querySelector("[data-step=next]")?.focus()})})})()`;
+}
+
 const navButton = "grid size-11 place-items-center rounded-full bg-surface/90 text-text shadow-md hover:bg-surface";
 
 /**
@@ -58,6 +68,7 @@ function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
                   type="button"
                   popoverTarget={popoverId(i - 1)}
                   popoverTargetAction="show"
+                  data-step="previous"
                   aria-label={t("previous")}
                   className={navButton}
                 >
@@ -67,6 +78,7 @@ function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
                   type="button"
                   popoverTarget={popoverId(i + 1)}
                   popoverTargetAction="show"
+                  data-step="next"
                   aria-label={t("next")}
                   className={navButton}
                 >
@@ -86,6 +98,7 @@ function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
           </figure>
         </div>
       ))}
+      {total > 1 && <script dangerouslySetInnerHTML={{ __html: stepScript(prefix) }} />}
     </>
   );
 }

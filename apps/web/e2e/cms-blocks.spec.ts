@@ -63,6 +63,7 @@ test("keyboard: FAQ, testimonial carousel, video facade, gallery lightbox", asyn
   await open.getByRole("button", { name: en.blocks.gallery.next }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("[popover]:popover-open").getByText("3 of 3")).toBeVisible();
+  await expect(page.locator("[popover]:popover-open")).toHaveCount(1); // stepping doesn't stack images
   await page.keyboard.press("Escape");
   await expect(page.locator("[popover]:popover-open")).toHaveCount(0);
 });
