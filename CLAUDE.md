@@ -112,6 +112,22 @@ over everything else.
 - `just seed-courses` (after `seed-cms`; idempotent). New web dependencies need `just dev-up` (the dev container keeps
   its own `node_modules`).
 
+## Video (slice 004)
+- `apps/api/videos/`: `VideoAsset` snippet ("Videos" admin menu: upload page with tus-js-client, "Add YouTube
+  video", live status, Retry, "Replace with upload", provider switch). Uploads: ticket API → tusd hooks
+  (`videos/hooks.py`) → private `video_originals` volume → `videos.process` on the `video` queue
+  (`worker-video`, ffmpeg) → `media/videos/{token}/`. Lessons, totals and the website follow via `videos.signals`.
+- Public data is a **Playable** (`videos/playable.py`, `courses/video.py`): lesson API `lesson.video`, course
+  `trailer`, `/api/v1/masterclasses/{slug}/`, `/api/v1/videos/embed/{token}/` (published content only).
+- Web: `components/video/*` (route-local). `VideoStage` (poster facade, prefetches the player when idle) →
+  `Player` → provider (`providers/hls.ts` | `providers/youtube.ts`). Lists talk to the player through
+  `moc:video-seek` / `moc:video-time` window events. Player labels come from `server-labels.ts` (messages are
+  precompiled; keep `VIDEO_PLACEHOLDERS` in step, a unit test checks it).
+- Blocks and trailers never import the player: a poster link with `data-enhance="video"` opens
+  `/embed/video/{token}?locale=` in an iframe (own document outside `[locale]`, skipped by the proxy).
+- Playback E2E runs in the `desktop-chrome` Playwright project (bundled Chromium has no H.264); WebKit builds
+  without MSE/native HLS skip playback. `just seed-videos` (worker-video) · `just video-status` · `just test-clips`.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

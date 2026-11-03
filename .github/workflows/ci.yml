@@ -204,6 +204,9 @@ jobs:
           - { name: catalog-hi, path: /hi/courses }
           # course landing: LCP target 2.5 s, reported but not a merge gate (FR-031)
           - { name: course-landing, path: /courses/algebra-basics, advisory: true }
+          # slice 004: video lesson and masterclass (poster is the LCP element), reported, not gated
+          - { name: video-lesson, path: /courses/shapes-on-video/shapes-video, advisory: true, videos: true }
+          - { name: masterclass, path: /masterclass/thinking-with-shapes, advisory: true, videos: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -226,6 +229,8 @@ jobs:
       CACHE_URL: redis://localhost:6379/3
       CELERY_BROKER_URL: redis://localhost:6379/4
       API_INTERNAL_URL: http://127.0.0.1:8000
+      VIDEO_ORIGINALS_ROOT: /tmp/video-originals
+      VIDEO_FETCH_YOUTUBE_POSTERS: "false"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -238,6 +243,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: ffmpeg (video legs seed a processed demo video)
+        if: matrix.videos
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Start the API with the seeded CMS
         working-directory: apps/api
         run: |
@@ -245,6 +253,7 @@ jobs:
           uv run python manage.py migrate --noinput
           uv run python manage.py seed_cms
           uv run python manage.py seed_courses
+          if [ "${{ matrix.videos == true }}" = "true" ]; then uv run python manage.py seed_videos; fi
           nohup uv run python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/api.log 2>&1 &
           # course covers: no Caddy here, so a static server stands in for /media/ (MEDIA_ORIGIN below)
           mkdir -p /tmp/mediaroot && ln -sfn "$PWD/media" /tmp/mediaroot/media

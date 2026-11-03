@@ -92,3 +92,9 @@ any signed-in user.
 - Subjects, tags, instructors: Admin all; Content Editor add/change; Reviewer change. Learning paths: as
   those, plus publish for Reviewer and Admin. Redirects: Admin only.
 - Instructor-role users have no course editing yet ("RU own" is deferred to a later slice).
+
+## Video library (slice 004, `specs/004-video-pipeline/contracts/permissions.md`)
+- Admin: view, add, change, delete; Content Editor: view, add (upload, YouTube), change (retry, provider
+  switch, poster); Reviewer: view. Instructor-role "CRU own" access is deferred.
+- Uploads need a signed ticket from `POST /api/v1/videos/upload-tickets/` (staff 2FA policy); tusd's pre-create
+  hook rejects anything else. Videos in use cannot be deleted.

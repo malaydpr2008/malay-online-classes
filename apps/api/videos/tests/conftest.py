@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from django.core.cache import cache
 
 CLIPS = {
     # name: ffmpeg lavfi input arguments (6 s, small bitrate; generated once per session)
@@ -18,6 +19,13 @@ CLIPS = {
                  "-f", "lavfi", "-i", "sine=frequency=220:duration=6"],
     "silent": ["-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25:duration=6"],
 }  # fmt: skip
+
+
+@pytest.fixture(autouse=True)
+def _clean_rate_limits():
+    cache.clear()  # allauth login rate limits live in the cache (many staff logins here)
+    yield
+    cache.clear()
 
 
 @pytest.fixture

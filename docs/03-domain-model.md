@@ -34,6 +34,10 @@ Built in slice 003 (`apps/api/courses/`, `specs/003-course-catalog/data-model.md
 `LessonResource`. Tags are snippets, not django-taggit (they must be translatable). Redirects use Wagtail's
 `Redirect` model (ADR-0008).
 
+Built in slice 004 (`apps/api/videos/`, `specs/004-video-pipeline/data-model.md`): `VideoAsset` snippet (one
+video, reused by lessons, trailers and Video embed blocks; private original, HLS stream under an unguessable
+path), `LessonPage.video` / `markers`, orderables `LessonCaption`, `LessonTranscript`, and `CoursePage.trailer`.
+
 ## CMS
 Built in slice 002 (`apps/api/cms/`, `specs/002-cms-core-home/data-model.md`): `HomePage`, `StandardPage`,
 `LegalPage` (version + last updated), snippets `Testimonial`, `NavigationMenu`, `Footer`,
