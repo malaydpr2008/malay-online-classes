@@ -205,6 +205,7 @@ def path_cards(paths: Iterable[LearningPath], language: str) -> list[dict[str, A
                 "level": path.level,
                 "course_count": counts.get(path.pk, 0),
                 "estimated_hours": round(minutes.get(path.pk, 0) / 30) / 2,  # nearest 0.5 h
+                "total_minutes": minutes.get(path.pk, 0),
                 "path": learning_path_path(path),
                 "fallback": locales.get(page.pk) != language,
             }

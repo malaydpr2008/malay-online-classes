@@ -165,4 +165,78 @@
   .cms-prose > :first-child {
     margin-top: 0;
   }
+  /* tabs upgraded by blocks/tabs-script.ts (research R10) */
+  [data-tab-panel][data-inactive] {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .tabs-mobile-only [data-tab-panel][data-inactive] {
+      display: revert;
+    }
+  }
+  .lesson-tab {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+    color: var(--moc-text-muted);
+  }
+  .lesson-tab[aria-selected="true"] {
+    border-color: var(--moc-accent);
+    color: var(--moc-text);
+  }
+  .lesson-nav {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-lg, 1rem);
+    border: 1px solid var(--moc-border);
+    background: var(--moc-surface);
+    padding: 1rem;
+    color: var(--moc-text);
+  }
+  .lesson-nav:hover {
+    background: var(--moc-surface-2);
+  }
+
+  /* lesson reader (FR-022): text size steps; body 17-18 px by default */
+  .reader-body {
+    font-size: 1.125rem;
+  }
+  [data-reader-size="sm"] .reader-body {
+    font-size: 1rem;
+  }
+  [data-reader-size="lg"] .reader-body {
+    font-size: 1.3125rem;
+  }
+  .reader-body .cms-prose h2,
+  .reader-body .cms-prose h3 {
+    scroll-margin-top: 5rem;
+  }
+
+  /* reading progress: CSS scroll-driven animation, no JS (research R8); hidden where unsupported */
+  .reading-progress {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 60;
+    height: 3px;
+    background: var(--moc-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @supports not (animation-timeline: scroll()) {
+    .reading-progress {
+      display: none;
+    }
+  }
+}
+
+@keyframes reading-progress {
+  to {
+    transform: scaleX(1);
+  }
 }

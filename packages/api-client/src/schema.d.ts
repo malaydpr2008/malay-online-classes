@@ -921,6 +921,8 @@ export interface components {
             path: string;
             slug: string;
             title: string;
+            /** @description Sum of the public courses' durations */
+            total_minutes: number;
         };
         /**
          * @description * `account` - Account (terms & privacy)

@@ -84,6 +84,7 @@ class PathCardSerializer(serializers.Serializer):
     level = serializers.ChoiceField(choices=Level.choices)
     course_count = serializers.IntegerField()
     estimated_hours = serializers.FloatField()
+    total_minutes = serializers.IntegerField(help_text="Sum of the public courses' durations")
     path = serializers.CharField()
     fallback = serializers.BooleanField()
 

@@ -1277,6 +1277,9 @@ components:
         estimated_hours:
           type: number
           format: double
+        total_minutes:
+          type: integer
+          description: Sum of the public courses' durations
         path:
           type: string
         fallback:
@@ -1291,6 +1294,7 @@ components:
       - path
       - slug
       - title
+      - total_minutes
     PurposeEnum:
       enum:
       - account

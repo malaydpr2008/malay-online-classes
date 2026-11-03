@@ -317,5 +317,74 @@
     "title": "ब्लॉक गैलरी",
     "intro": "सभी {count} ब्लॉक, हर रूप और थीम में (सिर्फ़ डेवलपमेंट के लिए)।",
     "index": "ब्लॉक"
+  },
+  "duration": {
+    "minutes": "{m} मिनट",
+    "hours": "{h} घंटे",
+    "hoursMinutes": "{h} घंटे {m} मिनट"
+  },
+  "course": {
+    "format": {
+      "series": "सीरीज़",
+      "masterclass": "मास्टरक्लास",
+      "text": "लिखित कोर्स"
+    },
+    "level": {
+      "beginner": "शुरुआती",
+      "intermediate": "मध्यम",
+      "advanced": "उन्नत",
+      "all": "सभी स्तर"
+    },
+    "language": {
+      "en": "अंग्रेज़ी में",
+      "hi": "हिंदी में",
+      "bilingual": "अंग्रेज़ी और हिंदी"
+    },
+    "kind": {
+      "article": "लेख",
+      "resource": "सामग्री",
+      "video": "वीडियो"
+    },
+    "lessons": "{count, plural, one {# पाठ} other {# पाठ}}",
+    "chapters": "{count, plural, one {# अध्याय} other {# अध्याय}}",
+    "updated": "{date} को अपडेट किया गया",
+    "by": "{names} द्वारा",
+    "startLearning": "सीखना शुरू करें",
+    "outcomes": "आप क्या सीखेंगे",
+    "curriculum": "कोर्स की सामग्री",
+    "about": "इस कोर्स के बारे में",
+    "prerequisites": "शुरू करने से पहले",
+    "audience": "यह कोर्स किसके लिए है",
+    "instructors": "आपके शिक्षक",
+    "resources": "कोर्स की डाउनलोड सामग्री",
+    "faq": "सवाल और जवाब",
+    "related": "मिलते-जुलते कोर्स",
+    "paths": "इस कोर्स वाले लर्निंग पाथ",
+    "breadcrumb": "कोर्स",
+    "download": "डाउनलोड करें",
+    "fileInfo": "{extension} · {size}",
+    "free": "मुफ़्त"
+  },
+  "lesson": {
+    "contents": "इस पेज पर",
+    "readingTime": "{duration} में पढ़ें",
+    "position": "पाठ {position} / {total}",
+    "textSize": "अक्षरों का आकार",
+    "smaller": "छोटे अक्षर",
+    "larger": "बड़े अक्षर",
+    "previous": "पिछला",
+    "next": "अगला",
+    "backToCourse": "कोर्स पर वापस जाएँ",
+    "endOfCourse": "आप इस कोर्स के अंत तक पहुँच गए हैं।",
+    "resources": "डाउनलोड",
+    "curriculum": "कोर्स की सामग्री",
+    "notes": "पाठ",
+    "current": "मौजूदा पाठ",
+    "tabs": "पाठ के हिस्से",
+    "pagination": "पिछला और अगला पाठ"
+  },
+  "paths": {
+    "eyebrow": "लर्निंग पाथ",
+    "summary": "{count, plural, one {# कोर्स} other {# कोर्स}} · {duration}"
   }
 }

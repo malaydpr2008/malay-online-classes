@@ -60,6 +60,10 @@ seed: _require-up
 seed-cms *args: _require-up
 	{{dc}} exec api python manage.py seed_cms {{args}}
 
+# Demo subjects, courses (en + hi) and a learning path (run after seed-cms)
+seed-courses: _require-up
+	{{dc}} exec api python manage.py seed_courses
+
 # Make the website refetch all CMS content now (e.g. after a deploy)
 cms-revalidate: _require-up
 	{{dc}} exec api python manage.py cms_revalidate

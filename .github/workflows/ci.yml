@@ -219,6 +219,7 @@ jobs:
           uv sync --frozen --group dev
           uv run python manage.py migrate --noinput
           uv run python manage.py seed_cms
+          uv run python manage.py seed_courses
           nohup uv run python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/api.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent             "http://127.0.0.1:8000/api/v1/cms/pages/resolve/?path=/&locale=en" > /dev/null
       - name: Build web

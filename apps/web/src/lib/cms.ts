@@ -23,7 +23,7 @@ export function isBuildPhase(): boolean {
   return process.env.NEXT_PHASE === "phase-production-build";
 }
 
-function cachedFetch(request: Request): Promise<Response> {
+export function cachedFetch(request: Request): Promise<Response> {
   return fetch(request, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
     next: { tags: [CMS_TAG], revalidate: CMS_REVALIDATE_SECONDS },
@@ -34,7 +34,7 @@ function uncachedFetch(request: Request): Promise<Response> {
   return fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
 }
 
-async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
+export async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
   } catch (error) {
