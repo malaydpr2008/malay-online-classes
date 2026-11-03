@@ -20,13 +20,16 @@ from wagtail.log_actions import log
 from accounts.policy import staff_admin_allowed
 from cms.blocks.common import image_payload
 
-from . import tickets
+from . import services, tickets
 from .models import InvalidTransition, Status, VideoAsset
 from .serializers import (
     UploadTicketRequestSerializer,
     UploadTicketSerializer,
     VideoStatusSerializer,
+    YouTubeVideoRequestSerializer,
+    YouTubeVideoSerializer,
 )
+from .youtube import youtube_id
 
 
 class ErrorSerializer(serializers.Serializer):
@@ -168,4 +171,36 @@ class RetryView(APIView):
         return Response(status_payload(video), status=202)
 
 
-__all__ = ["RetryView", "Status", "UploadLookupView", "UploadTicketView", "VideoStatusView"]
+class YouTubeVideoView(APIView):
+    permission_classes = [VideoStaffPermission]
+    video_action = "add"
+
+    @extend_schema(
+        operation_id="videos_add_youtube",
+        tags=["videos"],
+        summary="Add a YouTube video to the library (staff); ready at once",
+        request=YouTubeVideoRequestSerializer,
+        responses={201: YouTubeVideoSerializer, 400: ErrorSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        body = YouTubeVideoRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        if youtube_id(body.validated_data["url"]) is None:
+            return error(
+                "Enter a YouTube video link (youtube.com/watch?v=… or youtu.be/…).",
+                "invalid_youtube_url",
+            )
+        video = services.add_youtube(user=request.user, **body.validated_data)
+        return Response(
+            {"id": video.pk, "status": video.status, "youtube_id": video.youtube_id}, status=201
+        )
+
+
+__all__ = [
+    "RetryView",
+    "Status",
+    "UploadLookupView",
+    "UploadTicketView",
+    "VideoStatusView",
+    "YouTubeVideoView",
+]

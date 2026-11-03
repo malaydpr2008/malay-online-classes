@@ -821,6 +821,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/VideoStatus'
           description: ''
+  /api/v1/videos/youtube/:
+    post:
+      operationId: videos_add_youtube
+      summary: Add a YouTube video to the library (staff); ready at once
+      tags:
+      - videos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YouTubeVideo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
 components:
   schemas:
     Announcement:
@@ -2428,6 +2462,39 @@ components:
         * `processing` - Processing
         * `ready` - Ready
         * `failed` - Failed
+    YouTubeVideo:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/VideoStatusEnum'
+        youtube_id:
+          type: string
+      required:
+      - id
+      - status
+      - youtube_id
+    YouTubeVideoRequestRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 300
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        duration_seconds:
+          type: number
+          format: double
+          minimum: 1
+      required:
+      - duration_seconds
+      - title
+      - url
     AnnouncementBlock:
       type: object
       properties:

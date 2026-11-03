@@ -474,6 +474,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/videos/youtube/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a YouTube video to the library (staff); ready at once */
+        post: operations["videos_add_youtube"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1712,6 +1729,18 @@ export interface components {
          * @enum {string}
          */
         VideoStatusEnum: "uploaded" | "processing" | "ready" | "failed";
+        YouTubeVideo: {
+            id: number;
+            status: components["schemas"]["VideoStatusEnum"];
+            youtube_id: string;
+        };
+        YouTubeVideoRequestRequest: {
+            /** Format: double */
+            duration_seconds: number;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2501,6 +2530,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+        };
+    };
+    videos_add_youtube: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YouTubeVideoRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["YouTubeVideoRequestRequest"];
+                "multipart/form-data": components["schemas"]["YouTubeVideoRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YouTubeVideo"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

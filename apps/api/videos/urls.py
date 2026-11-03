@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("videos/youtube/", views.YouTubeVideoView.as_view(), name="videos-add-youtube"),
     path("videos/upload-tickets/", views.UploadTicketView.as_view(), name="videos-upload-ticket"),
     path("videos/uploads/<str:upload_id>/", views.UploadLookupView.as_view(),
          name="videos-by-upload"),
