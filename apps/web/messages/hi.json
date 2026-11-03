@@ -384,7 +384,8 @@
     "breadcrumb": "कोर्स",
     "download": "डाउनलोड करें",
     "fileInfo": "{extension} · {size}",
-    "free": "मुफ़्त"
+    "free": "मुफ़्त",
+    "watchTrailer": "ट्रेलर देखें"
   },
   "lesson": {
     "contents": "इस पेज पर",

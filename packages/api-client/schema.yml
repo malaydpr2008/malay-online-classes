@@ -799,6 +799,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/VideoStatus'
           description: ''
+  /api/v1/videos/embed/{token}/:
+    get:
+      operationId: videos_embed
+      description: 'Public: the playable of a video used by published content (block,
+        trailer, lesson).'
+      summary: Playable video for the embed page (published content only)
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Playable'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/videos/upload-tickets/:
     post:
       operationId: videos_upload_ticket
@@ -1330,6 +1361,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TranslationLink'
+        trailer:
+          oneOf:
+          - $ref: '#/components/schemas/Trailer'
+          - type: 'null'
       required:
       - about
       - audience
@@ -1361,6 +1396,7 @@ components:
       - tags
       - title
       - total_minutes
+      - trailer
       - translations
     CourseFormatEnum:
       enum:
@@ -2372,6 +2408,69 @@ components:
       - id
       - level
       - text
+    Trailer:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/PlayableProviderEnum'
+        title:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        aspect_ratio:
+          type: number
+          format: double
+        has_audio:
+          type: boolean
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        hls_url:
+          type:
+          - string
+          - 'null'
+        thumbnails_url:
+          type:
+          - string
+          - 'null'
+        youtube_id:
+          type:
+          - string
+          - 'null'
+        captions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptionTrack'
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Marker'
+        transcript:
+          oneOf:
+          - $ref: '#/components/schemas/Transcript'
+          - type: 'null'
+        embed_url:
+          type: string
+          description: Locale-free path of the embed page (slice 004)
+      required:
+      - aspect_ratio
+      - captions
+      - duration_seconds
+      - embed_url
+      - has_audio
+      - hls_url
+      - markers
+      - poster
+      - provider
+      - thumbnails_url
+      - title
+      - transcript
+      - youtube_id
     Transcript:
       type: object
       properties:
@@ -4387,7 +4486,13 @@ components:
         provider:
           type: string
           enum:
+          - library
           - youtube
+        video:
+          type:
+          - string
+          - 'null'
+          description: Embed token (library videos)
         url:
           type: string
         title:
@@ -4396,20 +4501,64 @@ components:
           type: string
         poster:
           oneOf:
-          - $ref: '#/components/schemas/Image'
+          - type: object
+            properties:
+              src:
+                type: string
+              width:
+                type: integer
+              height:
+                type: integer
+              alt:
+                type: string
+                description: Empty for decorative images
+              sources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                    srcset:
+                      type: string
+                  required:
+                  - type
+                  - srcset
+            required:
+            - src
+            - width
+            - height
+            - alt
+            - sources
           - type: 'null'
         options:
           $ref: '#/components/schemas/CommonOptions'
         video_id:
           type: string
+          description: YouTube id (YouTube links)
+        embed_url:
+          type:
+          - string
+          - 'null'
+          description: Locale-free embed page path
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+        aspect_ratio:
+          type: number
       required:
       - provider
+      - video
       - url
       - title
       - caption
       - poster
       - options
       - video_id
+      - embed_url
+      - duration_seconds
+      - aspect_ratio
   securitySchemes:
     sessionCookie:
       type: apiKey

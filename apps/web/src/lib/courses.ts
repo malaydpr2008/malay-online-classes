@@ -65,6 +65,16 @@ export function getMasterclass(slug: string, locale: Locale): Promise<Masterclas
   }, null);
 }
 
+/** The playable behind an embed token (published content only); null otherwise (slice 004 US5). */
+export async function getEmbed(token: string): Promise<Schemas["Playable"] | null> {
+  const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/videos/embed/{token}/", {
+    params: { path: { token } },
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`videos: reading embed ${token} failed (HTTP ${response.status})`);
+  return data;
+}
+
 /** Locale-prefixed URL of a locale-free path. */
 export function localeUrl(path: string, locale: Locale): string {
   return locale === "en" ? path : `/${locale}${path}`;

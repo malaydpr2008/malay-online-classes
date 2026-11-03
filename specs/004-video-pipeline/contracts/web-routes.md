@@ -6,7 +6,7 @@
 | `/[locale]/courses/[course]/[lesson]` (video kind) | ISR (existing, revalidate 300 + `cms` tag) | `VideoStage`, `MarkerList`, `TranscriptPanel` (route-local); `Player` + provider `import()`-ed on press | article lessons unchanged; masterclass courses → `permanentRedirect('/masterclass/{slug}')` |
 | `/[locale]/courses/[course]` | ISR (existing) | none new (trailer = embed facade link) | masterclass → `permanentRedirect` |
 | `/[locale]/masterclass/[course]` (new) | ISR, `generateStaticParams` → `[]` (builds without API) | same three components | hero player, chapters rail, notes, transcript, resources, instructors |
-| `/[locale]/embed/video/[token]` (new) | ISR | `Player` (loads on press inside the frame) | minimal layout, no shell; `frame-ancestors 'self'`; `robots: noindex` |
+| `/embed/video/[token]?locale=` (new; outside `[locale]`, own minimal document, skipped by the locale proxy) | dynamic (query) | `Player` (loads on press inside the frame) | minimal layout, no shell; `frame-ancestors 'self'`; `robots: noindex` |
 
 Home and the CMS catch-all route get **no** new client components (002 R16). Block 14 uses the existing
 `video` enhance handler (iframe swap).

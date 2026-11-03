@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
     config.resolve.alias["@moc/dev-status"] = path.resolve(process.cwd(), devStatusModule);
     return config;
   },
+  // The video embed page may only be framed by our own pages (004 research R7).
+  async headers() {
+    return [
+      { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+    ];
+  },
   // Without a router in front (`next start` for local E2E/Lighthouse and the CI Lighthouse job), course
   // covers under /media/ are fetched from MEDIA_ORIGIN; behind Caddy (dev, CI E2E, prod) this is unset.
   async rewrites() {

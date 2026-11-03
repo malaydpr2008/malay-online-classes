@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,8 +21,11 @@ from accounts.policy import staff_admin_allowed
 from cms.blocks.common import image_payload
 
 from . import services, tickets
+from .embed import embeddable
 from .models import InvalidTransition, Status, VideoAsset
+from .playable import playable
 from .serializers import (
+    PlayableSerializer,
     UploadTicketRequestSerializer,
     UploadTicketSerializer,
     VideoStatusSerializer,
@@ -169,6 +172,27 @@ class RetryView(APIView):
             log(instance=video, action="videos.retry", user=request.user)
             transaction.on_commit(lambda: process.delay(video.pk))
         return Response(status_payload(video), status=202)
+
+
+class EmbedView(APIView):
+    """Public: the playable of a video used by published content (block, trailer, lesson)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="videos_embed",
+        tags=["videos"],
+        summary="Playable video for the embed page (published content only)",
+        responses={200: PlayableSerializer, 404: ErrorSerializer},
+    )
+    def get(self, request: Request, token: str) -> Response:
+        video = VideoAsset.objects.filter(embed_token=token).first()
+        data = playable(video, title=video.title) if video and embeddable(video) else None
+        if data is None:
+            return error("Not found.", "not_found", 404)
+        response = Response(data)
+        response["Cache-Control"] = "public, max-age=60"
+        return response
 
 
 class YouTubeVideoView(APIView):

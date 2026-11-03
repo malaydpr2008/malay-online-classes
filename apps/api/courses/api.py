@@ -16,6 +16,7 @@ from wagtail.models import Page
 
 from cms.api import og_image
 from cms.blocks.common import image_payload
+from videos.playable import playable
 
 from .models import (
     ChapterPage,
@@ -226,6 +227,14 @@ def seo(served: Page, description: str, image: Any) -> dict[str, Any]:
 # ── Course landing ─────────────────────────────────────────────────────────────────────────
 
 
+def course_trailer(course: CoursePage, title: str) -> dict[str, Any] | None:
+    """The course trailer (004 FR-025), played through the embed page."""
+    data = playable(course.trailer, title=title)
+    if data is None or course.trailer is None:
+        return None
+    return {**data, "embed_url": f"/embed/video/{course.trailer.embed_token}"}
+
+
 def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
     served, fallback = localized_pages([course], language)[course.translation_key]
     card = course_cards([course], language)[0]
@@ -267,6 +276,7 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
         "tags": [{"slug": tag.slug, "name": tag.name} for tag in tags.values()],
         "instructors_full": [instructor_ref(i, full=True) for i in instructors.values()],
         "faq": faq,
+        "trailer": course_trailer(course, served.title),
         "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
         "chapters": chapters,
         "first_lesson": lesson_ref(*first[:2], course) if first else None,

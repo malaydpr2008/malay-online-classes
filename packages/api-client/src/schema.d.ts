@@ -456,6 +456,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/videos/embed/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Playable video for the embed page (published content only)
+         * @description Public: the playable of a video used by published content (block, trailer, lesson).
+         */
+        get: operations["videos_embed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/videos/upload-tickets/": {
         parameters: {
             query?: never;
@@ -860,6 +880,7 @@ export interface components {
             tags: components["schemas"]["TagRef"][];
             title: string;
             total_minutes: number;
+            trailer: components["schemas"]["Trailer"] | null;
             translations: components["schemas"]["TranslationLink"][];
         };
         /**
@@ -1684,6 +1705,24 @@ export interface components {
             level: number;
             text: string;
         };
+        Trailer: {
+            /** Format: double */
+            aspect_ratio: number;
+            captions: components["schemas"]["CaptionTrack"][];
+            /** Format: double */
+            duration_seconds: number | null;
+            /** @description Locale-free path of the embed page (slice 004) */
+            embed_url: string;
+            has_audio: boolean;
+            hls_url: string | null;
+            markers: components["schemas"]["Marker"][];
+            poster: components["schemas"]["Image"] | null;
+            provider: components["schemas"]["PlayableProviderEnum"];
+            thumbnails_url: string | null;
+            title: string;
+            transcript: components["schemas"]["Transcript"] | null;
+            youtube_id: string | null;
+        };
         Transcript: {
             cues: components["schemas"]["Cue"][];
             /** @description True when shown in another language */
@@ -1717,13 +1756,30 @@ export interface components {
             type: string;
         };
         VideoBlock: {
+            aspect_ratio: number;
             caption: string;
+            duration_seconds: number | null;
+            /** @description Locale-free embed page path */
+            embed_url: string | null;
             options: components["schemas"]["CommonOptions"];
-            poster: components["schemas"]["Image"] | null;
+            poster: {
+                /** @description Empty for decorative images */
+                alt: string;
+                height: number;
+                sources: {
+                    srcset: string;
+                    type: string;
+                }[];
+                src: string;
+                width: number;
+            } | null;
             /** @enum {string} */
-            provider: "youtube";
+            provider: "library" | "youtube";
             title: string;
             url: string;
+            /** @description Embed token (library videos) */
+            video: string | null;
+            /** @description YouTube id (YouTube links) */
             video_id: string;
         };
         VideoStatus: {
@@ -2530,6 +2586,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+        };
+    };
+    videos_embed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Playable"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

@@ -95,10 +95,10 @@ Use `/new-api-resource` for each new model/endpoint and `/new-cms-block` for blo
 **Goal**: library videos embed anywhere without JS cost on the host page; courses get trailers.
 **Independent test**: spec US5 independent test.
 
-- [ ] T039 [US5] `GET /api/v1/videos/embed/{embed_token}/` (playable only when referenced by published content) and route `apps/web/src/app/[locale]/embed/video/[token]/{layout,page}.tsx` (minimal layout, `frame-ancestors 'self'`, noindex, `autoplay=1` support). Tests first in `videos/tests/test_embed_api.py` (unreferenced/draft-only → 404)
-- [ ] T040 [US5] Block 14 via `/new-cms-block`: `library` source in `apps/api/cms/blocks/video.py` (R14, `clean()` rules, API fields) and `apps/web/src/blocks/VideoBlock.tsx` (poster facade link to the embed route with `data-enhance="video"`; duration badge) + `/dev/blocks` fixtures. Tests first in `cms/tests/test_blocks_004.py` (both providers, legacy YouTube JSON unchanged, non-playable library video refused at publish); Vitest `VideoBlock`
-- [ ] T041 [US5] Course trailer: `CoursePage.trailer` (migration in T023's batch or its own), `trailer: Playable` in the course API, "Watch trailer" facade on `apps/web/src/app/[locale]/courses/[course]/page.tsx` + `course.watchTrailer` strings. Tests in `courses/tests/test_course_api_trailer.py`
-- [ ] T042 [US5] E2E `apps/web/e2e/video-embed.spec.ts` (page block → click → iframe plays; lesson-body block; trailer; no-JS opens the embed page) and gallery axe in `cms-blocks.spec.ts`; CI home budget job green (no change to the home entry chunk)
+- [x] T039 [US5] `GET /api/v1/videos/embed/{embed_token}/` (playable only when referenced by published content) and route `apps/web/src/app/[locale]/embed/video/[token]/{layout,page}.tsx` (minimal layout, `frame-ancestors 'self'`, noindex, `autoplay=1` support). Tests first in `videos/tests/test_embed_api.py` (unreferenced/draft-only → 404)
+- [x] T040 [US5] Block 14 via `/new-cms-block`: `library` source in `apps/api/cms/blocks/video.py` (R14, `clean()` rules, API fields) and `apps/web/src/blocks/VideoBlock.tsx` (poster facade link to the embed route with `data-enhance="video"`; duration badge) + `/dev/blocks` fixtures. Tests first in `cms/tests/test_blocks_004.py` (both providers, legacy YouTube JSON unchanged, non-playable library video refused at publish); Vitest `VideoBlock`
+- [x] T041 [US5] Course trailer: `CoursePage.trailer` (migration in T023's batch or its own), `trailer: Playable` in the course API, "Watch trailer" facade on `apps/web/src/app/[locale]/courses/[course]/page.tsx` + `course.watchTrailer` strings. Tests in `courses/tests/test_course_api_trailer.py`
+- [x] T042 [US5] E2E `apps/web/e2e/video-embed.spec.ts` (page block → click → iframe plays; lesson-body block; trailer; no-JS opens the embed page) and gallery axe in `cms-blocks.spec.ts`; CI home budget job green (no change to the home entry chunk)
 
 ## Phase 8: Polish & cross-cutting
 

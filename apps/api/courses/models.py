@@ -268,6 +268,14 @@ class CoursePage(CoursePageBase):
     short_description = models.CharField(
         max_length=160, help_text="Used on cards, in search results and when shared (≤ 160)"
     )
+    trailer = models.ForeignKey(
+        "videos.VideoAsset",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        help_text="Optional: shown as “Watch trailer” on the course page (slice 004)",
+    )
     about = StreamField(CourseAboutBlock(), blank=True)
     outcomes = StreamField(
         [("outcome", blocks.CharBlock(max_length=160))],
@@ -305,7 +313,9 @@ class CoursePage(CoursePageBase):
             ],
             heading="Classification",
         ),
-        MultiFieldPanel([FieldPanel("cover"), FieldPanel("cover_alt")], heading="Cover"),
+        MultiFieldPanel(
+            [FieldPanel("cover"), FieldPanel("cover_alt"), FieldPanel("trailer")], heading="Cover"
+        ),
         FieldPanel("short_description"),
         FieldPanel("outcomes"),
         FieldPanel("about"),

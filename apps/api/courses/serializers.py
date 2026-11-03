@@ -103,6 +103,10 @@ class CourseSeoSerializer(serializers.Serializer):
     image = NullableImageField()
 
 
+class TrailerSerializer(PlayableSerializer):
+    embed_url = serializers.CharField(help_text="Locale-free path of the embed page (slice 004)")
+
+
 class CourseDetailSerializer(CourseCardSerializer):
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     about = CourseAboutField()
@@ -120,6 +124,7 @@ class CourseDetailSerializer(CourseCardSerializer):
     content_updated_at = serializers.DateTimeField(allow_null=True)
     seo = CourseSeoSerializer()
     translations = TranslationLinkSerializer(many=True)
+    trailer = TrailerSerializer(allow_null=True)
 
 
 class LessonCourseSerializer(serializers.Serializer):

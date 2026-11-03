@@ -51,8 +51,9 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API/admin/media routes, the internal CMS revalidation and health routes, Next internals and files.
+  // Skip API/admin/media routes, the internal CMS revalidation and health routes, the video embed page
+  // (its language is a query parameter, slice 004), Next internals and files.
   matcher: [
-    "/((?!api|_allauth|accounts|admin|cms-admin|cms-revalidate|healthz|static|media|uploads|_next|_vercel|.*\\..*).*)",
+    "/((?!api|_allauth|accounts|admin|cms-admin|cms-revalidate|embed|healthz|static|media|uploads|_next|_vercel|.*\\..*).*)",
   ],
 };

@@ -149,8 +149,13 @@ class Command(BaseCommand):
         ensure_translation(chapter, "hi", title="देखें")
         self.lesson(chapter, "shapes-video", "Shapes in 20 seconds", "20 सेकंड में आकृतियाँ", clip,
                     captions=True)  # fmt: skip
+        embed = [{"type": "video", "value": {"provider": "library", "video": clip.pk,
+                  "title": "The shapes clip, embedded", "caption": "A library video in a lesson body"}}]  # fmt: skip
         self.lesson(chapter, "big-buck-bunny", "An open movie on YouTube", "YouTube पर एक ओपन मूवी",
-                    youtube)  # fmt: skip
+                    youtube, body=embed)  # fmt: skip
+        if page.trailer_id is None:  # course trailer (US5)
+            page.trailer = clip
+            page.save_revision().publish()
         recompute(page)
         return page
 

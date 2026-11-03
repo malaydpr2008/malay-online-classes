@@ -384,7 +384,8 @@
     "breadcrumb": "Courses",
     "download": "Download",
     "fileInfo": "{extension} · {size}",
-    "free": "Free"
+    "free": "Free",
+    "watchTrailer": "Watch trailer"
   },
   "lesson": {
     "contents": "On this page",
