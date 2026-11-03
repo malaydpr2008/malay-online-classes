@@ -26,11 +26,18 @@ export function Menu<T extends string | number>({
   onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
   function setMenu(next: boolean) {
+    if (next && button.current) {
+      // phones: the player is ~200 px tall, so the menu fits the space above its button and scrolls
+      const player = button.current.closest(".video-player") ?? document.body;
+      const room = button.current.getBoundingClientRect().top - player.getBoundingClientRect().top - 8;
+      setMaxHeight(Math.max(120, room));
+    }
     setOpen(next);
     onOpenChange?.(next);
   }
@@ -89,7 +96,8 @@ export function Menu<T extends string | number>({
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className="absolute end-0 bottom-full z-20 mb-2 min-w-36 rounded-lg bg-video/90 py-1 text-sm text-on-video shadow-lg"
+          style={{ maxHeight }}
+          className="absolute end-0 bottom-full z-20 mb-2 min-w-36 overflow-y-auto overscroll-contain rounded-lg bg-video/90 py-1 text-sm text-on-video shadow-lg"
         >
           {options.map((option) => (
             <li key={String(option.value)} role="none">

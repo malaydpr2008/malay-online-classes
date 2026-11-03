@@ -40,13 +40,9 @@ export function MarkerList({
       <h2 className={variant === "rail" ? "mb-3 text-lg font-bold text-text" : "mb-2 text-sm font-semibold text-text"}>
         {heading}
       </h2>
-      <ol
-        className={
-          variant === "rail" ? "flex snap-x gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible" : "space-y-1"
-        }
-      >
+      <ol className={variant === "rail" ? "flex flex-wrap gap-1 lg:flex-col" : "space-y-1"}>
         {markers.map((marker, index) => (
-          <li key={marker.time} className={variant === "rail" ? "shrink-0 snap-start lg:shrink" : undefined}>
+          <li key={marker.time}>
             <button
               type="button"
               onClick={() => requestSeek(marker.time)}

@@ -11,9 +11,9 @@ test("course and lesson URLs redirect to the masterclass page, in English and Hi
     ["/courses/thinking-with-shapes/full-session", PAGE],
     ["/hi/courses/thinking-with-shapes", `/hi${PAGE}`],
   ]) {
-    const response = await page.goto(from!);
-    expect(response?.ok(), from).toBe(true);
-    expect(new URL(page.url()).pathname).toBe(to);
+    await page.goto(from!); // WebKit may hand back no final response after the redirect
+    await expect(page).toHaveURL((url) => url.pathname === to);
+    await expect(page.getByTestId("video-stage")).toBeVisible();
   }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("आकृतियों से सोचना");
 });
