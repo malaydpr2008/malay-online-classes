@@ -44,4 +44,27 @@ class PageBodyBlock(blocks.StreamBlock):
     columns = ColumnsBlock()
 
 
-__all__ = ["PageBodyBlock"]
+class LessonBodyBlock(blocks.StreamBlock):
+    """The lesson-only subset (docs/06-cms-blocks.md, FR-026): consistent, printable lessons."""
+
+    rich_text = RichTextSectionBlock()
+    callout = CalloutBlock()
+    quote = QuoteBlock()
+    video = VideoBlock()
+    faq = FaqBlock()
+
+
+class CourseAboutBlock(LessonBodyBlock):
+    """A course's long description: the lesson subset plus section headings."""
+
+    heading = HeadingBlock()
+
+
+# stream class → OpenAPI component name (cms/schema.py)
+BODY_COMPONENTS = {
+    "PageBodyBlock": PageBodyBlock,
+    "LessonBodyBlock": LessonBodyBlock,
+    "CourseAboutBlock": CourseAboutBlock,
+}
+
+__all__ = ["BODY_COMPONENTS", "CourseAboutBlock", "LessonBodyBlock", "PageBodyBlock"]

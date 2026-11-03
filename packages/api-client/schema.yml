@@ -118,6 +118,95 @@ paths:
               schema:
                 $ref: '#/components/schemas/SiteChrome'
           description: ''
+  /api/v1/courses/{slug}/:
+    get:
+      operationId: courses_detail
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+          description: ''
+        '404':
+          description: not_found
+  /api/v1/courses/{slug}/lessons/{lesson}/:
+    get:
+      operationId: courses_lesson
+      parameters:
+      - in: path
+        name: lesson
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+          description: ''
+        '404':
+          description: not_found
+  /api/v1/courses/paths/:
+    get:
+      operationId: courses_paths
+      tags:
+      - courses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CoursePaths'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_readiness
@@ -341,7 +430,7 @@ components:
           - $ref: '#/components/schemas/Link'
           - type: 'null'
         level:
-          $ref: '#/components/schemas/LevelEnum'
+          $ref: '#/components/schemas/AnnouncementLevelEnum'
         dismissible:
           type: boolean
         ends_at:
@@ -354,6 +443,16 @@ components:
       - level
       - link
       - message
+    AnnouncementLevelEnum:
+      enum:
+      - info
+      - success
+      - urgent
+      type: string
+      description: |-
+        * `info` - info
+        * `success` - success
+        * `urgent` - urgent
     AvatarUploadRequest:
       type: object
       properties:
@@ -362,6 +461,34 @@ components:
           format: binary
       required:
       - file
+    Chapter:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonRef'
+      required:
+      - lessons
+      - slug
+      - summary
+      - title
+    ChapterRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+      required:
+      - slug
+      - title
     CheckResult:
       type: object
       properties:
@@ -473,6 +600,259 @@ components:
       - purpose
       - source
       - terms_version
+    ContentLanguageEnum:
+      enum:
+      - en
+      - hi
+      - bilingual
+      type: string
+      description: |-
+        * `en` - English
+        * `hi` - Hindi
+        * `bilingual` - Bilingual
+    CourseCard:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        short_description:
+          type: string
+        format:
+          $ref: '#/components/schemas/CourseFormatEnum'
+        level:
+          $ref: '#/components/schemas/CourseLevelEnum'
+        content_language:
+          $ref: '#/components/schemas/ContentLanguageEnum'
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        instructors:
+          type: array
+          items:
+            type: string
+        lesson_count:
+          type: integer
+        total_minutes:
+          type: integer
+        featured:
+          type: boolean
+        path:
+          type: string
+          description: Locale-free path, e.g. /courses/algebra
+        fallback:
+          type: boolean
+      required:
+      - content_language
+      - cover
+      - fallback
+      - featured
+      - format
+      - instructors
+      - lesson_count
+      - level
+      - path
+      - short_description
+      - slug
+      - subject
+      - subtitle
+      - title
+      - total_minutes
+    CourseDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        short_description:
+          type: string
+        format:
+          $ref: '#/components/schemas/CourseFormatEnum'
+        level:
+          $ref: '#/components/schemas/CourseLevelEnum'
+        content_language:
+          $ref: '#/components/schemas/ContentLanguageEnum'
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        instructors:
+          type: array
+          items:
+            type: string
+        lesson_count:
+          type: integer
+        total_minutes:
+          type: integer
+        featured:
+          type: boolean
+        path:
+          type: string
+          description: Locale-free path, e.g. /courses/algebra
+        fallback:
+          type: boolean
+        content_locale:
+          $ref: '#/components/schemas/LanguageEnum'
+        about:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseAboutBlock'
+        outcomes:
+          type: array
+          items:
+            type: string
+        prerequisites:
+          type: array
+          items:
+            type: string
+        audience:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagRef'
+        instructors_full:
+          type: array
+          items:
+            $ref: '#/components/schemas/Instructor'
+        faq:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaqEntry'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+        first_lesson:
+          oneOf:
+          - $ref: '#/components/schemas/LessonRef'
+          - type: 'null'
+        related:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        paths:
+          type: array
+          items:
+            $ref: '#/components/schemas/PathCard'
+        content_updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        seo:
+          $ref: '#/components/schemas/CourseSeo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+      required:
+      - about
+      - audience
+      - chapters
+      - content_language
+      - content_locale
+      - content_updated_at
+      - cover
+      - fallback
+      - faq
+      - featured
+      - first_lesson
+      - format
+      - instructors
+      - instructors_full
+      - lesson_count
+      - level
+      - outcomes
+      - path
+      - paths
+      - prerequisites
+      - related
+      - resources
+      - seo
+      - short_description
+      - slug
+      - subject
+      - subtitle
+      - tags
+      - title
+      - total_minutes
+      - translations
+    CourseFormatEnum:
+      enum:
+      - series
+      - masterclass
+      - text
+      type: string
+      description: |-
+        * `series` - Series
+        * `masterclass` - Masterclass
+        * `text` - Text course
+    CourseLevelEnum:
+      enum:
+      - beginner
+      - intermediate
+      - advanced
+      - all
+      type: string
+      description: |-
+        * `beginner` - Beginner
+        * `intermediate` - Intermediate
+        * `advanced` - Advanced
+        * `all` - All levels
+    CoursePaths:
+      type: object
+      properties:
+        course:
+          type: string
+        lessons:
+          type: array
+          items:
+            type: string
+        last_published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - course
+      - last_published_at
+      - lessons
+    CourseSeo:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        noindex:
+          type: boolean
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+      required:
+      - description
+      - image
+      - noindex
+      - title
     DataExport:
       type: object
       properties:
@@ -523,6 +903,34 @@ components:
           format: date-time
       required:
       - deletion_scheduled_for
+    DocumentRef:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+          description: Download URL (public content only)
+        extension:
+          type: string
+        size_bytes:
+          type: integer
+      required:
+      - extension
+      - size_bytes
+      - title
+      - url
+    FaqEntry:
+      type: object
+      properties:
+        question:
+          type: string
+        answer_html:
+          type: string
+          description: Sanitised HTML
+      required:
+      - answer_html
+      - question
     Footer:
       type: object
       properties:
@@ -563,6 +971,24 @@ components:
       - cache
       - database
       - worker
+    Instructor:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        photo:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        bio:
+          type: string
+      required:
+      - bio
+      - name
+      - photo
+      - title
     LanguageEnum:
       enum:
       - en
@@ -582,16 +1008,136 @@ components:
       required:
       - last_updated
       - version
-    LevelEnum:
+    LessonBody:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LessonKindEnum'
+        duration_minutes:
+          type: integer
+        body:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonBodyBlock'
+        toc:
+          type: array
+          items:
+            $ref: '#/components/schemas/TocEntry'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+        allow_comments:
+          type: boolean
+        content_locale:
+          $ref: '#/components/schemas/LanguageEnum'
+        fallback:
+          type: boolean
+      required:
+      - allow_comments
+      - body
+      - content_locale
+      - duration_minutes
+      - fallback
+      - kind
+      - resources
+      - slug
+      - title
+      - toc
+    LessonCourse:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        format:
+          $ref: '#/components/schemas/CourseFormatEnum'
+        path:
+          type: string
+        fallback:
+          type: boolean
+      required:
+      - fallback
+      - format
+      - path
+      - slug
+      - title
+    LessonDetail:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/LessonCourse'
+        chapter:
+          $ref: '#/components/schemas/ChapterRef'
+        lesson:
+          $ref: '#/components/schemas/LessonBody'
+        prev:
+          oneOf:
+          - $ref: '#/components/schemas/LessonRef'
+          - type: 'null'
+        next:
+          oneOf:
+          - $ref: '#/components/schemas/LessonRef'
+          - type: 'null'
+        position:
+          type: integer
+        total:
+          type: integer
+        curriculum:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+        seo:
+          $ref: '#/components/schemas/CourseSeo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+      required:
+      - chapter
+      - course
+      - curriculum
+      - lesson
+      - next
+      - position
+      - prev
+      - seo
+      - total
+      - translations
+    LessonKindEnum:
       enum:
-      - info
-      - success
-      - urgent
+      - article
+      - resource
+      - video
       type: string
       description: |-
-        * `info` - info
-        * `success` - success
-        * `urgent` - urgent
+        * `article` - Article
+        * `resource` - Resource
+        * `video` - Video (slice 004)
+    LessonRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LessonKindEnum'
+        duration_minutes:
+          type: integer
+        path:
+          type: string
+      required:
+      - duration_minutes
+      - kind
+      - path
+      - slug
+      - title
     Liveness:
       type: object
       properties:
@@ -711,6 +1257,40 @@ components:
             maxLength: 0
         preferred_language:
           $ref: '#/components/schemas/LanguageEnum'
+    PathCard:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        level:
+          $ref: '#/components/schemas/CourseLevelEnum'
+        course_count:
+          type: integer
+        estimated_hours:
+          type: number
+          format: double
+        path:
+          type: string
+        fallback:
+          type: boolean
+      required:
+      - course_count
+      - cover
+      - description
+      - estimated_hours
+      - fallback
+      - level
+      - path
+      - slug
+      - title
     PurposeEnum:
       enum:
       - account
@@ -833,6 +1413,45 @@ components:
         * `google` - Google
         * `facebook` - Facebook
         * `dummy` - Dummy (tests)
+    SubjectRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        colour:
+          type: string
+        icon:
+          type: string
+      required:
+      - colour
+      - icon
+      - name
+      - slug
+    TagRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
+    TocEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        level:
+          type: integer
+      required:
+      - id
+      - level
+      - text
     TranslationLink:
       type: object
       properties:
@@ -1047,6 +1666,92 @@ components:
       - width
       - anchor_id
       - visible_on
+    CourseAboutBlock:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - rich_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/RichTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - callout
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CalloutBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - video
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - faq
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FaqBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - heading
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/HeadingBlock'
+        required:
+        - type
+        - id
+        - value
     Cta:
       type: object
       properties:
@@ -1379,6 +2084,78 @@ components:
       - body
       - cta
       - options
+    LessonBodyBlock:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - rich_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/RichTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - callout
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CalloutBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - video
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - faq
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FaqBlock'
+        required:
+        - type
+        - id
+        - value
     Link:
       type: object
       properties:

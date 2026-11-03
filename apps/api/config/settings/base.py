@@ -59,7 +59,9 @@ INSTALLED_APPS = [
     "wagtail",
     "modelcluster",
     "taggit",
+    "wagtail.contrib.redirects",  # model + admin only; lookups via /api/v1/redirects/ (003 R11)
     "cms",
+    "courses",
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -197,6 +199,10 @@ SPECTACULAR_SETTINGS = {
         "LivenessStatusEnum": ["ok"],
         "LanguageEnum": "accounts.models.User.Language",
         "DataExportStatusEnum": "accounts.models.DataExport.Status",
+        "CourseLevelEnum": "courses.models.Level",
+        "CourseFormatEnum": "courses.models.Format",
+        "ContentLanguageEnum": "courses.models.ContentLanguage",
+        "LessonKindEnum": "courses.models.LessonKind",
     },
 }
 
@@ -347,7 +353,11 @@ WAGTAIL_PASSWORD_RESET_ENABLED = False
 WAGTAILUSERS_PASSWORD_ENABLED = False
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "avif"]
 WAGTAILIMAGES_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
-WAGTAILDOCS_EXTENSIONS = ["pdf"]
+# course resources (003 research R13): served only via /api/v1/documents/ for public content
+WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "xlsx", "pptx", "png", "jpg", "jpeg", "zip"]
+WAGTAILDOCS_SERVE_METHOD = "direct"  # we mount no Wagtail serve view; the API streams files
+WAGTAILDOCS_DOCUMENT_FORM_BASE = "courses.forms.DocumentForm"  # 25 MB limit
+COURSES_DOCUMENT_MAX_BYTES = 25 * 1024 * 1024
 WAGTAILEMBEDS_FINDERS: list[
     dict
 ] = []  # no oEmbed calls; the video block parses YouTube URLs itself

@@ -1,0 +1,353 @@
+"""Payload builders for the courses API (contracts/courses-api.md).
+
+Every builder starts from *English* public content (courses.public) and serves the live
+translation in the requested language, falling back to English with `fallback: true`.
+Call them inside `translation.override(language)` (rich text links are localised).
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Iterable
+from typing import Any
+
+from wagtail.documents.models import Document
+from wagtail.models import Page
+
+from cms.api import og_image
+from cms.blocks.common import image_payload
+
+from .models import (
+    ChapterPage,
+    CourseInstructor,
+    CoursePage,
+    CourseResource,
+    LearningPath,
+    LessonPage,
+    LessonResource,
+    PathItem,
+    RelatedCourse,
+)
+from .paths import course_path, learning_path_path, lesson_path
+from .public import (
+    localized_pages,
+    localized_snippets,
+    public_chapters,
+    public_courses,
+    public_lessons,
+)
+from .toc import add_heading_ids
+
+COVER_WIDTHS = (480, 800, 1200, 1600)
+
+
+def stream_api(stream: Any) -> list[dict[str, Any]]:
+    return list(stream.stream_block.get_api_representation(stream)) if stream else []
+
+
+def translations(page: Page, path: str) -> list[dict[str, str]]:
+    languages = (
+        Page.objects.live()
+        .filter(translation_key=page.translation_key)
+        .values_list("locale__language_code", flat=True)
+    )
+    return [{"locale": code, "path": path} for code in sorted(set(languages))]
+
+
+# ── Shared shapes ──────────────────────────────────────────────────────────────────────────
+
+
+def document_ref(document: Document) -> dict[str, Any]:
+    filename = os.path.basename(document.file.name)
+    size = document.file_size
+    if size is None:
+        try:
+            size = document.file.size
+        except OSError:
+            size = 0
+    return {
+        "title": document.title,
+        "url": f"/api/v1/documents/{document.pk}/{filename}",
+        "extension": document.file_extension.lower(),
+        "size_bytes": size or 0,
+    }
+
+
+def subject_ref(subject: Any) -> dict[str, Any]:
+    return {
+        "slug": subject.slug,
+        "name": subject.name,
+        "colour": subject.colour,
+        "icon": subject.icon,
+    }
+
+
+def instructor_ref(instructor: Any, full: bool = False) -> dict[str, Any]:
+    photo = (
+        image_payload(instructor.photo, instructor.name, (160, 320)) if instructor.photo else None
+    )
+    data = {"name": instructor.name, "title": instructor.title, "photo": photo}
+    if full:
+        data["bio"] = instructor.bio
+    return data
+
+
+def course_cards(courses: Iterable[CoursePage], language: str) -> list[dict[str, Any]]:
+    """Cards for English public courses, in the given order, served in `language`."""
+    courses = list(courses)
+    if not courses:
+        return []
+    ids = [course.pk for course in courses]
+    links = CourseInstructor.objects.filter(page_id__in=ids).select_related("instructor")
+    names: dict[int, list[str]] = {}
+    for link in links.order_by("sort_order"):
+        names.setdefault(link.page_id, []).append(link.instructor.name)
+    served = localized_pages(courses, language)
+    subjects = localized_snippets([course.subject for course in courses], language)
+    cards = []
+    for course in courses:
+        page, fallback = served[course.translation_key]
+        subject = subjects[course.subject.translation_key]
+        cards.append(
+            {
+                "slug": course.slug,
+                "title": page.title,
+                "subtitle": page.subtitle,
+                "short_description": page.short_description,
+                "format": course.format,
+                "level": course.level,
+                "content_language": course.content_language,
+                "cover": image_payload(course.cover, page.cover_alt, COVER_WIDTHS),
+                "subject": subject_ref(subject),
+                "instructors": names.get(course.pk, []),
+                "lesson_count": page.lesson_count,
+                "total_minutes": page.total_minutes,
+                "featured": course.featured,
+                "path": course_path(course),
+                "fallback": fallback,
+            }
+        )
+    return cards
+
+
+def card_queryset(queryset: Any) -> Any:
+    return queryset.select_related("subject", "cover", "locale")
+
+
+def lesson_ref(lesson: LessonPage, served: LessonPage, course: CoursePage) -> dict[str, Any]:
+    return {
+        "slug": lesson.slug,
+        "title": served.title,
+        "kind": lesson.kind,
+        "duration_minutes": served.duration_minutes,
+        "path": lesson_path(lesson, course),
+    }
+
+
+def curriculum(
+    course: CoursePage, language: str
+) -> tuple[list[dict[str, Any]], list[tuple[LessonPage, LessonPage, ChapterPage]]]:
+    """Public chapters with their public lessons; plus the flat reading order."""
+    chapters = public_chapters(course)
+    lessons = public_lessons(course, chapters)
+    served_chapters = localized_pages(chapters, language)
+    served_lessons = localized_pages(lessons, language)
+    by_chapter: dict[str, list[LessonPage]] = {}
+    for lesson in lessons:
+        by_chapter.setdefault(lesson.path[: -Page.steplen], []).append(lesson)
+    out, order = [], []
+    for chapter in chapters:
+        chapter_lessons = by_chapter.get(chapter.path, [])
+        if not chapter_lessons:
+            continue  # a chapter without public lessons is hidden
+        served_chapter = served_chapters[chapter.translation_key][0]
+        refs = []
+        for lesson in chapter_lessons:
+            served = served_lessons[lesson.translation_key][0]
+            refs.append(lesson_ref(lesson, served, course))
+            order.append((lesson, served, chapter))
+        out.append(
+            {
+                "slug": chapter.slug,
+                "title": served_chapter.title,
+                "summary": served_chapter.summary,
+                "lessons": refs,
+            }
+        )
+    return out, order
+
+
+def path_cards(paths: Iterable[LearningPath], language: str) -> list[dict[str, Any]]:
+    paths = list(paths)
+    if not paths:
+        return []
+    served = localized_snippets(paths, language)
+    public_ids = set(public_courses().values_list("pk", flat=True))
+    items = PathItem.objects.filter(path__in=paths).select_related("course")
+    served_paths = LearningPath.objects.filter(pk__in=[p.pk for p in served.values()])
+    locales = dict(served_paths.values_list("pk", "locale__language_code"))
+    minutes: dict[int, int] = {}
+    counts: dict[int, int] = {}
+    for item in items:
+        if item.course_id in public_ids:
+            minutes[item.path_id] = minutes.get(item.path_id, 0) + item.course.total_minutes
+            counts[item.path_id] = counts.get(item.path_id, 0) + 1
+    cards = []
+    for path in paths:
+        page = served[path.translation_key]
+        cover = image_payload(path.cover, page.cover_alt, COVER_WIDTHS) if path.cover else None
+        cards.append(
+            {
+                "slug": path.slug,
+                "title": page.title,
+                "description": page.description,
+                "cover": cover,
+                "level": path.level,
+                "course_count": counts.get(path.pk, 0),
+                "estimated_hours": round(minutes.get(path.pk, 0) / 30) / 2,  # nearest 0.5 h
+                "path": learning_path_path(path),
+                "fallback": locales.get(page.pk) != language,
+            }
+        )
+    return cards
+
+
+def seo(served: Page, description: str, image: Any) -> dict[str, Any]:
+    return {
+        "title": served.seo_title or served.title,
+        "description": served.search_description or description,
+        "noindex": False,
+        "image": og_image(image),
+    }
+
+
+# ── Course landing ─────────────────────────────────────────────────────────────────────────
+
+
+def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
+    served, fallback = localized_pages([course], language)[course.translation_key]
+    card = course_cards([course], language)[0]
+    chapters, order = curriculum(course, language)
+    first = order[0] if order else None
+    links = (
+        CourseInstructor.objects.filter(page=course)
+        .select_related("instructor__photo")
+        .order_by("sort_order")
+    )
+    instructors = localized_snippets([link.instructor for link in links], language)
+    tags = localized_snippets(
+        [link.tag for link in course.course_tags.select_related("tag")], language
+    )
+    resources = CourseResource.objects.filter(page=course).select_related("document")
+    related_ids = list(
+        RelatedCourse.objects.filter(page=course)
+        .order_by("sort_order")
+        .values_list("course_id", flat=True)
+    )
+    related_qs = {c.pk: c for c in card_queryset(public_courses().filter(pk__in=related_ids))}
+    related = [related_qs[pk] for pk in related_ids if pk in related_qs]
+    containing = LearningPath.objects.filter(
+        live=True, locale=course.locale, items__course=course
+    ).distinct()
+    path = course_path(course)
+    faq = [
+        {"question": item["value"]["question"], "answer_html": item["value"]["answer"]}
+        for item in stream_api(served.faq)
+    ]
+    return {
+        **card,
+        "fallback": fallback,
+        "content_locale": served.locale.language_code,
+        "about": stream_api(served.about),
+        "outcomes": [child.value for child in served.outcomes],
+        "prerequisites": [child.value for child in served.prerequisites],
+        "audience": [child.value for child in served.audience],
+        "tags": [{"slug": tag.slug, "name": tag.name} for tag in tags.values()],
+        "instructors_full": [instructor_ref(i, full=True) for i in instructors.values()],
+        "faq": faq,
+        "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
+        "chapters": chapters,
+        "first_lesson": lesson_ref(*first[:2], course) if first else None,
+        "related": course_cards(related, language),
+        "paths": path_cards(containing, language),
+        "content_updated_at": served.content_updated_at,
+        "seo": seo(served, served.short_description, course.cover),
+        "translations": translations(course, path),
+    }
+
+
+# ── Lesson reader ──────────────────────────────────────────────────────────────────────────
+
+
+def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[str, Any] | None:
+    chapters, order = curriculum(course, language)
+    index = next((i for i, (lesson, _, _) in enumerate(order) if lesson.slug == lesson_slug), None)
+    if index is None:
+        return None
+    lesson, served, chapter = order[index]
+    fallback = served.pk == lesson.pk and language != lesson.locale.language_code
+    served_course, course_fallback = localized_pages([course], language)[course.translation_key]
+    served_chapter = localized_pages([chapter], language)[chapter.translation_key][0]
+    body = stream_api(served.body)
+    toc = add_heading_ids(body)
+    resources = LessonResource.objects.filter(page=lesson).select_related("document")
+
+    def ref(i: int) -> dict[str, Any] | None:
+        if 0 <= i < len(order):
+            return lesson_ref(order[i][0], order[i][1], course)
+        return None
+
+    path = lesson_path(lesson, course)
+    return {
+        "course": {
+            "slug": course.slug,
+            "title": served_course.title,
+            "format": course.format,
+            "path": course_path(course),
+            "fallback": course_fallback,
+        },
+        "chapter": {"slug": chapter.slug, "title": served_chapter.title},
+        "lesson": {
+            "slug": lesson.slug,
+            "title": served.title,
+            "kind": lesson.kind,
+            "duration_minutes": served.duration_minutes,
+            "body": body,
+            "toc": toc,
+            "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
+            "allow_comments": lesson.allow_comments,
+            "content_locale": served.locale.language_code,
+            "fallback": fallback,
+        },
+        "prev": ref(index - 1),
+        "next": ref(index + 1),
+        "position": index + 1,
+        "total": len(order),
+        "curriculum": chapters,
+        "seo": seo(served, served_course.short_description, course.cover),
+        "translations": translations(lesson, path),
+    }
+
+
+def course_paths_payload() -> list[dict[str, Any]]:
+    """Public course and lesson slugs (generateStaticParams)."""
+    result = []
+    for course in public_courses().order_by("path"):
+        result.append(
+            {
+                "course": course.slug,
+                "lessons": [lesson.slug for lesson in public_lessons(course)],
+                "last_published_at": course.last_published_at,
+            }
+        )
+    return result
+
+
+__all__ = [
+    "course_cards",
+    "course_paths_payload",
+    "course_payload",
+    "document_ref",
+    "lesson_payload",
+    "path_cards",
+]

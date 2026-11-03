@@ -1,0 +1,68 @@
+"""Course admin: a "Courses" menu for taxonomy and paths; a warning on non-public courses."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.contrib import messages
+from django.http import HttpRequest
+from wagtail import hooks
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
+
+from .models import CoursePage, Instructor, LearningPath, Subject, Tag
+
+
+class SubjectViewSet(SnippetViewSet):
+    model = Subject
+    icon = "folder-open-inverse"
+    list_display = ["name", "slug", "is_archived", "locale"]
+    menu_label = "Subjects"
+
+
+class TagViewSet(SnippetViewSet):
+    model = Tag
+    icon = "tag"
+    list_display = ["name", "slug", "locale"]
+    menu_label = "Tags"
+
+
+class InstructorViewSet(SnippetViewSet):
+    model = Instructor
+    icon = "user"
+    list_display = ["name", "title", "locale"]
+    menu_label = "Instructors"
+
+
+class LearningPathViewSet(SnippetViewSet):
+    model = LearningPath
+    icon = "list-ol"
+    list_display = ["title", "level", "featured", "locale"]
+    menu_label = "Learning paths"
+
+
+class CourseSnippets(SnippetViewSetGroup):
+    menu_label = "Course setup"
+    menu_icon = "folder-inverse"
+    menu_order = 250
+    items = (SubjectViewSet, TagViewSet, InstructorViewSet, LearningPathViewSet)
+
+
+register_snippet(CourseSnippets)
+
+
+@hooks.register("before_edit_page")
+def warn_when_course_is_not_public(request: HttpRequest, page: Any) -> None:
+    """FR-010: a live course without a published lesson is hidden from Visitors."""
+    specific = page.specific
+    if (
+        request.method == "GET"
+        and isinstance(specific, CoursePage)
+        and specific.live
+        and specific.lesson_count == 0
+    ):
+        messages.warning(
+            request,
+            "This course is not visible on the website yet: publish at least one chapter "
+            "and one lesson in it.",
+        )
