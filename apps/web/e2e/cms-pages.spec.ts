@@ -48,7 +48,7 @@ test("a page without a Hindi translation: English content with a Hindi notice, m
 
 test("unknown paths are 404; linked sections still say 'coming soon'", async ({ page }) => {
   expect((await page.goto("/no-such-page-e2e"))?.status()).toBe(404);
-  await page.goto("/courses");
+  await page.goto("/answers"); // /courses is live since slice 003
   await expect(page.getByTestId("coming-soon")).toBeVisible();
 });
 

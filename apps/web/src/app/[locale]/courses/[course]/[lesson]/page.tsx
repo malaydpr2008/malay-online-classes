@@ -1,0 +1,246 @@
+import { ChevronLeft, ChevronRight, ListTree } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BlockStream } from "@/blocks/BlockStream";
+import { tabsScript } from "@/blocks/tabs-script";
+import { ReaderControls } from "@/components/courses/client/ReaderControls";
+import { TocHighlighter } from "@/components/courses/client/TocHighlighter";
+import { Curriculum } from "@/components/courses/Curriculum";
+import { FallbackNotice } from "@/components/courses/FallbackNotice";
+import { formatDuration } from "@/components/courses/format";
+import { readerSizeScript } from "@/components/courses/reader-size";
+import { ResourceList } from "@/components/courses/ResourceList";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { getCoursePaths, getLesson, type LessonDetail, resolveRedirect } from "@/lib/courses";
+import { localeAlternates, SITE_URL } from "@/lib/seo";
+
+type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
+
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams({ params }: { params: { course: string } }) {
+  const entry = (await getCoursePaths()).find((item) => item.course === params.course);
+  return (entry?.lessons ?? []).map((lesson) => ({ lesson }));
+}
+
+function lessonPath(data: LessonDetail): string {
+  return `${data.course.path}/${data.lesson.slug}`;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, course, lesson } = await params;
+  const data = await getLesson(course, lesson, locale);
+  if (!data) return {};
+  const image = data.seo.image;
+  return {
+    title: `${data.lesson.title} · ${data.course.title}`,
+    description: data.seo.description || undefined,
+    alternates: localeAlternates(lessonPath(data), locale),
+    robots: data.lesson.fallback ? { index: false, follow: true } : undefined,
+    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
+  };
+}
+
+function breadcrumbs(data: LessonDetail, locale: Locale, coursesLabel: string): string {
+  const prefix = `${SITE_URL}${locale === "hi" ? "/hi" : ""}`;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: coursesLabel, item: `${prefix}/courses` },
+      { "@type": "ListItem", position: 2, name: data.course.title, item: `${prefix}${data.course.path}` },
+      { "@type": "ListItem", position: 3, name: data.lesson.title, item: `${prefix}${lessonPath(data)}` },
+    ],
+  }).replace(/</g, "\\u003c");
+}
+
+/**
+ * Lesson reader (FR-022, research R8): sticky TOC and curriculum on desktop, tabs on mobile,
+ * CSS scroll progress bar, text size remembered on the device, Previous / Next across chapters.
+ */
+export default async function LessonReader({ params }: Props) {
+  const { locale, course, lesson } = await params;
+  setRequestLocale(locale);
+  const data = await getLesson(course, lesson, locale);
+  if (!data) {
+    const target = await resolveRedirect(`/courses/${course}/${lesson}`, locale);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
+  const t = await getTranslations("lesson");
+  const tCourse = await getTranslations("course");
+  const tDuration = await getTranslations("duration");
+  const { lesson: body, prev, next, toc } = { ...data, toc: data.lesson.toc };
+  const hasResources = body.resources.length > 0;
+
+  const tocList = (
+    <ol className="space-y-1 text-sm">
+      {toc.map((entry) => (
+        <li key={entry.id} className={entry.level === 3 ? "ps-4" : ""}>
+          <a
+            href={`#${entry.id}`}
+            className="block rounded px-2 py-1.5 text-muted hover:text-text aria-[current]:bg-accent-soft aria-[current]:font-semibold aria-[current]:text-text"
+          >
+            {entry.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <>
+      <div className="reading-progress" aria-hidden="true" />
+      {(body.fallback || data.course.fallback) && <FallbackNotice />}
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div
+          id="reader"
+          data-reader-size="md"
+          suppressHydrationWarning
+          lang={body.fallback ? body.content_locale : undefined}
+        >
+          <script dangerouslySetInnerHTML={{ __html: readerSizeScript("reader") }} />
+          <nav aria-label={tCourse("breadcrumb")} className="text-sm text-muted">
+            <Link href="/courses" className="underline-offset-4 hover:underline">
+              {tCourse("breadcrumb")}
+            </Link>
+            <span aria-hidden="true"> / </span>
+            <Link href={data.course.path} className="underline-offset-4 hover:underline">
+              {data.course.title}
+            </Link>
+          </nav>
+          <header className="mt-4 border-b border-border pb-6">
+            <p className="text-sm font-semibold text-muted">
+              {data.chapter.title} · {t("position", { position: data.position, total: data.total })}
+            </p>
+            <h1 className="mt-2 text-3xl font-bold text-text md:text-4xl">{body.title}</h1>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted">
+                {t("readingTime", { duration: formatDuration(tDuration, body.duration_minutes) })}
+              </p>
+              <ReaderControls
+                targetId="reader"
+                labels={{ group: t("textSize"), smaller: t("smaller"), larger: t("larger") }}
+              />
+            </div>
+          </header>
+
+          {toc.length > 1 && (
+            <details className="mt-6 rounded-lg border border-border bg-surface lg:hidden">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-3 font-semibold text-text">
+                <ListTree aria-hidden="true" className="size-4" />
+                {t("contents")}
+              </summary>
+              <nav aria-label={t("contents")} className="px-2 pb-3">
+                {tocList}
+              </nav>
+            </details>
+          )}
+
+          <div id="lesson-tabs" className="tabs-mobile-only mt-6">
+            <div
+              data-tablist=""
+              hidden
+              aria-label={t("tabs")}
+              className="mb-6 flex gap-1 border-b border-border lg:hidden"
+            >
+              <button type="button" data-tab="lesson-notes" className="lesson-tab">
+                {t("notes")}
+              </button>
+              {hasResources && (
+                <button type="button" data-tab="lesson-resources" className="lesson-tab">
+                  {t("resources")}
+                </button>
+              )}
+              <button type="button" data-tab="lesson-contents" className="lesson-tab">
+                {t("curriculum")}
+              </button>
+            </div>
+            <section id="lesson-notes" data-tab-panel="" aria-label={t("notes")} className="reader-body">
+              <BlockStream blocks={body.body} locale={locale} nested />
+            </section>
+            {hasResources && (
+              <section
+                id="lesson-resources"
+                data-tab-panel=""
+                aria-labelledby="lesson-resources-title"
+                className="mt-10"
+              >
+                <h2 id="lesson-resources-title" className="mb-4 text-xl font-bold text-text">
+                  {t("resources")}
+                </h2>
+                <ResourceList items={body.resources} />
+              </section>
+            )}
+            <section
+              id="lesson-contents"
+              data-tab-panel=""
+              aria-labelledby="lesson-contents-title"
+              className="mt-10 lg:hidden"
+            >
+              <h2 id="lesson-contents-title" data-tab-title="" className="mb-4 text-xl font-bold text-text">
+                {t("curriculum")}
+              </h2>
+              <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
+            </section>
+          </div>
+          <script dangerouslySetInnerHTML={{ __html: tabsScript("lesson-tabs") }} />
+
+          <nav aria-label={t("pagination")} className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+            {prev ? (
+              <Link href={prev.path} rel="prev" className="lesson-nav">
+                <ChevronLeft aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+                <span>
+                  <span className="block text-xs text-muted">{t("previous")}</span>
+                  <span className="block font-semibold">{prev.title}</span>
+                </span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link href={next.path} rel="next" className="lesson-nav justify-end text-end">
+                <span>
+                  <span className="block text-xs text-muted">{t("next")}</span>
+                  <span className="block font-semibold">{next.title}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+              </Link>
+            ) : (
+              <Link href={data.course.path} className="lesson-nav justify-end text-end">
+                <span>
+                  <span className="block text-xs text-muted">{t("endOfCourse")}</span>
+                  <span className="block font-semibold">{t("backToCourse")}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+              </Link>
+            )}
+          </nav>
+        </div>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-8 overflow-y-auto pb-8">
+            {toc.length > 1 && (
+              <nav id="toc" aria-label={t("contents")}>
+                <h2 className="mb-2 px-2 text-sm font-semibold text-text">{t("contents")}</h2>
+                {tocList}
+              </nav>
+            )}
+            <div>
+              <h2 className="mb-2 px-2 text-sm font-semibold text-text">{t("curriculum")}</h2>
+              <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
+            </div>
+          </div>
+        </aside>
+      </div>
+      {toc.length > 1 && <TocHighlighter navId="toc" headingIds={toc.map((entry) => entry.id)} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: breadcrumbs(data, locale, tCourse("breadcrumb")) }}
+      />
+    </>
+  );
+}

@@ -21,6 +21,7 @@ dependencies = [
     "wagtail-headless-preview~=0.9",
     "nh3>=0.2",
     "whitenoise~=6.9",
+    "pygments>=2.19",
 ]
 
 [dependency-groups]
@@ -36,6 +37,7 @@ dev = [
     "watchfiles>=1.0",
     "responses>=0.25",
     "pyotp>=2.9",
+    "types-pygments>=2.21.0.20260819",
 ]
 prod = [
     "gunicorn>=23",
@@ -64,6 +66,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106", "S107"] # asserts and dummy passwords are fine in tests
 "cms/seed_content.py" = ["E501"] # editorial copy (en/hi) reads better unwrapped
+"courses/seed_content.py" = ["E501", "RUF001"]  # editorial copy, incl. × in maths text
 "config/settings/*.py" = ["F405"]        # star import from base settings
 
 [tool.ruff.lint.isort]

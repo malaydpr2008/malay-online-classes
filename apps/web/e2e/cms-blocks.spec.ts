@@ -7,7 +7,7 @@ import en from "../messages/en.json" with { type: "json" };
 
 test.skip(({ browserName }) => browserName === "webkit", "gallery checks run once (desktop Chromium)");
 
-const BLOCK_TYPES = 17;
+const BLOCK_TYPES = 25; // v1 (17) + slice 003 (8)
 const THEMES = 6;
 
 for (const path of ["/dev/blocks", "/hi/dev/blocks"]) {
@@ -83,4 +83,24 @@ test("announcement: dismissed bars stay hidden after a reload, without layout sh
   await expect(bar).toBeHidden();
   await page.reload();
   await expect(page.locator('[data-gallery-sample="announcement:info:default"] [data-announcement]')).toBeHidden();
+});
+
+test("keyboard: tabs follow the ARIA pattern; code copy is reachable (slice 003)", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/dev/blocks#gallery-tabs");
+  const tabs = page.locator('[data-gallery-sample="tabs:2 tabs:default"]').getByRole("tab");
+  await expect(tabs).toHaveCount(2);
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+
+  await page.goto("/dev/blocks#gallery-code");
+  const code = page.locator('[data-gallery-sample="code:python, highlighted line:default"]');
+  await code.getByRole("button", { name: en.blocks.code.copy }).focus();
+  await page.keyboard.press("Enter");
+  await expect(code.getByText(en.blocks.code.copied)).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('name = "Asha"');
 });

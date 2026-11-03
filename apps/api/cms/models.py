@@ -84,7 +84,7 @@ class BasePage(HeadlessPreviewMixin, Page):
 
 class HomePage(BasePage):
     parent_page_types = ["wagtailcore.Page"]
-    subpage_types = ["cms.StandardPage", "cms.LegalPage"]
+    subpage_types = ["cms.StandardPage", "cms.LegalPage", "courses.CoursesIndexPage"]
     max_count = len(LANGUAGES)  # one per language
 
     class Meta:

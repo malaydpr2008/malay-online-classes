@@ -311,11 +311,143 @@
       "warning": "चेतावनी",
       "important": "ज़रूरी",
       "exam-tip": "परीक्षा सुझाव"
+    },
+    "code": {
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "codeLabel": "{name} कोड"
+    },
+    "math": {
+      "error": "सूत्र नहीं दिखाया जा सका"
+    },
+    "table": {
+      "label": "तालिका"
+    },
+    "tabs": {
+      "label": "हिस्से"
+    },
+    "carousel": {
+      "label": "कोर्स",
+      "seeAll": "सभी देखें"
+    },
+    "paths": {
+      "step": "चरण {number}"
     }
   },
   "devBlocks": {
     "title": "ब्लॉक गैलरी",
     "intro": "सभी {count} ब्लॉक, हर रूप और थीम में (सिर्फ़ डेवलपमेंट के लिए)।",
     "index": "ब्लॉक"
+  },
+  "duration": {
+    "minutes": "{m} मिनट",
+    "hours": "{h} घंटे",
+    "hoursMinutes": "{h} घंटे {m} मिनट"
+  },
+  "course": {
+    "format": {
+      "series": "सीरीज़",
+      "masterclass": "मास्टरक्लास",
+      "text": "लिखित कोर्स"
+    },
+    "level": {
+      "beginner": "शुरुआती",
+      "intermediate": "मध्यम",
+      "advanced": "उन्नत",
+      "all": "सभी स्तर"
+    },
+    "language": {
+      "en": "अंग्रेज़ी में",
+      "hi": "हिंदी में",
+      "bilingual": "अंग्रेज़ी और हिंदी"
+    },
+    "kind": {
+      "article": "लेख",
+      "resource": "सामग्री",
+      "video": "वीडियो"
+    },
+    "lessons": "{count, plural, one {# पाठ} other {# पाठ}}",
+    "chapters": "{count, plural, one {# अध्याय} other {# अध्याय}}",
+    "updated": "{date} को अपडेट किया गया",
+    "by": "{names} द्वारा",
+    "startLearning": "सीखना शुरू करें",
+    "outcomes": "आप क्या सीखेंगे",
+    "curriculum": "कोर्स की सामग्री",
+    "about": "इस कोर्स के बारे में",
+    "prerequisites": "शुरू करने से पहले",
+    "audience": "यह कोर्स किसके लिए है",
+    "instructors": "आपके शिक्षक",
+    "resources": "कोर्स की डाउनलोड सामग्री",
+    "faq": "सवाल और जवाब",
+    "related": "मिलते-जुलते कोर्स",
+    "paths": "इस कोर्स वाले लर्निंग पाथ",
+    "breadcrumb": "कोर्स",
+    "download": "डाउनलोड करें",
+    "fileInfo": "{extension} · {size}",
+    "free": "मुफ़्त"
+  },
+  "lesson": {
+    "contents": "इस पेज पर",
+    "readingTime": "{duration} में पढ़ें",
+    "position": "पाठ {position} / {total}",
+    "textSize": "अक्षरों का आकार",
+    "smaller": "छोटे अक्षर",
+    "larger": "बड़े अक्षर",
+    "previous": "पिछला",
+    "next": "अगला",
+    "backToCourse": "कोर्स पर वापस जाएँ",
+    "endOfCourse": "आप इस कोर्स के अंत तक पहुँच गए हैं।",
+    "resources": "डाउनलोड",
+    "curriculum": "कोर्स की सामग्री",
+    "notes": "पाठ",
+    "current": "मौजूदा पाठ",
+    "tabs": "पाठ के हिस्से",
+    "pagination": "पिछला और अगला पाठ"
+  },
+  "paths": {
+    "eyebrow": "लर्निंग पाथ",
+    "summary": "{count, plural, one {# कोर्स} other {# कोर्स}} · {duration}",
+    "title": "लर्निंग पाथ",
+    "intro": "सही क्रम में कोर्स, हर पाथ एक लक्ष्य की ओर।",
+    "startPath": "पाथ शुरू करें",
+    "step": "चरण {number}",
+    "steps": "इस पाथ के कोर्स",
+    "empty": "अभी कोई लर्निंग पाथ प्रकाशित नहीं है।"
+  },
+  "catalog": {
+    "title": "कोर्स",
+    "intro": "अंग्रेज़ी और हिंदी में मुफ़्त, सुव्यवस्थित कोर्स। विषय, प्रकार, स्तर या अवधि के अनुसार छाँटें।",
+    "filters": "फ़िल्टर",
+    "apply": "फ़िल्टर लागू करें",
+    "clear": "फ़िल्टर हटाएँ",
+    "sortBy": "क्रम",
+    "sort": {
+      "recommended": "सुझाए गए",
+      "newest": "सबसे नए",
+      "shortest": "सबसे छोटे"
+    },
+    "facet": {
+      "subject": "विषय",
+      "format": "प्रकार",
+      "level": "स्तर",
+      "language": "कोर्स की भाषा",
+      "duration": "अवधि"
+    },
+    "duration": {
+      "lt1h": "1 घंटे से कम",
+      "1to5h": "1 से 5 घंटे",
+      "gt5h": "5 घंटे से ज़्यादा"
+    },
+    "option": "{label} ({count})",
+    "results": "{count, plural, =0 {कोई कोर्स नहीं} one {# कोर्स} other {# कोर्स}}",
+    "emptyTitle": "इन फ़िल्टर से कोई कोर्स नहीं मिला",
+    "emptyBody": "कोई फ़िल्टर हटाकर देखें, या सभी हटा दें।",
+    "loadMore": "और कोर्स दिखाएँ",
+    "featured": "चुने हुए कोर्स",
+    "paths": "लर्निंग पाथ",
+    "seeAll": "{subject} के सभी कोर्स",
+    "allSubjects": "विषय के अनुसार देखें",
+    "resultsHeading": "नतीजे",
+    "allPaths": "सभी लर्निंग पाथ"
   }
 }

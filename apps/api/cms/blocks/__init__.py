@@ -7,18 +7,25 @@ from wagtail import blocks
 
 from .announcement import AnnouncementBlock
 from .callout import CalloutBlock
+from .code import CodeBlock
 from .columns import ColumnsBlock
+from .course_listing import CourseCarouselBlock, PathShowcaseBlock
 from .cta import CtaBannerBlock
 from .divider import DividerBlock
+from .downloads import DownloadsBlock
 from .faq import FaqBlock
 from .feature_grid import FeatureGridBlock
+from .figure import FigureBlock
 from .gallery import GalleryBlock
 from .heading import HeadingBlock
 from .hero import HeroBlock
 from .image_text import ImageTextBlock
+from .math import MathBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
 from .stats import StatsBlock
+from .table import TableBlock
+from .tabs import TabsBlock
 from .testimonials import TestimonialsBlock
 from .timeline import TimelineBlock
 from .video import VideoBlock
@@ -42,6 +49,44 @@ class PageBodyBlock(blocks.StreamBlock):
     announcement = AnnouncementBlock()
     divider = DividerBlock()
     columns = ColumnsBlock()
+    # slice 003 (contracts/blocks.md)
+    figure = FigureBlock()
+    code = CodeBlock()
+    math = MathBlock()
+    table = TableBlock()
+    tabs = TabsBlock()
+    downloads = DownloadsBlock()
+    course_carousel = CourseCarouselBlock()
+    path_showcase = PathShowcaseBlock()
 
 
-__all__ = ["PageBodyBlock"]
+class LessonBodyBlock(blocks.StreamBlock):
+    """The lesson-only subset (docs/06-cms-blocks.md, FR-026): consistent, printable lessons."""
+
+    rich_text = RichTextSectionBlock()
+    callout = CalloutBlock()
+    code = CodeBlock()
+    math = MathBlock()
+    table = TableBlock()
+    tabs = TabsBlock()
+    figure = FigureBlock()
+    video = VideoBlock()
+    quote = QuoteBlock()
+    downloads = DownloadsBlock()
+    faq = FaqBlock()
+
+
+class CourseAboutBlock(LessonBodyBlock):
+    """A course's long description: the lesson subset plus section headings."""
+
+    heading = HeadingBlock()
+
+
+# stream class → OpenAPI component name (cms/schema.py)
+BODY_COMPONENTS = {
+    "PageBodyBlock": PageBodyBlock,
+    "LessonBodyBlock": LessonBodyBlock,
+    "CourseAboutBlock": CourseAboutBlock,
+}
+
+__all__ = ["BODY_COMPONENTS", "CourseAboutBlock", "LessonBodyBlock", "PageBodyBlock"]

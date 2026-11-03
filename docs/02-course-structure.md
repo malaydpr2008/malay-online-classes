@@ -171,3 +171,7 @@ A vertical stepper of courses with progress per course and a "Continue path" CTA
 ```
 Slugs are ASCII (transliterated for Hindi titles) and never change after publish. Renaming
 creates an automatic redirect.
+
+As built in slice 003 (ADR-0008): lesson URLs skip the chapter, so lesson slugs are unique within a
+course; a course is public only when it has a published lesson in a published chapter; catalog search
+waits for slice 010 (the catalog has facets, sorts and URL filters); "Most watched" waits for slice 005.

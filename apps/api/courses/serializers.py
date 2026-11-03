@@ -1,0 +1,261 @@
+"""OpenAPI shapes of the courses API (contracts/courses-api.md). Payloads: courses/api.py."""
+
+from __future__ import annotations
+
+from rest_framework import serializers
+
+from cms.serializers import (
+    LANGUAGES_CHOICES,
+    CourseAboutField,
+    ImageField,
+    LessonBodyField,
+    LocaleQuerySerializer,
+    NullableImageField,
+    PageBodyField,
+    TranslationLinkSerializer,
+)
+
+from .models import ContentLanguage, Format, LessonKind, Level
+
+
+class SubjectRefSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    colour = serializers.CharField()
+    icon = serializers.CharField()
+
+
+class TagRefSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+
+
+class InstructorSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    title = serializers.CharField(allow_blank=True)
+    photo = NullableImageField()
+    bio = serializers.CharField(allow_blank=True)
+
+
+class DocumentRefSerializer(serializers.Serializer):
+    title = serializers.CharField()
+    url = serializers.CharField(help_text="Download URL (public content only)")
+    extension = serializers.CharField()
+    size_bytes = serializers.IntegerField()
+
+
+class CourseCardSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    subtitle = serializers.CharField(allow_blank=True)
+    short_description = serializers.CharField()
+    format = serializers.ChoiceField(choices=Format.choices)
+    level = serializers.ChoiceField(choices=Level.choices)
+    content_language = serializers.ChoiceField(choices=ContentLanguage.choices)
+    cover = NullableImageField()
+    subject = SubjectRefSerializer()
+    instructors = serializers.ListField(child=serializers.CharField())
+    lesson_count = serializers.IntegerField()
+    total_minutes = serializers.IntegerField()
+    featured = serializers.BooleanField()
+    path = serializers.CharField(help_text="Locale-free path, e.g. /courses/algebra")
+    fallback = serializers.BooleanField()
+
+
+class LessonRefSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    kind = serializers.ChoiceField(choices=LessonKind.choices)
+    duration_minutes = serializers.IntegerField()
+    path = serializers.CharField()
+
+
+class ChapterSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    summary = serializers.CharField(allow_blank=True)
+    lessons = LessonRefSerializer(many=True)
+
+
+class PathCardSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    cover = NullableImageField()
+    level = serializers.ChoiceField(choices=Level.choices)
+    course_count = serializers.IntegerField()
+    estimated_hours = serializers.FloatField()
+    total_minutes = serializers.IntegerField(help_text="Sum of the public courses' durations")
+    path = serializers.CharField()
+    fallback = serializers.BooleanField()
+
+
+class FaqEntrySerializer(serializers.Serializer):
+    question = serializers.CharField()
+    answer_html = serializers.CharField(help_text="Sanitised HTML")
+
+
+class CourseSeoSerializer(serializers.Serializer):
+    title = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    noindex = serializers.BooleanField()
+    image = NullableImageField()
+
+
+class CourseDetailSerializer(CourseCardSerializer):
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
+    about = CourseAboutField()
+    outcomes = serializers.ListField(child=serializers.CharField())
+    prerequisites = serializers.ListField(child=serializers.CharField())
+    audience = serializers.ListField(child=serializers.CharField())
+    tags = TagRefSerializer(many=True)
+    instructors_full = InstructorSerializer(many=True)
+    faq = FaqEntrySerializer(many=True)
+    resources = DocumentRefSerializer(many=True)
+    chapters = ChapterSerializer(many=True)
+    first_lesson = LessonRefSerializer(allow_null=True)
+    related = CourseCardSerializer(many=True)
+    paths = PathCardSerializer(many=True)
+    content_updated_at = serializers.DateTimeField(allow_null=True)
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
+
+
+class LessonCourseSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    format = serializers.ChoiceField(choices=Format.choices)
+    path = serializers.CharField()
+    fallback = serializers.BooleanField()
+
+
+class TocEntrySerializer(serializers.Serializer):
+    id = serializers.CharField()
+    text = serializers.CharField()
+    level = serializers.IntegerField()
+
+
+class LessonBodySerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+    kind = serializers.ChoiceField(choices=LessonKind.choices)
+    duration_minutes = serializers.IntegerField()
+    body = LessonBodyField()
+    toc = TocEntrySerializer(many=True)
+    resources = DocumentRefSerializer(many=True)
+    allow_comments = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
+    fallback = serializers.BooleanField()
+
+
+class ChapterRefSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    title = serializers.CharField()
+
+
+class LessonDetailSerializer(serializers.Serializer):
+    course = LessonCourseSerializer()
+    chapter = ChapterRefSerializer()
+    lesson = LessonBodySerializer()
+    prev = LessonRefSerializer(allow_null=True)
+    next = LessonRefSerializer(allow_null=True)
+    position = serializers.IntegerField()
+    total = serializers.IntegerField()
+    curriculum = ChapterSerializer(many=True)
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
+
+
+class CoursePathsSerializer(serializers.Serializer):
+    course = serializers.CharField()
+    lessons = serializers.ListField(child=serializers.CharField())
+    last_published_at = serializers.DateTimeField(allow_null=True)
+
+
+class FacetOptionSerializer(serializers.Serializer):
+    value = serializers.CharField()
+    label = serializers.CharField(  # type: ignore[assignment]  # shadows Field.label (typing only)
+        help_text="Subject name; other facets: the value (the UI translates it)"
+    )
+    count = serializers.IntegerField(help_text="Matches with every other facet applied")
+
+
+class FacetsSerializer(serializers.Serializer):
+    subject = FacetOptionSerializer(many=True)
+    format = FacetOptionSerializer(many=True)
+    level = FacetOptionSerializer(many=True)
+    language = FacetOptionSerializer(many=True)
+    duration = FacetOptionSerializer(many=True)
+
+
+class AppliedSerializer(serializers.Serializer):
+    subject = serializers.ListField(child=serializers.CharField())
+    format = serializers.ListField(child=serializers.CharField())
+    level = serializers.ListField(child=serializers.CharField())
+    language = serializers.ListField(child=serializers.CharField())
+    duration = serializers.ListField(child=serializers.CharField())
+    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest"])
+
+
+class CatalogSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    page = serializers.IntegerField()
+    next_page = serializers.IntegerField(allow_null=True)
+    results = CourseCardSerializer(many=True)
+    facets = FacetsSerializer()
+    applied = AppliedSerializer(help_text="The recognised filters (unknown values are dropped)")
+
+
+class SubjectRowSerializer(serializers.Serializer):
+    subject = SubjectRefSerializer()
+    courses = CourseCardSerializer(many=True)
+    total = serializers.IntegerField()
+
+
+class CatalogRowsSerializer(serializers.Serializer):
+    featured = CourseCardSerializer(many=True)
+    paths = PathCardSerializer(many=True)
+    subjects = SubjectRowSerializer(many=True)
+
+
+class SubjectSerializer(SubjectRefSerializer):
+    short_description = serializers.CharField(allow_blank=True)
+    course_count = serializers.IntegerField()
+    fallback = serializers.BooleanField()
+
+
+class SubjectDetailSerializer(SubjectSerializer):
+    intro = PageBodyField()
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
+
+
+class PathStepSerializer(serializers.Serializer):
+    course = CourseCardSerializer()
+    note = serializers.CharField(allow_blank=True)
+
+
+class LearningPathDetailSerializer(PathCardSerializer):
+    items = PathStepSerializer(many=True)
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
+
+
+class RedirectQuerySerializer(serializers.Serializer):
+    path = serializers.CharField(max_length=500, help_text="Locale-free path, e.g. /courses/old")
+
+
+class RedirectSerializer(serializers.Serializer):
+    to = serializers.CharField(help_text="Locale-free current path")
+    permanent = serializers.BooleanField()
+
+
+__all__ = [
+    "CourseCardSerializer",
+    "CourseDetailSerializer",
+    "CoursePathsSerializer",
+    "ImageField",
+    "LessonDetailSerializer",
+    "LocaleQuerySerializer",
+    "PathCardSerializer",
+]

@@ -16,6 +16,17 @@ const config = [
     },
   },
   {
+    // KaTeX renders on the server only (slice 003 research R12): keep it out of every browser bundle
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/math.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "katex", message: "Use renderMath / renderInlineMath from @/lib/math (server-only)." }] },
+      ],
+    },
+  },
+  {
     ignores: [
       ".next/**",
       "node_modules/**",

@@ -19,6 +19,21 @@ class PageBodyField(serializers.JSONField):
     pass
 
 
+@extend_schema_field({"type": "array", "items": {"$ref": "#/components/schemas/LessonBodyBlock"}})
+class LessonBodyField(serializers.JSONField):
+    pass
+
+
+@extend_schema_field({"type": "array", "items": {"$ref": "#/components/schemas/CourseAboutBlock"}})
+class CourseAboutField(serializers.JSONField):
+    pass
+
+
+@extend_schema_field({"$ref": "#/components/schemas/Image"})
+class ImageField(serializers.JSONField):
+    pass
+
+
 @extend_schema_field({"$ref": "#/components/schemas/Link"})
 class LinkField(serializers.JSONField):
     pass

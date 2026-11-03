@@ -12,7 +12,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 000 | Foundation | — | ✅ |
 | 001 | Accounts & auth | 000 | ✅ |
 | 002 | CMS core + Home | 001 | ✅ |
-| 003 | Course structure & catalog | 002 | ⬜ |
+| 003 | Course structure & catalog | 002 | ✅ |
 | 004 | Video pipeline & player | 003 | ⬜ |
 | 005 | Learner progress | 004 | ⬜ |
 | 006 | Engagement (likes, comments, moderation) | 005 | ⬜ |

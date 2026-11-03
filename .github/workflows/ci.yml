@@ -179,6 +179,11 @@ jobs:
         include:
           - { name: en, path: / }
           - { name: hi, path: /hi }
+          # slice 003: the catalog has the same budgets as home (constitution V)
+          - { name: catalog-en, path: /courses }
+          - { name: catalog-hi, path: /hi/courses }
+          # course landing: LCP target 2.5 s, reported but not a merge gate (FR-031)
+          - { name: course-landing, path: /courses/algebra-basics, advisory: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -219,18 +224,25 @@ jobs:
           uv sync --frozen --group dev
           uv run python manage.py migrate --noinput
           uv run python manage.py seed_cms
+          uv run python manage.py seed_courses
           nohup uv run python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/api.log 2>&1 &
+          # course covers: no Caddy here, so a static server stands in for /media/ (MEDIA_ORIGIN below)
+          mkdir -p /tmp/mediaroot && ln -sfn "$PWD/media" /tmp/mediaroot/media
+          nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/mediaroot > /tmp/media.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent             "http://127.0.0.1:8000/api/v1/cms/pages/resolve/?path=/&locale=en" > /dev/null
       - name: Build web
         run: pnpm --filter web build
         env:
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+          MEDIA_ORIGIN: http://127.0.0.1:8001
       - name: Lighthouse
         working-directory: apps/web
         run: |
           url="http://127.0.0.1:3100${{ matrix.path }}"
-          pnpm exec lhci autorun --collect.url="$url"
-          pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
+          # advisory legs report without blocking the merge (FR-031: course landing LCP target 2.5 s)
+          gate() { if [ "${{ matrix.advisory == true }}" = "true" ]; then "$@" || echo "::warning::advisory leg ${{ matrix.name }} missed a target"; else "$@"; fi; }
+          gate pnpm exec lhci autorun --collect.url="$url"
+          gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
       - name: API log on failure
         if: failure()
         run: tail -100 /tmp/api.log

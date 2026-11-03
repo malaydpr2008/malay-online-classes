@@ -311,11 +311,143 @@
       "warning": "Warning",
       "important": "Important",
       "exam-tip": "Exam tip"
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "codeLabel": "{name} code"
+    },
+    "math": {
+      "error": "formula could not be displayed"
+    },
+    "table": {
+      "label": "Table"
+    },
+    "tabs": {
+      "label": "Sections"
+    },
+    "carousel": {
+      "label": "Courses",
+      "seeAll": "See all"
+    },
+    "paths": {
+      "step": "Step {number}"
     }
   },
   "devBlocks": {
     "title": "Block gallery",
     "intro": "All {count} blocks in every variant and theme (development only).",
     "index": "Blocks"
+  },
+  "duration": {
+    "minutes": "{m} min",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
+  },
+  "course": {
+    "format": {
+      "series": "Series",
+      "masterclass": "Masterclass",
+      "text": "Text course"
+    },
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "all": "All levels"
+    },
+    "language": {
+      "en": "In English",
+      "hi": "In Hindi",
+      "bilingual": "English and Hindi"
+    },
+    "kind": {
+      "article": "Article",
+      "resource": "Resource",
+      "video": "Video"
+    },
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "chapters": "{count, plural, one {# chapter} other {# chapters}}",
+    "updated": "Updated {date}",
+    "by": "By {names}",
+    "startLearning": "Start learning",
+    "outcomes": "What you'll learn",
+    "curriculum": "Course contents",
+    "about": "About this course",
+    "prerequisites": "Before you start",
+    "audience": "Who this course is for",
+    "instructors": "Your teachers",
+    "resources": "Course downloads",
+    "faq": "Questions and answers",
+    "related": "Related courses",
+    "paths": "Learning paths with this course",
+    "breadcrumb": "Courses",
+    "download": "Download",
+    "fileInfo": "{extension} · {size}",
+    "free": "Free"
+  },
+  "lesson": {
+    "contents": "On this page",
+    "readingTime": "{duration} read",
+    "position": "Lesson {position} of {total}",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "previous": "Previous",
+    "next": "Next",
+    "backToCourse": "Back to the course",
+    "endOfCourse": "You have reached the end of this course.",
+    "resources": "Downloads",
+    "curriculum": "Course contents",
+    "notes": "Lesson",
+    "current": "current lesson",
+    "tabs": "Lesson sections",
+    "pagination": "Previous and next lesson"
+  },
+  "paths": {
+    "eyebrow": "Learning path",
+    "summary": "{count, plural, one {# course} other {# courses}} · {duration}",
+    "title": "Learning paths",
+    "intro": "Courses in a sensible order, each path towards one goal.",
+    "startPath": "Start the path",
+    "step": "Step {number}",
+    "steps": "Courses in this path",
+    "empty": "No learning paths are published yet."
+  },
+  "catalog": {
+    "title": "Courses",
+    "intro": "Free, well-structured courses in English and Hindi. Filter by subject, format, level or length.",
+    "filters": "Filters",
+    "apply": "Apply filters",
+    "clear": "Clear filters",
+    "sortBy": "Sort by",
+    "sort": {
+      "recommended": "Recommended",
+      "newest": "Newest",
+      "shortest": "Shortest"
+    },
+    "facet": {
+      "subject": "Subject",
+      "format": "Format",
+      "level": "Level",
+      "language": "Course language",
+      "duration": "Length"
+    },
+    "duration": {
+      "lt1h": "Under 1 hour",
+      "1to5h": "1 to 5 hours",
+      "gt5h": "Over 5 hours"
+    },
+    "option": "{label} ({count})",
+    "results": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
+    "emptyTitle": "No courses match these filters",
+    "emptyBody": "Try removing a filter, or clear them all.",
+    "loadMore": "Show more courses",
+    "featured": "Featured courses",
+    "paths": "Learning paths",
+    "seeAll": "All {subject} courses",
+    "allSubjects": "Browse by subject",
+    "resultsHeading": "Results",
+    "allPaths": "All learning paths"
   }
 }

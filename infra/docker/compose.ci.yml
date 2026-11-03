@@ -62,8 +62,8 @@ services:
     volumes:
       - media:/srv/media
       - exports:/srv/exports
-    # seed_cms is idempotent: the CMS home, legal pages, navigation and footer exist before web starts
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+    # seed_cms + seed_courses are idempotent: CMS pages, chrome and demo courses exist before web starts
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

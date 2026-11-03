@@ -4,6 +4,12 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 003)
+Slice 003 added blocks 6, 7, 17, 18, 19, 21, 22 and an "Image" block (lesson subset)
+(`specs/003-course-catalog/contracts/blocks.md`). Table rows are translatable text (one row per line, cells
+separated by `|`); inline maths in rich text is written `\( … \)`; course carousel and path showcase are
+resolved by the API and allowed on pages, not in lessons.
+
 ## Status (slice 002)
 Built: blocks 1–5, 10–16, 20, 23, 29, 32, 33 (backend `apps/api/cms/blocks/`, web `apps/web/src/blocks/`,
 contract `specs/002-cms-core-home/contracts/blocks.md`). Deferred: Hero `video-bg` and uploaded-video

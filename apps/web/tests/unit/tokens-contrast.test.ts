@@ -61,6 +61,23 @@ describe.each([
   });
 });
 
+// code block (slice 003): its own panel in light and dark, whatever the block theme
+const CODE_TOKENS = ["text", "k", "s", "c", "n", "o", "f", "v", "t", "p"];
+describe.each([
+  ["light", ":root"],
+  ["dark", ".dark"],
+])("%s code panel", (_name, selector) => {
+  const tokens = block(selector);
+  it.each(
+    CODE_TOKENS.flatMap((token) => [
+      [token, "code-bg"],
+      [token, "code-line"],
+    ]),
+  )("code-%s on %s meets 4.5:1", (token, background) => {
+    expect(contrast(tokens[`code-${token}`]!, tokens[background!]!)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("contrast()", () => {
   it("matches the WCAG reference values", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 1);

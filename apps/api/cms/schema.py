@@ -98,10 +98,12 @@ def stream_schema(block: blocks.StreamBlock, components: dict[str, Schema]) -> S
 
 
 def page_body_components() -> dict[str, Schema]:
-    from .blocks import PageBodyBlock
+    """`PageBodyBlock`, `LessonBodyBlock`, `CourseAboutBlock`: one item of each stream."""
+    from .blocks import BODY_COMPONENTS
 
     components: dict[str, Schema] = {}
-    components[PAGE_BODY_COMPONENT] = stream_schema(PageBodyBlock(), components)["items"]
+    for name, stream_class in BODY_COMPONENTS.items():
+        components[name] = stream_schema(stream_class(), components)["items"]
     return components
 
 

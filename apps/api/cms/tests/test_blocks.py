@@ -161,6 +161,7 @@ def test_columns_nest_simple_blocks():
     nested = page_body_components()["Column"]["properties"]["blocks"]["items"]["oneOf"]
     assert [item["properties"]["type"]["enum"][0] for item in nested] == [
         "rich_text", "heading", "callout", "quote", "video", "image_text",
+        "figure", "code", "math", "table", "downloads",  # slice 003
     ]  # fmt: skip
 
 

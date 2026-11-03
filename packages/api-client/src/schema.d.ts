@@ -69,6 +69,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `/courses` with facets, sort and paging (FR-018, FR-019); unknown values are ignored. */
+        get: operations["courses_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{slug}/lessons/{lesson}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_lesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/paths/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_paths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -101,6 +182,38 @@ export interface paths {
          * @description Liveness: the process is up. No dependency checks (used by Docker healthchecks).
          */
         get: operations["health_liveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning-paths/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["learning_paths_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning-paths/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["learning_paths_detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -222,6 +335,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/redirects/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Old path → current path, asked by the web only after a 404 (research R11). */
+        get: operations["redirects_resolve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subjects_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subjects_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -232,7 +394,7 @@ export interface components {
             ends_at: string;
             /** @description Dismissal key; changes when the announcement is edited */
             id: string;
-            level: components["schemas"]["LevelEnum"];
+            level: components["schemas"]["AnnouncementLevelEnum"];
             link: components["schemas"]["Link"] | null;
             message: string;
         };
@@ -244,6 +406,21 @@ export interface components {
             message: string;
             options: components["schemas"]["CommonOptions"];
         };
+        /**
+         * @description * `info` - info
+         *     * `success` - success
+         *     * `urgent` - urgent
+         * @enum {string}
+         */
+        AnnouncementLevelEnum: "info" | "success" | "urgent";
+        Applied: {
+            duration: string[];
+            format: string[];
+            language: string[];
+            level: string[];
+            sort: components["schemas"]["SortEnum"];
+            subject: string[];
+        };
         AvatarUploadRequest: {
             /** Format: binary */
             file: string;
@@ -254,6 +431,30 @@ export interface components {
             /** @enum {string} */
             kind: "note" | "tip" | "warning" | "important" | "exam-tip";
             options: components["schemas"]["CommonOptions"];
+            title: string;
+        };
+        Catalog: {
+            /** @description The recognised filters (unknown values are dropped) */
+            applied: components["schemas"]["Applied"];
+            count: number;
+            facets: components["schemas"]["Facets"];
+            next_page: number | null;
+            page: number;
+            results: components["schemas"]["CourseCard"][];
+        };
+        CatalogRows: {
+            featured: components["schemas"]["CourseCard"][];
+            paths: components["schemas"]["PathCard"][];
+            subjects: components["schemas"]["SubjectRow"][];
+        };
+        Chapter: {
+            lessons: components["schemas"]["LessonRef"][];
+            slug: string;
+            summary: string;
+            title: string;
+        };
+        ChapterRef: {
+            slug: string;
             title: string;
         };
         CheckResult: {
@@ -296,6 +497,20 @@ export interface components {
             title: string;
             translations: components["schemas"]["TranslationLink"][];
         };
+        CodeBlock: {
+            code: string;
+            filename: string;
+            highlight: number[];
+            highlight_lines: string;
+            /** @enum {string} */
+            language: "text" | "python" | "javascript" | "typescript" | "html" | "css" | "java" | "c" | "cpp" | "csharp" | "php" | "sql" | "bash" | "json" | "yaml" | "go" | "kotlin" | "swift" | "ruby" | "rust";
+            lines: {
+                /** @description Token class: k s c n o f v t p, or empty */
+                c: string;
+                t: string;
+            }[][];
+            options: components["schemas"]["CommonOptions"];
+        };
         Column: {
             blocks: ({
                 id: string;
@@ -327,6 +542,31 @@ export interface components {
                 /** @enum {string} */
                 type: "image_text";
                 value: components["schemas"]["ImageTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
             })[];
         };
         ColumnsBlock: {
@@ -353,6 +593,172 @@ export interface components {
             readonly purpose: components["schemas"]["PurposeEnum"];
             readonly source: components["schemas"]["SourceEnum"];
             readonly terms_version: string;
+        };
+        /**
+         * @description * `en` - English
+         *     * `hi` - Hindi
+         *     * `bilingual` - Bilingual
+         * @enum {string}
+         */
+        ContentLanguageEnum: "en" | "hi" | "bilingual";
+        CourseAboutBlock: {
+            id: string;
+            /** @enum {string} */
+            type: "rich_text";
+            value: components["schemas"]["RichTextBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "callout";
+            value: components["schemas"]["CalloutBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "video";
+            value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "faq";
+            value: components["schemas"]["FaqBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "heading";
+            value: components["schemas"]["HeadingBlock"];
+        };
+        CourseCard: {
+            content_language: components["schemas"]["ContentLanguageEnum"];
+            cover: components["schemas"]["Image"] | null;
+            fallback: boolean;
+            featured: boolean;
+            format: components["schemas"]["CourseFormatEnum"];
+            instructors: string[];
+            lesson_count: number;
+            level: components["schemas"]["CourseLevelEnum"];
+            /** @description Locale-free path, e.g. /courses/algebra */
+            path: string;
+            short_description: string;
+            slug: string;
+            subject: components["schemas"]["SubjectRef"];
+            subtitle: string;
+            title: string;
+            total_minutes: number;
+        };
+        CourseCarouselBlock: {
+            /** @enum {string} */
+            card_size: "s" | "m" | "l";
+            cards: components["schemas"]["CourseCard"][];
+            /** @description Course slugs */
+            courses: string[];
+            heading: string;
+            limit: number;
+            options: components["schemas"]["CommonOptions"];
+            see_all: boolean;
+            see_all_href: string | null;
+            /** @enum {string} */
+            source: "featured" | "newest" | "subject" | "tag" | "manual";
+            /** @description Subject slug */
+            subject: string | null;
+            /** @description Tag slug */
+            tag: string | null;
+        };
+        CourseDetail: {
+            about: components["schemas"]["CourseAboutBlock"][];
+            audience: string[];
+            chapters: components["schemas"]["Chapter"][];
+            content_language: components["schemas"]["ContentLanguageEnum"];
+            content_locale: components["schemas"]["LanguageEnum"];
+            /** Format: date-time */
+            content_updated_at: string | null;
+            cover: components["schemas"]["Image"] | null;
+            fallback: boolean;
+            faq: components["schemas"]["FaqEntry"][];
+            featured: boolean;
+            first_lesson: components["schemas"]["LessonRef"] | null;
+            format: components["schemas"]["CourseFormatEnum"];
+            instructors: string[];
+            instructors_full: components["schemas"]["Instructor"][];
+            lesson_count: number;
+            level: components["schemas"]["CourseLevelEnum"];
+            outcomes: string[];
+            /** @description Locale-free path, e.g. /courses/algebra */
+            path: string;
+            paths: components["schemas"]["PathCard"][];
+            prerequisites: string[];
+            related: components["schemas"]["CourseCard"][];
+            resources: components["schemas"]["DocumentRef"][];
+            seo: components["schemas"]["CourseSeo"];
+            short_description: string;
+            slug: string;
+            subject: components["schemas"]["SubjectRef"];
+            subtitle: string;
+            tags: components["schemas"]["TagRef"][];
+            title: string;
+            total_minutes: number;
+            translations: components["schemas"]["TranslationLink"][];
+        };
+        /**
+         * @description * `series` - Series
+         *     * `masterclass` - Masterclass
+         *     * `text` - Text course
+         * @enum {string}
+         */
+        CourseFormatEnum: "series" | "masterclass" | "text";
+        /**
+         * @description * `beginner` - Beginner
+         *     * `intermediate` - Intermediate
+         *     * `advanced` - Advanced
+         *     * `all` - All levels
+         * @enum {string}
+         */
+        CourseLevelEnum: "beginner" | "intermediate" | "advanced" | "all";
+        CoursePaths: {
+            course: string;
+            /** Format: date-time */
+            last_published_at: string | null;
+            lessons: string[];
+        };
+        CourseSeo: {
+            description: string;
+            image: components["schemas"]["Image"] | null;
+            noindex: boolean;
+            title: string;
         };
         Cta: {
             link: components["schemas"]["Link"];
@@ -394,11 +800,42 @@ export interface components {
             /** @enum {string} */
             style: "line" | "dots" | "wave" | "space";
         };
+        DocumentRef: {
+            extension: string;
+            size_bytes: number;
+            title: string;
+            /** @description Download URL (public content only) */
+            url: string;
+        };
+        DownloadsBlock: {
+            heading: string;
+            items: components["schemas"]["DocumentRef"][];
+            options: components["schemas"]["CommonOptions"];
+        };
+        FacetOption: {
+            /** @description Matches with every other facet applied */
+            count: number;
+            /** @description Subject name; other facets: the value (the UI translates it) */
+            label: string;
+            value: string;
+        };
+        Facets: {
+            duration: components["schemas"]["FacetOption"][];
+            format: components["schemas"]["FacetOption"][];
+            language: components["schemas"]["FacetOption"][];
+            level: components["schemas"]["FacetOption"][];
+            subject: components["schemas"]["FacetOption"][];
+        };
         FaqBlock: {
             faq_schema: boolean;
             heading: string;
             items: components["schemas"]["FaqItem"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        FaqEntry: {
+            /** @description Sanitised HTML */
+            answer_html: string;
+            question: string;
         };
         FaqItem: {
             /** @description Sanitised HTML */
@@ -421,6 +858,11 @@ export interface components {
             image: components["schemas"]["Image"] | null;
             link: components["schemas"]["Link"] | null;
             title: string;
+        };
+        FigureBlock: {
+            caption: string;
+            image: components["schemas"]["Image"];
+            options: components["schemas"]["CommonOptions"];
         };
         Footer: {
             about: string;
@@ -490,24 +932,141 @@ export interface components {
             options: components["schemas"]["CommonOptions"];
             title: string;
         };
+        Instructor: {
+            bio: string;
+            name: string;
+            photo: components["schemas"]["Image"] | null;
+            title: string;
+        };
         /**
          * @description * `en` - English
          *     * `hi` - हिन्दी
          * @enum {string}
          */
         LanguageEnum: "en" | "hi";
+        LearningPathDetail: {
+            course_count: number;
+            cover: components["schemas"]["Image"] | null;
+            description: string;
+            /** Format: double */
+            estimated_hours: number;
+            fallback: boolean;
+            items: components["schemas"]["PathStep"][];
+            level: components["schemas"]["CourseLevelEnum"];
+            path: string;
+            seo: components["schemas"]["CourseSeo"];
+            slug: string;
+            title: string;
+            /** @description Sum of the public courses' durations */
+            total_minutes: number;
+            translations: components["schemas"]["TranslationLink"][];
+        };
         LegalInfo: {
             /** Format: date */
             last_updated: string;
             version: string;
         };
+        LessonBody: {
+            allow_comments: boolean;
+            body: components["schemas"]["LessonBodyBlock"][];
+            content_locale: components["schemas"]["LanguageEnum"];
+            duration_minutes: number;
+            fallback: boolean;
+            kind: components["schemas"]["LessonKindEnum"];
+            resources: components["schemas"]["DocumentRef"][];
+            slug: string;
+            title: string;
+            toc: components["schemas"]["TocEntry"][];
+        };
+        LessonBodyBlock: {
+            id: string;
+            /** @enum {string} */
+            type: "rich_text";
+            value: components["schemas"]["RichTextBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "callout";
+            value: components["schemas"]["CalloutBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "video";
+            value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "faq";
+            value: components["schemas"]["FaqBlock"];
+        };
+        LessonCourse: {
+            fallback: boolean;
+            format: components["schemas"]["CourseFormatEnum"];
+            path: string;
+            slug: string;
+            title: string;
+        };
+        LessonDetail: {
+            chapter: components["schemas"]["ChapterRef"];
+            course: components["schemas"]["LessonCourse"];
+            curriculum: components["schemas"]["Chapter"][];
+            lesson: components["schemas"]["LessonBody"];
+            next: components["schemas"]["LessonRef"] | null;
+            position: number;
+            prev: components["schemas"]["LessonRef"] | null;
+            seo: components["schemas"]["CourseSeo"];
+            total: number;
+            translations: components["schemas"]["TranslationLink"][];
+        };
         /**
-         * @description * `info` - info
-         *     * `success` - success
-         *     * `urgent` - urgent
+         * @description * `article` - Article
+         *     * `resource` - Resource
+         *     * `video` - Video (slice 004)
          * @enum {string}
          */
-        LevelEnum: "info" | "success" | "urgent";
+        LessonKindEnum: "article" | "resource" | "video";
+        LessonRef: {
+            duration_minutes: number;
+            kind: components["schemas"]["LessonKindEnum"];
+            path: string;
+            slug: string;
+            title: string;
+        };
         Link: {
             external: boolean;
             href: string;
@@ -521,6 +1080,11 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        MathBlock: {
+            caption: string;
+            latex: string;
+            options: components["schemas"]["CommonOptions"];
+        };
         Me: {
             readonly avatar_url: string | null;
             /** Format: date-time */
@@ -625,6 +1189,46 @@ export interface components {
             /** @enum {string} */
             type: "columns";
             value: components["schemas"]["ColumnsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "course_carousel";
+            value: components["schemas"]["CourseCarouselBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "path_showcase";
+            value: components["schemas"]["PathShowcaseBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -645,6 +1249,33 @@ export interface components {
             phone?: string;
             preferred_language?: components["schemas"]["LanguageEnum"];
         };
+        PathCard: {
+            course_count: number;
+            cover: components["schemas"]["Image"] | null;
+            description: string;
+            /** Format: double */
+            estimated_hours: number;
+            fallback: boolean;
+            level: components["schemas"]["CourseLevelEnum"];
+            path: string;
+            slug: string;
+            title: string;
+            /** @description Sum of the public courses' durations */
+            total_minutes: number;
+        };
+        PathShowcaseBlock: {
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+            paths: (components["schemas"]["PathCard"] & {
+                courses: components["schemas"]["CourseCard"][];
+            })[];
+            /** @enum {string} */
+            variant: "stepper" | "cards";
+        };
+        PathStep: {
+            course: components["schemas"]["CourseCard"];
+            note: string;
+        };
         /**
          * @description * `account` - Account (terms & privacy)
          * @enum {string}
@@ -658,6 +1289,11 @@ export interface components {
             /** @enum {string} */
             style: "quote" | "pull";
             text: string;
+        };
+        Redirect: {
+            permanent: boolean;
+            /** @description Locale-free current path */
+            to: string;
         };
         RichTextBlock: {
             /** @description Sanitised HTML */
@@ -705,6 +1341,13 @@ export interface components {
             youtube: string;
         };
         /**
+         * @description * `recommended` - recommended
+         *     * `newest` - newest
+         *     * `shortest` - shortest
+         * @enum {string}
+         */
+        SortEnum: "recommended" | "newest" | "shortest";
+        /**
          * @description * `email_signup` - Email sign-up
          *     * `google` - Google
          *     * `facebook` - Facebook
@@ -722,6 +1365,98 @@ export interface components {
             heading: string;
             items: components["schemas"]["StatItem"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        Subject: {
+            colour: string;
+            course_count: number;
+            fallback: boolean;
+            icon: string;
+            name: string;
+            short_description: string;
+            slug: string;
+        };
+        SubjectDetail: {
+            colour: string;
+            course_count: number;
+            fallback: boolean;
+            icon: string;
+            intro: components["schemas"]["PageBodyBlock"][];
+            name: string;
+            seo: components["schemas"]["CourseSeo"];
+            short_description: string;
+            slug: string;
+            translations: components["schemas"]["TranslationLink"][];
+        };
+        SubjectRef: {
+            colour: string;
+            icon: string;
+            name: string;
+            slug: string;
+        };
+        SubjectRow: {
+            courses: components["schemas"]["CourseCard"][];
+            subject: components["schemas"]["SubjectRef"];
+            total: number;
+        };
+        Tab: {
+            blocks: ({
+                id: string;
+                /** @enum {string} */
+                type: "rich_text";
+                value: components["schemas"]["RichTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "callout";
+                value: components["schemas"]["CalloutBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "quote";
+                value: components["schemas"]["QuoteBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
+            })[];
+            title: string;
+        };
+        TableBlock: {
+            caption: string;
+            first_col_header: boolean;
+            header_row: boolean;
+            options: components["schemas"]["CommonOptions"];
+            rows: string[][];
+            striped: boolean;
+        };
+        TabsBlock: {
+            options: components["schemas"]["CommonOptions"];
+            tabs: components["schemas"]["Tab"][];
+        };
+        TagRef: {
+            name: string;
+            slug: string;
         };
         TestimonialsBlock: {
             count: number;
@@ -761,6 +1496,11 @@ export interface components {
             /** @enum {string} */
             status: "done" | "in_progress" | "planned";
             title: string;
+        };
+        TocEntry: {
+            id: string;
+            level: number;
+            text: string;
         };
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
@@ -893,6 +1633,162 @@ export interface operations {
             };
         };
     };
+    courses_catalog: {
+        parameters: {
+            query?: {
+                /** @description lt1h | 1to5h | gt5h (OR) */
+                duration?: string[];
+                featured?: boolean;
+                /** @description series | masterclass | text (OR) */
+                format?: string[];
+                /** @description en | hi | bilingual (OR) */
+                language?: string[];
+                /** @description beginner | intermediate | advanced | all (OR) */
+                level?: string[];
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                /** @description 1-based; 24 per page */
+                page?: number;
+                sort?: "newest" | "recommended" | "shortest";
+                /** @description Subject slugs (OR) */
+                subject?: string[];
+                /** @description Tag slugs (OR); for carousels, not a visible facet */
+                tag?: string[];
+                /** @description Return pages 1 to `page` (max 10) */
+                through_page?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Catalog"];
+                };
+            };
+        };
+    };
+    courses_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    courses_lesson: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                lesson: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    courses_paths: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePaths"][];
+                };
+            };
+        };
+    };
+    courses_rows: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRows"];
+                };
+            };
+        };
+    };
     health_readiness: {
         parameters: {
             query?: never;
@@ -936,6 +1832,65 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Liveness"];
                 };
+            };
+        };
+    };
+    learning_paths_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathCard"][];
+                };
+            };
+        };
+    };
+    learning_paths_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningPathDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1136,6 +2091,94 @@ export interface operations {
         responses: {
             /** @description JSON file attachment */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    redirects_resolve: {
+        parameters: {
+            query: {
+                /** @description Locale-free path, e.g. /courses/old */
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    subjects_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"][];
+                };
+            };
+        };
+    };
+    subjects_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

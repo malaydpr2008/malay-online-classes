@@ -23,7 +23,7 @@ export function isBuildPhase(): boolean {
   return process.env.NEXT_PHASE === "phase-production-build";
 }
 
-function cachedFetch(request: Request): Promise<Response> {
+export function cachedFetch(request: Request): Promise<Response> {
   return fetch(request, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
     next: { tags: [CMS_TAG], revalidate: CMS_REVALIDATE_SECONDS },
@@ -34,7 +34,7 @@ function uncachedFetch(request: Request): Promise<Response> {
   return fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
 }
 
-async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
+export async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
   } catch (error) {
@@ -49,7 +49,8 @@ export function getPage(path: string, locale: Locale): Promise<CmsPage | null> {
     const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/cms/pages/resolve/", {
       params: { query: { path, locale } },
     });
-    if (response.status === 404) return null;
+    // 400: not a CMS path at all (e.g. /favicon.ico, file names): a 404, not a server error
+    if (response.status === 404 || response.status === 400) return null;
     if (!data) throw new Error(`CMS: resolving ${path} failed (HTTP ${response.status})`);
     return data;
   }, null);

@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@moc/dev-status": fileURLToPath(new URL("./src/components/shell/DevStatus.tsx", import.meta.url)),
+      "server-only": fileURLToPath(new URL("./tests/stubs/server-only.ts", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
