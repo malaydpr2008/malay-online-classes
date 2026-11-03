@@ -28,6 +28,12 @@ erDiagram
   `(content_type, object_id)`.
 - `EMBEDDING(content_type, object_id, lang, vector(384), updated_at)` is a single table for semantic search.
 
+Built in slice 003 (`apps/api/courses/`, `specs/003-course-catalog/data-model.md`): `CoursesIndexPage`,
+`CoursePage`, `ChapterPage`, `LessonPage` (pages); `Subject`, `Tag`, `Instructor`, `LearningPath` + `PathItem`
+(translatable snippets); orderables `CourseTag`, `CourseInstructor`, `CourseResource`, `RelatedCourse`,
+`LessonResource`. Tags are snippets, not django-taggit (they must be translatable). Redirects use Wagtail's
+`Redirect` model (ADR-0008).
+
 ## CMS
 Built in slice 002 (`apps/api/cms/`, `specs/002-cms-core-home/data-model.md`): `HomePage`, `StandardPage`,
 `LegalPage` (version + last updated), snippets `Testimonial`, `NavigationMenu`, `Footer`,

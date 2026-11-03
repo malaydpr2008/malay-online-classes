@@ -9,8 +9,8 @@ Scaffold each with `/new-cms-block`.
 | # | Type key | Streams | Fields | API value (beyond shared options) |
 |---|---|---|---|---|
 | 17 | `code` | page, lesson, tabs, columns | `language` (choice, ~20 + `text`), `filename`?, `code` (Text), `highlight_lines`? (`"3,5-7"`) | `{ language, filename, lines: [[{ c, t }]], highlight: number[] }` (R9). `c` ∈ token classes `k,s,c,n,o,f,v,t,p,x` (keyword, string, comment, number, operator, function, variable, type, punctuation, other) |
-| 18 | `math` | page, lesson, tabs, columns | `latex` (Text), `caption`? | `{ latex, caption }`; web renders MathML on the server (R12). Inline: rich-text `<span data-math="…">` |
-| 19 | `table` | page, lesson, tabs, columns | `caption`?, `header_row` (bool, default true), `first_col_header` (bool), `striped` (bool), `rows` (Wagtail `TypedTableBlock` of text cells, ≤ 12 columns × 100 rows) | `{ caption, header_row, first_col_header, striped, rows: string[][] }` |
+| 18 | `math` | page, lesson, tabs, columns | `latex` (Text), `caption`? | `{ latex, caption }`; web renders MathML on the server (R12). Inline: `\( … \)` in rich text (as built; no Draftail entity) |
+| 19 | `table` | page, lesson, tabs, columns | `caption`?, `header_row` (bool, default true), `first_col_header` (bool), `striped` (bool), `rows` (text: one row per line, cells separated by `|`; ≤ 12 columns × 100 rows. As built: wagtail-localize cannot translate `TypedTableBlock` cells) | `{ caption, header_row, first_col_header, striped, rows: string[][] }` |
 | 21 | `tabs` | page, lesson | `tabs`: 2–6 × `{ title, body: simple stream }` (rich text, callout, code, math, table, image, quote, downloads) | `{ tabs: [{ id, title, body: Block[] }] }` (R10) |
 | 22 | `downloads` | page, lesson, tabs, columns | `heading`?, `items`: 1–20 × `{ document, label? }` | `{ heading, items: DocumentRef[] }` (non-public documents are dropped; empty → block omitted) |
 | 6 | `course_carousel` | page only | `heading`?, `source` (`featured`·`subject`·`tag`·`manual`·`newest`), `subject`?, `tag`?, `courses`? (manual, ≤ 12), `limit` (3–12, default 8), `card_size` (`s`·`m`·`l`), `see_all` (bool) | `{ heading, card_size, cards: CourseCard[], see_all_href: string \| null }` resolved by the API (R14) |
@@ -21,8 +21,9 @@ Validation (`clean()`):
 - `course_carousel`: `subject` required for `source=subject`, `tag` for `tag`, `courses` for `manual`.
 - `tabs`: 2–6 tabs, unique titles.
 
-Lesson stream (FR-026) = rich text, callout, code, math, table, tabs, image, video embed, quote, downloads,
-accordion. Page streams (Home, Standard, CoursesIndex intro, Subject intro) = the 002 library + all blocks above.
+Lesson stream (FR-026) = rich text, callout, code, math, table, tabs, image (`figure`: image + caption), video
+embed, quote, downloads, accordion. Course carousel API values also carry `subject`/`tag` (slugs or null) and
+`courses` (slugs, manual source). Page streams (Home, Standard, CoursesIndex intro, Subject intro) = the 002 library + all blocks above.
 
 Accessibility notes:
 - Code: `<pre tabindex="0">` with `aria-label` "{filename or language} code"; highlighted lines use a background

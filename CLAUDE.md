@@ -89,6 +89,24 @@ over everything else.
 - Optional block text needs `default=""` (wagtail-localize can't extract `None`). Gallery: `/dev/blocks` (dev/CI builds).
 - `just seed-cms` (home, legal, nav, footer; idempotent) · `just cms-revalidate` (force the site to refetch).
 
+## Courses (slice 003)
+- `apps/api/courses/`: `CoursesIndexPage → CoursePage → ChapterPage → LessonPage` (Wagtail pages) and translatable
+  snippets Subject, Tag, Instructor, LearningPath. Structure (subject, tags, instructors, resources, order) is
+  synchronised across languages; the API localises snippets via `translation_key`.
+- **Public rule:** read courses only through `courses.public` (`public_courses()`, `public_lessons()`): live course
+  + live chapter + live lesson. Totals (`lesson_count`, `total_minutes`) are recomputed by signals; never edit them.
+- Lesson URLs skip the chapter (`/courses/{course}/{lesson}`); renames and moves create redirects
+  (`courses/redirects.py`, ADR-0008). Routes call `resolveRedirect()` before `notFound()`.
+- The web reads courses via `@/lib/courses` (tag `cms`). Client components are route-local
+  (`components/courses/client/*`: catalog filters, reader controls) and get their labels as props; CMS blocks stay
+  server-only (inline scripts: `blocks/tabs-script.ts`, the code copy button).
+- KaTeX runs on the server only (`@/lib/math`, MathML output, ESLint blocks other imports). Inline maths in rich
+  text is written `\( … \)`. Code is tokenised by Pygments in the API.
+- Documents are served only via `/api/v1/documents/{id}/{name}` when public content uses them; Caddy refuses
+  `/media/documents/`.
+- `just seed-courses` (after `seed-cms`; idempotent). New web dependencies need `just dev-up` (the dev container keeps
+  its own `node_modules`).
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 300 ms) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
@@ -97,5 +115,5 @@ over everything else.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
-`just seed` · `just seed-cms` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
+`just seed` · `just seed-cms` · `just seed-courses` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

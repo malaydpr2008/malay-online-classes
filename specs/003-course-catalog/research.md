@@ -85,8 +85,8 @@ components in CMS blocks).
   - **Font size:** 3 steps via a `data-reader-size` attribute on the reader. An inline pre-paint script (same
     pattern as the announcement dismiss) applies the stored value from `localStorage` before first paint
     (no CLS); the toggle is a tiny client component on the lesson route only.
-  - **TOC:** headings (h2/h3) are extracted by the API from the lesson body (rich-text headings get stable `id`s
-    from their text), returned as `toc: [{id, text, level}]`; rendered as a sticky `<nav>` (desktop) and a
+  - **TOC:** headings (h2/h3) are extracted by the API from the lesson body when it is served (rich-text headings
+    get stable `id`s from their text in the same pass), returned as `toc: [{id, text, level}]`; rendered as a sticky `<nav>` (desktop) and a
     `<details>` (mobile). Current-section highlighting uses an `IntersectionObserver` client component on the
     lesson route; without JS the links still work (US2-8).
   - **Curriculum:** server-rendered `<details>` per chapter (sidebar on desktop, a tab panel on mobile).
@@ -130,8 +130,8 @@ components in CMS blocks).
   paths, and doesn't handle snippets); a Next middleware lookup on every request (latency on every page).
 
 ## R12 · Math: KaTeX → MathML on the web server
-- **Decision:** `MathBlock` (`latex`, optional `caption`) and an inline `math` feature in rich text (Draftail
-  entity stored as `<span data-math="…">`, sanitiser allows that attribute). The web block calls
+- **Decision:** `MathBlock` (`latex`, optional `caption`) and inline maths in rich text written `\( … \)` (as built: no Draftail entity; the
+  RichText block replaces the delimiters with MathML on the server). The web block calls
   `katex.renderToString(latex, {output: "mathml", throwOnError: false})` in a **server component**: no KaTeX CSS
   or fonts are needed (MathML Core renders natively in Chromium, Firefox and Safari), nothing ships to the browser,
   and MathML is accessible to screen readers. A parse error renders the source in `<code>` with a quiet error mark

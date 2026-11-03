@@ -26,7 +26,7 @@ HomePage (cms, en root)
 | subtitle | Char 160 | T |
 | format | choice `series` · `masterclass` · `text` | S |
 | subject | FK Subject (PROTECT) | S, required |
-| tags | ParentalManyToMany Tag | S |
+| tags | orderable `CourseTag` (FK Tag) | S (wagtail-localize skips M2M fields) |
 | level | choice `beginner` · `intermediate` · `advanced` · `all` | S |
 | content_language | choice `en` · `hi` · `bilingual` | S |
 | cover | FK wagtailimages.Image + `cover_alt` Char 200 | image S, alt T; required (R17) |
@@ -63,7 +63,6 @@ Order = Wagtail sibling order.
 | resources | orderable `LessonResource` (FK Document, optional label T) | S |
 | duration_minutes | int | article: computed from body words (R4); resource: editor-entered, default 5 |
 | allow_comments | bool, default True | S, used in slice 006 |
-| toc | JSON, computed on save | `[{id, text, level}]` from h2/h3 in the body (R8) |
 Order = Wagtail sibling order; reading order = chapter order, then lesson order.
 
 ## Snippets
@@ -81,10 +80,10 @@ name (T), slug (S, unique per locale).
 name, title (T), photo (FK Image, optional) + photo_alt (T), bio (Text 600, T), user (FK User, optional,
 `SET_NULL`, never exposed by the public API), sort_order.
 
-### LearningPath (snippet, T + draft/revision/lock/preview)
+### LearningPath (snippet, T + draft/revision)
 title (T), slug (S, unique, reserved-slug guard), description (Text 600, T), cover (FK Image) + cover_alt (T),
-level (as CoursePage), featured (bool), sort_priority (int), items: orderable `PathItem` (FK CoursePage, note
-Char 200 T). Computed on read: `estimated_hours` = Σ `total_minutes` of public courses ÷ 60, rounded to 0.5.
+level (as CoursePage), featured (bool), sort_priority (int), items: orderable, translatable `PathItem` (FK
+CoursePage synchronised, note Char 200 T). Computed on read: `estimated_hours` = Σ `total_minutes` of public courses ÷ 60, rounded to 0.5.
 
 ## Redirect (wagtail.contrib.redirects)
 `old_path` (locale-free, e.g. `/courses/old-slug/lesson-a`), `site` = default, `is_permanent` = True,

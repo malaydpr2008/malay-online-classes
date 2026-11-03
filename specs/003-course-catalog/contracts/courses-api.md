@@ -18,7 +18,8 @@ CourseCard   = { slug, title, subtitle, format, level, content_language, cover: 
 DocumentRef  = { title, url, extension, size_bytes }           // url = /api/v1/documents/{id}/{filename}
 LessonRef    = { slug, title, kind, duration_minutes, path }   // path = /courses/{c}/{l} (locale-free)
 ChapterOut   = { slug, title, summary, lessons: LessonRef[] }
-PathCard     = { slug, title, description, cover: Image, level, course_count, estimated_hours, fallback }
+PathCard     = { slug, title, description, cover: Image | null, level, course_count, estimated_hours,
+                 total_minutes, path, fallback }
 ```
 
 ## `GET /courses/` — catalog
@@ -49,7 +50,7 @@ when selected.
   tags: TagRef[], instructors_full: (InstructorRef & { bio })[], faq: [{ question, answer_html }],
   resources: DocumentRef[], chapters: ChapterOut[], first_lesson: LessonRef,
   related: CourseCard[], paths: PathCard[], content_updated_at, seo: { title, description, image: Image },
-  alternates: { en: path, hi: path } }
+  translations: [{ locale, path }] }   // live language versions (same shape as the CMS API)
 404 { code: "not_found" }
 ```
 Chapters and lessons listed are only the public ones (live chapter, live lesson).
@@ -60,7 +61,7 @@ Chapters and lessons listed are only the public ones (live chapter, live lesson)
       lesson: { slug, title, kind, duration_minutes, body: Block[], toc: [{ id, text, level }],
                 resources: DocumentRef[], allow_comments, fallback },
       prev: LessonRef | null, next: LessonRef | null,       // across chapters, public lessons only
-      curriculum: ChapterOut[], seo, alternates }
+      position, total, curriculum: ChapterOut[], seo, translations }
 404 { code: "not_found" }
 ```
 
@@ -69,12 +70,12 @@ Chapters and lessons listed are only the public ones (live chapter, live lesson)
 
 ## Subjects
 - `GET /subjects/` → `200 SubjectRef & { short_description, course_count }[]` (not archived, sorted by `sort_order`).
-- `GET /subjects/{slug}/` → `200 SubjectRef & { short_description, intro: Block[], course_count, seo, alternates }`, 404.
+- `GET /subjects/{slug}/` → `200 SubjectRef & { short_description, intro: Block[], course_count, fallback, seo, translations }`, 404.
   The subject page lists courses through `GET /courses/?subject={slug}`.
 
 ## Learning paths
 - `GET /learning-paths/` → `200 PathCard[]` (live, sorted `-featured, sort_priority`).
-- `GET /learning-paths/{slug}/` → `200 PathCard & { items: [{ course: CourseCard, note }], seo, alternates }`, 404.
+- `GET /learning-paths/{slug}/` → `200 PathCard & { items: [{ course: CourseCard, note }], seo, translations }`, 404.
   Non-public courses are skipped and excluded from `estimated_hours` (US4-2).
 
 ## Instructors

@@ -86,3 +86,9 @@ any signed-in user.
   Admin) applies to the whole tree.
 - Navigation, footer, announcements and site settings: Admin only. Testimonials: Editors too.
   Translations (wagtail-localize): Editors and Admins.
+
+## Courses (slice 003, `specs/003-course-catalog/contracts/permissions.md`)
+- Course, chapter and lesson pages use the CMS page permissions above (Editors submit for review).
+- Subjects, tags, instructors: Admin all; Content Editor add/change; Reviewer change. Learning paths: as
+  those, plus publish for Reviewer and Admin. Redirects: Admin only.
+- Instructor-role users have no course editing yet ("RU own" is deferred to a later slice).
