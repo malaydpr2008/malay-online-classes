@@ -10,6 +10,8 @@ file="${1:?file}"; ticket="${2:?ticket}"; base="${3:-http://127.0.0.1:8080}"; pa
 chunk=$((50 * 1024 * 1024))
 size=$(stat -c%s "$file")
 b64() { printf %s "$1" | base64 -w0; }
+# exactly one chunk (tail|head would die of SIGPIPE under pipefail)
+read_chunk() { dd if="$file" iflag=skip_bytes,count_bytes skip="$1" count="$2" bs=4M status=none; }
 hdr() { tr -d '\r' | awk -F': ' -v k="$1" 'tolower($1)==k {print $2}'; }
 
 location=$(curl -s -i -X POST "$base/uploads/" -H "Tus-Resumable: 1.0.0" -H "Upload-Length: $size" \
@@ -22,7 +24,7 @@ while [ "$offset" -lt "$size" ]; do
   length=$(( size - offset < chunk ? size - offset : chunk ))
   if [ "$cut_done" = 0 ] && [ "$offset" -ge $(( size * 2 / 5 )) ]; then
     # the "network drop": send ~half a chunk, then kill the connection
-    tail -c +$((offset + 1)) "$file" | head -c "$length" | timeout 3 curl -s -o /dev/null --limit-rate 8M \
+    read_chunk "$offset" "$length" | timeout 3 curl -s -o /dev/null --limit-rate 8M \
       -X PATCH "$location" -H "Tus-Resumable: 1.0.0" -H "Upload-Offset: $offset" \
       -H "Content-Type: application/offset+octet-stream" --data-binary @- || true
     sent_total=$(( sent_total + length / 2 ))
@@ -34,7 +36,7 @@ while [ "$offset" -lt "$size" ]; do
     echo "server kept $(( offset - before )) bytes of the cut chunk; resuming at $offset"
     continue
   fi
-  tail -c +$((offset + 1)) "$file" | head -c "$length" | curl -s -o /dev/null -X PATCH "$location" \
+  read_chunk "$offset" "$length" | curl -s -o /dev/null -X PATCH "$location" \
     -H "Tus-Resumable: 1.0.0" -H "Upload-Offset: $offset" -H "Content-Type: application/offset+octet-stream" \
     --data-binary @-
   sent_total=$(( sent_total + length ))

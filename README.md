@@ -14,6 +14,10 @@ classes. Self-hosted with Docker.
 - **Slice 003 (Course structure & catalog):** courses → chapters → text lessons authored in the CMS, course
   pages and a lesson reader in English and Hindi, a catalog with shareable filters, subject pages, learning
   paths, teaching blocks (code, maths, tables, tabs, downloads) and redirects for renamed pages.
+- **Slice 004 (Video pipeline & player):** a video library with resumable uploads (up to 5 GB) processed into
+  adaptive HLS (360p–1080p), YouTube videos, and one accessible player for both: speed, quality, captions,
+  chapter markers, transcript, keyboard shortcuts, picture-in-picture. Video lessons, masterclass pages,
+  course trailers and a library Video embed block.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 

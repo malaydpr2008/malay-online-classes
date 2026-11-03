@@ -102,10 +102,10 @@ Use `/new-api-resource` for each new model/endpoint and `/new-cms-block` for blo
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T043 [P] `/ui-review` on a video lesson, the masterclass page, the embed and `/dev/blocks` (en/hi, light/dark, mobile/desktop); fix findings
+- [x] T043 [P] `/ui-review` on a video lesson, the masterclass page, the embed and `/dev/blocks` (en/hi, light/dark, mobile/desktop); fix findings
 - [x] T044 [P] CI (`.github/workflows/ci.yml`): build the `video` image, run `seed_videos` in the CI stack, Lighthouse advisory URLs for the seeded video lesson and masterclass; throttled start/seek timing script for SC-004 (advisory output)
 - [x] T045 [P] Docs: `docs/02-course-structure.md` (video lessons, markers, captions/transcript fallback, masterclass rule), `docs/03-domain-model.md` (videos as built), `docs/06-cms-blocks.md` (block 14 library source; Hero video-bg still deferred), `docs/09-ops.md` (worker-video, volumes, disk ≈ 2–2.5× source), `docs/04-roles-permissions.md` (media library as built), ADR `docs/adr/0009-own-video-player.md`, `CLAUDE.md` "Video (slice 004)" section (videos app, Playable, embed route, seek events, `just seed-videos`)
-- [ ] T046 Run [quickstart.md](quickstart.md): manual 2 GB upload with interruption (SC-001), real Android Chrome and iPhone Safari (SC-002), processing time (SC-005); record `specs/004-video-pipeline/validation.md` (SC-001…SC-008, CI budgets); set slice 004 ✅ in `docs/08-slice-roadmap.md` (done by `/slice-wrapup`)
+- [x] T046 Run [quickstart.md](quickstart.md): manual 2 GB upload with interruption (SC-001), real Android Chrome and iPhone Safari (SC-002), processing time (SC-005); record `specs/004-video-pipeline/validation.md` (SC-001…SC-008, CI budgets); set slice 004 ✅ in `docs/08-slice-roadmap.md` (done by `/slice-wrapup`)
 
 ---
 
