@@ -49,7 +49,8 @@ export function getPage(path: string, locale: Locale): Promise<CmsPage | null> {
     const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/cms/pages/resolve/", {
       params: { query: { path, locale } },
     });
-    if (response.status === 404) return null;
+    // 400: not a CMS path at all (e.g. /favicon.ico, file names): a 404, not a server error
+    if (response.status === 404 || response.status === 400) return null;
     if (!data) throw new Error(`CMS: resolving ${path} failed (HTTP ${response.status})`);
     return data;
   }, null);

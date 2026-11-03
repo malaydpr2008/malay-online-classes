@@ -98,7 +98,7 @@ over everything else.
 - Lesson URLs skip the chapter (`/courses/{course}/{lesson}`); renames and moves create redirects
   (`courses/redirects.py`, ADR-0008). Routes call `resolveRedirect()` before `notFound()`.
 - The web reads courses via `@/lib/courses` (tag `cms`). Client components are route-local
-  (`components/courses/client/*`: catalog filters, reader controls) and get their labels as props; CMS blocks stay
+  (`components/courses/client/*`: reader controls) and get their labels as props; CMS blocks stay
   server-only (inline scripts: `blocks/tabs-script.ts`, the code copy button).
 - KaTeX runs on the server only (`@/lib/math`, MathML output, ESLint blocks other imports). Inline maths in rich
   text is written `\( … \)`. Code is tokenised by Pygments in the API.

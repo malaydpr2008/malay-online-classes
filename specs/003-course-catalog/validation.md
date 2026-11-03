@@ -53,5 +53,11 @@ on the CI stack (`just verify`, 40 skipped by design: admin and content-changing
   lock/preview mixins; tags as orderable `CourseTag` rows (wagtail-localize skips M2M); DRF `?format=` renderer override
   disabled (`format` is a catalog filter).
 
+- **First PR CI run (catalog Lighthouse):** JS 154,564 B > 153,600 B and performance 0.69. Causes: the route-local
+  `CatalogFilters` client component (~1 KB), and course covers returning 500 in the Lighthouse job (no media server
+  there, so `/media/...` hit the CMS catch-all). Fixes: auto-apply became an inline script (the catalog ships the
+  home page's JS); the Lighthouse job serves `/media/` (`MEDIA_ORIGIN` rewrite); the catch-all treats an API 400 as a
+  404. The course-landing leg is advisory: it reports misses as warnings.
+
 ## CI
 Local `just verify`: ci 609 s, e2e 242 s. PR CI timing is recorded in the PR.

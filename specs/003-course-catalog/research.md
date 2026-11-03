@@ -63,9 +63,9 @@ components in CMS blocks).
 ## R6 · Catalog page rendering: dynamic route over cached data, form-based filters
 - **Decision:** `/[locale]/courses` reads `searchParams`, so it renders per request, but every API fetch carries
   the `cms` tag and `revalidate: 300` (R7 of 002), so a render is a cached-data render (single-digit ms). Filters
-  are a `<form method="get">` of checkboxes and selects with an Apply button (works without JS, US3-9). A small
-  client component on this route only (`CatalogFilters`) auto-submits on change with `router.replace` and keeps
-  scroll; it is route-local, so it never reaches the home chunk. "Load more" is a link to `?page=n+1` that renders
+  are a `<form method="get">` of checkboxes and selects with an Apply button (works without JS, US3-9). As built, a ~400 B
+  inline script auto-submits on change (a full GET navigation to `#catalog-results`): the first CI run showed
+  even a route-local client component pushed the catalog over the shared 153,600 B JS budget. "Load more" is a link to `?page=n+1` that renders
   pages 1…n+1 (cumulative, capped at 10) with `#results-{n}` focus, so every state has a URL and no JS is needed.
 - **Why:** shareable URLs (FR-019), no JS dependency, LCP from server HTML.
 - **Rejected:** infinite scroll (client fetching, focus loss, no URL per page); fully static catalog with

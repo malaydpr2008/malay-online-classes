@@ -104,7 +104,7 @@ i18n-check:
 
 # E2E smoke tests against a local production build (Playwright starts/stops the server itself)
 e2e:
-	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
 	pnpm --filter web e2e
 
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
@@ -114,7 +114,7 @@ e2e-ci:
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
-	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
 	pnpm --filter web lhci
 
 # Ship check with a short summary: ci + e2e-ci (--fast: ci only; --lighthouse: + Lighthouse). Logs in .verify/

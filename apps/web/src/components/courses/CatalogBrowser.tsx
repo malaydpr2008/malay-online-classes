@@ -2,10 +2,16 @@ import { SearchX, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Catalog } from "@/lib/courses";
-import { CatalogFilters } from "./client/CatalogFilters";
 import { CourseCard } from "./CourseCard";
 
 const PAGE_SIZE = 24;
+
+/**
+ * Applies the filters as soon as a checkbox or the sort changes, by loading the same GET URL the Apply
+ * button would (then jumping to the results). An inline script, not a client component: the catalog's
+ * first-load JS stays at the home page's (research R6, CI budget). The form works without it.
+ */
+const AUTO_APPLY = `(function(){document.querySelectorAll("form[data-catalog-form]").forEach(function(f){if(f.dataset.ready)return;f.dataset.ready="1";f.addEventListener("change",function(){var q=new URLSearchParams();new FormData(f).forEach(function(v,k){if(typeof v==="string"&&v&&!(k==="sort"&&v==="recommended"))q.append(k,v)});var s=q.toString();location.assign(f.getAttribute("action")+(s?"?"+s:"")+"#catalog-results")})})})()`;
 type Facet = keyof Catalog["facets"];
 const FACETS: Facet[] = ["subject", "format", "level", "language", "duration"];
 
@@ -64,7 +70,7 @@ function FacetFieldset({
 
 /**
  * Catalog grid with a filter form that works without JavaScript (GET form → same URL scheme as the
- * API; research R6). `CatalogFilters` (route-local) submits on change when JavaScript runs.
+ * API; research R6). The inline AUTO_APPLY script submits on change when JavaScript runs.
  * Used by /courses (filtered view) and /subjects/[subject] (subject fixed).
  */
 export function CatalogBrowser({
@@ -144,7 +150,7 @@ export function CatalogBrowser({
         {children}
         {showResults && (
           <>
-            <h2 id="catalog-results" className="text-lg font-semibold text-text" aria-live="polite">
+            <h2 id="catalog-results" className="scroll-mt-24 text-lg font-semibold text-text" aria-live="polite">
               {t("results", { count: data.count })}
             </h2>
             {data.results.length === 0 ? (
@@ -182,7 +188,7 @@ export function CatalogBrowser({
           </>
         )}
       </section>
-      <CatalogFilters formSelector="[data-catalog-form]" />
+      <script dangerouslySetInnerHTML={{ __html: AUTO_APPLY }} />
     </div>
   );
 }

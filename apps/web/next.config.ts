@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
     config.resolve.alias["@moc/dev-status"] = path.resolve(process.cwd(), devStatusModule);
     return config;
   },
+  // Without a router in front (`next start` for local E2E/Lighthouse and the CI Lighthouse job), course
+  // covers under /media/ are fetched from MEDIA_ORIGIN; behind Caddy (dev, CI E2E, prod) this is unset.
+  async rewrites() {
+    const origin = process.env.MEDIA_ORIGIN;
+    return origin ? { beforeFiles: [{ source: "/media/:path*", destination: `${origin}/media/:path*` }] } : [];
+  },
   experimental: {
     // Inline the (small, ~7 KB gz) stylesheet into the HTML: on slow mobile networks the separate
     // render-blocking CSS request competed with the JS chunks and delayed first paint by ~0.7 s.
