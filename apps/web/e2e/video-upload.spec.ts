@@ -34,6 +34,14 @@ function recordPatches(page: Page) {
   return accepted;
 }
 
+/** Hold each chunk briefly, so the upload is still running when the test cuts or reloads it. */
+async function slowChunks(page: Page) {
+  await page.route("**/uploads/**", async (route) => {
+    if (route.request().method() === "PATCH") await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+}
+
 async function progress(page: Page): Promise<number> {
   return Number(await page.locator('[data-testid="upload-progress"] progress').getAttribute("value"));
 }
@@ -44,6 +52,7 @@ test("a 30 MB upload survives 60 s offline and becomes a ready video", async ({ 
   makeClip(clip, 25);
   await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
+  await slowChunks(page);
   const accepted = recordPatches(page);
 
   await page.getByTestId("video-file").setInputFiles(clip);
@@ -70,8 +79,10 @@ test("after a reload the same file resumes instead of starting over", async ({ p
   makeClip(clip, 25);
   await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
+  await slowChunks(page);
   await page.getByTestId("video-file").setInputFiles(clip);
   await expect.poll(() => progress(page), { timeout: 60_000 }).toBeGreaterThanOrEqual(25);
+  expect(await progress(page)).toBeLessThan(90); // still uploading when the page reloads
 
   await page.reload();
   const accepted = recordPatches(page);
