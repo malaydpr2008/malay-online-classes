@@ -2,8 +2,39 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import { useId, useSyncExternalStore } from "react";
+
+// The theme is applied by the shell script (enhance-script.ts) before first paint and on changes;
+// this control only stores the choice and asks the script to apply it.
+const KEY = "theme";
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    removeEventListener("storage", listener);
+  };
+}
+
+function stored(): string {
+  try {
+    return localStorage.getItem(KEY) ?? "system";
+  } catch {
+    return "system";
+  }
+}
+
+function setTheme(value: string) {
+  try {
+    localStorage.setItem(KEY, value);
+  } catch {
+    // private mode: applies for this page only
+  }
+  (window as unknown as { mocTheme?: () => void }).mocTheme?.();
+  listeners.forEach((listener) => listener());
+}
 
 const OPTIONS = [
   { value: "light", Icon: Sun },
@@ -14,16 +45,9 @@ const OPTIONS = [
 /** Light / dark / system as an accessible radio group (stored in localStorage `theme`). */
 export function ThemeToggle({ showLabels = false }: { showLabels?: boolean }) {
   const t = useTranslations("theme");
-  const { theme, setTheme } = useTheme();
   const name = useId();
-  // The stored theme is only known on the client: render "unchecked" on the server and during
-  // hydration, then the real value (hydration-safe, no setState-in-effect).
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  const current = mounted ? (theme ?? "system") : undefined;
+  // The stored theme is only known on the client: "unchecked" on the server and during hydration.
+  const current = useSyncExternalStore(subscribe, stored, () => undefined);
 
   return (
     <fieldset className="flex items-center rounded-md border border-border bg-surface p-0.5">

@@ -22,8 +22,10 @@ Create or update all of these. A block is incomplete if any are missing:
    `apps/api/cms/tests/test_blocks.py` (`check_against_schema`). Then `just makemigrations cms` and `just gen-client`.
 3. **Frontend:** `apps/web/src/blocks/<Name>.tsx` with `BlockProps<"<type>">`. A server component with **no client
    components inside** (Next puts every client component of the CMS route into its entry chunk, i.e. onto the home
-   page, even through `dynamic()`). Interactivity: native HTML (`<details>`, `popover`, scroll-snap) or a small inline
-   script that enhances working HTML (pattern: `AnnouncementBar`, `VideoEmbed`).
+   page, even through `dynamic()`). Interactivity: native HTML (`<details>`, `popover`, scroll-snap), or mark working
+   HTML `data-enhance="<name>"` and add a handler to `components/shell/enhance-script.ts` (+ a test in
+   `tests/unit/enhance-script.test.ts`). Never a `<script>` tag in the block; `suppressHydrationWarning` on elements the
+   handler changes.
    Tokens only (`bg-surface`, `text-muted`, `bg-accent`…), light/dark/block themes, Devanagari. Links via
    `CmsLink` / `CtaButton`, images via `Picture`, rich text via `RichText`. Register it in `src/blocks/registry.ts`.
 4. **i18n:** fixed UI strings in `apps/web/messages/en.json` and `hi.json` under `blocks.<name>` (`just i18n-check`).

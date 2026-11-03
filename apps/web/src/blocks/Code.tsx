@@ -27,16 +27,9 @@ const LANGUAGE_LABEL: Record<string, string> = {
 };
 
 /**
- * Wires the copy button: reveals it (it stays hidden without JS), copies the code's text and announces
- * "Copied" through the live region. An inline script, not a client component (002 research R16).
+ * #17 Code — highlighted on the server (Pygments tokens from the API, research R9). The copy button
+ * is wired by the shell script (`data-enhance="copy"`); it stays hidden without JavaScript.
  */
-function copyScript(elementId: string, copied: string): string {
-  const id = JSON.stringify(elementId);
-  const done = JSON.stringify(copied);
-  return `(function(){var e=document.getElementById(${id});if(!e||!navigator.clipboard)return;var b=e.querySelector("[data-copy]"),c=e.querySelector("code"),s=e.querySelector("[data-status]");if(!b||!c)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(c.textContent||"").then(function(){if(s){s.textContent=${done};setTimeout(function(){s.textContent=""},2000)}})})})()`;
-}
-
-/** #17 Code — highlighted on the server (Pygments tokens from the API, research R9). */
 export function Code({ value, id }: BlockProps<"code">) {
   const t = useTranslations("blocks.code");
   const elementId = `code-${domId(id)}`;
@@ -44,12 +37,17 @@ export function Code({ value, id }: BlockProps<"code">) {
   const label = value.filename || language;
   const highlighted = new Set(value.highlight);
   return (
-    <figure id={elementId} className="code-block overflow-hidden rounded-lg border border-border">
+    <figure
+      id={elementId}
+      data-enhance="copy"
+      data-copied={t("copied")}
+      className="code-block overflow-hidden rounded-lg border border-border"
+    >
       <figcaption className="flex min-h-11 items-center justify-between gap-3 border-b border-border bg-surface-2 px-4 text-sm">
         <span className="font-mono text-text">{label}</span>
         <span className="flex items-center gap-3">
           {value.filename && <span className="text-muted">{language}</span>}
-          <span data-status="" aria-live="polite" className="text-success" />
+          <span data-status="" suppressHydrationWarning aria-live="polite" className="text-success" />
           <button
             type="button"
             data-copy=""
@@ -85,7 +83,6 @@ export function Code({ value, id }: BlockProps<"code">) {
           ))}
         </code>
       </pre>
-      <script dangerouslySetInnerHTML={{ __html: copyScript(elementId, t("copied")) }} />
     </figure>
   );
 }

@@ -3,14 +3,18 @@
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from "@/i18n/routing";
 
 function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
-/** Link to the current page in `locale` that also remembers the choice (so "/" won't redirect back). */
+/**
+ * Link to the current page in `locale` that also remembers the choice (so "/" won't redirect back).
+ * A plain link to the final URL: the language changes <html lang>, so it is a full page load anyway,
+ * and next-intl's Link would point English at "/en/…" (a redirect hop) to reset its own cookie.
+ */
 export function LocaleSwitchLink({
   locale,
   className,
@@ -24,9 +28,8 @@ export function LocaleSwitchLink({
 }) {
   const pathname = usePathname();
   return (
-    <Link
-      href={pathname}
-      locale={locale}
+    <a
+      href={locale === "en" ? pathname : `/${locale}${pathname === "/" ? "" : pathname}`}
       hrefLang={locale}
       lang={locale}
       onClick={() => rememberLocale(locale)}
@@ -34,7 +37,7 @@ export function LocaleSwitchLink({
       {...rest}
     >
       {children}
-    </Link>
+    </a>
   );
 }
 

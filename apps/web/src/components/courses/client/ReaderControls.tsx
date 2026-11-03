@@ -11,29 +11,18 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-function currentSize(targetId: string): ReaderSize {
-  const value = document.getElementById(targetId)?.dataset.readerSize;
+function currentSize(): ReaderSize {
+  const value = document.documentElement.dataset.readerSize;
   return value === "sm" || value === "lg" ? value : "md";
 }
 
 /** Smaller / larger text for the lesson reader (FR-022), remembered on the device. Route-local. */
-export function ReaderControls({
-  targetId,
-  labels,
-}: {
-  targetId: string;
-  labels: { group: string; smaller: string; larger: string };
-}) {
-  // the size lives on the reader element (set before first paint by readerSizeScript)
-  const size = useSyncExternalStore(
-    subscribe,
-    () => currentSize(targetId),
-    () => "md" as ReaderSize,
-  );
+export function ReaderControls({ labels }: { labels: { group: string; smaller: string; larger: string } }) {
+  // the size lives on <html> (set before first paint by the shell script)
+  const size = useSyncExternalStore(subscribe, currentSize, () => "md" as ReaderSize);
 
   function apply(next: ReaderSize) {
-    const element = document.getElementById(targetId);
-    if (element) element.dataset.readerSize = next;
+    document.documentElement.dataset.readerSize = next;
     try {
       localStorage.setItem(READER_SIZE_KEY, next);
     } catch {

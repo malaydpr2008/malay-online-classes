@@ -17,9 +17,9 @@ LANGUAGES = [code for code, _ in settings.LANGUAGES]
 RESERVED_SLUGS = frozenset(
     {
         "accounts", "admin", "answers", "api", "auth", "cms-admin", "cms-preview",
-        "cms-revalidate", "courses", "dev", "donate", "en", "hi", "institute", "masterclass",
-        "me", "media", "paths", "portal", "robots.txt", "sitemap.xml", "staff", "static",
-        "subjects", "uploads", "_next", "_allauth",
+        "cms-revalidate", "courses", "dev", "donate", "en", "healthz", "hi", "institute",
+        "masterclass", "me", "media", "paths", "portal", "robots.txt", "sitemap.xml", "staff",
+        "static", "subjects", "uploads", "_next", "_allauth",
     }
 )  # fmt: skip
 

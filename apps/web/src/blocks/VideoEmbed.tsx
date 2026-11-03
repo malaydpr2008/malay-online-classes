@@ -3,17 +3,9 @@ import { useTranslations } from "next-intl";
 import type { BlockProps } from "./types";
 
 /**
- * Turns the poster link into the YouTube player when it is clicked. An inline script, not a client
- * component: Next bundles every client component of the CMS route into the route's entry chunk, so
- * an island here would ship to the home page too (its JS budget is full).
+ * #14 Video embed — click-to-load YouTube: no third-party script or iframe until the visitor plays it.
+ * The shell script swaps the poster link for the player on click (`data-enhance="video"`).
  */
-function playerScript(elementId: string, videoId: string, title: string): string {
-  const id = JSON.stringify(elementId);
-  const src = JSON.stringify(`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`);
-  return `(function(){var a=document.getElementById(${id});if(!a)return;a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src=${src};f.title=${JSON.stringify(title)};f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;f.className="aspect-video w-full rounded-xl";a.replaceWith(f);f.focus()})})()`;
-}
-
-/** #14 Video embed — click-to-load YouTube: no third-party script or iframe until the visitor plays it. */
 export function VideoEmbed({ value, id }: BlockProps<"video">) {
   const t = useTranslations("blocks.video");
   if (!value.video_id) return null;
@@ -26,6 +18,9 @@ export function VideoEmbed({ value, id }: BlockProps<"video">) {
       <a
         id={elementId}
         href={watchUrl}
+        data-enhance="video"
+        data-video-src={`https://www.youtube-nocookie.com/embed/${value.video_id}?autoplay=1&rel=0`}
+        data-video-title={value.title}
         aria-label={t("play", { title: value.title })}
         className="group relative block overflow-hidden rounded-xl bg-surface-2"
       >
@@ -47,7 +42,6 @@ export function VideoEmbed({ value, id }: BlockProps<"video">) {
           </span>
         </span>
       </a>
-      <script dangerouslySetInnerHTML={{ __html: playerScript(elementId, value.video_id, value.title) }} />
       <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted">
         <span>{value.caption || value.title}</span>
         <a

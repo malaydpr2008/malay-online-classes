@@ -52,9 +52,9 @@ test("reader: TOC links jump to headings; text size survives a reload", async ({
     .click();
   await expect(page).toHaveURL(/#check-your-answer$/);
   await page.getByRole("button", { name: "Larger text" }).click();
-  await expect(page.locator("#reader")).toHaveAttribute("data-reader-size", "lg");
+  await expect(page.locator("html")).toHaveAttribute("data-reader-size", "lg");
   await page.reload();
-  await expect(page.locator("#reader")).toHaveAttribute("data-reader-size", "lg");
+  await expect(page.locator("html")).toHaveAttribute("data-reader-size", "lg");
   await expect(page.getByRole("button", { name: "Larger text" })).toBeDisabled();
 });
 

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { PageBlock } from "@/lib/cms";
+import { ENHANCE_SCRIPT } from "@/components/shell/enhance-script";
 import { renderInlineMath, renderMath } from "@/lib/math";
 import en from "../../messages/en.json";
 
@@ -28,9 +29,9 @@ function renderBlocks(blocks: PageBlock[]) {
   );
 }
 
-/** Inline <script>s don't run under React Testing Library; run them like the browser would. */
-function runScripts(container: HTMLElement) {
-  container.querySelectorAll("script:not([type])").forEach((script) => new Function(script.textContent ?? "")());
+/** Runs the shell's enhancer over the rendered blocks, as the page script would. */
+function runScripts(_container: HTMLElement) {
+  new Function(ENHANCE_SCRIPT)();
 }
 
 describe("code", () => {
