@@ -130,8 +130,8 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T035 [P] Update `.claude/skills/new-cms-block/SKILL.md` with the real paths (`PageBodyBlock` in `cms/blocks/__init__.py`, fixtures file, test files) and `CLAUDE.md` (CMS conventions: `lib/cms.ts`, `cms` tag, islands rule, `/cms-admin`, seed/revalidate commands)
-- [ ] T036 [P] Docs: `docs/06-cms-blocks.md` (v1 status, deferred variants), `docs/03-domain-model.md` (CMS models as built), `docs/04-roles-permissions.md` (CMS permissions), ADR `docs/adr/0007-cms-delivery-and-revalidation.md` (own API + generated block schema + single-tag revalidation)
+- [x] T035 [P] Update `.claude/skills/new-cms-block/SKILL.md` with the real paths (`PageBodyBlock` in `cms/blocks/__init__.py`, fixtures file, test files) and `CLAUDE.md` (CMS conventions: `lib/cms.ts`, `cms` tag, islands rule, `/cms-admin`, seed/revalidate commands)
+- [x] T036 [P] Docs: `docs/06-cms-blocks.md` (v1 status, deferred variants), `docs/03-domain-model.md` (CMS models as built), `docs/04-roles-permissions.md` (CMS permissions), ADR `docs/adr/0007-cms-delivery-and-revalidation.md` (own API + generated block schema + single-tag revalidation)
 - [ ] T037 Run [quickstart.md](quickstart.md); `/ui-review /` and `/dev/blocks`; record `specs/002-cms-core-home/validation.md` (SC-001…SC-007, budgets from CI); set slice 002 ✅ in `docs/08-slice-roadmap.md`
 
 ---
@@ -148,3 +148,8 @@ description: "Task list for Slice 002 · CMS Core + Home"
 ## Phase 9: Convergence
 
 - [x] T038 Point the compose.ci.yml web healthcheck at a static route (`/auth/login`) so a health probe never renders (and caches) a CMS page before the API is seeded, per T004 / plan risk "404 cached while the API is still seeding" (partial)
+
+## Phase 10: Convergence
+
+- [ ] T039 Get both CI Lighthouse legs (`/`, `/hi`) and the E2E job green on the island-free build (popover lightbox, inline-script video) and record the measured JS, scores and LCP in `validation.md`, per SC-002 / FR-027 (partial)
+- [x] T040 Update `contracts/blocks.md` rows 13–14 to the popover lightbox and inline-script video facade (no client JavaScript), per plan R16 / FR-027 (contradicts)

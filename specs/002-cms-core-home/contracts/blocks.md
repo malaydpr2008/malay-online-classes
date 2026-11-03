@@ -17,8 +17,8 @@ live in `apps/web/src/blocks/<Name>.tsx`. `?` = optional/blank allowed. Rich tex
 | 10 | `testimonials` | Testimonials | `variant` carousel\|masonry\|single, `heading?`, `source` latest\|manual, `count` 1–12, `items[]` Testimonial snippets (manual) | API resolves to `[{quote, name, role, photo?}]` in locale; carousel = scroll-snap, focusable region | none |
 | 11 | `timeline` | Timeline | `variant` vertical\|horizontal, `heading?`, `items[1..20]{title, date_label?, body?, status done\|in_progress\|planned}` | status = icon + text, not colour only | none |
 | 12 | `image_text` | ImageTextSplit | `image` Image, `image_position` left\|right, `eyebrow?`, `title`, `body?` rich text, `cta?` Cta | stacks on mobile | none |
-| 13 | `gallery` | Gallery | `variant` grid\|masonry\|lightbox, `heading?`, `items[1..30]{image, caption?}` | lightbox = `<dialog>`, arrows, Esc | **island** (lightbox only) |
-| 14 | `video` | VideoEmbed | `provider` youtube, `url` (validated → `video_id`), `title`, `caption?`, `poster?` Image | click-to-load facade (youtube-nocookie); no-JS link | **island** |
+| 13 | `gallery` | Gallery | `variant` grid\|masonry\|lightbox, `heading?`, `items[1..30]{image, caption?}` | lightbox = native `popover` (open / previous / next / close buttons, Esc, light dismiss; images load when opened) | none (research R16) |
+| 14 | `video` | VideoEmbed | `provider` youtube, `url` (validated → `video_id`), `title`, `caption?`, `poster?` Image | click-to-load facade: YouTube link upgraded by an inline script to the youtube-nocookie player | inline only (R16) |
 | 15 | `quote` | Quote | `style` quote\|pull, `text`, `author?`, `role?`, `avatar?` Image | `<figure><blockquote>` | none |
 | 16 | `callout` | Callout | `kind` note\|tip\|warning\|important\|exam-tip, `title?`, `body` rich text | icon + label per kind (role=note) | none |
 | 20 | `faq` | Accordion | `heading?`, `items[1..30]{question, answer rich text}`, `faq_schema` bool (default true) | `<details>`; FAQPage JSON-LD (plain-text answers) | none |
