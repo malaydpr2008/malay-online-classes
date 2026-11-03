@@ -22,6 +22,11 @@
 		respond 404
 	}
 
+	# documents are served only through /api/v1/documents/ for public content (003 research R13)
+	handle /media/documents/* {
+		respond 404
+	}
+
 	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/*
 	handle @api {
 		reverse_proxy api:8000

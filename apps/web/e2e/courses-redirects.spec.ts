@@ -21,7 +21,9 @@ function renameLesson(from: string, to: string) {
   );
 }
 
-test.afterAll(() => renameLesson("loops-renamed", "loops"));
+test.afterAll(({ browserName }) => {
+  if (browserName !== "webkit") renameLesson("loops-renamed", "loops"); // the test runs on Chromium only
+});
 
 test("old lesson URL redirects permanently to the new one, in both languages", async ({ page }) => {
   renameLesson("loops", "loops-renamed");

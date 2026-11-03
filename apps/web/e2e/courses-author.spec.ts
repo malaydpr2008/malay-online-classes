@@ -14,6 +14,14 @@ const SLUG = "e2e-fractions";
 const DEADLINE_MS = 10_000;
 const LESSONS = ["what-is-a-fraction", "parts-of-a-whole", "equal-fractions", "simplifying", "adding", "subtracting"];
 
+// Wagtail deletes one page at a time (it unpublishes each subtree first): English, then Hindi
+const DROP = `def drop():
+    for pk in list(CoursePage.objects.filter(slug="${SLUG}").order_by("locale_id").values_list("pk", flat=True)):
+        page = CoursePage.objects.filter(pk=pk).first()
+        if page:
+            page.delete()
+`;
+
 function shell(code: string): string {
   return manage("shell", "-c", code);
 }
@@ -28,7 +36,7 @@ from wagtail.images.models import Image
 from cms.site_setup import ensure_translation
 from courses.models import ChapterPage, CoursePage, LessonPage, Subject
 from courses.public import courses_index
-CoursePage.objects.filter(slug="${SLUG}").delete()
+${DROP}drop()
 buffer = io.BytesIO(); PILImage.new("RGB", (1600, 900), (120, 40, 90)).save(buffer, "PNG")
 cover = Image.objects.create(title="e2e fractions", file=ImageFile(buffer, name="e2e.png"))
 rich = lambda h: [{"type": "rich_text", "value": {"body": h, "options": {"theme": "default", "spacing": "md", "width": "default", "anchor_id": "", "visible_on": "all"}}}]
@@ -74,14 +82,17 @@ async function eventually(browser: Browser, path: string, check: (html: string, 
   }
 }
 
-test.afterAll(() => {
-  shell(`from courses.models import CoursePage\nCoursePage.objects.filter(slug="${SLUG}").delete()`);
+test.afterAll(({ browserName }) => {
+  if (browserName === "webkit") return; // the test itself runs only on desktop Chromium
+  shell(`from courses.models import CoursePage
+${DROP}drop()`);
 });
 
 test("an Admin publishes a 3-chapter text course; it is browsable, filterable and readable in en and hi", async ({
   page,
   browser,
 }) => {
+  test.setTimeout(180_000); // several `manage.py shell` round trips plus the admin sign-in
   prepareDraftCourse();
   expect((await page.request.get(`/courses/${SLUG}`)).status()).toBe(404); // a draft is not public
 
