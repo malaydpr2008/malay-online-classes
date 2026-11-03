@@ -24,6 +24,13 @@ db-bootstrap:
 # Build and start the dev stack, wait until healthy, print URLs
 dev-up:
 	{{dc}} up -d --build --wait --renew-anon-volumes
+
+# The dev API reloader and the polling web compiler don't recover from a mass file change
+# (API: ECONNREFUSED; web: a CPU core busy). No image rebuild.
+# Restart api/worker/beat/web: run after every branch switch or pull
+dev-restart: _require-up
+	{{dc}} restart api worker beat web
+	{{dc}} up -d --wait
 	@echo ""
 	@echo "web/api/worker/beat/tusd/caddy healthy · version $APP_VERSION"
 	@echo "  site    http://localhost:${DEV_HTTP_PORT:-8080}/"
