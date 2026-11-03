@@ -151,5 +151,5 @@ description: "Task list for Slice 002 · CMS Core + Home"
 
 ## Phase 10: Convergence
 
-- [ ] T039 Get both CI Lighthouse legs (`/`, `/hi`) and the E2E job green on the island-free build (popover lightbox, inline-script video) and record the measured JS, scores and LCP in `validation.md`, per SC-002 / FR-027 (partial)
+- [x] T039 Get both CI Lighthouse legs (`/`, `/hi`) and the E2E job green on the island-free build (popover lightbox, inline-script video) and record the measured JS, scores and LCP in `validation.md`, per SC-002 / FR-027 (partial)
 - [x] T040 Update `contracts/blocks.md` rows 13–14 to the popover lightbox and inline-script video facade (no client JavaScript), per plan R16 / FR-027 (contradicts)

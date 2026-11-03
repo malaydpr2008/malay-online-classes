@@ -58,3 +58,8 @@ clean, OpenAPI validates with `--fail-on-warn`); web **170** Vitest; Playwright 
   version field reminds editors to keep both in sync (spec Assumptions).
 - **Local Lighthouse is advisory** (Windows chunking); CI is the gate.
 - The two static legal routes were deleted in the US3 commit although they belong to US5 (history note only).
+
+## CI
+Final run 41572454933: all 6 jobs green in **13 min 23 s** (slice 001: 9 min 28 s). The Lighthouse legs now start a
+seeded API before building the web (research R9). Over the 10-minute goal: trim in slice 014 (cache `uv sync`, or
+run one Lighthouse leg on PRs and both on `main`).
