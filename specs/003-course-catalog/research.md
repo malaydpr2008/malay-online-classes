@@ -56,7 +56,7 @@ components in CMS blocks).
   expected for years). Paging: `page` (1-based) and fixed `page_size = 24`; the response has `count`, `results`,
   `facets`, `next_page`. Unknown values and parameters are dropped by the serializer (US3-6). Sorts:
   `recommended` = `-featured, sort_priority, -first_published_at`; `newest` = `-first_published_at`;
-  `shortest` = `total_minutes, title`.
+  `shortest` = `total_minutes, title`. Duration buckets: `lt1h` < 60 min, `1to5h` 60–300 min inclusive, `gt5h` > 300 min.
 - **Rejected:** Postgres FTS / search backend (search is slice 010, clarification 1); client-side filtering of a
   full list (JS weight, breaks without JS).
 

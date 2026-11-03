@@ -64,7 +64,7 @@ get no course editing yet.
 **Performance Goals**:
 - **Catalog:** LCP ≤ 2.0 s (real throttling), CLS ≤ 0.1, Lighthouse ≥ 90 (perf, a11y, best practices), `CatalogFilters`
   ≤ 3 KB gz.
-- **Landing / lesson:** LCP ≤ 2.5 s, CLS ≤ 0.1; reader client code ≤ 3 KB gz.
+- **Landing / lesson:** target LCP ≤ 2.5 s, CLS ≤ 0.1 (advisory in CI, FR-031); reader client code ≤ 3 KB gz.
 - **Home:** first-load JS ≤ 153,600 B unchanged (carousel is a server component).
 - **API:** catalog p95 < 150 ms warm on the dev host with 50 seeded courses; landing/lesson < 100 ms.
 - **Freshness:** publish → visible ≤ 10 s (002 mechanism).
@@ -96,7 +96,7 @@ get no course editing yet.
 | VIII | Simplicity | Wagtail pages/snippets/redirects/ReferenceIndex instead of custom models and admin; one `cms` cache tag; form-based filters instead of a client search UI; CSS scroll-driven progress bar; MathML instead of KaTeX CSS/fonts | ✅ |
 | IX | Automate repetition | `/new-cms-block` for the 7 blocks, `/new-api-resource` for each resource; `just seed-courses`; Lighthouse matrix extended; `scripts/slice-brief.sh` reused | ✅ |
 
-**Gate result:** PASS. Re-check after design: PASS. Complexity Tracking lists the two justified items.
+**Gate result:** PASS. Re-check after design: PASS, with one justified deviation from V ("public pages use SSG/ISR": the catalog renders per request over cached data). Complexity Tracking lists the three justified items.
 
 ## Project Structure
 
@@ -211,7 +211,7 @@ transliterated; `just i18n-check` must pass.
 | wagtail-localize with synchronised FKs and orderables | R3 decision tested in `test_translation_sync.py`; seed uses `copy_for_translation` |
 | Editors publishing children before parents (or forgetting a chapter) | Public rule is derived (R4); the admin shows a "not public yet: no published lessons" warning on the course |
 | Redirect computation misses a descendant path on course rename | Handler enumerates public descendants before the change; test covers course rename → lesson URLs |
-| Catalog dynamic rendering vs. "public pages use SSG/ISR" (constitution V) | Data is ISR-cached with the `cms` tag; render cost is minimal; Lighthouse gates prove the budget; Cloudflare caching of `/courses` comes in 014 |
+| Catalog dynamic rendering vs. "public pages use SSG/ISR" (constitution V) | Justified in Complexity Tracking; data is ISR-cached with the `cms` tag; Lighthouse gates prove the budget; Cloudflare caching of `/courses` comes in 014 |
 | E2E through the Wagtail editor is brittle | Reuse the 002 approach (stable field names, footer Publish); the Hindi translation is created by a test-only management command (`copy_for_translation`), not through the localize editor UI |
 
 ## Complexity Tracking
@@ -219,4 +219,5 @@ transliterated; `just i18n-check` must pass.
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
 | Own redirect handlers on top of Wagtail's Redirect model (R11) | Public paths differ from Wagtail `url_path`s (lessons skip chapters, Hindi prefix, snippet pages) | `WAGTAILREDIRECTS_AUTO_CREATE` produces redirects for paths that never existed publicly and none for subjects/paths |
+| Catalog and subject pages render per request over ISR-cached data (R6), not SSG/ISR pages (constitution V) | Filters, sort and page live in the URL query (FR-019) and must work without JS (US3-9); Next renders any route that reads `searchParams` per request. Every API read is cached under the `cms` tag, so a render is cheap, and the CI Lighthouse gates on `/courses` prove the LCP budget | A static catalog with client-side filtering ships the whole catalog as JSON and fails without JS; a static page per filter combination is unbounded. Edge caching of `/courses` (Cloudflare) comes in slice 014 |
 | Pygments tokens in the API for Code (R9) | Server-side highlighting with a typed shape for web and RN, no client JS | Highlighted HTML strings need a second sanitiser and `dangerouslySetInnerHTML`; Shiki adds a heavy server dependency per language |

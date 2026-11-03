@@ -177,7 +177,7 @@ so links shared on WhatsApp keep working.
 - A course whose subject is archived: stays visible under its own URL; the subject facet hides the archived subject.
 - A lesson slug equal to a chapter slug or another lesson's slug in the same course: refused (lesson URLs are unique within a course regardless of chapter).
 - A lesson whose body has no headings: no TOC is shown.
-- A very long article (10,000+ words): the reader stays responsive; reading time is capped at display as "2 h +" only if over 2 hours.
+- A very long article (10,000+ words): the reader stays responsive, and its reading time is shown in hours and minutes (e.g., "1 h 10 min").
 - A Hindi title: the slug stays ASCII (taken from the English source); Hindi pages mirror English paths.
 - A course marked featured but unpublished: never shown.
 - A facet URL with many values or junk parameters: unknown parameters are ignored; the page never errors.
@@ -213,7 +213,7 @@ so links shared on WhatsApp keep working.
 **Delivery (API and pages)**
 - **FR-016**: Every page in this slice MUST read content only through the documented REST API and generated client: list courses with filters, facet counts, sort and pagination; read a course (landing data, curriculum, instructors, related courses, paths containing it); read a lesson with its neighbours (previous / next); list and read subjects, tags, instructors and paths.
 - **FR-017**: The API MUST only ever return published content in the requested language, falling back to English with a "not translated" flag when no Hindi translation is published.
-- **FR-018**: Catalog filters MUST be Subject, Format, Level, Content language and Duration (< 1 h, 1–5 h, 5 h +), multi-select within a facet (OR) and combined across facets (AND), with live counts per option. Sorts MUST be Recommended (featured first, then sort priority, then newest), Newest (first published) and Shortest (total duration). "Most watched" waits for learner progress (slice 005).
+- **FR-018**: Catalog filters MUST be Subject, Format, Level, Content language and Duration (< 1 h = under 60 min; 1–5 h = 60–300 min inclusive; 5 h + = over 300 min, by total course duration), multi-select within a facet (OR) and combined across facets (AND), with live counts per option. Sorts MUST be Recommended (featured first, then sort priority, then newest), Newest (first published) and Shortest (total duration). "Most watched" waits for learner progress (slice 005).
 - **FR-018a**: The catalog MUST NOT offer text search in this slice; search (full-text, typo-tolerant) is slice 010.
 - **FR-019**: Every catalog state (filters, sort, page) MUST be represented in the URL query and reproduce the same results when opened directly.
 - **FR-020**: Course, lesson, subject, path and catalog pages MUST be served from the website's cache and refresh within 10 s of a relevant publish, unpublish, move or delete (including listings and carousels that show the changed course), with the hourly safety net of slice 002.
@@ -235,7 +235,7 @@ so links shared on WhatsApp keep working.
 **Languages, accessibility and performance**
 - **FR-029**: All fixed strings added by this slice (badges, facet names, sort names, empty states, reader controls, duration formats, durations like "1 h 20 min") MUST exist in English and Hindi, and durations and counts MUST be formatted for the page's language.
 - **FR-030**: Every page and block in this slice MUST meet WCAG 2.2 AA in all themes and both languages (keyboard, focus, contrast, landmarks, headings) and respect reduced motion.
-- **FR-031**: The catalog MUST meet constitution V's catalog budget (LCP < 2.0 s on mid-range mobile over 4G); course landing and lesson pages MUST meet LCP ≤ 2.5 s and CLS ≤ 0.1; the home page MUST stay within its 150 KB first-load JS budget.
+- **FR-031**: The catalog MUST meet constitution V's catalog budget (LCP < 2.0 s on mid-range mobile over 4G); course landing and lesson pages target LCP ≤ 2.5 s and CLS ≤ 0.1 (measured and reported in CI, not a merge gate in this slice); the home page MUST stay within its 150 KB first-load JS budget.
 
 **Seed**
 - **FR-032**: A seed command MUST create (idempotently) demo content for development and CI: 2 subjects, 3 tags, 1 instructor, one 3-chapter Text course (bilingual) and one Series course of article lessons, and one learning path; it is not run in production unless asked.

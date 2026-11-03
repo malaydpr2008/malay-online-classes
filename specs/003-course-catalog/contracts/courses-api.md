@@ -23,7 +23,7 @@ PathCard     = { slug, title, description, cover: Image, level, course_count, es
 
 ## `GET /courses/` — catalog
 Query (all optional, repeatable where noted): `subject` (slug, repeatable) · `format` (repeatable) ·
-`level` (repeatable) · `language` (repeatable: `en|hi|bilingual`) · `duration` (repeatable: `lt1h|1to5h|gt5h`) ·
+`level` (repeatable) · `language` (repeatable: `en|hi|bilingual`) · `duration` (repeatable: `lt1h` = `total_minutes` < 60 · `1to5h` = 60–300 inclusive · `gt5h` = > 300) ·
 `tag` (slug, repeatable; used by carousels/subject pages, not a visible facet) · `featured=true` ·
 `sort` (`recommended` default · `newest` · `shortest`) · `page` (≥ 1, default 1; 24 per page) ·
 `through_page=true` (return pages 1…`page` together, for "Load more", max 10 × 24).

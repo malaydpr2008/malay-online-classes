@@ -8,7 +8,7 @@ API 404 call `resolveRedirect(path)` → `permanentRedirect()` or `notFound()` (
 |---|---|---|---|
 | `/courses` | `app/[locale]/courses/page.tsx` | dynamic over cached data (R6) | rows (no filters) or grid; `<form method="get">` filters; `CatalogFilters` client component (route-local) auto-submits; "Load more" → `?page=n+1&…` |
 | `/courses/[course]` | `app/[locale]/courses/[course]/page.tsx` | ISR + `generateStaticParams` | landing sections (spec US2-1); Course + FAQ JSON-LD; `alternates.languages` |
-| `/courses/[course]/[lesson]` | `app/[locale]/courses/[course]/[lesson]/page.tsx` | ISR + `generateStaticParams` | reader (R8); `ReaderControls` (font size) + `TocHighlighter` client components, route-local; BreadcrumbList JSON-LD |
+| `/courses/[course]/[lesson]` | `app/[locale]/courses/[course]/[lesson]/page.tsx` | ISR + `generateStaticParams` | reader (R8); metadata with canonical + `alternates.languages` (FR-021); `ReaderControls` (font size) + `TocHighlighter` client components, route-local; BreadcrumbList JSON-LD |
 | `/subjects/[subject]` | `app/[locale]/subjects/[subject]/page.tsx` | dynamic over cached data | intro blocks + catalog grid with `subject` fixed (same components as `/courses`) |
 | `/paths` | `app/[locale]/paths/page.tsx` | ISR | path cards |
 | `/paths/[path]` | `app/[locale]/paths/[path]/page.tsx` | ISR + `generateStaticParams` | stepper |
