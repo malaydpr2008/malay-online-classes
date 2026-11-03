@@ -899,6 +899,20 @@ components:
           format: binary
       required:
       - file
+    CaptionTrack:
+      type: object
+      properties:
+        language:
+          type: string
+        label:
+          type: string
+          description: Language name in the requested locale
+        src:
+          type: string
+      required:
+      - label
+      - language
+      - src
     Catalog:
       type: object
       properties:
@@ -1338,6 +1352,21 @@ components:
       - image
       - noindex
       - title
+    Cue:
+      type: object
+      properties:
+        start:
+          type: number
+          format: double
+        end:
+          type: number
+          format: double
+        text:
+          type: string
+      required:
+      - end
+      - start
+      - text
     DataExport:
       type: object
       properties:
@@ -1627,6 +1656,11 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         fallback:
           type: boolean
+        video:
+          oneOf:
+          - $ref: '#/components/schemas/Playable'
+          - type: 'null'
+          description: Video lessons only (slice 004)
       required:
       - allow_comments
       - body
@@ -1638,6 +1672,7 @@ components:
       - slug
       - title
       - toc
+      - video
     LessonCourse:
       type: object
       properties:
@@ -1708,7 +1743,7 @@ components:
       description: |-
         * `article` - Article
         * `resource` - Resource
-        * `video` - Video (slice 004)
+        * `video` - Video
     LessonRef:
       type: object
       properties:
@@ -1740,6 +1775,18 @@ components:
       - ok
       type: string
       description: '* `ok` - ok'
+    Marker:
+      type: object
+      properties:
+        time:
+          type: integer
+          minimum: 0
+          description: Seconds from the start
+        label:
+          type: string
+      required:
+      - label
+      - time
     Me:
       type: object
       properties:
@@ -1895,6 +1942,73 @@ components:
       required:
       - course
       - note
+    Playable:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/PlayableProviderEnum'
+        title:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        aspect_ratio:
+          type: number
+          format: double
+        has_audio:
+          type: boolean
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        hls_url:
+          type:
+          - string
+          - 'null'
+        thumbnails_url:
+          type:
+          - string
+          - 'null'
+        youtube_id:
+          type:
+          - string
+          - 'null'
+        captions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptionTrack'
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Marker'
+        transcript:
+          oneOf:
+          - $ref: '#/components/schemas/Transcript'
+          - type: 'null'
+      required:
+      - aspect_ratio
+      - captions
+      - duration_seconds
+      - has_audio
+      - hls_url
+      - markers
+      - poster
+      - provider
+      - thumbnails_url
+      - title
+      - transcript
+      - youtube_id
+    PlayableProviderEnum:
+      enum:
+      - self
+      - youtube
+      type: string
+      description: |-
+        * `self` - self
+        * `youtube` - youtube
     PurposeEnum:
       enum:
       - account
@@ -2180,6 +2294,38 @@ components:
       - id
       - level
       - text
+    Transcript:
+      type: object
+      properties:
+        language:
+          type: string
+        fallback:
+          type: boolean
+          description: True when shown in another language
+        kind:
+          $ref: '#/components/schemas/TranscriptKindEnum'
+        cues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cue'
+        text:
+          type:
+          - string
+          - 'null'
+      required:
+      - cues
+      - fallback
+      - kind
+      - language
+      - text
+    TranscriptKindEnum:
+      enum:
+      - timed
+      - plain
+      type: string
+      description: |-
+        * `timed` - Timed
+        * `plain` - Plain
     TranslationLink:
       type: object
       properties:

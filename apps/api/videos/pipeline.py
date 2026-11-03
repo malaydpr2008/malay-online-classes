@@ -16,8 +16,6 @@ from pathlib import Path
 from django.conf import settings
 from django.db import transaction
 
-from cms import revalidate
-
 from . import ffmpeg, services
 from .models import InvalidTransition, Status, VideoAsset, new_token
 
@@ -116,5 +114,5 @@ def run(asset_id: int) -> None:
     )
     if previous and previous != video.stream_path:
         remove_stream(previous)
-    revalidate.schedule()
+    # lessons, course totals and the website follow through videos.signals
     logger.info("videos: asset %s ready (%s)", asset_id, ", ".join(f"{r.height}p" for r in rungs))

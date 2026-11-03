@@ -155,8 +155,10 @@ Decisions for [plan.md](plan.md). Format per decision: Decision · Why · Reject
 - **Decision:** `VideoAsset.provider` can change only to a provider that is available (`stream_path` Ready for
   `self`, `youtube_id` for `youtube`). Switching saves a revision in history and triggers `cms` revalidation;
   every API response builds the playable from the asset at read time, so all lessons, blocks and trailers follow
-  (FR-012, ≤ 10 s via 002). Publishing a video lesson whose asset is not Ready is refused in the publish path
-  (admin form action and `before_publish_page`-equivalent check used by workflows and scheduled publishing).
+  (FR-012, ≤ 10 s via 002). Publishing a video lesson whose asset is not Ready is refused by the admin form's
+  Publish action. *Implementation note:* Wagtail 8 has no pre-publish hook, so workflow approvals and scheduled
+  publishing are covered by the public rule instead: a video lesson is public only while its asset is playable
+  (`courses.public.VISIBLE_LESSON`), so a live lesson with an unready video is never shown.
 - **Why:** one place for the rule; nothing to migrate in lessons.
 
 ## R13 · YouTube durations without an API key
@@ -195,6 +197,9 @@ Decisions for [plan.md](plan.md). Format per decision: Decision · Why · Reject
     lack H.264 (GStreamer build): the WebKit project first checks `MediaSource.isTypeSupported('video/mp4;
     codecs="avc1.64001f,mp4a.40.2"')` and, if unsupported, runs the UI/keyboard assertions against a VP9/Opus
     test rendition generated only for CI; real iPhone Safari covers H.264 on WebKit (quickstart § 4).
+    *Implementation note:* simpler in practice: a `desktop-chrome` Playwright project runs the H.264 specs, and
+    a WebKit build that can play neither MSE nor native HLS (Playwright's Windows WebKit) skips the playback
+    assertions with a reason; no VP9 rendition is generated.
   - **Playback (SC-002/003):** Playwright Chrome (hls.js) and WebKit projects on the seeded lesson: play,
     seek, quality, speed, captions, markers, transcript, keyboard map, PiP button visibility. YouTube uses a
     stub of the IFrame API served via `page.route` (provider contract test, deterministic); one real-YouTube

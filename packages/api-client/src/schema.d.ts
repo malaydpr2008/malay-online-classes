@@ -523,6 +523,12 @@ export interface components {
             options: components["schemas"]["CommonOptions"];
             title: string;
         };
+        CaptionTrack: {
+            /** @description Language name in the requested locale */
+            label: string;
+            language: string;
+            src: string;
+        };
         Catalog: {
             /** @description The recognised filters (unknown values are dropped) */
             applied: components["schemas"]["Applied"];
@@ -864,6 +870,13 @@ export interface components {
             /** @enum {string} */
             variant: "simple" | "with-image" | "gradient";
         };
+        Cue: {
+            /** Format: double */
+            end: number;
+            /** Format: double */
+            start: number;
+            text: string;
+        };
         DataExport: {
             /** Format: date-time */
             readonly created_at: string;
@@ -1071,6 +1084,8 @@ export interface components {
             slug: string;
             title: string;
             toc: components["schemas"]["TocEntry"][];
+            /** @description Video lessons only (slice 004) */
+            video: components["schemas"]["Playable"] | null;
         };
         LessonBodyBlock: {
             id: string;
@@ -1150,7 +1165,7 @@ export interface components {
         /**
          * @description * `article` - Article
          *     * `resource` - Resource
-         *     * `video` - Video (slice 004)
+         *     * `video` - Video
          * @enum {string}
          */
         LessonKindEnum: "article" | "resource" | "video";
@@ -1174,6 +1189,11 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        Marker: {
+            label: string;
+            /** @description Seconds from the start */
+            time: number;
+        };
         MathBlock: {
             caption: string;
             latex: string;
@@ -1370,6 +1390,28 @@ export interface components {
             course: components["schemas"]["CourseCard"];
             note: string;
         };
+        Playable: {
+            /** Format: double */
+            aspect_ratio: number;
+            captions: components["schemas"]["CaptionTrack"][];
+            /** Format: double */
+            duration_seconds: number | null;
+            has_audio: boolean;
+            hls_url: string | null;
+            markers: components["schemas"]["Marker"][];
+            poster: components["schemas"]["Image"] | null;
+            provider: components["schemas"]["PlayableProviderEnum"];
+            thumbnails_url: string | null;
+            title: string;
+            transcript: components["schemas"]["Transcript"] | null;
+            youtube_id: string | null;
+        };
+        /**
+         * @description * `self` - self
+         *     * `youtube` - youtube
+         * @enum {string}
+         */
+        PlayableProviderEnum: "self" | "youtube";
         /**
          * @description * `account` - Account (terms & privacy)
          * @enum {string}
@@ -1605,6 +1647,20 @@ export interface components {
             level: number;
             text: string;
         };
+        Transcript: {
+            cues: components["schemas"]["Cue"][];
+            /** @description True when shown in another language */
+            fallback: boolean;
+            kind: components["schemas"]["TranscriptKindEnum"];
+            language: string;
+            text: string | null;
+        };
+        /**
+         * @description * `timed` - Timed
+         *     * `plain` - Plain
+         * @enum {string}
+         */
+        TranscriptKindEnum: "timed" | "plain";
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
             path: string;

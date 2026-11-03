@@ -28,7 +28,7 @@ def stream_dir(volumes, video) -> Path:
 
 @pytest.fixture(autouse=True)
 def no_revalidation():
-    with mock.patch("videos.pipeline.revalidate.schedule") as schedule:
+    with mock.patch("videos.signals.revalidate.schedule") as schedule:
         yield schedule
 
 
@@ -50,7 +50,7 @@ def test_1080p_source_gets_four_qualities_poster_and_thumbnails(volumes, clips, 
     assert (out / "thumbnails.vtt").read_text().startswith("WEBVTT")
     assert video.poster is not None and video.poster.collection.name == "Video posters"
     assert video.thumbnails_path == f"{video.stream_path}/thumbnails.vtt"
-    no_revalidation.assert_called_once()
+    no_revalidation.assert_called()
 
 
 def test_720p_source_is_never_upscaled(volumes, clips):

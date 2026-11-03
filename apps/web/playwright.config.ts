@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 // the compose.ci.yml stack instead.
 const externalBaseURL = process.env.E2E_BASE_URL;
 const baseURL = externalBaseURL ?? "http://127.0.0.1:3100";
+const H264_SPECS = /(video-player|video-embed|masterclass)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,7 +29,10 @@ export default defineConfig({
         env: { NEXT_PUBLIC_SITE_URL: baseURL },
       },
   projects: [
-    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: H264_SPECS },
+    // Playwright's bundled Chromium has no H.264/AAC: specs that play our HLS run in Google Chrome
+    // (preinstalled on GitHub runners; 004 research R16)
+    { name: "desktop-chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" }, testMatch: H264_SPECS },
     {
       name: "mobile-webkit",
       use: { ...devices["iPhone 13"], viewport: { width: 360, height: 780 } },

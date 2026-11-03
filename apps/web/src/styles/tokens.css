@@ -40,6 +40,12 @@
   --moc-code-v: #953800;
   --moc-code-t: #116329;
   --moc-code-p: #24292f;
+  /* video player chrome (slice 004): always dark, whatever the theme */
+  --moc-video-bg: #000000;
+  --moc-video-text: #ffffff;
+  --moc-video-muted: #c7cbd4;
+  --moc-video-accent: #fbbf24;
+  --moc-video-track: #737b8c;
 }
 
 .dark {
@@ -136,6 +142,11 @@
   --color-warning: var(--moc-warning);
   --color-danger: var(--moc-danger);
   --color-focus: var(--moc-focus);
+  --color-video: var(--moc-video-bg);
+  --color-on-video: var(--moc-video-text);
+  --color-video-muted: var(--moc-video-muted);
+  --color-video-accent: var(--moc-video-accent);
+  --color-video-track: var(--moc-video-track);
 
   --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
   --font-hindi: var(--font-devanagari), var(--font-inter), ui-sans-serif, system-ui, sans-serif;

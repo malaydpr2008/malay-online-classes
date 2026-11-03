@@ -14,6 +14,7 @@ from cms.serializers import (
     PageBodyField,
     TranslationLinkSerializer,
 )
+from videos.serializers import PlayableSerializer
 
 from .models import ContentLanguage, Format, LessonKind, Level
 
@@ -146,6 +147,7 @@ class LessonBodySerializer(serializers.Serializer):
     allow_comments = serializers.BooleanField()
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     fallback = serializers.BooleanField()
+    video = PlayableSerializer(allow_null=True, help_text="Video lessons only (slice 004)")
 
 
 class ChapterRefSerializer(serializers.Serializer):

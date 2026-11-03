@@ -103,6 +103,8 @@ services:
       target: video
     image: moc-api-video:ci
     environment: *api-env
+    # seed_videos needs ffmpeg (this image) and seed_courses (run by the api before it is healthy)
+    command: ["sh", "-c", "python manage.py seed_videos && exec nice -n 10 celery -A config worker -l INFO -Q video -c 1"]
     volumes:
       - media:/srv/media
       - video_originals:/srv/video-originals

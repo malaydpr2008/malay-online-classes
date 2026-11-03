@@ -282,3 +282,101 @@
     transform: scaleX(1);
   }
 }
+
+/* ── Video player (slice 004, contracts/web-routes.md) ─────────────────────────────────────── */
+@layer components {
+  .video-control {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-on-video);
+  }
+  .video-control:hover {
+    background: color-mix(in srgb, var(--color-on-video) 15%, transparent);
+  }
+  .video-control:focus-visible,
+  .video-player:focus-visible {
+    outline: 3px solid var(--color-video-accent);
+    outline-offset: -3px;
+  }
+  .video-control svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .video-seek,
+  .video-volume {
+    appearance: none;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .video-seek::-webkit-slider-runnable-track,
+  .video-volume::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--color-video-accent) var(--progress, 0%),
+      var(--color-video-track) var(--progress, 0%)
+    );
+  }
+  .video-seek::-moz-range-track,
+  .video-volume::-moz-range-track {
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-video-track);
+  }
+  .video-seek::-moz-range-progress,
+  .video-volume::-moz-range-progress {
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-video-accent);
+  }
+  .video-seek::-webkit-slider-thumb,
+  .video-volume::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: -0.3125rem;
+    border-radius: 999px;
+    background: var(--color-on-video);
+  }
+  .video-seek::-moz-range-thumb,
+  .video-volume::-moz-range-thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-on-video);
+  }
+  .video-seek:focus-visible,
+  .video-volume:focus-visible {
+    outline: 3px solid var(--color-video-accent);
+    outline-offset: 2px;
+  }
+  .video-marker {
+    background: var(--color-on-video);
+  }
+  .video-caption span,
+  .video-player video::cue {
+    background: color-mix(in srgb, var(--color-video) 80%, transparent);
+    color: var(--color-on-video);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+  }
+  /* mobile: the lesson player stays at the top while reading the tabs below (US2-9) */
+  .video-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  @media (min-width: 64rem) {
+    .video-sticky {
+      position: static;
+    }
+  }
+}

@@ -37,6 +37,7 @@ from .public import (
     public_lessons,
 )
 from .toc import add_heading_ids
+from .video import lesson_video
 
 COVER_WIDTHS = (480, 800, 1200, 1600)
 
@@ -319,6 +320,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "allow_comments": lesson.allow_comments,
             "content_locale": served.locale.language_code,
             "fallback": fallback,
+            "video": lesson_video(lesson, served, language),
         },
         "prev": ref(index - 1),
         "next": ref(index + 1),

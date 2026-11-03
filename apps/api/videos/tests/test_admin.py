@@ -104,3 +104,16 @@ def test_admin_deletes_unused_video_editor_cannot(editor):
     admin = staff_client("admin@x.com", roles.ADMIN)
     assert admin.post(f"{BASE}delete/{video.pk}/").status_code == 302
     assert not VideoAsset.objects.filter(pk=video.pk).exists()
+
+
+def test_video_in_use_cannot_be_deleted():
+    from courses.models import ChapterPage
+    from courses.tests.factories import course, site, video_lesson
+
+    site()
+    chapter = ChapterPage.objects.child_of(course(chapters=1, lessons=1)).first()
+    video = ready_self()
+    video_lesson(chapter, video)
+    admin = staff_client("admin2@x.com", roles.ADMIN)
+    admin.post(f"{BASE}delete/{video.pk}/")
+    assert VideoAsset.objects.filter(pk=video.pk).exists()

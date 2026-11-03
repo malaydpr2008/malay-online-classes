@@ -208,6 +208,8 @@ SPECTACULAR_SETTINGS = {
         "LessonKindEnum": "courses.models.LessonKind",
         "VideoProviderEnum": "videos.models.Provider",
         "VideoStatusEnum": "videos.models.Status",
+        "PlayableProviderEnum": ["self", "youtube"],
+        "TranscriptKindEnum": ["timed", "plain"],
     },
 }
 
