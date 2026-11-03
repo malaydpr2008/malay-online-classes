@@ -179,6 +179,7 @@ it. The same block also lets a course have a **trailer** shown on its landing pa
 - **FR-010**: Processed streams, posters and scrub thumbnails MUST be served by the web server with caching suited to video (segments immutable, playlists short-lived) and without passing through the application. Each asset's streams live under a random, unguessable path (not derived from its id, title or lesson); there is no per-request publish check, so a draft's stream is reachable only by someone who has its link. Originals are never served (FR-009). Deleting an asset removes its streams.
 - **FR-011**: The public API MUST describe the playable video of a published lesson, masterclass, trailer or video block: provider, stream address or YouTube id, poster, duration, aspect ratio, scrub thumbnails, caption tracks (language, label, address), transcript and markers — and nothing for unpublished content.
 - **FR-012**: Switching an asset's provider MUST be possible only when the target provider is available (a Ready self-hosted stream, or a YouTube id) and MUST take effect on every page using it within 10 s (cache revalidation as slice 002/003).
+- **FR-012a**: An editor MUST be able to upload an original to an existing YouTube-provider asset ("Replace with upload"); it is processed like any upload while the asset keeps playing from YouTube until switched.
 
 **Video lessons**
 - **FR-013**: Lesson kind **video** MUST become authorable: a video lesson requires a video asset, and its duration is taken from the asset (recomputing course totals as in slice 003).
