@@ -11,6 +11,9 @@ classes. Self-hosted with Docker.
 - **Slice 002 (CMS core + Home):** Wagtail headless CMS at `/cms-admin/` (staff 2FA, review workflow),
   home page and pages built from 17 blocks in English and Hindi, previews, navigation/footer/announcements,
   changes live within 10 s.
+- **Slice 003 (Course structure & catalog):** courses → chapters → text lessons authored in the CMS, course
+  pages and a lesson reader in English and Hindi, a catalog with shareable filters, subject pages, learning
+  paths, teaching blocks (code, maths, tables, tabs, downloads) and redirects for renamed pages.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 

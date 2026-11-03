@@ -111,7 +111,7 @@ Use `/new-api-resource` for each new model/endpoint and `/new-cms-block` for eac
 - [x] T043 E2E `apps/web/e2e/courses-author.spec.ts` — slice acceptance (SC-001, SC-006): Admin creates a 3-chapter text course in the Wagtail UI, Hindi via test command, publishes; visible in `/courses` within 10 s, findable by its subject and format facets, readable lesson by lesson in en and hi; unpublish → gone within 10 s
 - [x] T044 [P] `/ui-review` on `/courses`, a course landing, a lesson (en/hi, light/dark, mobile/desktop) and `/dev/blocks`; fix findings
 - [x] T045 [P] Docs: `docs/03-domain-model.md` (courses as built), `docs/06-cms-blocks.md` (status: blocks 6, 7, 17–19, 21, 22 built), `docs/02-course-structure.md` (lesson URL without chapter, public rule, search deferred to 010), `docs/04-roles-permissions.md` (course snippets, redirects; Instructor deferred), `CLAUDE.md` "Courses (slice 003)" section (`@/lib/courses`, public rule, route-local client components, seed command), ADR `docs/adr/0008-course-urls-and-redirects.md`
-- [ ] T046 Run [quickstart.md](quickstart.md) (time § 2 for SC-002); record `specs/003-course-catalog/validation.md` (SC-001…SC-008, CI budgets for home and catalog); set slice 003 ✅ in `docs/08-slice-roadmap.md` (done by `/slice-wrapup`)
+- [x] T046 Run [quickstart.md](quickstart.md) (time § 2 for SC-002); record `specs/003-course-catalog/validation.md` (SC-001…SC-008, CI budgets for home and catalog); set slice 003 ✅ in `docs/08-slice-roadmap.md` (done by `/slice-wrapup`)
 
 ---
 
