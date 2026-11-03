@@ -190,6 +190,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning-paths/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["learning_paths_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning-paths/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["learning_paths_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -798,6 +830,23 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "en" | "hi";
+        LearningPathDetail: {
+            course_count: number;
+            cover: components["schemas"]["Image"] | null;
+            description: string;
+            /** Format: double */
+            estimated_hours: number;
+            fallback: boolean;
+            items: components["schemas"]["PathStep"][];
+            level: components["schemas"]["CourseLevelEnum"];
+            path: string;
+            seo: components["schemas"]["CourseSeo"];
+            slug: string;
+            title: string;
+            /** @description Sum of the public courses' durations */
+            total_minutes: number;
+            translations: components["schemas"]["TranslationLink"][];
+        };
         LegalInfo: {
             /** Format: date */
             last_updated: string;
@@ -1024,6 +1073,10 @@ export interface components {
             title: string;
             /** @description Sum of the public courses' durations */
             total_minutes: number;
+        };
+        PathStep: {
+            course: components["schemas"]["CourseCard"];
+            note: string;
         };
         /**
          * @description * `account` - Account (terms & privacy)
@@ -1520,6 +1573,65 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Liveness"];
                 };
+            };
+        };
+    };
+    learning_paths_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathCard"][];
+                };
+            };
+        };
+    };
+    learning_paths_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningPathDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

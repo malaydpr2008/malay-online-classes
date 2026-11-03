@@ -375,6 +375,69 @@ paths:
               schema:
                 $ref: '#/components/schemas/Liveness'
           description: ''
+  /api/v1/learning-paths/:
+    get:
+      operationId: learning_paths_list
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - learning-paths
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PathCard'
+          description: ''
+  /api/v1/learning-paths/{slug}/:
+    get:
+      operationId: learning_paths_detail
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - learning-paths
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPathDetail'
+          description: ''
+        '404':
+          description: not_found
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -1309,6 +1372,57 @@ components:
       description: |-
         * `en` - English
         * `hi` - हिन्दी
+    LearningPathDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        level:
+          $ref: '#/components/schemas/CourseLevelEnum'
+        course_count:
+          type: integer
+        estimated_hours:
+          type: number
+          format: double
+        total_minutes:
+          type: integer
+          description: Sum of the public courses' durations
+        path:
+          type: string
+        fallback:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PathStep'
+        seo:
+          $ref: '#/components/schemas/CourseSeo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+      required:
+      - course_count
+      - cover
+      - description
+      - estimated_hours
+      - fallback
+      - items
+      - level
+      - path
+      - seo
+      - slug
+      - title
+      - total_minutes
+      - translations
     LegalInfo:
       type: object
       properties:
@@ -1607,6 +1721,16 @@ components:
       - slug
       - title
       - total_minutes
+    PathStep:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseCard'
+        note:
+          type: string
+      required:
+      - course
+      - note
     PurposeEnum:
       enum:
       - account

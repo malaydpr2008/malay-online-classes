@@ -385,7 +385,13 @@
   },
   "paths": {
     "eyebrow": "लर्निंग पाथ",
-    "summary": "{count, plural, one {# कोर्स} other {# कोर्स}} · {duration}"
+    "summary": "{count, plural, one {# कोर्स} other {# कोर्स}} · {duration}",
+    "title": "लर्निंग पाथ",
+    "intro": "सही क्रम में कोर्स, हर पाथ एक लक्ष्य की ओर।",
+    "startPath": "पाथ शुरू करें",
+    "step": "चरण {number}",
+    "steps": "इस पाथ के कोर्स",
+    "empty": "अभी कोई लर्निंग पाथ प्रकाशित नहीं है।"
   },
   "catalog": {
     "title": "कोर्स",

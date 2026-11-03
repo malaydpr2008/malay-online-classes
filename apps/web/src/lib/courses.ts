@@ -17,6 +17,7 @@ export type PathCard = Schemas["PathCard"];
 export type Catalog = Schemas["Catalog"];
 export type CatalogRows = Schemas["CatalogRows"];
 export type SubjectDetail = Schemas["SubjectDetail"];
+export type LearningPathDetail = Schemas["LearningPathDetail"];
 
 /** Catalog query parameters taken from the page URL; the API decides what is valid. */
 export const CATALOG_PARAMS = ["subject", "format", "level", "language", "duration", "sort", "page"] as const;
@@ -112,6 +113,29 @@ export async function getSubject(slug: string, locale: Locale): Promise<SubjectD
   if (response.status === 404) return null;
   if (!data) throw new Error(`courses: subject ${slug} failed (HTTP ${response.status})`);
   return data;
+}
+
+/** Published learning paths (cards); empty when the API is absent at build time. */
+export function getLearningPaths(locale: Locale): Promise<PathCard[]> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/learning-paths/", {
+      params: { query: { locale } },
+    });
+    if (!data) throw new Error(`courses: learning paths failed (HTTP ${response.status})`);
+    return data;
+  }, []);
+}
+
+/** A published learning path with its courses in order; null when there is none. */
+export function getLearningPath(slug: string, locale: Locale): Promise<LearningPathDetail | null> {
+  return softAtBuild(async () => {
+    const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/learning-paths/{slug}/", {
+      params: { path: { slug }, query: { locale } },
+    });
+    if (response.status === 404) return null;
+    if (!data) throw new Error(`courses: learning path ${slug} failed (HTTP ${response.status})`);
+    return data;
+  }, null);
 }
 
 /** Old path → current path (research R11). Null until redirects ship (US6) or when there is none. */

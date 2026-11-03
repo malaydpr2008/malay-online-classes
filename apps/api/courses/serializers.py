@@ -230,6 +230,17 @@ class SubjectDetailSerializer(SubjectSerializer):
     translations = TranslationLinkSerializer(many=True)
 
 
+class PathStepSerializer(serializers.Serializer):
+    course = CourseCardSerializer()
+    note = serializers.CharField(allow_blank=True)
+
+
+class LearningPathDetailSerializer(PathCardSerializer):
+    items = PathStepSerializer(many=True)
+    seo = CourseSeoSerializer()
+    translations = TranslationLinkSerializer(many=True)
+
+
 __all__ = [
     "CourseCardSerializer",
     "CourseDetailSerializer",

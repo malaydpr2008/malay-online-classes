@@ -12,14 +12,16 @@ from rest_framework.response import Response
 from cms.views import PublicCmsView
 
 from . import api
-from .public import public_course, public_subjects
+from .public import public_course, public_paths, public_subjects
 from .serializers import (
     CatalogRowsSerializer,
     CatalogSerializer,
     CourseDetailSerializer,
     CoursePathsSerializer,
+    LearningPathDetailSerializer,
     LessonDetailSerializer,
     LocaleQuerySerializer,
+    PathCardSerializer,
     SubjectDetailSerializer,
     SubjectSerializer,
 )
@@ -152,3 +154,34 @@ class SubjectDetailView(PublicCmsView):
         with translation.override(language):
             payload = api.subject_payload(subject, language, full=True)
         return cached(Response(SubjectDetailSerializer(payload).data))
+
+
+class LearningPathListView(PublicCmsView):
+    @extend_schema(
+        operation_id="learning_paths_list",
+        parameters=[LocaleQuerySerializer],
+        responses={200: PathCardSerializer(many=True)},
+    )
+    def get(self, request: Request) -> Response:
+        language = language_of(request)
+        cards = api.path_cards(public_paths(), language)
+        return cached(Response(PathCardSerializer(cards, many=True).data))
+
+
+class LearningPathDetailView(PublicCmsView):
+    @extend_schema(
+        operation_id="learning_paths_detail",
+        parameters=[LocaleQuerySerializer],
+        responses={
+            200: LearningPathDetailSerializer,
+            404: OpenApiResponse(description="not_found"),
+        },
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        language = language_of(request)
+        path = public_paths().filter(slug=slug).first()
+        if path is None:
+            raise NotFound("not_found")
+        with translation.override(language):
+            payload = api.learning_path_payload(path, language)
+        return cached(Response(LearningPathDetailSerializer(payload).data))

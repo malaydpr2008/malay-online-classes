@@ -430,3 +430,32 @@ def subject_payload(subject: Any, language: str, *, full: bool) -> dict[str, Any
             )
         ]
     return data
+
+
+# ── Learning paths ─────────────────────────────────────────────────────────────────────────
+
+
+def learning_path_payload(path: LearningPath, language: str) -> dict[str, Any]:
+    """A path with its public courses in order and each step's note (US4)."""
+    served = localized_snippets([path], language)[path.translation_key]
+    card = path_cards([path], language)[0]
+    public = {course.pk: course for course in card_queryset(public_courses())}
+    items = [item for item in served.items.order_by("sort_order") if item.course_id in public]
+    cards = {c["slug"]: c for c in course_cards([public[i.course_id] for i in items], language)}
+    url = learning_path_path(path)
+    languages = LearningPath.objects.filter(
+        translation_key=path.translation_key, live=True
+    ).values_list("locale__language_code", flat=True)
+    return {
+        **card,
+        "items": [
+            {"course": cards[public[item.course_id].slug], "note": item.note} for item in items
+        ],
+        "seo": {
+            "title": served.title,
+            "description": served.description,
+            "noindex": False,
+            "image": og_image(path.cover),
+        },
+        "translations": [{"locale": code, "path": url} for code in sorted(set(languages))],
+    }

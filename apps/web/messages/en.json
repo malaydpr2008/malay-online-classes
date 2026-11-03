@@ -385,7 +385,13 @@
   },
   "paths": {
     "eyebrow": "Learning path",
-    "summary": "{count, plural, one {# course} other {# courses}} · {duration}"
+    "summary": "{count, plural, one {# course} other {# courses}} · {duration}",
+    "title": "Learning paths",
+    "intro": "Courses in a sensible order, each path towards one goal.",
+    "startPath": "Start the path",
+    "step": "Step {number}",
+    "steps": "Courses in this path",
+    "empty": "No learning paths are published yet."
   },
   "catalog": {
     "title": "Courses",

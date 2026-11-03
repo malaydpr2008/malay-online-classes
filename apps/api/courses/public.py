@@ -78,9 +78,12 @@ def localized_snippets(objects: list[Any], language: str) -> dict[Any, Any]:
     if language == DEFAULT_LANGUAGE or not result:
         return result
     model = type(next(iter(result.values())))
-    for obj in model.objects.filter(
+    translations = model.objects.filter(
         translation_key__in=list(result), locale__language_code=language
-    ):
+    )
+    if any(f.name == "live" for f in model._meta.get_fields()):
+        translations = translations.filter(live=True)  # draftable snippets: published only
+    for obj in translations:
         result[obj.translation_key] = obj
     return result
 
