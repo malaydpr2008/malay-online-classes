@@ -5,6 +5,7 @@ import { devanagari, inter } from "@/app/fonts";
 import { Providers } from "@/app/providers";
 import type { Locale } from "@/i18n/routing";
 import { getSiteChrome } from "@/lib/cms";
+import { ENHANCE_SCRIPT } from "./enhance-script";
 import { SiteShell } from "./SiteShell";
 import "@/styles/globals.css";
 
@@ -28,7 +29,7 @@ export async function LocaleDocument({ locale, children }: { locale: Locale; chi
     <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${devanagari.variable}`}>
       <body className="bg-bg text-text antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Providers>
+          <Providers script={ENHANCE_SCRIPT}>
             <SiteShell chrome={chrome}>{children}</SiteShell>
           </Providers>
         </NextIntlClientProvider>

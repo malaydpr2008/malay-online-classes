@@ -604,6 +604,27 @@ paths:
       responses:
         '200':
           description: JSON file attachment
+  /api/v1/me/session/:
+    get:
+      operationId: me_session
+      description: |-
+        Who is signed in, for the site header (003a): 200 with `user: null` for visitors.
+
+        allauth's session endpoint answers 401 for anonymous visitors, which every page view logged as a
+        browser console error; this one is the header's cheap, always-200 check. Never cached.
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
   /api/v1/redirects/resolve/:
     get:
       operationId: redirects_resolve
@@ -1819,6 +1840,31 @@ components:
         * `ok` - ok
         * `degraded` - degraded
         * `down` - down
+    Session:
+      type: object
+      properties:
+        user:
+          oneOf:
+          - $ref: '#/components/schemas/SessionUser'
+          - type: 'null'
+      required:
+      - user
+    SessionUser:
+      type: object
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        avatar_url:
+          type:
+          - string
+          - 'null'
+      required:
+      - avatar_url
+      - email
+      - full_name
     SiteChrome:
       type: object
       properties:

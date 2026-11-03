@@ -20,16 +20,9 @@ type Announcement = {
 };
 
 /**
- * Hides a dismissed bar before first paint (no layout shift) and wires the dismiss button. An inline
- * script, not a client component: the site-wide bar is on every page and the home JS budget is full.
- * The button stays hidden unless this script ran (progressive enhancement).
+ * Dismissible bars: the shell script hides dismissed ones before first paint (no layout shift) and
+ * wires the dismiss button (`data-enhance="dismiss"`), which stays hidden without JavaScript.
  */
-function dismissScript(elementId: string, key: string): string {
-  const id = JSON.stringify(elementId);
-  const storageKey = JSON.stringify(`moc-announcement:${key}`);
-  return `(function(){var e=document.getElementById(${id});if(!e)return;try{if(localStorage.getItem(${storageKey})){e.hidden=true;return}}catch(_){}var b=e.querySelector("[data-dismiss]");if(!b)return;b.hidden=false;b.addEventListener("click",function(){e.hidden=true;try{localStorage.setItem(${storageKey},"1")}catch(_){}})})()`;
-}
-
 /** #29 Announcement bar — used site-wide (Announcement snippet) and as a page block. */
 export function AnnouncementBar({ dismissKey, message, link, level, dismissible }: Announcement) {
   const t = useTranslations("blocks.announcement");
@@ -39,6 +32,8 @@ export function AnnouncementBar({ dismissKey, message, link, level, dismissible 
       <div
         id={elementId}
         data-announcement={level}
+        data-enhance={dismissible ? "dismiss" : undefined}
+        data-dismiss-key={dismissible ? dismissKey : undefined}
         role="region"
         aria-label={message}
         suppressHydrationWarning
@@ -70,7 +65,6 @@ export function AnnouncementBar({ dismissKey, message, link, level, dismissible 
           )}
         </div>
       </div>
-      {dismissible && <script dangerouslySetInnerHTML={{ __html: dismissScript(elementId, dismissKey) }} />}
     </>
   );
 }

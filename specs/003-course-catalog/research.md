@@ -190,3 +190,9 @@ components in CMS blocks).
   wraps it. The CI E2E stack and the Lighthouse job run it after `seed_cms`. The Lighthouse matrix adds
   `/courses` and `/hi/courses` (catalog gates per constitution V) and one course landing page (advisory LCP 2.5 s).
 - **Rejected:** fixtures (`loaddata`) for pages (tree paths and revisions make JSON fixtures brittle).
+
+## Superseded by mini-slice 003a (2026-11-03)
+R8's pre-paint size script, R9's copy-button script, R10's tabs script and R6's catalog auto-apply script are no
+longer per-page inline scripts: one shell script (`components/shell/enhance-script.ts`) handles them through
+`data-enhance` markers, also after client-side navigation, without hydration mismatches
+(`specs/003a-runtime-quality/spec.md`).

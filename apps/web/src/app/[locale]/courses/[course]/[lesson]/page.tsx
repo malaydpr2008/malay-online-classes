@@ -3,13 +3,11 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
-import { tabsScript } from "@/blocks/tabs-script";
 import { ReaderControls } from "@/components/courses/client/ReaderControls";
 import { TocHighlighter } from "@/components/courses/client/TocHighlighter";
 import { Curriculum } from "@/components/courses/Curriculum";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
-import { readerSizeScript } from "@/components/courses/reader-size";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -96,13 +94,7 @@ export default async function LessonReader({ params }: Props) {
       <div className="reading-progress" aria-hidden="true" />
       {(body.fallback || data.course.fallback) && <FallbackNotice />}
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div
-          id="reader"
-          data-reader-size="md"
-          suppressHydrationWarning
-          lang={body.fallback ? body.content_locale : undefined}
-        >
-          <script dangerouslySetInnerHTML={{ __html: readerSizeScript("reader") }} />
+        <div id="reader" lang={body.fallback ? body.content_locale : undefined}>
           <nav aria-label={tCourse("breadcrumb")} className="text-sm text-muted">
             <Link href="/courses" className="underline-offset-4 hover:underline">
               {tCourse("breadcrumb")}
@@ -121,10 +113,7 @@ export default async function LessonReader({ params }: Props) {
               <p className="text-sm text-muted">
                 {t("readingTime", { duration: formatDuration(tDuration, body.duration_minutes) })}
               </p>
-              <ReaderControls
-                targetId="reader"
-                labels={{ group: t("textSize"), smaller: t("smaller"), larger: t("larger") }}
-              />
+              <ReaderControls labels={{ group: t("textSize"), smaller: t("smaller"), larger: t("larger") }} />
             </div>
           </header>
 
@@ -140,32 +129,45 @@ export default async function LessonReader({ params }: Props) {
             </details>
           )}
 
-          <div id="lesson-tabs" className="tabs-mobile-only mt-6">
+          <div
+            id="lesson-tabs"
+            data-enhance="tabs"
+            data-tab-count={hasResources ? 3 : 2}
+            className="tabs-mobile-only mt-6"
+          >
             <div
               data-tablist=""
               hidden
+              suppressHydrationWarning
               aria-label={t("tabs")}
               className="mb-6 flex gap-1 border-b border-border lg:hidden"
             >
-              <button type="button" data-tab="lesson-notes" className="lesson-tab">
+              <button type="button" data-tab="lesson-notes" suppressHydrationWarning className="lesson-tab">
                 {t("notes")}
               </button>
               {hasResources && (
-                <button type="button" data-tab="lesson-resources" className="lesson-tab">
+                <button type="button" data-tab="lesson-resources" suppressHydrationWarning className="lesson-tab">
                   {t("resources")}
                 </button>
               )}
-              <button type="button" data-tab="lesson-contents" className="lesson-tab">
+              <button type="button" data-tab="lesson-contents" suppressHydrationWarning className="lesson-tab">
                 {t("curriculum")}
               </button>
             </div>
-            <section id="lesson-notes" data-tab-panel="" aria-label={t("notes")} className="reader-body">
+            <section
+              id="lesson-notes"
+              data-tab-panel=""
+              suppressHydrationWarning
+              aria-label={t("notes")}
+              className="reader-body"
+            >
               <BlockStream blocks={body.body} locale={locale} nested />
             </section>
             {hasResources && (
               <section
                 id="lesson-resources"
                 data-tab-panel=""
+                suppressHydrationWarning
                 aria-labelledby="lesson-resources-title"
                 className="mt-10"
               >
@@ -178,16 +180,21 @@ export default async function LessonReader({ params }: Props) {
             <section
               id="lesson-contents"
               data-tab-panel=""
+              suppressHydrationWarning
               aria-labelledby="lesson-contents-title"
               className="mt-10 lg:hidden"
             >
-              <h2 id="lesson-contents-title" data-tab-title="" className="mb-4 text-xl font-bold text-text">
+              <h2
+                id="lesson-contents-title"
+                data-tab-title=""
+                suppressHydrationWarning
+                className="mb-4 text-xl font-bold text-text"
+              >
                 {t("curriculum")}
               </h2>
               <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
             </section>
           </div>
-          <script dangerouslySetInnerHTML={{ __html: tabsScript("lesson-tabs") }} />
 
           <nav aria-label={t("pagination")} className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (

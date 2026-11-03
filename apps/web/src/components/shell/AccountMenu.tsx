@@ -28,9 +28,10 @@ export function AccountMenu() {
   const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
-    fetch(SESSION, { credentials: "include" })
+    // 200 with `user: null` for visitors (allauth's session endpoint answers 401, a console error per page)
+    fetch("/api/v1/me/session/", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((body) => setUser(body?.data?.user ?? null))
+      .then((body) => setUser(body?.user ?? null))
       .catch(() => setUser(null));
   }, []);
 

@@ -65,6 +65,7 @@ over everything else.
 
 ## Accounts & auth (slice 001)
 - Auth flows go through allauth headless (`/_allauth/browser/v1/...`), called only via `@/lib/auth` (`createAuthClient`).
+  The header asks `GET /api/v1/me/session/` (200 with `user: null` for visitors; allauth's session endpoint answers 401).
   Our own account API (`/api/v1/me/...`) is called via `@/lib/me`. The contract is `specs/001-accounts-auth/contracts/`.
 - Auth and account pages are client components wrapped in `AuthMessages` (scoped messages) and kept out of the shared shell.
   Signed-in pages use `AccountShell` (it redirects anonymous users to `/auth/login?next=…` and provides `useMe()`).
@@ -83,8 +84,12 @@ over everything else.
   calls the internal `POST /cms-revalidate` (secret `CMS_REVALIDATE_SECRET`). Builds work without an API.
 - Block shapes are generated from `apps/api/cms/blocks/*` into OpenAPI (`just gen-client`). New block → `/new-cms-block`.
   Blocks are server components with **no client components**: Next bundles every client component of the CMS route
-  into its entry chunk (even via `dynamic()`), i.e. onto the home page. Use native HTML (`<details>`, `popover`) or a
-  small inline progressive-enhancement script (see `AnnouncementBar`, `VideoEmbed`).
+  into its entry chunk (even via `dynamic()`), i.e. onto the home page. Use native HTML (`<details>`, `popover`), or
+  mark the element `data-enhance="…"` and add a handler to the shell script `components/shell/enhance-script.ts`
+  (tabs, copy, catalog, dismiss, video). **Never put a `<script>` in a block or page**: React does not run scripts it
+  inserts (client-side navigation) and warns. Add `suppressHydrationWarning` to elements the shell script changes.
+- The shell script also applies the theme (no next-themes; `ThemeToggle` stores `theme`) and the reader text size
+  before first paint, and hides dismissed announcements. It ships as HTML (a `Providers` prop), not in the JS budget.
 - Paths follow the English page tree; `/hi/...` mirrors them and falls back to English with a notice.
 - Optional block text needs `default=""` (wagtail-localize can't extract `None`). Gallery: `/dev/blocks` (dev/CI builds).
 - `just seed-cms` (home, legal, nav, footer; idempotent) · `just cms-revalidate` (force the site to refetch).
@@ -99,7 +104,7 @@ over everything else.
   (`courses/redirects.py`, ADR-0008). Routes call `resolveRedirect()` before `notFound()`.
 - The web reads courses via `@/lib/courses` (tag `cms`). Client components are route-local
   (`components/courses/client/*`: reader controls) and get their labels as props; CMS blocks stay
-  server-only (inline scripts: `blocks/tabs-script.ts`, the code copy button).
+  server-only (enhanced by the shell script).
 - KaTeX runs on the server only (`@/lib/math`, MathML output, ESLint blocks other imports). Inline maths in rich
   text is written `\( … \)`. Code is tokenised by Pygments in the API.
 - Documents are served only via `/api/v1/documents/{id}/{name}` when public content uses them; Caddy refuses
@@ -109,7 +114,11 @@ over everything else.
 
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
-- The dev web server polls (`dev:poll`, webpack, 300 ms) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
+- The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
+  Container healthchecks hit `/healthz` (renders nothing): a page-rendering probe kept a CPU core busy (003a).
+- After a branch switch or pull, if pages show `ECONNREFUSED api:8000`, the API dev server died on a half-applied
+  checkout and waits for another file change: `docker restart moc-api-1` (or `just dev-up`). New web dependencies need
+  `just dev-up` too (the dev web container keeps its own `node_modules`).
 - Browser E2E against the dev server is flaky. `just e2e` uses a production build.
 - Shell heredocs with apostrophes or backslashes get mangled by the Bash tool: write files with the file tools instead.
 

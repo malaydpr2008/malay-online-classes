@@ -16,6 +16,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const { BlockStream } = await import("@/blocks/BlockStream");
+const { ENHANCE_SCRIPT } = await import("@/components/shell/enhance-script");
 const { BLOCKS } = await import("@/blocks/registry");
 const { gallerySamples, THEMES } = await import("@/blocks/fixtures");
 
@@ -72,14 +73,18 @@ describe("library blocks", () => {
     expect(screen.getByRole("note", { name: en.blocks.callout["exam-tip"] })).toBeInTheDocument();
   });
 
-  it("video: a link to YouTube that a tiny inline script turns into the nocookie player on click", () => {
+  it("video: a link to YouTube that the shell script turns into the nocookie player on click", () => {
     const { container } = renderBlocks([sample("video", "youtube")]);
     expect(container.querySelector("iframe")).toBeNull();
     const play = screen.getByRole("link", { name: /Play video/ });
     expect(play).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-    const script = container.querySelector("script")!.textContent!;
-    expect(script).toContain(`"${play.id}"`);
-    expect(script).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1");
+    expect(container.querySelector("script")).toBeNull(); // no per-block scripts (003a)
+    expect(play).toHaveAttribute("data-enhance", "video");
+    new Function(ENHANCE_SCRIPT)();
+    play.click();
+    expect(container.querySelector("iframe")?.getAttribute("src")).toContain(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+    );
   });
 
   it("gallery lightbox: native popovers wired to open, step through (wrapping) and close", () => {
@@ -97,16 +102,20 @@ describe("library blocks", () => {
     );
     const close = last.getByRole("button", { name: en.blocks.gallery.close, hidden: true });
     expect(close).toHaveAttribute("popovertargetaction", "hide");
-    // stepping hides the current image first (inline script, no client component)
-    expect(container.querySelector("script")!.textContent).toContain("hidePopover");
+    // stepping hides the current image first: delegated by the shell script, no per-block script
+    expect(container.querySelector("script")).toBeNull();
+    expect(ENHANCE_SCRIPT).toContain("hidePopover");
   });
 
-  it("announcement: the dismiss button stays hidden until its script runs; the script is inline", () => {
+  it("announcement: the dismiss button stays hidden until the shell script wires it", () => {
     const { container } = renderBlocks([sample("announcement", "urgent")]);
     expect(container.querySelector("[data-dismiss]")).toHaveAttribute("hidden");
-    const script = container.querySelector("script")!;
-    expect(script.textContent).toContain("localStorage");
-    expect(script.textContent).toContain("moc-announcement:block-announcement");
+    expect(container.querySelector("script")).toBeNull();
+    const bar = container.querySelector<HTMLElement>("[data-enhance=dismiss]")!;
+    expect(bar.dataset.dismissKey).toBe("block-announcement");
+    new Function(ENHANCE_SCRIPT)();
+    container.querySelector<HTMLButtonElement>("[data-dismiss]")!.click();
+    expect(localStorage.getItem("moc-announcement:block-announcement")).toBe("1");
   });
 
   it("columns render their nested blocks without section frames", () => {

@@ -13,9 +13,9 @@ from django.db import transaction
 from django.http import FileResponse, Http404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
@@ -45,6 +45,42 @@ class AccountExportThrottle(UserRateThrottle):
 
 def _user(request: Request) -> User:
     return cast(User, request.user)
+
+
+class SessionUserSerializer(serializers.Serializer):
+    full_name = serializers.CharField(allow_blank=True)
+    email = serializers.EmailField()
+    avatar_url = serializers.CharField(allow_null=True)
+
+
+class SessionSerializer(serializers.Serializer):
+    user = SessionUserSerializer(allow_null=True)
+
+
+class SessionView(APIView):
+    """Who is signed in, for the site header (003a): 200 with `user: null` for visitors.
+
+    allauth's session endpoint answers 401 for anonymous visitors, which every page view logged as a
+    browser console error; this one is the header's cheap, always-200 check. Never cached.
+    """
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(operation_id="me_session", responses={200: SessionSerializer})
+    def get(self, request: Request) -> Response:
+        user = request.user if request.user.is_authenticated else None
+        payload = {
+            "user": {
+                "full_name": user.full_name,
+                "email": user.email,
+                "avatar_url": user.avatar.url if user.avatar else None,
+            }
+            if user is not None
+            else None
+        }
+        response = Response(SessionSerializer(payload).data)
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class MeView(APIView):

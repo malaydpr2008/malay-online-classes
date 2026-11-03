@@ -6,12 +6,6 @@ import { CourseCard } from "./CourseCard";
 
 const PAGE_SIZE = 24;
 
-/**
- * Applies the filters as soon as a checkbox or the sort changes, by loading the same GET URL the Apply
- * button would (then jumping to the results). An inline script, not a client component: the catalog's
- * first-load JS stays at the home page's (research R6, CI budget). The form works without it.
- */
-const AUTO_APPLY = `(function(){document.querySelectorAll("form[data-catalog-form]").forEach(function(f){if(f.dataset.ready)return;f.dataset.ready="1";f.addEventListener("change",function(){var q=new URLSearchParams();new FormData(f).forEach(function(v,k){if(typeof v==="string"&&v&&!(k==="sort"&&v==="recommended"))q.append(k,v)});var s=q.toString();location.assign(f.getAttribute("action")+(s?"?"+s:"")+"#catalog-results")})})})()`;
 type Facet = keyof Catalog["facets"];
 const FACETS: Facet[] = ["subject", "format", "level", "language", "duration"];
 
@@ -70,7 +64,7 @@ function FacetFieldset({
 
 /**
  * Catalog grid with a filter form that works without JavaScript (GET form → same URL scheme as the
- * API; research R6). The inline AUTO_APPLY script submits on change when JavaScript runs.
+ * API; research R6). The shell script applies them on change (`data-enhance="catalog"`).
  * Used by /courses (filtered view) and /subjects/[subject] (subject fixed).
  */
 export function CatalogBrowser({
@@ -94,7 +88,7 @@ export function CatalogBrowser({
   const anyApplied = FACETS.some((facet) => !fixed.includes(facet) && data.applied[facet].length > 0);
 
   const form = (
-    <form method="get" action={formAction} className="space-y-4" data-catalog-form="">
+    <form method="get" action={formAction} className="space-y-4" data-catalog-form="" data-enhance="catalog">
       <label className="block text-sm font-semibold text-text">
         {t("sortBy")}
         <select
@@ -188,7 +182,6 @@ export function CatalogBrowser({
           </>
         )}
       </section>
-      <script dangerouslySetInnerHTML={{ __html: AUTO_APPLY }} />
     </div>
   );
 }

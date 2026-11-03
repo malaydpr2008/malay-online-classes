@@ -106,8 +106,8 @@ services:
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
-      # a static route: the probe must never render (and cache) a CMS page
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/auth/login').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      # /healthz renders nothing: the probe must never render (and cache) a page
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 24
