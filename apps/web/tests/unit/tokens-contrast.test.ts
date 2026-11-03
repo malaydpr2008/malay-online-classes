@@ -40,11 +40,17 @@ const PAIRS: [string, string, number][] = [
   ["success", "bg", 3],
   ["danger", "bg", 3],
   ["focus", "bg", 3],
+  // CMS block themes: muted (surface-2) and accent (accent-soft) backgrounds
+  ["text-muted", "surface-2", 4.5],
+  ["text", "accent-soft", 4.5],
+  ["text-muted", "accent-soft", 4.5],
 ];
 
 describe.each([
   ["light", ":root"],
   ["dark", ".dark"],
+  ["block brand", ".block-brand"],
+  ["block dark", ".block-dark"],
 ])("%s theme", (_name, selector) => {
   const tokens = block(selector);
 

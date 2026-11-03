@@ -12,7 +12,17 @@
 		respond 404
 	}
 
-	@api path /api/* /_allauth/* /accounts/* /admin/* /static/*
+	# CMS → web update signal is internal-only (web:3000 on the compose network, FR-018)
+	handle /cms-revalidate* {
+		respond 404
+	}
+
+	# original uploads are never served; only renditions (/media/images/) are (FR-010)
+	handle /media/original_images/* {
+		respond 404
+	}
+
+	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/*
 	handle @api {
 		reverse_proxy api:8000
 	}

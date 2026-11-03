@@ -55,7 +55,7 @@
 
   /* one visible focus style everywhere (WCAG 2.4.7 / 2.4.11) */
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--moc-focus); /* --moc-*: follows block theme scopes */
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -68,5 +68,101 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* ── CMS blocks (specs/002-cms-core-home/contracts/blocks.md) ─────────────────────────────── */
+
+/* Stats counter: count-up in CSS only (no JS on the home page). Browsers without @property and
+   reduced-motion users (animations cut to ~0 ms above) see the final value straight away. */
+@property --stat-value {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes stat-count {
+  from {
+    --stat-value: 0;
+  }
+}
+
+@layer components {
+  .stat-count {
+    counter-reset: stat var(--stat-value);
+    animation: stat-count 1.4s var(--ease-standard) both;
+  }
+
+  .stat-count::after {
+    content: counter(stat);
+  }
+
+  /* brand palette + soft mesh (theme "gradient", hero "gradient-mesh"): token colours only */
+  .block-gradient,
+  .hero-mesh {
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--moc-accent) 28%, transparent), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 110%, color-mix(in srgb, var(--moc-focus) 22%, transparent), transparent 60%);
+  }
+
+  /* rich text from the CMS (sanitised HTML: headings, lists, links, quotes, rules) */
+  .cms-prose > * + * {
+    margin-top: 1em;
+  }
+
+  .cms-prose h2 {
+    margin-top: 1.6em;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+  }
+
+  .cms-prose h3 {
+    margin-top: 1.4em;
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .cms-prose h4 {
+    margin-top: 1.2em;
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .cms-prose ul {
+    list-style: disc;
+    padding-inline-start: 1.5em;
+  }
+
+  .cms-prose ol {
+    list-style: decimal;
+    padding-inline-start: 1.5em;
+  }
+
+  .cms-prose li + li {
+    margin-top: 0.35em;
+  }
+
+  /* --moc-* (not --color-*): block themes re-map them on the block, --color-* resolve at :root */
+  .cms-prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--moc-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .cms-prose blockquote {
+    border-inline-start: 4px solid var(--moc-accent);
+    padding-inline-start: 1em;
+    color: var(--moc-text-muted);
+    font-style: italic;
+  }
+
+  .cms-prose hr {
+    margin-block: 2em;
+    border-color: var(--moc-border);
+  }
+
+  .cms-prose > :first-child {
+    margin-top: 0;
   }
 }

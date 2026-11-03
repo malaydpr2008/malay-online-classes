@@ -6,7 +6,7 @@ over everything else.
 
 ## Stack
 - `apps/web`: Next.js 16 (App Router, TS strict), Tailwind v4 tokens (`src/styles/tokens.css`), next-intl (en/hi, `src/proxy.ts`), next-themes
-- `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery + django-allauth headless (accounts, MFA). Wagtail arrives in slice 002
+- `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery + django-allauth headless (accounts, MFA) + Wagtail 8.1 headless (`cms` app, wagtail-localize)
 - `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit `src/schema.d.ts` / `schema.yml`.
 - `infra/docker`: `compose.dev.yml` (dev, hot reload), `compose.ci.yml` (production images and their own DB, used by CI / `just e2e-ci`).
 - Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
@@ -72,9 +72,22 @@ over everything else.
 - Roles are Django groups (`accounts/roles.py`). `is_staff` and `is_superuser` follow the groups, so never set them directly.
   Grant roles in the admin or with `manage.py grant_role`.
 - Staff policy: `accounts.policy.staff_admin_allowed()` (staff + TOTP + MFA used this session) guards `/admin/`.
-  Reuse it for the Wagtail admin (slice 002).
+  `cms.admin_policy` applies the same rule to `/cms-admin/`.
 - Audit: `accounts.audit.record()`. `AuthEvent` and `ConsentRecord` are append-only. Emails are bilingual `.txt` templates
   under `accounts/templates/`, rendered in the user's language and sent by Celery. Mailpit catches them in dev and CI.
+
+## CMS (slice 002)
+- Wagtail admin at `/cms-admin/` (same staff 2FA policy as `/admin/`; user/group editing only in `/admin/`).
+  Content reaches the web only via `/api/v1/cms/*`, read in `@/lib/cms` (`getPage`, `getSiteChrome`, `getPreview`).
+- CMS pages render in `app/[locale]/[[...slug]]` (ISR). Every CMS read carries the cache tag `cms`; publishing
+  calls the internal `POST /cms-revalidate` (secret `CMS_REVALIDATE_SECRET`). Builds work without an API.
+- Block shapes are generated from `apps/api/cms/blocks/*` into OpenAPI (`just gen-client`). New block → `/new-cms-block`.
+  Blocks are server components with **no client components**: Next bundles every client component of the CMS route
+  into its entry chunk (even via `dynamic()`), i.e. onto the home page. Use native HTML (`<details>`, `popover`) or a
+  small inline progressive-enhancement script (see `AnnouncementBar`, `VideoEmbed`).
+- Paths follow the English page tree; `/hi/...` mirrors them and falls back to English with a notice.
+- Optional block text needs `default=""` (wagtail-localize can't extract `None`). Gallery: `/dev/blocks` (dev/CI builds).
+- `just seed-cms` (home, legal, nav, footer; idempotent) · `just cms-revalidate` (force the site to refetch).
 
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
@@ -84,5 +97,5 @@ over everything else.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
-`just seed` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
+`just seed` · `just seed-cms` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

@@ -2,10 +2,12 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from wagtail.admin import urls as wagtailadmin_urls
 
 api_v1 = [
     path("", include("core.urls")),
     path("me/", include("accounts.urls")),
+    path("cms/", include("cms.urls")),
 ]
 
 urlpatterns = [
@@ -18,6 +20,10 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     # 2FA-enforced admin (accounts.admin_site.SecureAdminSite) — available in every environment
     path("admin/", admin.site.urls),
+    # Wagtail admin (slice 002), behind cms.admin_policy (same staff 2FA policy). No Wagtail page
+    # serving:
+    # the website renders pages from /api/v1/cms/.
+    path("cms-admin/", include(wagtailadmin_urls)),
 ]
 
 if settings.DEBUG:

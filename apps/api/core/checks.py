@@ -17,5 +17,6 @@ def check_production_settings(app_configs: Any, **kwargs: Any) -> list[CheckMess
         mfa_encryption_key=getattr(settings, "MFA_ENCRYPTION_KEY", ""),
         dummy_social=getattr(settings, "ENABLE_DUMMY_SOCIAL", False),
         email_backend=settings.EMAIL_BACKEND,
+        cms_revalidate_secret=getattr(settings, "CMS_REVALIDATE_SECRET", ""),
     )
     return [Error(msg, id="moc.E001") for msg in messages]

@@ -7,6 +7,7 @@ import base64
 import binascii
 
 MIN_SECRET_KEY_LENGTH = 50
+MIN_REVALIDATE_SECRET_LENGTH = 32
 INSECURE_EMAIL_BACKENDS = ("console", "locmem", "dummy", "filebased")
 
 
@@ -25,6 +26,7 @@ def production_settings_errors(
     mfa_encryption_key: str,
     dummy_social: bool,
     email_backend: str,
+    cms_revalidate_secret: str,
     allow_test_features: bool = False,
 ) -> list[str]:
     """Errors that must stop a production(-like) server from starting.
@@ -50,6 +52,11 @@ def production_settings_errors(
         errors.append(
             "MFA_ENCRYPTION_KEY must be a Fernet key (it encrypts staff 2FA secrets); "
             "see specs/001-accounts-auth/contracts/env.md."
+        )
+    if len(cms_revalidate_secret) < MIN_REVALIDATE_SECRET_LENGTH:
+        errors.append(
+            "CMS_REVALIDATE_SECRET must be a random value of at least "
+            f"{MIN_REVALIDATE_SECRET_LENGTH} characters (it authenticates CMS -> web updates)."
         )
     if not allow_test_features:
         if dummy_social:

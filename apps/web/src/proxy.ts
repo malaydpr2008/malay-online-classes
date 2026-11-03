@@ -51,6 +51,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API/admin/media routes, Next internals and files with an extension.
-  matcher: ["/((?!api|_allauth|accounts|admin|static|media|uploads|_next|_vercel|.*\\..*).*)"],
+  // Skip API/admin/media routes, the internal CMS revalidation route, Next internals and files.
+  matcher: ["/((?!api|_allauth|accounts|admin|cms-admin|cms-revalidate|static|media|uploads|_next|_vercel|.*\\..*).*)"],
 };

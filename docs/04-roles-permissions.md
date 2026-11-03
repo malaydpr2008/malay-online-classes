@@ -76,3 +76,13 @@ any signed-in user.
 - Staff can't switch off their own TOTP. An Admin can reset it ("Reset two-factor authentication" action,
   audited, the user is emailed).
 - Staff sessions expire after 12 h without activity; learners stay signed in for 30 days.
+
+## CMS admin (slice 002, `specs/002-cms-core-home/contracts/permissions.md`)
+- `/cms-admin/` applies the same staff policy on every URL, then needs Wagtail's `access_admin`
+  (Super Admin, Admin, Content Editor, Reviewer). User and group editing is disabled there (404):
+  roles are managed in `/admin/` only.
+- Pages: Admin add/change/publish/delete/lock; Content Editor add/change (submits for review);
+  Reviewer change/publish/lock. The workflow "Review before publishing" (task "Review": Reviewer +
+  Admin) applies to the whole tree.
+- Navigation, footer, announcements and site settings: Admin only. Testimonials: Editors too.
+  Translations (wagtail-localize): Editors and Admins.

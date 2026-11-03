@@ -49,6 +49,52 @@
   color-scheme: dark;
 }
 
+/*
+ * CMS block themes (specs/002-cms-core-home/contracts/blocks.md). A block's `theme` option scopes
+ * these palettes to the block, whatever the site theme: `brand` (navy) and `dark` sections are
+ * always dark; `gradient` = brand palette + a gradient background (.block-gradient in globals.css).
+ * `muted` and `accent` only change the background (bg-surface-2 / bg-accent-soft).
+ */
+.block-brand {
+  --moc-bg: #0b1b3f;
+  --moc-surface: #13254f;
+  --moc-surface-2: #1a2e5e;
+  --moc-border: #2c4275;
+  --moc-text: #f3f5fa;
+  --moc-text-muted: #c3cde3;
+  --moc-primary: #fbbf24;
+  --moc-on-primary: #0b1b3f;
+  --moc-accent: #fbbf24;
+  --moc-on-accent: #0b1b3f;
+  --moc-accent-soft: #3a2c0b;
+  --moc-success: #34d399;
+  --moc-warning: #fbbf24;
+  --moc-danger: #f87171;
+  --moc-focus: #93c5fd;
+
+  color-scheme: dark;
+}
+
+.block-dark {
+  --moc-bg: #070e1f;
+  --moc-surface: #0e1830;
+  --moc-surface-2: #15213d;
+  --moc-border: #26334f;
+  --moc-text: #f3f5fa;
+  --moc-text-muted: #a8b3ca;
+  --moc-primary: #a5b8f0;
+  --moc-on-primary: #070e1f;
+  --moc-accent: #fbbf24;
+  --moc-on-accent: #0b1b3f;
+  --moc-accent-soft: #3a2c0b;
+  --moc-success: #34d399;
+  --moc-warning: #fbbf24;
+  --moc-danger: #f87171;
+  --moc-focus: #93c5fd;
+
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-bg: var(--moc-bg);
   --color-surface: var(--moc-surface);

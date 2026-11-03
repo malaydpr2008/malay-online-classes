@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { devanagari, inter } from "@/app/fonts";
 import { Providers } from "@/app/providers";
 import type { Locale } from "@/i18n/routing";
+import { getSiteChrome } from "@/lib/cms";
 import { SiteShell } from "./SiteShell";
 import "@/styles/globals.css";
 
@@ -20,14 +21,15 @@ const CLIENT_NAMESPACES = [
 
 /** The full <html> document with providers and the site shell — shared by the locale layout and the 404 page. */
 export async function LocaleDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const all = await getMessages({ locale });
+  // CMS chrome (navigation, footer, announcement): cached with the `cms` tag like CMS pages
+  const [all, chrome] = await Promise.all([getMessages({ locale }), getSiteChrome(locale)]);
   const messages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
   return (
     <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${devanagari.variable}`}>
       <body className="bg-bg text-text antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
-            <SiteShell>{children}</SiteShell>
+            <SiteShell chrome={chrome}>{children}</SiteShell>
           </Providers>
         </NextIntlClientProvider>
       </body>

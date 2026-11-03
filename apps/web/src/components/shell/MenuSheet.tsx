@@ -4,11 +4,12 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { LanguageToggle } from "./LanguageToggle";
+import type { NavItem } from "@/config/nav";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Mobile menu: a native modal <dialog> (focus trap, Esc to close, inert background). */
-export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose: () => void; navItems: NavItem[] }) {
   const t = useTranslations();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -47,7 +48,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
         </button>
       </div>
       <nav aria-label={t("nav.primaryLabel")} className="overflow-y-auto px-3 py-3">
-        <NavLinks variant="sheet" onNavigate={() => ref.current?.close()} />
+        <NavLinks items={navItems} variant="sheet" onNavigate={() => ref.current?.close()} />
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <LanguageToggle className="border border-border" />

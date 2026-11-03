@@ -44,12 +44,30 @@ INSTALLED_APPS = [
     "allauth.headless",
     "core",
     "accounts",
+    # CMS (slice 002): Wagtail headless — admin at /cms-admin/, content via /api/v1/cms/
+    "wagtail_localize",
+    "wagtail_localize.locales",  # replaces wagtail.locales
+    "wagtail_headless_preview",
+    "wagtail.contrib.settings",
+    "wagtail.sites",
+    "wagtail.users",
+    "wagtail.snippets",
+    "wagtail.documents",
+    "wagtail.images",
+    "wagtail.search",
+    "wagtail.admin",
+    "wagtail",
+    "modelcluster",
+    "taggit",
+    "cms",
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # serves /static/ (Django + Wagtail admin assets) from the api container (research R15)
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",  # Accept-Language → emails/sign-up language
     "django.middleware.common.CommonMiddleware",
@@ -59,6 +77,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "accounts.middleware.StaffSessionPolicyMiddleware",
+    "cms.admin_policy.CmsAdminPolicyMiddleware",  # /cms-admin/: same staff 2FA policy as /admin/
     "auditlog.middleware.AuditlogMiddleware",
 ]
 
@@ -131,6 +150,11 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # compressed, not hashed: no manifest needed, so tests and dev work without collectstatic
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
@@ -159,6 +183,13 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
+    # only our REST API (the Wagtail admin has internal DRF views, e.g. wagtail-localize's)
+    "PREPROCESSING_HOOKS": ["cms.schema.only_public_api"],
+    # block shapes generated from the Wagtail block definitions (cms/schema.py, research R3)
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "cms.schema.postprocess_schema",
+    ],
     # stable enum component names (avoids collisions between the several `status` fields)
     "ENUM_NAME_OVERRIDES": {
         "ServiceStatusEnum": ["ok", "degraded", "down"],
@@ -302,3 +333,43 @@ HEADLESS_FRONTEND_URLS = {
 AUDITLOG_INCLUDE_TRACKING_MODELS = ({"model": "accounts.User", "m2m_fields": ["groups"]},)
 
 LOGIN_URL = "/auth/login"
+
+
+# ── CMS (slice 002; specs/002-cms-core-home/research.md) ─────────────────────────────────────
+WAGTAIL_SITE_NAME = "Malay Online Classes"
+WAGTAILADMIN_BASE_URL = SITE_URL
+WAGTAILADMIN_LOGIN_URL = "/auth/login"  # one sign-in UI; cms.admin_policy redirects first anyway
+WAGTAIL_I18N_ENABLED = True
+WAGTAIL_CONTENT_LANGUAGES = LANGUAGES
+WAGTAIL_ENABLE_UPDATE_CHECK = False
+WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False  # passwords are managed on the website (/me/security)
+WAGTAIL_PASSWORD_RESET_ENABLED = False
+WAGTAILUSERS_PASSWORD_ENABLED = False
+WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "avif"]
+WAGTAILIMAGES_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
+WAGTAILDOCS_EXTENSIONS = ["pdf"]
+WAGTAILEMBEDS_FINDERS: list[
+    dict
+] = []  # no oEmbed calls; the video block parses YouTube URLs itself
+WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
+# research R14: the only rich-text features editors get (output is sanitised again by nh3)
+WAGTAILADMIN_RICH_TEXT_EDITORS = {
+    "default": {
+        "WIDGET": "wagtail.admin.rich_text.DraftailRichTextArea",
+        "OPTIONS": {
+            "features": ["h2", "h3", "h4", "bold", "italic", "ol", "ul", "link", "hr", "blockquote"]
+        },
+    }
+}
+WAGTAIL_HEADLESS_PREVIEW = {
+    # cms.models.BasePage.get_preview_url builds the real (locale-aware, relative) URL
+    "CLIENT_URLS": {"default": "/cms-preview"},
+    "ENFORCE_TRAILING_SLASH": False,
+}
+CMS_PREVIEW_MAX_AGE = 60 * 60  # seconds a preview token stays valid (FR-021)
+# the Wagtail preview panel frames the admin's own preview view (same origin)
+X_FRAME_OPTIONS = "SAMEORIGIN"
+
+# CMS → web update signal (contracts/revalidation.md)
+CMS_REVALIDATE_SECRET = env("CMS_REVALIDATE_SECRET", default="")
+WEB_REVALIDATE_URL = env("WEB_REVALIDATE_URL", default="http://web:3000/cms-revalidate")

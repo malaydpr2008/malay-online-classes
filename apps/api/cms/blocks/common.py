@@ -1,0 +1,324 @@
+"""Shared sub-blocks (contracts/blocks.md): options, links, images, calls to action, rich text.
+
+Blocks whose API representation differs from their children declare `api_schema()`; every block
+class with `api_component` becomes a named OpenAPI component (cms/schema.py).
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, ClassVar
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_slug
+from django.utils.translation import gettext_lazy as _
+from wagtail import blocks
+from wagtail.blocks import StructBlockValidationError
+from wagtail.images.blocks import ImageChooserBlock
+
+from ..paths import canonical_path
+from ..richtext import render_rich_text
+
+logger = logging.getLogger(__name__)
+
+THEMES = [
+    ("default", "Default"),
+    ("muted", "Muted"),
+    ("brand", "Brand (navy)"),
+    ("accent", "Accent (saffron tint)"),
+    ("dark", "Dark"),
+    ("gradient", "Gradient"),
+]
+SPACING = [
+    ("none", "None"),
+    ("sm", "Small"),
+    ("md", "Medium"),
+    ("lg", "Large"),
+    ("xl", "Extra large"),
+]
+WIDTHS = [
+    ("narrow", "Narrow (prose)"),
+    ("default", "Default"),
+    ("wide", "Wide"),
+    ("full-bleed", "Full bleed"),
+]
+VISIBLE_ON = [("all", "All devices"), ("desktop", "Desktop only"), ("mobile", "Mobile only")]
+DEFAULT_WIDTHS = (480, 800, 1200, 1600)
+
+Schema = dict[str, Any]
+
+
+def ref(name: str) -> Schema:
+    return {"$ref": f"#/components/schemas/{name}"}
+
+
+def nullable(schema: Schema) -> Schema:
+    return {"oneOf": [schema, {"type": "null"}]}
+
+
+class CommonOptionsBlock(blocks.StructBlock):
+    """Shared options of every library block (FR-009)."""
+
+    api_component = "CommonOptions"
+
+    theme = blocks.ChoiceBlock(choices=THEMES, default="default")
+    spacing = blocks.ChoiceBlock(choices=SPACING, default="md")
+    width = blocks.ChoiceBlock(choices=WIDTHS, default="default")
+    anchor_id = blocks.CharBlock(
+        required=False,
+        default="",
+        max_length=50,
+        validators=[validate_slug],
+        help_text="For in-page links (#id)",
+    )
+    visible_on = blocks.ChoiceBlock(choices=VISIBLE_ON, default="all")
+
+    class Meta:
+        label = "Options"
+        collapsed = True
+
+
+class SafeRichTextBlock(blocks.RichTextBlock):
+    """Rich text whose API value is sanitised HTML with locale-aware internal links."""
+
+    def get_api_representation(self, value: Any, context: Any = None) -> str:
+        return render_rich_text(value.source if value else "")
+
+
+def _validate_href(value: str) -> None:
+    if value and not value.startswith(("/", "https://", "http://", "mailto:", "tel:")):
+        raise ValidationError(_("Use a path like /courses or a full URL (https://…)."))
+
+
+class LinkBlock(blocks.StructBlock):
+    """A label plus exactly one target: a CMS page or a URL/path. Empty = no link (if optional)."""
+
+    api_component = "Link"
+
+    label = blocks.CharBlock(required=False, default="", max_length=80)
+    page = blocks.PageChooserBlock(required=False)
+    url = blocks.CharBlock(
+        required=False,
+        default="",
+        max_length=500,
+        validators=[_validate_href],
+        help_text="/path or https://…",
+    )
+
+    class Meta:
+        label = "Link"
+        form_classname = "moc-link"
+
+    def __init__(self, *args: Any, optional: bool = True, **kwargs: Any) -> None:
+        self.optional = optional
+        super().__init__(*args, **kwargs)
+
+    def clean(self, value: Any) -> Any:
+        value = super().clean(value)
+        empty = not (value.get("label") or value.get("page") or value.get("url"))
+        if empty and self.optional:
+            return value
+        errors: dict[str, ValidationError] = {}
+        if not value.get("label"):
+            errors["label"] = ValidationError(_("A link needs a label."))
+        if bool(value.get("page")) == bool(value.get("url")):
+            errors["url"] = ValidationError(_("Choose a page or enter a URL (exactly one)."))
+        if errors:
+            raise StructBlockValidationError(block_errors=errors)
+        return value
+
+    def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any] | None:
+        return link_payload(value.get("label"), value.get("page"), value.get("url"))
+
+    @classmethod
+    def api_schema(cls, components: dict[str, Schema]) -> Schema:
+        return {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string"},
+                "href": {"type": "string"},
+                "external": {"type": "boolean"},
+            },
+            "required": ["label", "href", "external"],
+        }
+
+
+def link_payload(label: str | None, page: Any, url: str | None) -> dict[str, Any] | None:
+    """The API's Link shape; internal hrefs are canonical paths without the locale prefix."""
+    if not label:
+        return None
+    if page is not None:
+        if not page.live:
+            return None
+        path = canonical_path(page)
+        return {"label": label, "href": path, "external": False} if path else None
+    if url:
+        return {"label": label, "href": url, "external": not url.startswith("/")}
+    return None
+
+
+def image_payload(
+    image: Any, alt: str, widths: tuple[int, ...] = DEFAULT_WIDTHS
+) -> dict[str, Any] | None:
+    """`<picture>` data from Wagtail renditions (research R13). None if the file is missing."""
+    if image is None:
+        return None
+    try:
+        max_w = image.width
+        sizes = sorted({w for w in widths if w < max_w} | {min(max_w, widths[-1])})
+        fallback_w = min(sizes, key=lambda w: abs(w - 800))
+        specs = {f"width-{w}|format-{fmt}": (fmt, w) for fmt in ("avif", "webp") for w in sizes}
+        fallback_spec = f"width-{fallback_w}"
+        renditions = image.get_renditions(*specs, fallback_spec)
+    except Exception:  # missing/corrupt source file: render without the image (spec edge case)
+        logger.warning(
+            "cms: renditions failed for image %s", getattr(image, "pk", "?"), exc_info=True
+        )
+        return None
+    sources = []
+    for fmt in ("avif", "webp"):
+        srcset = ", ".join(
+            f"{renditions[spec].url} {renditions[spec].width}w"
+            for spec, (f, _w) in specs.items()
+            if f == fmt
+        )
+        sources.append({"type": f"image/{fmt}", "srcset": srcset})
+    fallback = renditions[fallback_spec]
+    return {
+        "src": fallback.url,
+        "width": fallback.width,
+        "height": fallback.height,
+        "alt": alt,
+        "sources": sources,
+    }
+
+
+IMAGE_SCHEMA: Schema = {
+    "type": "object",
+    "properties": {
+        "src": {"type": "string"},
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "alt": {"type": "string", "description": "Empty for decorative images"},
+        "sources": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"type": {"type": "string"}, "srcset": {"type": "string"}},
+                "required": ["type", "srcset"],
+            },
+        },
+    },
+    "required": ["src", "width", "height", "alt", "sources"],
+}
+
+
+class ImageBlock(blocks.StructBlock):
+    """An image with required alt text unless marked decorative (FR-010)."""
+
+    api_component = "Image"
+
+    image = ImageChooserBlock(required=False)
+    alt = blocks.CharBlock(
+        required=False,
+        default="",
+        max_length=200,
+        help_text="Describe the image for screen readers",
+    )
+    decorative = blocks.BooleanBlock(
+        required=False, help_text="Purely decorative: no alt text needed"
+    )
+
+    class Meta:
+        label = "Image"
+
+    def __init__(
+        self,
+        *args: Any,
+        optional: bool = False,
+        widths: tuple[int, ...] = DEFAULT_WIDTHS,
+        **kwargs: Any,
+    ) -> None:
+        self.optional = optional
+        self.widths = tuple(widths)
+        super().__init__(*args, **kwargs)
+
+    def clean(self, value: Any) -> Any:
+        value = super().clean(value)
+        if not value.get("image"):
+            if self.optional:
+                return value
+            raise StructBlockValidationError(
+                block_errors={"image": ValidationError(_("Choose an image."))}
+            )
+        if not value.get("decorative") and not (value.get("alt") or "").strip():
+            raise StructBlockValidationError(
+                block_errors={
+                    "alt": ValidationError(
+                        _("Add alt text, or tick “decorative” if the image adds no information.")
+                    )
+                }
+            )
+        return value
+
+    def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any] | None:
+        alt = "" if value.get("decorative") else (value.get("alt") or "")
+        return image_payload(value.get("image"), alt, self.widths)
+
+    @classmethod
+    def api_schema(cls, components: dict[str, Schema]) -> Schema:
+        return IMAGE_SCHEMA
+
+
+class CtaBlock(blocks.StructBlock):
+    api_component = "Cta"
+
+    link = LinkBlock()
+    style = blocks.ChoiceBlock(
+        choices=[("primary", "Primary"), ("secondary", "Secondary")], default="primary"
+    )
+
+    class Meta:
+        label = "Button"
+
+    def __init__(self, *args: Any, optional: bool = True, **kwargs: Any) -> None:
+        self.optional = optional
+        super().__init__(*args, **kwargs)
+
+    def clean(self, value: Any) -> Any:
+        value = super().clean(value)
+        link = value.get("link") or {}
+        if not self.optional and not (link.get("label") or link.get("page") or link.get("url")):
+            raise StructBlockValidationError(
+                block_errors={"link": ValidationError(_("Add the button's link."))}
+            )
+        return value
+
+    def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any] | None:
+        link = self.child_blocks["link"].get_api_representation(value.get("link"), context)
+        return {"link": link, "style": value.get("style") or "primary"} if link else None
+
+    @classmethod
+    def api_schema(cls, components: dict[str, Schema]) -> Schema:
+        return {
+            "type": "object",
+            "properties": {
+                "link": ref("Link"),
+                "style": {"type": "string", "enum": ["primary", "secondary"]},
+            },
+            "required": ["link", "style"],
+        }
+
+
+class LibraryBlock(blocks.StructBlock):
+    """Base of every library block: the shared `options` child, last in the editor (FR-009)."""
+
+    api_component: ClassVar[str] = ""
+    # fields whose API value differs from the generic mapping (cms/schema.py merges these)
+    api_fields: ClassVar[dict[str, Schema]] = {}
+
+    options = CommonOptionsBlock()
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.child_blocks["options"] = self.child_blocks.pop("options")

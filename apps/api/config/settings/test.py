@@ -18,6 +18,8 @@ TUSD_HOOK_SECRET = "test-hook-secret"  # noqa: S105
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 MFA_ENCRYPTION_KEY = "dGVzdC1vbmx5LWtleS1ub3Qtc2VjcmV0LTAxMjM0NTY="
 EXPORTS_ROOT = "/tmp/moc-test-exports"  # noqa: S108
+# no calls to a website from tests (cms/tests/test_revalidate.py sets its own)
+CMS_REVALIDATE_SECRET = ""
 # Tests drive the real social pipeline through allauth's dummy provider (never enabled in prod).
 ENABLE_DUMMY_SOCIAL = True
 _DUMMY = "allauth.socialaccount.providers.dummy"

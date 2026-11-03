@@ -4,6 +4,120 @@ info:
   version: 1.0.0
   description: REST API shared by the web app and the future mobile app.
 paths:
+  /api/v1/cms/pages/paths/:
+    get:
+      operationId: cms_page_paths
+      tags:
+      - cms
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PagePath'
+          description: ''
+  /api/v1/cms/pages/resolve/:
+    get:
+      operationId: cms_page_resolve
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description: Canonical path, e.g. / or /about
+        required: true
+      tags:
+      - cms
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CmsPage'
+          description: ''
+        '404':
+          description: No live page at this path
+  /api/v1/cms/preview/:
+    get:
+      operationId: cms_preview
+      description: A draft from the admin's preview (research R6); the signed, short-lived
+        token is the key.
+      parameters:
+      - in: query
+        name: content_type
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: app_label.model, e.g. cms.homepage
+        required: true
+      - in: query
+        name: token
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        required: true
+      tags:
+      - cms
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CmsPage'
+          description: ''
+        '404':
+          description: preview_expired
+  /api/v1/cms/site/:
+    get:
+      operationId: cms_site
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - cms
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteChrome'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_readiness
@@ -214,6 +328,32 @@ paths:
           description: JSON file attachment
 components:
   schemas:
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Dismissal key; changes when the announcement is edited
+        message:
+          type: string
+        link:
+          oneOf:
+          - $ref: '#/components/schemas/Link'
+          - type: 'null'
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        dismissible:
+          type: boolean
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - dismissible
+      - ends_at
+      - id
+      - level
+      - link
+      - message
     AvatarUploadRequest:
       type: object
       properties:
@@ -244,6 +384,68 @@ components:
       description: |-
         * `ok` - ok
         * `fail` - fail
+    CmsPage:
+      type: object
+      properties:
+        id:
+          type: integer
+        page_type:
+          $ref: '#/components/schemas/PageTypeEnum'
+        title:
+          type: string
+        path:
+          type: string
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The requested language
+
+            * `en` - English
+            * `hi` - हिन्दी
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the content
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
+          description: True when the requested translation is missing
+        seo:
+          $ref: '#/components/schemas/Seo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+        legal:
+          oneOf:
+          - $ref: '#/components/schemas/LegalInfo'
+          - type: 'null'
+        last_published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        body:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+      required:
+      - body
+      - content_locale
+      - fallback
+      - id
+      - last_published_at
+      - legal
+      - locale
+      - page_type
+      - path
+      - seo
+      - title
+      - translations
     ConsentRecord:
       type: object
       properties:
@@ -321,6 +523,33 @@ components:
           format: date-time
       required:
       - deletion_scheduled_for
+    Footer:
+      type: object
+      properties:
+        about:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterColumn'
+        copyright:
+          type: string
+      required:
+      - about
+      - columns
+      - copyright
+    FooterColumn:
+      type: object
+      properties:
+        title:
+          type: string
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/Link'
+      required:
+      - links
+      - title
     HealthChecks:
       type: object
       properties:
@@ -342,6 +571,27 @@ components:
       description: |-
         * `en` - English
         * `hi` - हिन्दी
+    LegalInfo:
+      type: object
+      properties:
+        version:
+          type: string
+        last_updated:
+          type: string
+          format: date
+      required:
+      - last_updated
+      - version
+    LevelEnum:
+      enum:
+      - info
+      - success
+      - urgent
+      type: string
+      description: |-
+        * `info` - info
+        * `success` - success
+        * `urgent` - urgent
     Liveness:
       type: object
       properties:
@@ -414,6 +664,37 @@ components:
       - phone
       - preferred_language
       - roles
+    PagePath:
+      type: object
+      properties:
+        path:
+          type: string
+        page_type:
+          $ref: '#/components/schemas/PageTypeEnum'
+        locales:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguageEnum'
+        last_published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - last_published_at
+      - locales
+      - page_type
+      - path
+    PageTypeEnum:
+      enum:
+      - home
+      - standard
+      - legal
+      type: string
+      description: |-
+        * `home` - home
+        * `standard` - standard
+        * `legal` - legal
     PatchedMeUpdateRequest:
       type: object
       properties:
@@ -435,6 +716,24 @@ components:
       - account
       type: string
       description: '* `account` - Account (terms & privacy)'
+    Seo:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        noindex:
+          type: boolean
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+      required:
+      - description
+      - image
+      - noindex
+      - title
     ServiceStatus:
       type: object
       properties:
@@ -462,6 +761,66 @@ components:
         * `ok` - ok
         * `degraded` - degraded
         * `down` - down
+    SiteChrome:
+      type: object
+      properties:
+        settings:
+          $ref: '#/components/schemas/SiteSettings'
+        navigation:
+          type: array
+          items:
+            $ref: '#/components/schemas/Link'
+        footer:
+          oneOf:
+          - $ref: '#/components/schemas/Footer'
+          - type: 'null'
+        announcement:
+          oneOf:
+          - $ref: '#/components/schemas/Announcement'
+          - type: 'null'
+      required:
+      - announcement
+      - footer
+      - navigation
+      - settings
+    SiteSettings:
+      type: object
+      properties:
+        contact_email:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        address:
+          type: string
+        social:
+          $ref: '#/components/schemas/SocialLinks'
+        upi_vpa:
+          type: string
+        like_threshold:
+          type: integer
+      required:
+      - address
+      - contact_email
+      - like_threshold
+      - phone
+      - social
+      - upi_vpa
+      - whatsapp
+    SocialLinks:
+      type: object
+      properties:
+        facebook:
+          type: string
+        youtube:
+          type: string
+        instagram:
+          type: string
+      required:
+      - facebook
+      - instagram
+      - youtube
     SourceEnum:
       enum:
       - email_signup
@@ -474,6 +833,1023 @@ components:
         * `google` - Google
         * `facebook` - Facebook
         * `dummy` - Dummy (tests)
+    TranslationLink:
+      type: object
+      properties:
+        locale:
+          $ref: '#/components/schemas/LanguageEnum'
+        path:
+          type: string
+      required:
+      - locale
+      - path
+    AnnouncementBlock:
+      type: object
+      properties:
+        message:
+          type: string
+        link:
+          oneOf:
+          - $ref: '#/components/schemas/Link'
+          - type: 'null'
+        level:
+          type: string
+          enum:
+          - info
+          - success
+          - urgent
+        dismissible:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - message
+      - link
+      - level
+      - dismissible
+      - options
+    CalloutBlock:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - note
+          - tip
+          - warning
+          - important
+          - exam-tip
+        title:
+          type: string
+        body:
+          type: string
+          description: Sanitised HTML
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - kind
+      - title
+      - body
+      - options
+    Column:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            oneOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - rich_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/RichTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - heading
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/HeadingBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - callout
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CalloutBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - quote
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/QuoteBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - video
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/VideoBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - image_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ImageTextBlock'
+              required:
+              - type
+              - id
+              - value
+      required:
+      - blocks
+    ColumnsBlock:
+      type: object
+      properties:
+        ratio:
+          type: string
+          enum:
+          - 1-1
+          - 2-1
+          - 1-2
+          - 1-1-1
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/Column'
+          minItems: 2
+          maxItems: 3
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - ratio
+      - columns
+      - options
+    CommonOptions:
+      type: object
+      properties:
+        theme:
+          type: string
+          enum:
+          - default
+          - muted
+          - brand
+          - accent
+          - dark
+          - gradient
+        spacing:
+          type: string
+          enum:
+          - none
+          - sm
+          - md
+          - lg
+          - xl
+        width:
+          type: string
+          enum:
+          - narrow
+          - default
+          - wide
+          - full-bleed
+        anchor_id:
+          type: string
+        visible_on:
+          type: string
+          enum:
+          - all
+          - desktop
+          - mobile
+      required:
+      - theme
+      - spacing
+      - width
+      - anchor_id
+      - visible_on
+    Cta:
+      type: object
+      properties:
+        link:
+          $ref: '#/components/schemas/Link'
+        style:
+          type: string
+          enum:
+          - primary
+          - secondary
+      required:
+      - link
+      - style
+    CtaBannerBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - simple
+          - with-image
+          - gradient
+        title:
+          type: string
+        body:
+          type: string
+        buttons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cta'
+          minItems: 0
+          maxItems: 2
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - title
+      - body
+      - buttons
+      - image
+      - options
+    DividerBlock:
+      type: object
+      properties:
+        style:
+          type: string
+          enum:
+          - line
+          - dots
+          - wave
+          - space
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - style
+      - options
+    FaqBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaqItem'
+          minItems: 1
+          maxItems: 30
+        faq_schema:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - items
+      - faq_schema
+      - options
+    FaqItem:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+          description: Sanitised HTML
+      required:
+      - question
+      - answer
+    FeatureGridBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        columns:
+          type: string
+          enum:
+          - '2'
+          - '3'
+          - '4'
+        style:
+          type: string
+          enum:
+          - icon
+          - image
+          - numbered
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeatureItem'
+          minItems: 1
+          maxItems: 12
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - columns
+      - style
+      - items
+      - options
+    FeatureItem:
+      type: object
+      properties:
+        icon:
+          type: string
+          enum:
+          - award
+          - book-open
+          - calculator
+          - circle-check
+          - clock
+          - globe
+          - graduation-cap
+          - heart-handshake
+          - languages
+          - laptop
+          - layout-list
+          - lightbulb
+          - map-pin
+          - message-circle
+          - pencil
+          - phone
+          - rocket
+          - shield-check
+          - sparkles
+          - star
+          - target
+          - trophy
+          - users
+          - video
+          - ''
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        title:
+          type: string
+        body:
+          type: string
+        link:
+          oneOf:
+          - $ref: '#/components/schemas/Link'
+          - type: 'null'
+      required:
+      - icon
+      - image
+      - title
+      - body
+      - link
+    GalleryBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - grid
+          - masonry
+          - lightbox
+        heading:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryItem'
+          minItems: 1
+          maxItems: 30
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - heading
+      - items
+      - options
+    GalleryItem:
+      type: object
+      properties:
+        image:
+          $ref: '#/components/schemas/Image'
+        caption:
+          type: string
+      required:
+      - image
+      - caption
+    HeadingBlock:
+      type: object
+      properties:
+        eyebrow:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        align:
+          type: string
+          enum:
+          - start
+          - center
+        level:
+          type: string
+          enum:
+          - h2
+          - h3
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - eyebrow
+      - title
+      - subtitle
+      - align
+      - level
+      - options
+    HeroBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - centered
+          - split-image
+          - gradient-mesh
+        eyebrow:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        primary_cta:
+          oneOf:
+          - $ref: '#/components/schemas/Cta'
+          - type: 'null'
+        secondary_cta:
+          oneOf:
+          - $ref: '#/components/schemas/Cta'
+          - type: 'null'
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - eyebrow
+      - title
+      - subtitle
+      - primary_cta
+      - secondary_cta
+      - image
+      - options
+    Image:
+      type: object
+      properties:
+        src:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+        alt:
+          type: string
+          description: Empty for decorative images
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              srcset:
+                type: string
+            required:
+            - type
+            - srcset
+      required:
+      - src
+      - width
+      - height
+      - alt
+      - sources
+    ImageTextBlock:
+      type: object
+      properties:
+        image:
+          $ref: '#/components/schemas/Image'
+        image_position:
+          type: string
+          enum:
+          - left
+          - right
+        eyebrow:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+          description: Sanitised HTML
+        cta:
+          oneOf:
+          - $ref: '#/components/schemas/Cta'
+          - type: 'null'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - image
+      - image_position
+      - eyebrow
+      - title
+      - body
+      - cta
+      - options
+    Link:
+      type: object
+      properties:
+        label:
+          type: string
+        href:
+          type: string
+        external:
+          type: boolean
+      required:
+      - label
+      - href
+      - external
+    PageBodyBlock:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - hero
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/HeroBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - rich_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/RichTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - heading
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/HeadingBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - feature_grid
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FeatureGridBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - stats
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/StatsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - testimonials
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TestimonialsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - timeline
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TimelineBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - image_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ImageTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - gallery
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/GalleryBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - video
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - callout
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CalloutBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - faq
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FaqBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - cta_banner
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CtaBannerBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - announcement
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/AnnouncementBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - divider
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DividerBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - columns
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ColumnsBlock'
+        required:
+        - type
+        - id
+        - value
+    QuoteBlock:
+      type: object
+      properties:
+        style:
+          type: string
+          enum:
+          - quote
+          - pull
+        text:
+          type: string
+        author:
+          type: string
+        role:
+          type: string
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - style
+      - text
+      - author
+      - role
+      - avatar
+      - options
+    RichTextBlock:
+      type: object
+      properties:
+        body:
+          type: string
+          description: Sanitised HTML
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - body
+      - options
+    StatItem:
+      type: object
+      properties:
+        value:
+          type: integer
+        prefix:
+          type: string
+        suffix:
+          type: string
+        label:
+          type: string
+      required:
+      - value
+      - prefix
+      - suffix
+      - label
+    StatsBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatItem'
+          minItems: 2
+          maxItems: 4
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - items
+      - options
+    TestimonialsBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - carousel
+          - masonry
+          - single
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - latest
+          - manual
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              quote:
+                type: string
+              name:
+                type: string
+              role:
+                type: string
+              photo:
+                oneOf:
+                - type: object
+                  properties:
+                    src:
+                      type: string
+                    width:
+                      type: integer
+                    height:
+                      type: integer
+                    alt:
+                      type: string
+                      description: Empty for decorative images
+                    sources:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                          srcset:
+                            type: string
+                        required:
+                        - type
+                        - srcset
+                  required:
+                  - src
+                  - width
+                  - height
+                  - alt
+                  - sources
+                - type: 'null'
+            required:
+            - quote
+            - name
+            - role
+            - photo
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - heading
+      - source
+      - count
+      - items
+      - options
+    TimelineBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - vertical
+          - horizontal
+        heading:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineItem'
+          minItems: 1
+          maxItems: 20
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - heading
+      - items
+      - options
+    TimelineItem:
+      type: object
+      properties:
+        title:
+          type: string
+        date_label:
+          type: string
+        body:
+          type: string
+        status:
+          type: string
+          enum:
+          - done
+          - in_progress
+          - planned
+      required:
+      - title
+      - date_label
+      - body
+      - status
+    VideoBlock:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+          - youtube
+        url:
+          type: string
+        title:
+          type: string
+        caption:
+          type: string
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        video_id:
+          type: string
+      required:
+      - provider
+      - url
+      - title
+      - caption
+      - poster
+      - options
+      - video_id
   securitySchemes:
     sessionCookie:
       type: apiKey

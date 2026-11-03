@@ -56,6 +56,14 @@ makemigrations app="": _require-up
 seed: _require-up
 	{{dc}} exec api python manage.py seed_demo
 
+# Seed the CMS: home (en+hi), legal pages, navigation, footer, settings (idempotent; --force resets the home)
+seed-cms *args: _require-up
+	{{dc}} exec api python manage.py seed_cms {{args}}
+
+# Make the website refetch all CMS content now (e.g. after a deploy)
+cms-revalidate: _require-up
+	{{dc}} exec api python manage.py cms_revalidate
+
 # Open a Django shell
 shell: _require-up
 	{{dc}} exec api python manage.py shell
@@ -92,7 +100,7 @@ i18n-check:
 
 # E2E smoke tests against a local production build (Playwright starts/stops the server itself)
 e2e:
-	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
 	pnpm --filter web e2e
 
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
@@ -102,7 +110,7 @@ e2e-ci:
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
-	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
 	pnpm --filter web lhci
 
 # Ship check with a short summary: ci + e2e-ci (--fast: ci only; --lighthouse: + Lighthouse). Logs in .verify/

@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { ComponentType } from "react";
+import { BlockFrame } from "@/blocks/BlockFrame";
+import { gallerySamples, THEMES } from "@/blocks/fixtures";
+import { BLOCKS, FRAME_CLASS } from "@/blocks/registry";
+import type { BlockProps, BlockType } from "@/blocks/types";
+import type { Locale } from "@/i18n/routing";
+
+type Props = { params: Promise<{ locale: Locale }> };
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+/**
+ * Block gallery (FR-025): every block × variant × theme with sample text in the current language.
+ * Exists only in builds with NEXT_PUBLIC_DEV_ROUTES=true (dev and the CI stack), never in production.
+ */
+export default async function BlockGalleryPage({ params }: Props) {
+  if (process.env.NEXT_PUBLIC_DEV_ROUTES !== "true") notFound();
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("devBlocks");
+  const samples = gallerySamples(locale);
+  const types = Object.keys(samples) as BlockType[];
+
+  return (
+    <div className="pb-16">
+      <header className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <h1 className="text-3xl font-bold text-text md:text-4xl">{t("title")}</h1>
+        <p className="mt-2 text-muted">{t("intro", { count: types.length })}</p>
+        <nav aria-label={t("index")} className="mt-6">
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {types.map((type) => (
+              <li key={type}>
+                <a
+                  href={`#gallery-${type}`}
+                  className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-3 text-text"
+                >
+                  {type}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      {types.map((type) => {
+        const Component = BLOCKS[type] as ComponentType<BlockProps<BlockType>>;
+        const frameClass = FRAME_CLASS[type] as ((value: unknown) => string) | undefined;
+        return (
+          <section key={type} id={`gallery-${type}`} aria-label={type} className="mt-12 scroll-mt-20">
+            <p className="mx-auto max-w-6xl px-4 font-mono text-sm font-semibold text-muted sm:px-6">{type}</p>
+            {samples[type].map(({ label, block }) =>
+              THEMES.map((theme) => {
+                const options = { ...block.value.options, theme };
+                const id = `${type}-${label}-${theme}`;
+                return (
+                  <div key={id} data-gallery-sample={`${type}:${label}:${theme}`} className="mt-4">
+                    <p className="mx-auto max-w-6xl px-4 font-mono text-xs text-muted sm:px-6">
+                      {label} · {theme}
+                    </p>
+                    <BlockFrame type={type} options={options} className={frameClass?.(block.value) ?? ""}>
+                      {/* index 1: gallery heroes are h2 (the page has one h1) */}
+                      <Component value={{ ...block.value, options }} id={id} index={1} locale={locale} />
+                    </BlockFrame>
+                  </div>
+                );
+              }),
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

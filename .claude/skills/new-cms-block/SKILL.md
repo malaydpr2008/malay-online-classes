@@ -6,16 +6,32 @@ argument-hint: "<BlockName> [variants...]"
 
 # New CMS block
 
-The block's spec is its row in `docs/06-cms-blocks.md`. Add the row first if it is missing.
+The block's spec is its row in `docs/06-cms-blocks.md` and `specs/002-cms-core-home/contracts/blocks.md`.
+Add the rows first if they are missing. Copy an existing block of similar shape (e.g. `callout`).
 
 Create or update all of these. A block is incomplete if any are missing:
-1. **Backend:** `apps/api/cms/blocks/<snake_name>.py`. A `StructBlock` that includes `CommonOptionsBlock` (theme, spacing, width, anchor_id, visible_on). Images require alt text. Register it in the right StreamField(s): page body and/or lesson body subset.
-2. **API shape:** a `get_api_representation` that returns a stable JSON shape (no raw HTML except sanitised rich text). Add a pytest test in `apps/api/cms/tests/test_blocks.py` that asserts the JSON shape.
-3. **Frontend:** `apps/web/src/blocks/<BlockName>.tsx`. A server component unless it is interactive (then a small client island). Use only design tokens (`src/styles/tokens.css`: `bg-surface`, `text-muted`, `bg-accent`…); it must render in light and dark and in Devanagari. Don't import `next/link`; use `Link` from `@/i18n/navigation`. Register it in `apps/web/src/blocks/registry.ts` along with the TS type.
-4. **i18n:** fixed UI strings in `apps/web/messages/en.json` and `hi.json` under `blocks.<BlockName>` (`just i18n-check`). If a *client* component needs them, add `blocks` to `CLIENT_NAMESPACES` in `src/components/shell/LocaleDocument.tsx`. Server components don't need that.
-5. **Preview:** add every variant × theme to the `/dev/blocks` gallery fixtures.
-6. **Test:** a Vitest render test in `apps/web/tests/unit/` (each variant renders, a11y roles are present; pattern: `tests/unit/shell.test.tsx`).
-7. **Budget:** keep heavy or interactive code out of the shared bundle (home JS ≤ 150 KB, CLS 0). Check with `just lighthouse` when a block lands on the home page.
+1. **Backend:** `apps/api/cms/blocks/<snake_name>.py` — a `LibraryBlock` subclass (it adds the shared
+   `options` child) with `api_component = "<Name>Block"`. Optional text: `CharBlock(required=False, default="")`
+   (wagtail-localize can't extract `None`). Images: `ImageBlock(...)` (alt required unless decorative);
+   links: `LinkBlock()`; buttons: `CtaBlock()`; rich text: `SafeRichTextBlock()`. Register it in
+   `PageBodyBlock` in `apps/api/cms/blocks/__init__.py` (and in `ColumnContentBlock` if it is a simple block).
+2. **API shape:** the JSON Schema is generated from the block (`cms/schema.py`). If `get_api_representation`
+   changes a field, declare it in `api_fields` (or `api_schema()`). Add a shape test in
+   `apps/api/cms/tests/test_blocks.py` (`check_against_schema`). Then `just makemigrations cms` and `just gen-client`.
+3. **Frontend:** `apps/web/src/blocks/<Name>.tsx` with `BlockProps<"<type>">`. A server component with **no client
+   components inside** (Next puts every client component of the CMS route into its entry chunk, i.e. onto the home
+   page, even through `dynamic()`). Interactivity: native HTML (`<details>`, `popover`, scroll-snap) or a small inline
+   script that enhances working HTML (pattern: `AnnouncementBar`, `VideoEmbed`).
+   Tokens only (`bg-surface`, `text-muted`, `bg-accent`…), light/dark/block themes, Devanagari. Links via
+   `CmsLink` / `CtaButton`, images via `Picture`, rich text via `RichText`. Register it in `src/blocks/registry.ts`.
+4. **i18n:** fixed UI strings in `apps/web/messages/en.json` and `hi.json` under `blocks.<name>` (`just i18n-check`).
+   Blocks are server components and read them directly; never add `blocks` to `CLIENT_NAMESPACES`.
+5. **Preview:** add every variant to `gallerySamples()` in `apps/web/src/blocks/fixtures.ts` (themes are automatic);
+   check `/dev/blocks` and `/hi/dev/blocks`.
+6. **Test:** Vitest in `apps/web/tests/unit/blocks-library.test.tsx` (variants render; roles/labels; keyboard
+   behaviour for interactive blocks). The fixtures test fails until step 5 is done.
+7. **Budget:** zero client JS from blocks (home JS ≤ 153,600 B on CI, CLS 0); CI's Lighthouse job measures the
+   seeded home.
 8. If you change an existing block's schema, write a data migration and note it in the PR.
 
-Finish by running `just ci` (and `just e2e` if a page changed).
+Finish with `just verify --fast` (and `just verify` if a page or the gallery changed).

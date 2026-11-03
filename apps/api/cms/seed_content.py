@@ -1,0 +1,287 @@
+"""Default CMS content (FR-026): the home composition, legal pages, navigation and footer, en + hi.
+
+Honest placeholders only: no fabricated testimonials or numeric claims (spec Assumptions).
+Raw StreamField data; every struct lists all of its fields.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+Raw = dict[str, Any]
+
+
+def options(**overrides: str) -> Raw:
+    return {
+        "theme": "default",
+        "spacing": "md",
+        "width": "default",
+        "anchor_id": "",
+        "visible_on": "all",
+        **overrides,
+    }
+
+
+def link(label: str = "", url: str = "") -> Raw:
+    return {"label": label, "page": None, "url": url}
+
+
+def cta(label: str = "", url: str = "", style: str = "primary") -> Raw:
+    return {"link": link(label, url), "style": style}
+
+
+NO_IMAGE: Raw = {"image": None, "alt": "", "decorative": False}
+
+
+def home_body(t: dict[str, Any]) -> list[Raw]:
+    return [
+        {
+            "type": "hero",
+            "value": {
+                "variant": "gradient-mesh",
+                "eyebrow": t["eyebrow"],
+                "title": t["hero_title"],
+                "subtitle": t["hero_subtitle"],
+                "primary_cta": cta(t["cta_browse"], "/courses"),
+                "secondary_cta": cta(t["cta_institute"], "/institute", "secondary"),
+                "image": NO_IMAGE,
+                "options": options(spacing="lg"),
+            },
+        },
+        {
+            "type": "stats",
+            "value": {
+                "heading": "",
+                "items": [
+                    {"value": stat[0], "prefix": "", "suffix": stat[1], "label": stat[2]}
+                    for stat in t["stats"]
+                ],
+                "options": options(theme="muted", spacing="md"),
+            },
+        },
+        {
+            "type": "feature_grid",
+            "value": {
+                "heading": t["why_heading"],
+                "columns": "3",
+                "style": "icon",
+                "items": [
+                    {
+                        "icon": icon,
+                        "image": NO_IMAGE,
+                        "title": title,
+                        "body": body,
+                        "link": link(),
+                    }
+                    for icon, title, body in t["why"]
+                ],
+                "options": options(spacing="lg"),
+            },
+        },
+        {
+            "type": "cta_banner",
+            "value": {
+                "variant": "gradient",
+                "title": t["institute_title"],
+                "body": t["institute_body"],
+                "buttons": [cta(t["cta_institute"], "/institute")],
+                "image": NO_IMAGE,
+                "options": options(spacing="md"),
+            },
+        },
+        {
+            "type": "faq",
+            "value": {
+                "heading": t["faq_heading"],
+                "items": [{"question": q, "answer": f"<p>{a}</p>"} for q, a in t["faq"]],
+                "faq_schema": True,
+                "options": options(width="narrow", spacing="lg"),
+            },
+        },
+    ]
+
+
+HOME: dict[str, dict[str, Any]] = {
+    "en": {
+        "title": "Home",
+        "seo_title": "Free video and text courses · Malay Online Classes",
+        "search_description": (
+            "Learn for free with well-structured video and text courses in English and Hindi "
+            "from Malay Online Classes."
+        ),
+        "eyebrow": "Learning that is free for everyone",
+        "hero_title": "Learn anything, in your language — free.",
+        "hero_subtitle": (
+            "Clear, well-structured video and text courses in English and Hindi. "
+            "No fees, no sign-up needed to start."
+        ),
+        "cta_browse": "Browse free courses",
+        "cta_institute": "Visit our institute",
+        "stats": [
+            (100, "%", "free, every course"),
+            (2, "", "languages: English and Hindi"),
+            (0, "", "ads or paywalls"),
+            (24, "/7", "learn at any time"),
+        ],
+        "why_heading": "Why learn with us",
+        "why": [
+            ("heart-handshake", "Always free",
+             "Every course is free to watch and read. Donations keep it that way."),
+            ("languages", "English and Hindi",
+             "Switch language any time — the whole site follows you."),
+            ("layout-list", "Well structured",
+             "Chapters, notes and masterclasses designed by experienced teachers."),
+        ],
+        "institute_title": "Prefer a classroom?",
+        "institute_body": (
+            "Our institute runs offline classes with experienced teachers. "
+            "Visit us or send an enquiry."
+        ),
+        "faq_heading": "Frequently asked questions",
+        "faq": [
+            ("Are the courses really free?",
+             "Yes. Every online course is free to watch and read. Donations help keep it that way."),
+            ("Do I need an account to start?",
+             "No. You can watch and read without signing up. An account saves your progress "
+             "and lets you join discussions."),
+            ("Which languages are the courses in?",
+             "English and Hindi. You can switch the whole site between them at any time."),
+        ],
+    },
+    "hi": {
+        "title": "होम",
+        "seo_title": "मुफ़्त वीडियो और टेक्स्ट कोर्स · मलय ऑनलाइन क्लासेस",
+        "search_description": (
+            "मलय ऑनलाइन क्लासेस के साथ हिन्दी और अंग्रेज़ी में सुव्यवस्थित वीडियो और टेक्स्ट कोर्स "
+            "से मुफ़्त में सीखें।"
+        ),
+        "eyebrow": "सबके लिए मुफ़्त पढ़ाई",
+        "hero_title": "अपनी भाषा में कुछ भी सीखिए — बिल्कुल मुफ़्त।",
+        "hero_subtitle": (
+            "हिन्दी और अंग्रेज़ी में साफ़-सुथरे, सुव्यवस्थित वीडियो और टेक्स्ट कोर्स। "
+            "कोई फ़ीस नहीं, शुरू करने के लिए साइन-अप भी ज़रूरी नहीं।"
+        ),
+        "cta_browse": "मुफ़्त कोर्स देखें",
+        "cta_institute": "हमारे संस्थान में आइए",
+        "stats": [
+            (100, "%", "मुफ़्त, हर कोर्स"),
+            (2, "", "भाषाएँ: हिन्दी और अंग्रेज़ी"),
+            (0, "", "विज्ञापन या पेवॉल"),
+            (24, "/7", "जब चाहें तब पढ़ें"),
+        ],
+        "why_heading": "हमारे साथ क्यों सीखें",
+        "why": [
+            ("heart-handshake", "हमेशा मुफ़्त",
+             "हर कोर्स देखने और पढ़ने के लिए मुफ़्त है। आपका सहयोग इसे ऐसा ही बनाए रखता है।"),
+            ("languages", "हिन्दी और English",
+             "कभी भी भाषा बदलिए — पूरी साइट आपके साथ बदल जाएगी।"),
+            ("layout-list", "सुव्यवस्थित पढ़ाई",
+             "अनुभवी शिक्षकों द्वारा तैयार अध्याय, नोट्स और मास्टरक्लास।"),
+        ],
+        "institute_title": "कक्षा में पढ़ना पसंद है?",
+        "institute_body": (
+            "हमारा संस्थान अनुभवी शिक्षकों के साथ ऑफ़लाइन कक्षाएँ चलाता है। "
+            "हमसे मिलने आइए या पूछताछ भेजिए।"
+        ),
+        "faq_heading": "अक्सर पूछे जाने वाले सवाल",
+        "faq": [
+            ("क्या कोर्स सच में मुफ़्त हैं?",
+             "हाँ। हर ऑनलाइन कोर्स देखने और पढ़ने के लिए मुफ़्त है। आपका सहयोग इसे ऐसा ही बनाए रखता है।"),
+            ("क्या शुरू करने के लिए खाता ज़रूरी है?",
+             "नहीं। आप बिना साइन-अप किए देख और पढ़ सकते हैं। खाता बनाने से आपकी प्रगति सहेजी जाती है "
+             "और आप चर्चाओं में शामिल हो सकते हैं।"),
+            ("कोर्स किन भाषाओं में हैं?",
+             "हिन्दी और अंग्रेज़ी में। आप कभी भी पूरी साइट की भाषा बदल सकते हैं।"),
+        ],
+    },
+}  # fmt: skip
+
+LEGAL_VERSION = "0.1"
+
+LEGAL: dict[str, dict[str, Any]] = {
+    "en": {
+        "container": "Legal",
+        "draft": "Draft — this text will be replaced by the final legal version before launch.",
+        "terms": ("Terms of use", [
+            "Malay Online Classes provides free courses for learning. You may watch and read them "
+            "for personal, non-commercial study.",
+            "When you create an account, keep your password safe and don't share your account.",
+            "Be respectful in comments. We may remove content or accounts that break these rules "
+            "or the law.",
+            "Course content belongs to Malay Online Classes and its teachers. Don't republish it "
+            "without permission.",
+        ]),
+        "privacy": ("Privacy notice", [
+            "We collect only what we need to run your account: your name, email, optional phone "
+            "number, language and learning activity.",
+            "We use it to sign you in, save your progress and contact you about your account. "
+            "We don't sell your data.",
+            "You can download your data or delete your account at any time from My account → "
+            "Privacy.",
+            "For privacy questions, contact us using the details on our contact page.",
+        ]),
+    },
+    "hi": {
+        "container": "कानूनी",
+        "draft": "मसौदा — लॉन्च से पहले इस पाठ की जगह अंतिम कानूनी संस्करण आएगा।",
+        "terms": ("उपयोग के नियम", [
+            "मलय ऑनलाइन क्लासेस पढ़ाई के लिए मुफ़्त कोर्स देता है। आप इन्हें निजी, गैर-व्यावसायिक "
+            "पढ़ाई के लिए देख और पढ़ सकते हैं।",
+            "खाता बनाने पर अपना पासवर्ड सुरक्षित रखें और अपना खाता किसी के साथ साझा न करें।",
+            "टिप्पणियों में सम्मान बनाए रखें। नियम या कानून तोड़ने वाली सामग्री या खाते हम हटा सकते हैं।",
+            "कोर्स की सामग्री मलय ऑनलाइन क्लासेस और उसके शिक्षकों की है। बिना अनुमति इसे दोबारा "
+            "प्रकाशित न करें।",
+        ]),
+        "privacy": ("गोपनीयता सूचना", [
+            "हम आपका खाता चलाने के लिए सिर्फ़ ज़रूरी जानकारी लेते हैं: आपका नाम, ईमेल, वैकल्पिक फ़ोन "
+            "नंबर, भाषा और पढ़ाई की गतिविधि।",
+            "इसका इस्तेमाल साइन इन करने, आपकी प्रगति सहेजने और आपके खाते के बारे में संपर्क के लिए "
+            "होता है। हम आपका डेटा बेचते नहीं हैं।",
+            "आप कभी भी मेरा खाता → गोपनीयता से अपना डेटा डाउनलोड कर सकते हैं या खाता हटा सकते हैं।",
+            "गोपनीयता से जुड़े सवालों के लिए हमारे संपर्क पेज पर दी गई जानकारी से हमसे संपर्क करें।",
+        ]),
+    },
+}  # fmt: skip
+
+
+def legal_body(draft: str, paragraphs: list[str]) -> list[Raw]:
+    html = f"<p><em>{draft}</em></p>" + "".join(f"<p>{p}</p>" for p in paragraphs)
+    return [
+        {
+            "type": "rich_text",
+            "value": {"body": html, "options": options(width="narrow", spacing="sm")},
+        }
+    ]
+
+
+NAVIGATION: dict[str, list[tuple[str, str]]] = {
+    "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Institute", "/institute"), ("Donate", "/donate")],
+    "hi": [("कोर्स", "/courses"), ("जवाब", "/answers"), ("संस्थान", "/institute"), ("सहयोग करें", "/donate")],
+}  # fmt: skip
+
+FOOTER: dict[str, dict[str, Any]] = {
+    "en": {
+        "about": "Free, well-structured courses in English and Hindi — plus offline classes at our institute.",
+        "copyright": "© {year} Malay Online Classes. All rights reserved.",
+        "columns": [("Explore", NAVIGATION["en"]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy")])],
+    },
+    "hi": {
+        "about": "हिन्दी और अंग्रेज़ी में मुफ़्त, सुव्यवस्थित कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
+        "copyright": "© {year} मलय ऑनलाइन क्लासेस। सर्वाधिकार सुरक्षित।",
+        "columns": [("देखें", NAVIGATION["hi"]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy")])],
+    },
+}  # fmt: skip
+
+
+def nav_items(language: str) -> list[Raw]:
+    return [{"type": "link", "value": link(label, url)} for label, url in NAVIGATION[language]]
+
+
+def footer_columns(language: str) -> list[Raw]:
+    return [
+        {
+            "type": "column",
+            "value": {"title": title, "links": [link(label, url) for label, url in links]},
+        }
+        for title, links in FOOTER[language]["columns"]
+    ]

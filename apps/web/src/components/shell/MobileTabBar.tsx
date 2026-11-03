@@ -3,7 +3,7 @@
 import { BookOpen, GraduationCap, House, Menu, MessageCircleQuestion } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { isActivePath } from "@/config/nav";
+import { isActivePath, type NavItem } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
 import { MenuSheet } from "./MenuSheet";
 
@@ -19,7 +19,7 @@ const itemClass =
   "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] leading-tight font-medium";
 
 /** Bottom tab bar for ≤ 768 px — mirrors the future mobile app's navigation. */
-export function MobileTabBar() {
+export function MobileTabBar({ navItems }: { navItems: NavItem[] }) {
   const t = useTranslations();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,7 +63,7 @@ export function MobileTabBar() {
           </button>
         </div>
       </nav>
-      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} navItems={navItems} />
     </>
   );
 }

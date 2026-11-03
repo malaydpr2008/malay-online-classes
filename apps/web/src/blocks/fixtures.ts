@@ -1,0 +1,252 @@
+// Sample data for the /dev/blocks gallery (FR-025): every block in every variant, in the visitor's language.
+// Dev-only sample content (names and quotes are illustrative, never shown on the public site).
+import type { Schemas } from "@moc/api-client";
+import type { Locale } from "@/i18n/routing";
+import type { CmsImage, PageBlock } from "@/lib/cms";
+import type { BlockType, BlockValue } from "./types";
+
+export const THEMES = ["default", "muted", "brand", "accent", "dark", "gradient"] as const;
+
+const OPTIONS: Schemas["CommonOptions"] = {
+  theme: "default",
+  spacing: "md",
+  width: "default",
+  anchor_id: "",
+  visible_on: "all",
+};
+
+function image(n: 1 | 2 | 3, alt: string): CmsImage {
+  return { src: `/dev/sample-${n}.svg`, width: 1200, height: 800, alt, sources: [] };
+}
+
+const link = (label: string, href: string): Schemas["Link"] => ({ label, href, external: false });
+
+const TEXT = {
+  en: {
+    eyebrow: "Free for everyone",
+    title: "Learn anything, in your language",
+    subtitle: "Clear, well-structured courses in English and Hindi.",
+    primary: "Browse courses",
+    secondary: "Visit the institute",
+    paragraph: "Every course is free to watch and read. Chapters build on each other, with notes you can print.",
+    feature: ["Always free", "English and Hindi", "Well structured"],
+    stat: ["free courses", "languages", "teachers", "students"],
+    quote: "The chapters are clear and the Hindi notes helped me revise before my exams.",
+    person: "Sample learner",
+    role: "Class 10 student",
+    timeline: ["Online courses launched", "Video answers", "Mobile app"],
+    caption: "Our classroom",
+    callout: "Revise this chapter before the test.",
+    faq: [
+      ["Are the courses free?", "Yes, every online course is free."],
+      ["Do I need an account?", "No, an account only saves your progress."],
+    ],
+    announcement: "Admissions for the new batch are open.",
+    more: "Learn more",
+  },
+  hi: {
+    eyebrow: "सबके लिए मुफ़्त",
+    title: "अपनी भाषा में कुछ भी सीखिए",
+    subtitle: "हिन्दी और अंग्रेज़ी में साफ़, सुव्यवस्थित कोर्स।",
+    primary: "कोर्स देखें",
+    secondary: "संस्थान में आइए",
+    paragraph:
+      "हर कोर्स देखने और पढ़ने के लिए मुफ़्त है। अध्याय एक-दूसरे पर आधारित हैं और नोट्स प्रिंट किए जा सकते हैं।",
+    feature: ["हमेशा मुफ़्त", "हिन्दी और English", "सुव्यवस्थित पढ़ाई"],
+    stat: ["मुफ़्त कोर्स", "भाषाएँ", "शिक्षक", "विद्यार्थी"],
+    quote: "अध्याय साफ़ समझ आते हैं और हिन्दी नोट्स से परीक्षा से पहले दोहराने में मदद मिली।",
+    person: "नमूना विद्यार्थी",
+    role: "कक्षा 10 का विद्यार्थी",
+    timeline: ["ऑनलाइन कोर्स शुरू", "वीडियो जवाब", "मोबाइल ऐप"],
+    caption: "हमारी कक्षा",
+    callout: "टेस्ट से पहले यह अध्याय दोहरा लें।",
+    faq: [
+      ["क्या कोर्स मुफ़्त हैं?", "हाँ, हर ऑनलाइन कोर्स मुफ़्त है।"],
+      ["क्या खाता ज़रूरी है?", "नहीं, खाता सिर्फ़ आपकी प्रगति सहेजता है।"],
+    ],
+    announcement: "नए बैच के लिए दाख़िले शुरू हैं।",
+    more: "और जानें",
+  },
+} as const;
+
+export type GallerySample = { label: string; block: PageBlock };
+
+function block<T extends BlockType>(type: T, value: Omit<BlockValue<T>, "options">): PageBlock {
+  return { type, id: `${type}`, value: { ...value, options: OPTIONS } } as unknown as PageBlock;
+}
+
+/** Every block type with each of its variants (themes are applied by the gallery page). */
+export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[]> {
+  const t = TEXT[locale];
+  const cta = (label: string, href: string, style: "primary" | "secondary" = "primary"): Schemas["Cta"] => ({
+    link: link(label, href),
+    style,
+  });
+  const rich = `<h2>${t.title}</h2><p>${t.paragraph} <a href="/courses">${t.more}</a></p><ul><li>${t.feature[0]}</li><li>${t.feature[1]}</li></ul><blockquote>${t.quote}</blockquote>`;
+  const testimonials = [0, 1, 2].map((i) => ({
+    quote: t.quote,
+    name: `${t.person} ${i + 1}`,
+    role: t.role,
+    photo: i === 0 ? image(3, `${t.person} 1`) : null,
+  }));
+
+  const samples: Record<BlockType, GallerySample[]> = {
+    hero: (["centered", "split-image", "gradient-mesh"] as const).map((variant) => ({
+      label: variant,
+      block: block("hero", {
+        variant,
+        eyebrow: t.eyebrow,
+        title: t.title,
+        subtitle: t.subtitle,
+        primary_cta: cta(t.primary, "/courses"),
+        secondary_cta: cta(t.secondary, "/institute", "secondary"),
+        image: variant === "split-image" ? image(1, t.caption) : null,
+      }),
+    })),
+    rich_text: [{ label: "prose", block: block("rich_text", { body: rich }) }],
+    heading: (["start", "center"] as const).map((align) => ({
+      label: align,
+      block: block("heading", { eyebrow: t.eyebrow, title: t.title, subtitle: t.subtitle, align, level: "h2" }),
+    })),
+    feature_grid: (["icon", "image", "numbered"] as const).map((style) => ({
+      label: style,
+      block: block("feature_grid", {
+        heading: t.title,
+        columns: "3",
+        style,
+        items: t.feature.map((title, i) => ({
+          icon: (["heart-handshake", "languages", "layout-list"] as const)[i]!,
+          image: image(((i % 3) + 1) as 1 | 2 | 3, title),
+          title,
+          body: t.paragraph,
+          link: i === 0 ? link(t.more, "/courses") : null,
+        })),
+      }),
+    })),
+    stats: [
+      {
+        label: "4 stats",
+        block: block("stats", {
+          heading: "",
+          items: [100, 2, 12, 5000].map((value, i) => ({
+            value,
+            prefix: "",
+            suffix: i === 0 ? "%" : i === 3 ? "+" : "",
+            label: t.stat[i]!,
+          })),
+        }),
+      },
+    ],
+    testimonials: (["carousel", "masonry", "single"] as const).map((variant) => ({
+      label: variant,
+      block: block("testimonials", { variant, heading: t.title, source: "manual", count: 3, items: testimonials }),
+    })),
+    timeline: (["vertical", "horizontal"] as const).map((variant) => ({
+      label: variant,
+      block: block("timeline", {
+        variant,
+        heading: t.title,
+        items: t.timeline.map((title, i) => ({
+          title,
+          date_label: String(2025 + i),
+          body: t.subtitle,
+          status: (["done", "in_progress", "planned"] as const)[i]!,
+        })),
+      }),
+    })),
+    image_text: (["left", "right"] as const).map((position) => ({
+      label: `image ${position}`,
+      block: block("image_text", {
+        image: image(2, t.caption),
+        image_position: position,
+        eyebrow: t.eyebrow,
+        title: t.title,
+        body: `<p>${t.paragraph}</p>`,
+        cta: cta(t.more, "/about"),
+      }),
+    })),
+    gallery: (["grid", "masonry", "lightbox"] as const).map((variant) => ({
+      label: variant,
+      block: block("gallery", {
+        variant,
+        heading: t.caption,
+        items: ([1, 2, 3] as const).map((n) => ({
+          image: image(n, `${t.caption} ${n}`),
+          caption: `${t.caption} ${n}`,
+        })),
+      }),
+    })),
+    video: [
+      {
+        label: "youtube",
+        block: block("video", {
+          provider: "youtube",
+          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          video_id: "dQw4w9WgXcQ",
+          title: t.title,
+          caption: t.subtitle,
+          poster: image(1, ""),
+        }),
+      },
+    ],
+    quote: (["quote", "pull"] as const).map((style) => ({
+      label: style,
+      block: block("quote", { style, text: t.quote, author: t.person, role: t.role, avatar: image(3, t.person) }),
+    })),
+    callout: (["note", "tip", "warning", "important", "exam-tip"] as const).map((kind) => ({
+      label: kind,
+      block: block("callout", { kind, title: t.title, body: `<p>${t.callout}</p>` }),
+    })),
+    faq: [
+      {
+        label: "faq",
+        block: block("faq", {
+          heading: t.title,
+          items: t.faq.map(([question, answer]) => ({ question, answer: `<p>${answer}</p>` })),
+          faq_schema: false,
+        }),
+      },
+    ],
+    cta_banner: (["simple", "with-image", "gradient"] as const).map((variant) => ({
+      label: variant,
+      block: block("cta_banner", {
+        variant,
+        title: t.title,
+        body: t.subtitle,
+        buttons: [cta(t.primary, "/courses"), cta(t.secondary, "/institute", "secondary")],
+        image: variant === "with-image" ? image(2, t.caption) : null,
+      }),
+    })),
+    announcement: (["info", "success", "urgent"] as const).map((level) => ({
+      label: level,
+      block: block("announcement", {
+        message: t.announcement,
+        link: link(t.more, "/institute"),
+        level,
+        dismissible: true,
+      }),
+    })),
+    divider: (["line", "dots", "wave", "space"] as const).map((style) => ({
+      label: style,
+      block: block("divider", { style }),
+    })),
+    columns: (["1-1", "1-1-1"] as const).map((ratio) => ({
+      label: ratio,
+      block: block("columns", {
+        ratio,
+        columns: Array.from({ length: ratio === "1-1" ? 2 : 3 }, (_, i) => ({
+          blocks: [
+            i === 1
+              ? {
+                  type: "callout",
+                  id: `c${i}`,
+                  value: { kind: "tip", title: "", body: `<p>${t.callout}</p>`, options: OPTIONS },
+                }
+              : { type: "rich_text", id: `c${i}`, value: { body: `<p>${t.paragraph}</p>`, options: OPTIONS } },
+          ],
+        })) as BlockValue<"columns">["columns"],
+      }),
+    })),
+  };
+  return samples;
+}

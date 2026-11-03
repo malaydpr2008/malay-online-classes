@@ -17,13 +17,14 @@ test.describe("locales", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.home.heroTitle);
+    // the home page comes from the CMS (cms-home.spec.ts checks its content; the publish test edits it)
+    await expect(page.locator('[data-block="hero"]').getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("Hindi renders under /hi with Devanagari text", async ({ page }) => {
     await page.goto("/hi");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(hi.home.heroTitle);
+    await expect(page.locator('[data-block="hero"]').getByRole("heading", { level: 1 })).toHaveText(/[ऀ-ॿ]/);
     await expect(page.getByText(hi.common.skipToContent)).toBeAttached();
   });
 

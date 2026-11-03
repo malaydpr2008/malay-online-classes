@@ -34,24 +34,6 @@
     "en": "English",
     "hi": "हिन्दी"
   },
-  "home": {
-    "metaTitle": "Free video and text courses",
-    "metaDescription": "Learn for free with well-structured video and text courses in English and Hindi from Malay Online Classes.",
-    "eyebrow": "Learning that is free for everyone",
-    "heroTitle": "Learn anything, in your language — free.",
-    "heroSubtitle": "Clear, well-structured video and text courses in English and Hindi. No fees, no sign-up needed to start.",
-    "ctaBrowse": "Browse free courses",
-    "ctaInstitute": "Visit our institute",
-    "comingSoonStrip": "We are building the course library right now. The first courses arrive soon.",
-    "highlights": {
-      "freeTitle": "Always free",
-      "freeBody": "Every course is free to watch and read. Donations keep it that way.",
-      "bilingualTitle": "English and Hindi",
-      "bilingualBody": "Switch language any time — the whole site follows you.",
-      "structuredTitle": "Well structured",
-      "structuredBody": "Chapters, notes and masterclasses designed by experienced teachers."
-    }
-  },
   "comingSoon": {
     "eyebrow": "Coming soon",
     "title": "{section} is on its way",
@@ -177,24 +159,6 @@
       "useEmail": "Sign in with email"
     }
   },
-  "legal": {
-    "draftNotice": "Draft — this text will be replaced by the final legal version before launch.",
-    "version": "Version {version}",
-    "terms": {
-      "title": "Terms of use",
-      "p1": "Malay Online Classes provides free courses for learning. You may watch and read them for personal, non-commercial study.",
-      "p2": "When you create an account, keep your password safe and don't share your account.",
-      "p3": "Be respectful in comments. We may remove content or accounts that break these rules or the law.",
-      "p4": "Course content belongs to Malay Online Classes and its teachers. Don't republish it without permission."
-    },
-    "privacy": {
-      "title": "Privacy notice",
-      "p1": "We collect only what we need to run your account: your name, email, optional phone number, language and learning activity.",
-      "p2": "We use it to sign you in, save your progress and contact you about your account. We don't sell your data.",
-      "p3": "You can download your data or delete your account at any time from My account → Privacy.",
-      "p4": "For privacy questions, contact us using the details on our contact page."
-    }
-  },
   "me": {
     "title": "My account",
     "nav": {
@@ -307,5 +271,51 @@
       "deleted": "Your account is deactivated and will be deleted on {date}. We've emailed you the details. Changed your mind? Just sign in before then.",
       "home": "Go to the home page"
     }
+  },
+  "cms": {
+    "fallbackNotice": "This page is not available in Hindi yet, so it is shown in English.",
+    "legalMeta": "Version {version} · Last updated {date}",
+    "preview": {
+      "banner": "Preview — this draft is not published",
+      "expiredTitle": "This preview has expired",
+      "expiredBody": "Preview links work for one hour. Open the preview again from the content admin."
+    }
+  },
+  "blocks": {
+    "learnMore": "Learn more",
+    "video": {
+      "play": "Play video: {title}",
+      "watchOnYouTube": "Watch on YouTube"
+    },
+    "gallery": {
+      "open": "Open image {index} of {total}",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image",
+      "counter": "{index} of {total}"
+    },
+    "announcement": {
+      "dismiss": "Dismiss announcement"
+    },
+    "testimonials": {
+      "region": "Testimonials (scroll sideways for more)"
+    },
+    "timeline": {
+      "done": "Done",
+      "in_progress": "In progress",
+      "planned": "Planned"
+    },
+    "callout": {
+      "note": "Note",
+      "tip": "Tip",
+      "warning": "Warning",
+      "important": "Important",
+      "exam-tip": "Exam tip"
+    }
+  },
+  "devBlocks": {
+    "title": "Block gallery",
+    "intro": "All {count} blocks in every variant and theme (development only).",
+    "index": "Blocks"
   }
 }

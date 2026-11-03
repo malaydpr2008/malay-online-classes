@@ -1,0 +1,51 @@
+// Slice 002 US1: the home page is composed in the CMS (seeded by `seed_cms`), in English and Hindi.
+// Needs the API (compose.ci.yml stack in CI). Text checks avoid the hero headline, which
+// cms-publish.spec.ts edits temporarily.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const HOME_BLOCKS = ["hero", "stats", "feature_grid", "cta_banner", "faq"];
+const DEVANAGARI = /[ऀ-ॿ]/;
+
+test("English home: CMS blocks in order, hero h1, FAQ structured data", async ({ page }) => {
+  await page.goto("/");
+  const blocks = page.locator("main section[data-block]");
+  await expect(blocks).toHaveCount(HOME_BLOCKS.length);
+  expect(await blocks.evaluateAll((els) => els.map((el) => el.getAttribute("data-block")))).toEqual(HOME_BLOCKS);
+  await expect(page.locator('[data-block="hero"] h1')).toBeVisible();
+  await expect(page.getByRole("link", { name: /Browse free courses/ })).toHaveAttribute("href", "/courses");
+
+  const faqData = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+  expect(faqData["@type"]).toBe("FAQPage");
+  expect(faqData.mainEntity.length).toBeGreaterThanOrEqual(3);
+
+  // native disclosure: the answer opens without JavaScript
+  const first = page.locator('[data-block="faq"] details').first();
+  await first.locator("summary").click();
+  await expect(first).toHaveAttribute("open", "");
+});
+
+test("Hindi home: every block in Hindi, Hindi document language and Devanagari font", async ({ page }) => {
+  await page.goto("/hi");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  const h1 = page.locator('[data-block="hero"] h1');
+  await expect(h1).toHaveText(DEVANAGARI);
+  for (const type of ["stats", "feature_grid", "cta_banner", "faq"]) {
+    await expect(page.locator(`[data-block="${type}"] h2, [data-block="${type}"] dt`).first()).toHaveText(DEVANAGARI);
+  }
+  const fontFamily = await h1.evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(fontFamily).toMatch(/Devanagari/i);
+  await expect(page.getByRole("link", { name: "मुफ़्त कोर्स देखें" })).toHaveAttribute("href", "/hi/courses");
+});
+
+for (const path of ["/", "/hi"]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`home ${path} (${theme}): no serious accessibility issues`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(path);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]))).toEqual([]);
+    });
+  }
+}

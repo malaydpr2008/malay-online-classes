@@ -3,6 +3,7 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *  # noqa: F403
 from .base import (
     ALLOWED_HOSTS,
+    CMS_REVALIDATE_SECRET,
     EMAIL_BACKEND,
     ENABLE_DUMMY_SOCIAL,
     MFA_ENCRYPTION_KEY,
@@ -23,6 +24,7 @@ _errors = production_settings_errors(
     mfa_encryption_key=MFA_ENCRYPTION_KEY,
     dummy_social=ENABLE_DUMMY_SOCIAL,
     email_backend=EMAIL_BACKEND,
+    cms_revalidate_secret=CMS_REVALIDATE_SECRET,
 )
 if _errors:
     raise ImproperlyConfigured("Unsafe production settings:\n- " + "\n- ".join(_errors))
