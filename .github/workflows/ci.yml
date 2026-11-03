@@ -148,8 +148,24 @@ jobs:
           APP_VERSION: ${{ github.sha }}
       - name: Readiness check
         run: curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/health/
+      # Browsers are cached per Playwright version; system deps still install each run. A stalled download
+      # once hung this step until the job timeout (003a), so it is time-boxed and retried once.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm --filter web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-webkit
       - name: Install Playwright browsers
-        run: pnpm --filter web exec playwright install --with-deps chromium webkit
+        timeout-minutes: 8
+        run: |
+          for attempt in 1 2; do
+            timeout 240 pnpm --filter web exec playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::Playwright install attempt $attempt failed or stalled; retrying"
+          done
+          exit 1
       - name: Playwright
         run: pnpm --filter web e2e
         env:
