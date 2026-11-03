@@ -8,6 +8,9 @@ classes. Self-hosted with Docker.
 - **Slice 001 (Accounts & auth):** email sign-up with a 6-digit code, Google/Facebook sign-in,
   profile, roles, mandatory 2FA for staff, and privacy rights (consent record, data export,
   account deletion).
+- **Slice 002 (CMS core + Home):** Wagtail headless CMS at `/cms-admin/` (staff 2FA, review workflow),
+  home page and pages built from 17 blocks in English and Hindi, previews, navigation/footer/announcements,
+  changes live within 10 s.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 
