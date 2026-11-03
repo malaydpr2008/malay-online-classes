@@ -241,6 +241,15 @@ class LearningPathDetailSerializer(PathCardSerializer):
     translations = TranslationLinkSerializer(many=True)
 
 
+class RedirectQuerySerializer(serializers.Serializer):
+    path = serializers.CharField(max_length=500, help_text="Locale-free path, e.g. /courses/old")
+
+
+class RedirectSerializer(serializers.Serializer):
+    to = serializers.CharField(help_text="Locale-free current path")
+    permanent = serializers.BooleanField()
+
+
 __all__ = [
     "CourseCardSerializer",
     "CourseDetailSerializer",

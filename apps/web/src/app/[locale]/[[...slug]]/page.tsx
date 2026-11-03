@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CmsPageView } from "@/components/cms/CmsPageView";
 import { ComingSoon } from "@/components/cms/ComingSoon";
 import { findUpcomingRoute, UPCOMING_ROUTES, type UpcomingRoute } from "@/config/upcoming-routes";
 import type { Locale } from "@/i18n/routing";
 import { getPage, getPagePaths, pathFromSegments } from "@/lib/cms";
+import { resolveRedirect } from "@/lib/courses";
 import { localeAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; slug?: string[] }> };
@@ -58,6 +59,11 @@ export default async function CmsRoute({ params }: Props) {
   if (page) return <CmsPageView page={page} locale={locale} />;
 
   const route = findUpcomingRoute(path);
-  if (!route) notFound();
+  if (!route) {
+    // renamed or moved pages keep their old URLs (slice 003 US6)
+    const target = await resolveRedirect(path, locale);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
   return <ComingSoon section={await sectionLabel(locale, route)} />;
 }

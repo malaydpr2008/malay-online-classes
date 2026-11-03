@@ -335,6 +335,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/redirects/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Old path → current path, asked by the web only after a 404 (research R11). */
+        get: operations["redirects_resolve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects/": {
         parameters: {
             query?: never;
@@ -1273,6 +1290,11 @@ export interface components {
             style: "quote" | "pull";
             text: string;
         };
+        Redirect: {
+            permanent: boolean;
+            /** @description Locale-free current path */
+            to: string;
+        };
         RichTextBlock: {
             /** @description Sanitised HTML */
             body: string;
@@ -2069,6 +2091,35 @@ export interface operations {
         responses: {
             /** @description JSON file attachment */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    redirects_resolve: {
+        parameters: {
+            query: {
+                /** @description Locale-free path, e.g. /courses/old */
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

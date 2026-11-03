@@ -9,11 +9,13 @@ from .views import (
     LearningPathDetailView,
     LearningPathListView,
     LessonDetailView,
+    RedirectResolveView,
     SubjectDetailView,
     SubjectListView,
 )
 
 urlpatterns = [
+    path("redirects/resolve/", RedirectResolveView.as_view(), name="redirects-resolve"),
     path("courses/", CatalogView.as_view(), name="courses-catalog"),
     path("courses/rows/", CatalogRowsView.as_view(), name="courses-rows"),
     path("subjects/", SubjectListView.as_view(), name="subjects-list"),

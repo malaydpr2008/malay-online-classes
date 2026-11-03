@@ -7,4 +7,4 @@ class CoursesConfig(AppConfig):
     verbose_name = "Courses"
 
     def ready(self) -> None:
-        from . import signals  # noqa: F401
+        from . import redirects, signals  # noqa: F401

@@ -604,6 +604,33 @@ paths:
       responses:
         '200':
           description: JSON file attachment
+  /api/v1/redirects/resolve/:
+    get:
+      operationId: redirects_resolve
+      description: Old path → current path, asked by the web only after a 404 (research
+        R11).
+      parameters:
+      - in: query
+        name: path
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description: Locale-free path, e.g. /courses/old
+        required: true
+      tags:
+      - redirects
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Redirect'
+          description: ''
+        '404':
+          description: not_found
   /api/v1/subjects/:
     get:
       operationId: subjects_list
@@ -1736,6 +1763,17 @@ components:
       - account
       type: string
       description: '* `account` - Account (terms & privacy)'
+    Redirect:
+      type: object
+      properties:
+        to:
+          type: string
+          description: Locale-free current path
+        permanent:
+          type: boolean
+      required:
+      - permanent
+      - to
     Seo:
       type: object
       properties:

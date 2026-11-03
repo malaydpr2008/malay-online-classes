@@ -11,7 +11,7 @@ from rest_framework.response import Response
 
 from cms.views import PublicCmsView
 
-from . import api
+from . import api, redirects
 from .public import public_course, public_paths, public_subjects
 from .serializers import (
     CatalogRowsSerializer,
@@ -22,6 +22,8 @@ from .serializers import (
     LessonDetailSerializer,
     LocaleQuerySerializer,
     PathCardSerializer,
+    RedirectQuerySerializer,
+    RedirectSerializer,
     SubjectDetailSerializer,
     SubjectSerializer,
 )
@@ -185,3 +187,20 @@ class LearningPathDetailView(PublicCmsView):
         with translation.override(language):
             payload = api.learning_path_payload(path, language)
         return cached(Response(LearningPathDetailSerializer(payload).data))
+
+
+class RedirectResolveView(PublicCmsView):
+    """Old path → current path, asked by the web only after a 404 (research R11)."""
+
+    @extend_schema(
+        operation_id="redirects_resolve",
+        parameters=[RedirectQuerySerializer],
+        responses={200: RedirectSerializer, 404: OpenApiResponse(description="not_found")},
+    )
+    def get(self, request: Request) -> Response:
+        query = RedirectQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        target = redirects.resolve(query.validated_data["path"])
+        if target is None:
+            raise NotFound("not_found")
+        return cached(Response(RedirectSerializer({"to": target, "permanent": True}).data))

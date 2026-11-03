@@ -40,7 +40,7 @@ export default async function PathPage({ params }: Props) {
   setRequestLocale(locale);
   const path = await getLearningPath(slug, locale);
   if (!path) {
-    const target = await resolveRedirect(`/paths/${slug}`);
+    const target = await resolveRedirect(`/paths/${slug}`, locale);
     if (target) permanentRedirect(target);
     notFound();
   }

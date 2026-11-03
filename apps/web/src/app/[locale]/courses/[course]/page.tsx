@@ -105,7 +105,7 @@ export default async function CourseLanding({ params }: Props) {
   setRequestLocale(locale);
   const course = await getCourse(slug, locale);
   if (!course) {
-    const target = await resolveRedirect(`/courses/${slug}`);
+    const target = await resolveRedirect(`/courses/${slug}`, locale);
     if (target) permanentRedirect(target);
     notFound();
   }

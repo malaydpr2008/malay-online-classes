@@ -378,6 +378,8 @@ WAGTAIL_HEADLESS_PREVIEW = {
     "CLIENT_URLS": {"default": "/cms-preview"},
     "ENFORCE_TRAILING_SLASH": False,
 }
+# our own handlers create redirects with public paths (003 research R11); Wagtail's use url_paths
+WAGTAILREDIRECTS_AUTO_CREATE = False
 CMS_PREVIEW_MAX_AGE = 60 * 60  # seconds a preview token stays valid (FR-021)
 # the Wagtail preview panel frames the admin's own preview view (same origin)
 X_FRAME_OPTIONS = "SAMEORIGIN"

@@ -36,7 +36,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const subject = await getSubject(slug, locale);
   if (!subject) {
-    const target = await resolveRedirect(`/subjects/${slug}`);
+    const target = await resolveRedirect(`/subjects/${slug}`, locale);
     if (target) permanentRedirect(target);
     notFound();
   }

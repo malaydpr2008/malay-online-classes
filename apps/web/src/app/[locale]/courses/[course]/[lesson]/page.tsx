@@ -66,7 +66,7 @@ export default async function LessonReader({ params }: Props) {
   setRequestLocale(locale);
   const data = await getLesson(course, lesson, locale);
   if (!data) {
-    const target = await resolveRedirect(`/courses/${course}/${lesson}`);
+    const target = await resolveRedirect(`/courses/${course}/${lesson}`, locale);
     if (target) permanentRedirect(target);
     notFound();
   }

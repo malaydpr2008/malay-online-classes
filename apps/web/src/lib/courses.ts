@@ -138,7 +138,18 @@ export function getLearningPath(slug: string, locale: Locale): Promise<LearningP
   }, null);
 }
 
-/** Old path → current path (research R11). Null until redirects ship (US6) or when there is none. */
-export async function resolveRedirect(_path: string): Promise<string | null> {
-  return null;
+/**
+ * Old path → the current URL in this language (research R11), or null. Called only after a 404, so
+ * live pages never pay for it. Locale-free paths in, locale-prefixed URL out.
+ */
+export async function resolveRedirect(path: string, locale: Locale): Promise<string | null> {
+  try {
+    const { data } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/redirects/resolve/", {
+      params: { query: { path } },
+    });
+    if (!data) return null;
+    return locale === "en" ? data.to : `/${locale}${data.to === "/" ? "" : data.to}`;
+  } catch {
+    return null; // no redirect service: plain 404
+  }
 }
