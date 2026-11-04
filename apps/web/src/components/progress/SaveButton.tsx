@@ -2,7 +2,7 @@
 
 import { Bookmark } from "lucide-react";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { changeSaved, useProgress } from "@/lib/progress/store";
 import type { ProgressLabels } from "./labels";
 
@@ -27,7 +27,6 @@ export function SaveButton({
 }) {
   const { ready, signedIn, saved } = useProgress();
   const router = useRouter();
-  const pathname = usePathname();
   const [failed, setFailed] = useState(false);
   const pressed = saved.includes(itemKey);
   const colours = tone === "video" ? "border-on-video text-on-video" : "border-border text-text hover:bg-surface-2";
@@ -51,7 +50,8 @@ export function SaveButton({
       } catch {
         // storage unavailable: they sign in, and press Save again
       }
-      router.push(`/auth/login?next=${encodeURIComponent(pathname)}`);
+      // the browser's path keeps the language prefix: the return trip stays in Hindi
+      router.push(`/auth/login?next=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
     if (!(await changeSaved(kind, itemKey, !pressed))) setFailed(true);
@@ -62,9 +62,10 @@ export function SaveButton({
       <button
         type="button"
         aria-pressed={pressed}
+        disabled={!ready}
         onClick={() => void toggle()}
         data-testid={`save-${kind}`}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold ${colours}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-60 ${colours}`}
       >
         <Bookmark aria-hidden="true" className={`size-4 ${pressed ? "fill-current" : ""}`} />
         {pressed ? labels.saved : labels.save}

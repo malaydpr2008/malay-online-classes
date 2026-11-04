@@ -44,8 +44,10 @@ export function LessonTracker({
         if (detail.duration > 0) length = detail.duration;
         if (detail.state === "playing") {
           update(detail.time);
-          if (length >= SHORT_VIDEO) reporter.start();
-          reporter.flush(); // the first play is what makes this the lesson last touched
+          if (length >= SHORT_VIDEO) {
+            reporter.start();
+            reporter.flush(); // the first play is what makes this the lesson last touched
+          }
         } else if (detail.state === "paused" || detail.state === "ended") {
           update(detail.state === "ended" ? length : detail.time);
           reporter.stop();

@@ -38,6 +38,7 @@ test("a Visitor's ticks stay on the device, with a note; home and catalog show n
   for (const path of ["/", "/courses"]) {
     await ready(page, path);
     await expect(page.locator(".progress-ring")).toHaveCount(0);
+    await expect(page.locator('[data-block="continue_learning"]')).toBeHidden(); // no gap either
     await expect(page.locator("[data-enhance='continue-learning']:not([hidden])")).toHaveCount(0);
   }
   expect(calls).toEqual([]);

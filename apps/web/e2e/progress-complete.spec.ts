@@ -48,7 +48,7 @@ test("Mark complete and undo, on an article; the tick follows into Hindi", async
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(button).toHaveText("Completed: undo");
-  if (!isMobile) await expect(page.getByTestId("course-progress")).toContainText("1 of");
+  if (!isMobile) await expect(page.locator("aside").getByTestId("course-progress")).toContainText("1 of");
 
   await ready(page, `/hi${ARTICLE}`);
   await expect(page.getByTestId("mark-complete")).toHaveAttribute("aria-pressed", "true");

@@ -55,6 +55,31 @@ test("progress reaches My Learning, the home and catalog rows, and course rings"
   await expect(page.getByTestId("continue-learning").first()).toContainText("सीखना जारी रखें");
 });
 
+test("the row costs a signed-in Learner almost no layout shift (SC-004)", async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== "chromium" || isMobile, "layout-shift entries are a Chromium API");
+  await page.addInitScript(() => {
+    const totals = { cls: 0 };
+    (window as never as { __cls: { cls: number } }).__cls = totals;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+        if (!entry.hadRecentInput) totals.cls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await signUpAndVerify(page, "learning-cls");
+  await complete(page);
+  const measure = async () => {
+    await ready(page, "/");
+    await expect(page.getByTestId("continue-learning")).toBeVisible();
+    await page.waitForTimeout(500);
+    return page.evaluate(() => (window as never as { __cls: { cls: number } }).__cls.cls);
+  };
+  const first = await measure();
+  const returning = await measure();
+  console.log(`CLS signed in: first visit ${first.toFixed(4)}, returning ${returning.toFixed(4)}`);
+  expect(returning).toBeLessThanOrEqual(0.1);
+});
+
 test("a filtered catalog has no row", async ({ page }) => {
   await signUpAndVerify(page, "learning-filter");
   await complete(page);

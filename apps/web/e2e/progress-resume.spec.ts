@@ -125,3 +125,24 @@ test("a Visitor sends no progress to the server", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(calls).toEqual([]);
 });
+
+test("trailers and embeds report nothing, even for a Learner", async ({ page, request, browserName, isMobile }) => {
+  test.skip(browserName !== "chromium" || isMobile, "one browser is enough: the tracker isn't on these pages");
+  await signUpAndVerify(page, "embed");
+  const calls: string[] = [];
+  page.on("request", (call) => {
+    if (call.method() === "PUT" && call.url().includes("/me/progress/")) calls.push(call.url());
+  });
+  const course = await (await request.get("/api/v1/courses/shapes-on-video/")).json();
+  const playing = { state: "playing", time: 5, duration: 20 };
+  for (const path of [course.trailer.embed_url, "/courses/shapes-on-video"]) {
+    await page.goto(path);
+    await page.evaluate((detail) => {
+      window.dispatchEvent(new CustomEvent("moc:video-state", { detail }));
+      window.dispatchEvent(new CustomEvent("moc:video-state", { detail: { ...detail, state: "paused" } }));
+      window.dispatchEvent(new Event("pagehide"));
+    }, playing);
+    await page.waitForTimeout(300);
+  }
+  expect(calls).toEqual([]);
+});

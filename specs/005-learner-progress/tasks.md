@@ -124,3 +124,13 @@ US4:     T034 ∥ T041 → T035 → T036, T037 → T038 → T039, T040, T042 →
 
 - Deferred by design: likes, comments and the Comments tab (006); Share and share at current time (008); search (010); per-learner staff reports (later); home-server timing of SC-006 (014).
 - Watch the home JS after T007 and T038. Anything above 153,600 B fails the slice.
+
+## Phase 9: Convergence
+
+- [X] T053 Keep the page's language in the sign-in return link of `SaveButton.tsx` and `SignInNote.tsx` per FR-018, FR-026 (partial)
+- [X] T054 Show course progress in the mobile Curriculum tab of the lesson page per FR-013 (partial)
+- [X] T055 Disable `SaveButton` until the session is known, so a Visitor's early press can't reach the API per FR-026 (partial)
+- [X] T056 Don't report a short video at first play in `LessonTracker.tsx` per Edge Cases: very short videos (contradicts)
+- [X] T057 Test the row-creation retry in `apps/api/learning/tests/test_report.py` per T011 (partial)
+- [X] T058 Test that trailers and embeds report nothing in `apps/web/e2e/progress-resume.spec.ts` per T020 and Edge Cases (partial)
+- [X] T059 Test that a Visitor gets no gap from block #34 in `apps/web/e2e/progress-merge.spec.ts` per FR-022 (partial)

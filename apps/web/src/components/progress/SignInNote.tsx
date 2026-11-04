@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { useProgress } from "@/lib/progress/store";
 import type { ProgressLabels } from "./labels";
 
@@ -11,7 +11,6 @@ const DISMISSED = "moc-signin-note-dismissed";
 /** A gentle note for Visitors with progress on the device (FR-018). Fixed: it never moves the page. */
 export function SignInNote({ labels }: { labels: ProgressLabels }) {
   const { ready, signedIn, lessons } = useProgress();
-  const pathname = usePathname();
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -43,7 +42,7 @@ export function SignInNote({ labels }: { labels: ProgressLabels }) {
       <p className="flex-1">
         {labels.signInNote}{" "}
         <Link
-          href={`/auth/login?next=${encodeURIComponent(pathname)}`}
+          href={`/auth/login?next=${encodeURIComponent(window.location.pathname)}`}
           className="font-semibold underline underline-offset-4"
         >
           {labels.signIn}

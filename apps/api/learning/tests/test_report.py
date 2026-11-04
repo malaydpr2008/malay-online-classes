@@ -95,3 +95,26 @@ def test_unknown_key_is_refused(api):
         format="json",
     )
     assert response.status_code == 404
+
+
+def test_the_other_tab_creating_the_row_first_is_not_an_error(learner, article, monkeypatch):
+    """Two tabs' first reports: the loser of the insert race uses the winner's row (research R4)."""
+    from django.db.models import QuerySet
+
+    from courses.public import public_lesson_facts
+    from learning import services
+
+    first_report = services.report(learner, public_lesson_facts(article.translation_key), 10, 10)
+    original = QuerySet.first
+    calls = []
+
+    def blind_once(queryset):
+        calls.append(1)
+        return None if len(calls) == 1 else original(queryset)
+
+    monkeypatch.setattr(QuerySet, "first", blind_once)  # as if the row didn't exist yet
+    second = services.report(
+        learner, {"pk": article.pk, "kind": "article", "duration": 0.0}, 20, 20
+    )
+    assert second.pk == first_report.pk and second.position == 20
+    assert LessonProgress.objects.count() == 1

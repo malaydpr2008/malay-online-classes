@@ -249,6 +249,7 @@ export default async function LessonReader({ params }: Props) {
               >
                 {t("curriculum")}
               </h2>
+              <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mb-2" />
               <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
             </section>
           </div>
