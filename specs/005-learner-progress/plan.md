@@ -36,7 +36,7 @@ A new `learning` Django app holds `LessonProgress` and `Bookmark`. Public pages 
 
 | Principle | How this slice complies | Status |
 |---|---|---|
-| I. API-first | Every capability is an endpoint ([contract](contracts/progress-api.md)) through the generated client. Rules are in `learning.services`; `auto_complete_at` comes from the API. Local mirror: see Complexity Tracking | ✅ justified |
+| I. API-first | Every capability is an endpoint ([contract](contracts/progress-api.md)) through the generated client. Rules are in `learning.services`; `auto_complete_at` comes from the API. The shell script's plain `fetch` and the Visitor's display-only mirror use the two exceptions added in constitution 1.1.0 | ✅ |
 | II. Vertical slices | Spec Kit flow; branch and spec folder match; demoable in the dev stack | ✅ |
 | III. Test-first | Completion, merge and derivation tests written with the code; every story has API and E2E acceptance tests (table below) | ✅ |
 | IV. Bilingual, structured | All strings en + hi (table below); block #34 has one matching component | ✅ |
@@ -156,5 +156,5 @@ Namespace `learning`, plus additions to `lesson` and `course`. `just i18n-check`
 
 | Exception | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| Completion rules also run on the Visitor's device (constitution I) | Visitors have no server record but must see ticks and resume. Thresholds come from the API (`auto_complete_at`), and the server re-decides everything at merge | Server records for anonymous users: needs an anonymous identity, against FR-015 and privacy by default |
-| Personal features inside the shell script, not React | Only way to keep home JS inside the 961 B left (R1) | A client component lands in the home entry chunk, even via `dynamic()` |
+| Completion rules also run on the Visitor's device (constitution I, exception b) | Visitors have no server record but must see ticks and resume. Thresholds come from the API (`auto_complete_at`), and the server re-decides everything at merge | Server records for anonymous users: needs an anonymous identity, against FR-015 and privacy by default |
+| Personal features inside the shell script, not React (constitution I, exception a; ADR-0010) | Only way to keep home JS inside the 961 B left (R1) | A client component lands in the home entry chunk, even via `dynamic()` |

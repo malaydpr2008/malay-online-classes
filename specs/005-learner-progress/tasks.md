@@ -28,7 +28,7 @@
 
 **Goal**: a Learner's position follows them across devices. **Independent test**: two sessions, one user, video and article, resume within 15 s.
 
-- [ ] T011 [P] [US1] Write `apps/api/learning/tests/test_report.py`: position follows latest, percent only rises, video percent computed from duration when known (R5), range validation (percentage 0–100, position ≥ 0), 404 for non-public, concurrent reports on one row
+- [ ] T011 [P] [US1] Write `apps/api/learning/tests/test_report.py`: position follows latest, percent only rises, video percent computed from duration when known (R5), range validation (percentage 0–100, position ≥ 0), 404 for non-public, concurrent reports on one row, position past the end of a shortened video clamps
 - [ ] T012 [P] [US1] Write `apps/api/learning/tests/test_permissions.py`: anonymous 401; another user's data unreachable; `progress_write` throttle scope applied
 - [ ] T013 [US1] Implement `report()` in `apps/api/learning/services.py` (row lock, insert retry, rules from `data-model.md`)
 - [ ] T014 [US1] Implement `course_progress()` (batched; `total`, `completed`, `percent`, `resume`, `last_touched_at`, `status`, FR-012, FR-021) in `apps/api/learning/progress.py`, with `apps/api/learning/tests/test_derivation.py` including a query-count assertion
@@ -37,14 +37,14 @@
 - [ ] T017 [US1] Build `ResumeNotice` (reserved-height slot; "Resuming from mm:ss · Start over"; completed or last 5% starts from the beginning; article "Continue reading" button) in `apps/web/src/components/progress/ResumeNotice.tsx`
 - [ ] T018 [US1] Build `ResumeCta` (Start learning / Resume lesson X) in `apps/web/src/components/progress/ResumeCta.tsx`
 - [ ] T019 [US1] Mount tracker, notice and CTA in `apps/web/src/app/[locale]/courses/[course]/[lesson]/page.tsx`, `courses/[course]/page.tsx` and the masterclass route
-- [ ] T020 [US1] Write `apps/web/e2e/progress-resume.spec.ts`: two contexts one user, self-hosted and YouTube, article, `?t=` wins, completed restarts, trailers report nothing, request count during playback (SC-001, SC-005)
+- [ ] T020 [US1] Write `apps/web/e2e/progress-resume.spec.ts`: two contexts one user, self-hosted and YouTube, article, `?t=` wins, completed restarts, a saved position past the end of a replaced video starts from the beginning, trailers report nothing, request count during playback (SC-001, SC-005)
 
 ## Phase 4: User Story 2 - Completion and course progress (P1) 🎯 MVP
 
 **Goal**: lessons complete by the server's rules; course progress is visible. **Independent test**: thresholds, ticks, Mark complete and undo, countdown.
 
 - [ ] T021 [P] [US2] Write `apps/api/learning/tests/test_completion.py`: 89/90 video, 94/95 article, resource never automatic, undo resets percent to 0 and can complete again, completed date unchanged on rewatch, en/hi share one record, new lessons reopen a course, unpublished lessons don't count (SC-003)
-- [ ] T022 [US2] Add completion to `report()` and `POST`/`DELETE /me/progress/lessons/{lesson_key}/complete/` in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
+- [ ] T022 [US2] Add completion to `report()` and `POST`/`DELETE /me/progress/lessons/{lesson_key}/complete/` (throttle `account_write`) in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
 - [ ] T023 [US2] Build `CompleteButton` (real toggle, Mark complete / Completed: undo) in `apps/web/src/components/progress/CompleteButton.tsx` and add it to the lesson footer and masterclass page
 - [ ] T024 [US2] Build `CourseProgressLayer` (sets `data-done` on `[data-lesson-key]`, shows "{completed} of {total}") in `apps/web/src/components/progress/CourseProgressLayer.tsx`; mount on course and lesson pages; update immediately when a lesson completes
 - [ ] T025 [US2] Build `NextCountdown` (5 s after `ended`, Cancel by mouse/keyboard/touch, `aria-live="polite"`, reduced motion, autoplay flag in `sessionStorage`, none on the last lesson) in `apps/web/src/components/progress/NextCountdown.tsx`; honour the flag in `VideoStage.tsx`
@@ -59,7 +59,7 @@
 - [ ] T029 [P] [US3] Build the device store (`moc-progress`, v1, 500 cap oldest first, corrupt-data recovery, storage-unavailable safe, thresholds from `auto_complete_at`) in `apps/web/src/lib/progress/local.ts` with `local.test.ts`
 - [ ] T030 [US3] Make `LessonTracker`, `ResumeNotice`, `ResumeCta`, `CompleteButton` and `CourseProgressLayer` use the store when `mocSession` resolves to no user, on course and lesson pages only (clarification 2)
 - [ ] T031 [US3] Build the dismissible `SignInNote` in `apps/web/src/components/progress/SignInNote.tsx`; mount on course and lesson pages for Visitors with local progress
-- [ ] T032 [US3] Add the merge step to `apps/web/src/components/shell/enhance-script.ts` (signed-in + non-empty key → ensure CSRF cookie, POST, remove key only on 2xx; retry on next load)
+- [ ] T032 [US3] Add the merge step to `apps/web/src/components/shell/enhance-script.ts` (signed-in + non-empty key → ensure CSRF cookie, POST, remove key on 2xx or 400; keep it and retry on next load otherwise)
 - [ ] T033 [US3] Write `apps/web/e2e/progress-merge.spec.ts`: sign-up, sign-in with overlap, interrupted then retried, mocked social, sign-out shows no account progress, Visitor's requests contain no progress calls
 
 ## Phase 6: User Story 4 - My Learning and "Continue learning" (P2)
@@ -90,7 +90,7 @@
 
 - [ ] T048 Add the `learning` section and `format_version: 2` to `apps/api/accounts/privacy.py`; extend `apps/api/accounts/tests/test_privacy.py` for export contents and purge leaving nothing (FR-027, SC-008)
 - [ ] T049 [P] Write `scripts/progress-load.py` (stdlib, threads, seeded users, 15 s reports, latency sampling, R12); add a `just` recipe
-- [ ] T050 Update `docs/02-course-structure.md` § 5, `docs/03-domain-model.md` and `CLAUDE.md` (new "Progress (slice 005)" section: shell session promise, `components/progress` import rule, keys, public rule for personal data)
+- [ ] T050 Write `docs/adr/0010-personal-data-on-cached-pages.md` (shell script, session promise, Visitor mirror; research R1, R2, R6); check the seeded privacy text in `apps/api/cms/seed_content.py` mentions on-device storage; update `docs/02-course-structure.md` § 5, `docs/03-domain-model.md` and `CLAUDE.md` (new "Progress (slice 005)" section: shell session promise, `components/progress` import rule, keys, public rule for personal data)
 - [ ] T051 Run `specs/005-learner-progress/quickstart.md` and the measured-once items (SC-004 signed-in CLS, SC-005, SC-006); `/ui-review` on lesson and course pages; refine Hindi strings
 - [ ] T052 Run `/slice-wrapup`: converge, `just verify`, CI, `validation.md` (SC-001…SC-008, budgets, shell script size), set slice 005 ✅ in `docs/08-slice-roadmap.md`, PR, merge on green
 

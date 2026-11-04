@@ -9,11 +9,11 @@ All endpoints: signed-in user only (401 otherwise), own data only, CSRF on write
 | Method & path | Body → response | Notes |
 |---|---|---|
 | `PUT /api/v1/me/progress/lessons/{lesson_key}/` | `{position, percent}` → `LessonState` | Throttle `progress_write` 60/min. 404 if not public. 400 if out of range |
-| `POST /api/v1/me/progress/lessons/{lesson_key}/complete/` | — → `LessonState` | Mark complete, idempotent |
-| `DELETE /api/v1/me/progress/lessons/{lesson_key}/complete/` | — → `LessonState` | Undo: clears completion, percent = 0 |
+| `POST /api/v1/me/progress/lessons/{lesson_key}/complete/` | — → `LessonState` | Mark complete, idempotent. Throttle `account_write` |
+| `DELETE /api/v1/me/progress/lessons/{lesson_key}/complete/` | — → `LessonState` | Undo: clears completion, percent = 0. Throttle `account_write` |
 | `GET /api/v1/me/progress/courses/{course_key}/` | → `CourseProgressDetail` | Course and lesson pages |
 | `GET /api/v1/me/progress/courses/?keys=a,b` | → `CourseProgressSummary[]` | Rings; max 48 keys; keys without progress are omitted |
-| `POST /api/v1/me/progress/merge/` | `{entries: MergeEntry[]}` (max 500) → `{merged, skipped}` | Throttle `progress_merge` 20/hour. Idempotent |
+| `POST /api/v1/me/progress/merge/` | `{entries: MergeEntry[]}` (max 500) → `{merged, skipped}` | Throttle `progress_merge` 20/hour. Idempotent. A 400 means the body itself is unusable: the shell script drops the key |
 
 ```text
 LessonState          { lesson_key, position, percent, completed_at|null, last_touched_at }
@@ -50,7 +50,7 @@ SavedItem                      { type: "course"|"lesson", key, saved_at, course:
 
 - Catalog: `sort` enum gains `most_watched`. The count is never returned.
 - Course, lesson and path responses gain `key`; lesson detail gains `auto_complete_at` (see [data-model.md](../data-model.md)).
-- `/api/v1/me/export` file: `learning` section, `format_version: 2`.
+- `/api/v1/me/export/` file: `learning` section, `format_version: 2`.
 
 ## New CMS block (`docs/06-cms-blocks.md` #34)
 

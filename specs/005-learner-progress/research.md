@@ -46,7 +46,7 @@ Format: Decision / Rationale / Alternatives. Findings marked **(measured)** or *
 
 ## R6. Anonymous progress and merge
 
-**Decision:** localStorage key `moc-progress`, JSON `{v:1, lessons:{[lessonKey]:{course, position, percent, completed_at, touched_at}}}`, 500 entries, oldest dropped first. The merge runs in the shell script: when `mocSession` resolves to a user and the key is non-empty, it POSTs to `/api/v1/me/progress/merge/`, and removes the key only on a 2xx response. Signed-in sessions write only to the API, never to the key.
+**Decision:** localStorage key `moc-progress`, JSON `{v:1, lessons:{[lessonKey]:{course, position, percent, completed_at, touched_at}}}`, 500 entries, oldest dropped first. The merge runs in the shell script: when `mocSession` resolves to a user and the key is non-empty, it POSTs to `/api/v1/me/progress/merge/`, and removes the key on a 2xx response, or on a 400 (the data itself is unusable, so retrying can never succeed). Other failures keep it for the next page. Signed-in sessions write only to the API, never to the key.
 
 **Rationale:** running at page load is the single point every sign-in method passes through, including social redirects and verify-email flows, and gives retry for free: an interrupted merge reruns on the next page. Merge rules are monotonic (completion wins, max percent, newest position), so repeats change nothing (FR-017).
 
