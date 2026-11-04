@@ -91,8 +91,8 @@
 - [X] T048 Add the `learning` section and `format_version: 2` to `apps/api/accounts/privacy.py`; extend `apps/api/accounts/tests/test_privacy.py` for export contents and purge leaving nothing (FR-027, SC-008)
 - [X] T049 [P] Write `scripts/progress-load.py` (stdlib, threads, seeded users, 15 s reports, latency sampling, R12); add a `just` recipe
 - [X] T050 Write `docs/adr/0010-personal-data-on-cached-pages.md` (shell script, session promise, Visitor mirror; research R1, R2, R6); check the seeded privacy text in `apps/api/cms/seed_content.py` mentions on-device storage; update `docs/02-course-structure.md` § 5, `docs/03-domain-model.md` and `CLAUDE.md` (new "Progress (slice 005)" section: shell session promise, `components/progress` import rule, keys, public rule for personal data)
-- [ ] T051 Run `specs/005-learner-progress/quickstart.md` and the measured-once items (SC-004 signed-in CLS, SC-005, SC-006); `/ui-review` on lesson and course pages; refine Hindi strings
-- [ ] T052 Run `/slice-wrapup`: converge, `just verify`, CI, `validation.md` (SC-001…SC-008, budgets, shell script size), set slice 005 ✅ in `docs/08-slice-roadmap.md`, PR, merge on green
+- [X] T051 Run `specs/005-learner-progress/quickstart.md` and the measured-once items (SC-004 signed-in CLS, SC-005, SC-006); `/ui-review` on lesson and course pages; refine Hindi strings
+- [X] T052 Run `/slice-wrapup`: converge, `just verify`, CI, `validation.md` (SC-001…SC-008, budgets, shell script size), set slice 005 ✅ in `docs/08-slice-roadmap.md`, PR, merge on green
 
 ## Dependencies
 

@@ -102,3 +102,10 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { name: "1 course" })).toBeVisible();
   });
 });
+
+test("the catalog fits a phone: its rows scroll, not the page", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "only narrow screens can overflow");
+  await page.goto("/courses");
+  const widths = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(widths[0]).toBeLessThanOrEqual(widths[1] as number);
+});

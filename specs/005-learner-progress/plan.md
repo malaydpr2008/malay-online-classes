@@ -132,7 +132,7 @@ Namespace `learning`, plus additions to `lesson` and `course`. `just i18n-check`
 | `learning.empty.saved` | Press Save on a course or lesson to keep it here. | किसी कोर्स या पाठ पर "सहेजें" दबाएँ, वह यहाँ रहेगा। |
 | `learning.empty.paths` | Learning paths you start will appear here. | आप जो लर्निंग पाथ शुरू करेंगे, वे यहाँ दिखेंगे। |
 | `learning.browseCourses` | Browse courses | कोर्स देखें |
-| `learning.signInNote` | Sign in to keep your progress on all your devices. | अपनी प्रगति सभी डिवाइस पर रखने के लिए साइन इन करें। |
+| `learning.signInNote` + `learning.signIn` (link) | Your progress is only on this device. Sign in to keep it on all your devices | आपकी प्रगति सिर्फ़ इस डिवाइस पर है। सभी डिवाइस पर रखने के लिए साइन इन करें |
 
 ## Tests that prove each acceptance criterion
 

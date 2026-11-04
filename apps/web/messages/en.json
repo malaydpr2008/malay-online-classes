@@ -542,8 +542,8 @@
     "browseCourses": "Browse courses",
     "loadMore": "Load more",
     "loadFailed": "Couldn't load this list. Please try again.",
-    "signInNote": "Sign in to keep your progress on all your devices.",
-    "signIn": "Sign in",
+    "signInNote": "Your progress is only on this device.",
+    "signIn": "Sign in to keep it on all your devices",
     "dismiss": "Dismiss",
     "empty": {
       "inProgress": "Courses you start will appear here.",
