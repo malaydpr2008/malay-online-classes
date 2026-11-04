@@ -438,6 +438,40 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/masterclasses/{slug}/:
+    get:
+      operationId: courses_masterclass
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - masterclasses
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Masterclass'
+          description: ''
+        '404':
+          description: not_found
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -715,6 +749,177 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/videos/{id}/retry/:
+    post:
+      operationId: videos_retry
+      summary: Process a failed video again (or re-process a ready one)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/videos/{id}/status/:
+    get:
+      operationId: videos_status
+      summary: Processing status of a video (staff; polled by the admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
+  /api/v1/videos/embed/{token}/:
+    get:
+      operationId: videos_embed
+      description: 'Public: the playable of a video used by published content (block,
+        trailer, lesson).'
+      summary: Playable video for the embed page (published content only)
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Playable'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/videos/upload-tickets/:
+    post:
+      operationId: videos_upload_ticket
+      summary: Authorise one resumable video upload (staff)
+      tags:
+      - videos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadTicketRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTicket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/videos/uploads/{upload_id}/:
+    get:
+      operationId: videos_by_upload
+      summary: The video created from a finished upload (staff; 404 until it exists)
+      parameters:
+      - in: path
+        name: upload_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - videos
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoStatus'
+          description: ''
+  /api/v1/videos/youtube/:
+    post:
+      operationId: videos_add_youtube
+      summary: Add a YouTube video to the library (staff); ready at once
+      tags:
+      - videos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YouTubeVideoRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YouTubeVideo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
 components:
   schemas:
     Announcement:
@@ -793,6 +998,20 @@ components:
           format: binary
       required:
       - file
+    CaptionTrack:
+      type: object
+      properties:
+        language:
+          type: string
+        label:
+          type: string
+          description: Language name in the requested locale
+        src:
+          type: string
+      required:
+      - label
+      - language
+      - src
     Catalog:
       type: object
       properties:
@@ -1142,6 +1361,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TranslationLink'
+        trailer:
+          oneOf:
+          - $ref: '#/components/schemas/Trailer'
+          - type: 'null'
       required:
       - about
       - audience
@@ -1173,6 +1396,7 @@ components:
       - tags
       - title
       - total_minutes
+      - trailer
       - translations
     CourseFormatEnum:
       enum:
@@ -1232,6 +1456,21 @@ components:
       - image
       - noindex
       - title
+    Cue:
+      type: object
+      properties:
+        start:
+          type: number
+          format: double
+        end:
+          type: number
+          format: double
+        text:
+          type: string
+      required:
+      - end
+      - start
+      - text
     DataExport:
       type: object
       properties:
@@ -1299,6 +1538,16 @@ components:
       - size_bytes
       - title
       - url
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - detail
     FacetOption:
       type: object
       properties:
@@ -1511,6 +1760,11 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         fallback:
           type: boolean
+        video:
+          oneOf:
+          - $ref: '#/components/schemas/Playable'
+          - type: 'null'
+          description: Video lessons only (slice 004)
       required:
       - allow_comments
       - body
@@ -1522,6 +1776,7 @@ components:
       - slug
       - title
       - toc
+      - video
     LessonCourse:
       type: object
       properties:
@@ -1592,7 +1847,7 @@ components:
       description: |-
         * `article` - Article
         * `resource` - Resource
-        * `video` - Video (slice 004)
+        * `video` - Video
     LessonRef:
       type: object
       properties:
@@ -1624,6 +1879,28 @@ components:
       - ok
       type: string
       description: '* `ok` - ok'
+    Marker:
+      type: object
+      properties:
+        time:
+          type: integer
+          minimum: 0
+          description: Seconds from the start
+        label:
+          type: string
+      required:
+      - label
+      - time
+    Masterclass:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseDetail'
+        lesson:
+          $ref: '#/components/schemas/LessonBody'
+      required:
+      - course
+      - lesson
     Me:
       type: object
       properties:
@@ -1779,6 +2056,73 @@ components:
       required:
       - course
       - note
+    Playable:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/PlayableProviderEnum'
+        title:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        aspect_ratio:
+          type: number
+          format: double
+        has_audio:
+          type: boolean
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        hls_url:
+          type:
+          - string
+          - 'null'
+        thumbnails_url:
+          type:
+          - string
+          - 'null'
+        youtube_id:
+          type:
+          - string
+          - 'null'
+        captions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptionTrack'
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Marker'
+        transcript:
+          oneOf:
+          - $ref: '#/components/schemas/Transcript'
+          - type: 'null'
+      required:
+      - aspect_ratio
+      - captions
+      - duration_seconds
+      - has_audio
+      - hls_url
+      - markers
+      - poster
+      - provider
+      - thumbnails_url
+      - title
+      - transcript
+      - youtube_id
+    PlayableProviderEnum:
+      enum:
+      - self
+      - youtube
+      type: string
+      description: |-
+        * `self` - self
+        * `youtube` - youtube
     PurposeEnum:
       enum:
       - account
@@ -2064,6 +2408,101 @@ components:
       - id
       - level
       - text
+    Trailer:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/PlayableProviderEnum'
+        title:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        aspect_ratio:
+          type: number
+          format: double
+        has_audio:
+          type: boolean
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        hls_url:
+          type:
+          - string
+          - 'null'
+        thumbnails_url:
+          type:
+          - string
+          - 'null'
+        youtube_id:
+          type:
+          - string
+          - 'null'
+        captions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptionTrack'
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Marker'
+        transcript:
+          oneOf:
+          - $ref: '#/components/schemas/Transcript'
+          - type: 'null'
+        embed_url:
+          type: string
+          description: Locale-free path of the embed page (slice 004)
+      required:
+      - aspect_ratio
+      - captions
+      - duration_seconds
+      - embed_url
+      - has_audio
+      - hls_url
+      - markers
+      - poster
+      - provider
+      - thumbnails_url
+      - title
+      - transcript
+      - youtube_id
+    Transcript:
+      type: object
+      properties:
+        language:
+          type: string
+        fallback:
+          type: boolean
+          description: True when shown in another language
+        kind:
+          $ref: '#/components/schemas/TranscriptKindEnum'
+        cues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cue'
+        text:
+          type:
+          - string
+          - 'null'
+      required:
+      - cues
+      - fallback
+      - kind
+      - language
+      - text
+    TranscriptKindEnum:
+      enum:
+      - timed
+      - plain
+      type: string
+      description: |-
+        * `timed` - Timed
+        * `plain` - Plain
     TranslationLink:
       type: object
       properties:
@@ -2074,6 +2513,131 @@ components:
       required:
       - locale
       - path
+    UploadTicket:
+      type: object
+      properties:
+        ticket:
+          type: string
+        endpoint:
+          type: string
+        chunk_size:
+          type: integer
+        max_size:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - chunk_size
+      - endpoint
+      - expires_at
+      - max_size
+      - ticket
+    UploadTicketRequestRequest:
+      type: object
+      properties:
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+        size:
+          type: integer
+          minimum: 1
+        type:
+          type: string
+          default: ''
+          maxLength: 100
+      required:
+      - filename
+      - size
+    VideoStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/VideoStatusEnum'
+        progress:
+          type: integer
+        error:
+          type: string
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        poster:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+        renditions:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        duplicate_of:
+          type:
+          - integer
+          - 'null'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - duplicate_of
+      - duration_seconds
+      - error
+      - id
+      - poster
+      - progress
+      - renditions
+      - status
+      - updated_at
+    VideoStatusEnum:
+      enum:
+      - uploaded
+      - processing
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `uploaded` - Uploaded
+        * `processing` - Processing
+        * `ready` - Ready
+        * `failed` - Failed
+    YouTubeVideo:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/VideoStatusEnum'
+        youtube_id:
+          type: string
+      required:
+      - id
+      - status
+      - youtube_id
+    YouTubeVideoRequestRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 300
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        duration_seconds:
+          type: number
+          format: double
+          minimum: 1
+      required:
+      - duration_seconds
+      - title
+      - url
     AnnouncementBlock:
       type: object
       properties:
@@ -3922,7 +4486,13 @@ components:
         provider:
           type: string
           enum:
+          - library
           - youtube
+        video:
+          type:
+          - string
+          - 'null'
+          description: Embed token (library videos)
         url:
           type: string
         title:
@@ -3931,20 +4501,64 @@ components:
           type: string
         poster:
           oneOf:
-          - $ref: '#/components/schemas/Image'
+          - type: object
+            properties:
+              src:
+                type: string
+              width:
+                type: integer
+              height:
+                type: integer
+              alt:
+                type: string
+                description: Empty for decorative images
+              sources:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                    srcset:
+                      type: string
+                  required:
+                  - type
+                  - srcset
+            required:
+            - src
+            - width
+            - height
+            - alt
+            - sources
           - type: 'null'
         options:
           $ref: '#/components/schemas/CommonOptions'
         video_id:
           type: string
+          description: YouTube id (YouTube links)
+        embed_url:
+          type:
+          - string
+          - 'null'
+          description: Locale-free embed page path
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+        aspect_ratio:
+          type: number
       required:
       - provider
+      - video
       - url
       - title
       - caption
       - poster
       - options
       - video_id
+      - embed_url
+      - duration_seconds
+      - aspect_ratio
   securitySchemes:
     sessionCookie:
       type: apiKey

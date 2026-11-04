@@ -14,6 +14,7 @@ from cms.serializers import (
     PageBodyField,
     TranslationLinkSerializer,
 )
+from videos.serializers import PlayableSerializer
 
 from .models import ContentLanguage, Format, LessonKind, Level
 
@@ -102,6 +103,10 @@ class CourseSeoSerializer(serializers.Serializer):
     image = NullableImageField()
 
 
+class TrailerSerializer(PlayableSerializer):
+    embed_url = serializers.CharField(help_text="Locale-free path of the embed page (slice 004)")
+
+
 class CourseDetailSerializer(CourseCardSerializer):
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     about = CourseAboutField()
@@ -119,6 +124,7 @@ class CourseDetailSerializer(CourseCardSerializer):
     content_updated_at = serializers.DateTimeField(allow_null=True)
     seo = CourseSeoSerializer()
     translations = TranslationLinkSerializer(many=True)
+    trailer = TrailerSerializer(allow_null=True)
 
 
 class LessonCourseSerializer(serializers.Serializer):
@@ -146,6 +152,7 @@ class LessonBodySerializer(serializers.Serializer):
     allow_comments = serializers.BooleanField()
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     fallback = serializers.BooleanField()
+    video = PlayableSerializer(allow_null=True, help_text="Video lessons only (slice 004)")
 
 
 class ChapterRefSerializer(serializers.Serializer):
@@ -164,6 +171,11 @@ class LessonDetailSerializer(serializers.Serializer):
     curriculum = ChapterSerializer(many=True)
     seo = CourseSeoSerializer()
     translations = TranslationLinkSerializer(many=True)
+
+
+class MasterclassSerializer(serializers.Serializer):
+    course = CourseDetailSerializer()
+    lesson = LessonBodySerializer()
 
 
 class CoursePathsSerializer(serializers.Serializer):
@@ -257,5 +269,6 @@ __all__ = [
     "ImageField",
     "LessonDetailSerializer",
     "LocaleQuerySerializer",
+    "MasterclassSerializer",
     "PathCardSerializer",
 ]

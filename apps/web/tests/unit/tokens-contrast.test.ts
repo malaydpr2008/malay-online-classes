@@ -78,6 +78,19 @@ describe.each([
   });
 });
 
+// video player chrome (slice 004): text and controls on the dark player in every theme
+describe("video player", () => {
+  const tokens = block(":root");
+  it.each([
+    ["video-text", 4.5],
+    ["video-muted", 4.5],
+    ["video-accent", 3],
+    ["video-track", 3],
+  ] as const)("%s on video-bg meets %s:1", (token, min) => {
+    expect(contrast(tokens[token]!, tokens["video-bg"]!)).toBeGreaterThanOrEqual(min);
+  });
+});
+
 describe("contrast()", () => {
   it("matches the WCAG reference values", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 1);

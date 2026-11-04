@@ -74,6 +74,13 @@ provider (self / youtube / bunny), source id, status (uploaded / processing / re
 duration, poster, sprite (thumbnails while scrubbing), renditions, original (private), size and
 checksum. One asset can be reused by several lessons.
 
+**As built (slice 004, `specs/004-video-pipeline/`):** `videos.VideoAsset` (providers self / YouTube; Bunny
+reserved), uploads via tus (≤ 5 GB, 50 MB chunks), one ffmpeg pass into an fMP4 HLS ladder 360p–1080p (never
+above the source), automatic poster and scrub thumbnails. Video lessons hold `markers` (pasted as
+`MM:SS label` lines; labels translatable, times synced), WebVTT captions per language and transcripts (VTT or
+text; without a transcript the captions are shown as one). A video lesson is public only while its video is
+playable. Masterclasses: exactly one chapter with one video lesson, served at `/masterclass/{slug}`.
+
 ### LearningPath
 title, slug, description, cover, ordered courses with optional notes like "Do this after…",
 level, and estimated total hours.

@@ -9,6 +9,7 @@ api_v1 = [
     path("me/", include("accounts.urls")),
     path("cms/", include("cms.urls")),
     path("", include("courses.urls")),
+    path("", include("videos.urls")),
 ]
 
 urlpatterns = [

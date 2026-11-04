@@ -1,4 +1,5 @@
-// Slice 003 US3: catalog rows, filters in the URL, empty state, subject pages (seeded by `seed_courses`).
+// Slice 003 US3: catalog rows, filters in the URL, empty state, subject pages (seeded by `seed_courses`,
+// plus slice 004's `seed_videos` course "Shapes on video": a beginner Mathematics series).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -49,8 +50,10 @@ test("filters go into the URL and the URL reproduces the results", async ({ page
 
 test("OR within a facet, AND across facets", async ({ page }) => {
   await page.goto("/courses?format=text&format=series");
-  await expect(page.getByRole("heading", { name: "2 courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "3 courses" })).toBeVisible();
   await page.goto("/courses?format=series&subject=mathematics");
+  await expect(page.getByRole("heading", { name: "1 course" })).toBeVisible();
+  await page.goto("/courses?format=text&subject=computer");
   await expect(page.getByRole("heading", { name: "No courses" })).toBeVisible();
 });
 
@@ -65,13 +68,13 @@ test("no match: empty state with clear filters", async ({ page }) => {
 test("unknown filter values are ignored", async ({ page }) => {
   const response = await page.goto("/courses?format=video&subject=nope&level=beginner&junk=1");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "2 courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "3 courses" })).toBeVisible();
 });
 
 test("subject pages in English and Hindi", async ({ page }) => {
   await page.goto("/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1, name: "Mathematics" })).toBeVisible();
-  await expect(page.getByTestId("course-card")).toHaveCount(1);
+  await expect(page.getByTestId("course-card")).toHaveCount(3); // + the seeded video course and masterclass
   await page.goto("/hi/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEVANAGARI);
   expect((await page.goto("/subjects/no-such-subject"))?.status()).toBe(404);

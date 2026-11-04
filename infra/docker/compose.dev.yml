@@ -23,6 +23,7 @@ x-api-common: &api-common
     - media:/srv/media
     - uploads:/srv/uploads
     - exports:/srv/exports
+    - video_originals:/srv/video-originals # private: never mounted in caddy (004 research R3)
   networks: [default, shared_data_net]
   restart: unless-stopped
 
@@ -41,6 +42,22 @@ services:
     command: ["watchfiles", "--filter", "python", "celery -A config worker -l INFO -c 2 -Q default", "/app"]
     healthcheck:
       test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+  # Transcoding (004 research R4): its own queue, one video at a time, low CPU priority, ffmpeg image
+  worker-video:
+    <<: *api-common
+    build:
+      context: ../../apps/api
+      target: video-dev
+    image: moc-api-video:dev
+    command: ["watchfiles", "--filter", "python", "nice -n 10 celery -A config worker -l INFO -Q video -c 1 -n video@%h", "/app"]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d video@$$HOSTNAME --timeout 5 | grep -q pong"]
       interval: 30s
       timeout: 15s
       retries: 5
@@ -86,15 +103,16 @@ services:
 
   tusd:
     image: tusproject/tusd:v2
+    user: "999:999" # the api's app user: both write the shared uploads volume (004)
     command:
       - -host=0.0.0.0
       - -port=8080
       - -base-path=/uploads/
       - -upload-dir=/srv/uploads
-      - -max-size=${TUS_MAX_SIZE:-21474836480}
+      - -max-size=${TUS_MAX_SIZE:-5368709120}
       - -behind-proxy
       - -hooks-http=http://api:8000/api/v1/internal/uploads/hook/?token=${TUSD_HOOK_SECRET:?set TUSD_HOOK_SECRET in .env}
-      - -hooks-enabled-events=post-finish
+      - -hooks-enabled-events=pre-create,post-finish
     volumes:
       - uploads:/srv/uploads
     healthcheck:
@@ -138,6 +156,7 @@ volumes:
   media:
   uploads:
   exports:
+  video_originals:
 
 networks:
   default: {}

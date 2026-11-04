@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "wagtail.contrib.redirects",  # model + admin only; lookups via /api/v1/redirects/ (003 R11)
     "cms",
     "courses",
+    "videos",  # slice 004: video library, upload pipeline, playables
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -205,6 +206,10 @@ SPECTACULAR_SETTINGS = {
         "CourseFormatEnum": "courses.models.Format",
         "ContentLanguageEnum": "courses.models.ContentLanguage",
         "LessonKindEnum": "courses.models.LessonKind",
+        "VideoProviderEnum": "videos.models.Provider",
+        "VideoStatusEnum": "videos.models.Status",
+        "PlayableProviderEnum": ["self", "youtube"],
+        "TranscriptKindEnum": ["timed", "plain"],
     },
 }
 
@@ -229,10 +234,30 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.purge_deleted_accounts",
         "schedule": crontab(hour=2, minute=30),  # daily, UTC
     },
+    "videos-recover-stale": {"task": "videos.recover_stale", "schedule": 300.0},
+    "videos-purge-stale-uploads": {
+        "task": "videos.purge_stale_uploads",
+        "schedule": crontab(minute=40),  # hourly
+    },
 }
+# Transcoding runs on its own queue and worker (worker-video, concurrency 1; 004 research R4)
+CELERY_TASK_ROUTES = {"videos.process": {"queue": "video"}}
 
 # Uploads (tusd) and dev seeding
 TUSD_HOOK_SECRET = env("TUSD_HOOK_SECRET", default="")
+UPLOADS_ROOT = env("UPLOADS_ROOT", default="/srv/uploads")  # tusd's file store (shared volume)
+
+# Videos (slice 004): limits, private originals, HLS ladder (research R2-R4)
+VIDEO_MAX_BYTES = env.int("VIDEO_MAX_BYTES", default=5 * 1024**3)
+VIDEO_CHUNK_BYTES = env.int("VIDEO_CHUNK_BYTES", default=50 * 1024**2)  # Cloudflare body limit
+VIDEO_UPLOAD_TTL_SECONDS = 24 * 3600
+VIDEO_ORIGINALS_ROOT = env("VIDEO_ORIGINALS_ROOT", default="/srv/video-originals")
+VIDEO_EXTENSIONS = ("mp4", "mov", "mkv", "webm")
+VIDEO_MAX_ATTEMPTS = 3
+VIDEO_STALE_SECONDS = 600
+VIDEO_FFMPEG_THREADS = env.int("VIDEO_FFMPEG_THREADS", default=6)
+VIDEO_FETCH_YOUTUBE_POSTERS = env.bool("VIDEO_FETCH_YOUTUBE_POSTERS", default=True)
+SEED_YOUTUBE_ID = env("SEED_YOUTUBE_ID", default="aqz-KE-bpKQ")
 DEV_ADMIN_EMAIL = env("DEV_ADMIN_EMAIL", default="")
 DEV_ADMIN_PASSWORD = env("DEV_ADMIN_PASSWORD", default="")
 

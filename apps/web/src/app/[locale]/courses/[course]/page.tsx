@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Play } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -14,7 +14,7 @@ import { PathCard } from "@/components/courses/PathCard";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { type CourseDetail, getCourse, getCoursePaths, resolveRedirect } from "@/lib/courses";
+import { type CourseDetail, getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
@@ -109,6 +109,7 @@ export default async function CourseLanding({ params }: Props) {
     if (target) permanentRedirect(target);
     notFound();
   }
+  if (course.format === "masterclass") permanentRedirect(localeUrl(course.path, locale));
   const t = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const format = await getFormatter();
@@ -165,13 +166,40 @@ export default async function CourseLanding({ params }: Props) {
                 </Link>
               )}
             </div>
-            {course.cover && (
-              <Picture
-                image={course.cover}
-                sizes="(min-width: 768px) 26rem, 100vw"
-                priority
-                className="w-full rounded-lg object-cover shadow-md"
-              />
+            {course.trailer ? (
+              // trailer (004 FR-025): the cover is the play facade; the shell script swaps in the
+              // embed page's player (no client code on this route for it)
+              <a
+                href={`${course.trailer.embed_url}?locale=${locale}`}
+                data-enhance="video"
+                data-video-src={`${course.trailer.embed_url}?locale=${locale}&autoplay=1`}
+                data-video-title={t("watchTrailer")}
+                className="group relative block overflow-hidden rounded-lg shadow-md"
+              >
+                {course.cover && (
+                  <Picture
+                    image={{ ...course.cover, alt: "" }}
+                    sizes="(min-width: 768px) 26rem, 100vw"
+                    priority
+                    className="w-full object-cover"
+                  />
+                )}
+                <span className="absolute inset-0 grid place-items-center bg-video/30">
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2 font-semibold text-on-accent shadow-lg transition-transform duration-[var(--duration-base)] group-hover:scale-105 motion-reduce:transition-none">
+                    <Play aria-hidden="true" className="size-4 fill-current" />
+                    {t("watchTrailer")}
+                  </span>
+                </span>
+              </a>
+            ) : (
+              course.cover && (
+                <Picture
+                  image={course.cover}
+                  sizes="(min-width: 768px) 26rem, 100vw"
+                  priority
+                  className="w-full rounded-lg object-cover shadow-md"
+                />
+              )
             )}
           </div>
         </header>

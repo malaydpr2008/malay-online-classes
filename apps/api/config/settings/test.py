@@ -24,3 +24,6 @@ CMS_REVALIDATE_SECRET = ""
 ENABLE_DUMMY_SOCIAL = True
 _DUMMY = "allauth.socialaccount.providers.dummy"
 INSTALLED_APPS = [*_BASE_APPS, _DUMMY] if _DUMMY not in _BASE_APPS else list(_BASE_APPS)
+VIDEO_FETCH_YOUTUBE_POSTERS = False  # no network from tests
+UPLOADS_ROOT = "/tmp/moc-test-uploads"  # noqa: S108
+VIDEO_ORIGINALS_ROOT = "/tmp/moc-test-originals"  # noqa: S108

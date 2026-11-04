@@ -87,6 +87,17 @@ describe("library blocks", () => {
     );
   });
 
+  it("video (library, slice 004): poster link to the embed page, swapped for an iframe on click", () => {
+    const { container } = renderBlocks([sample("video", "library")], "hi");
+    const play = screen.getByRole("link", { name: /वीडियो चलाएँ|Play video/ });
+    expect(play).toHaveAttribute("href", "/embed/video/demo-token?locale=hi");
+    expect(play).toHaveTextContent("12:34"); // duration badge
+    expect(container.querySelector("script")).toBeNull();
+    new Function(ENHANCE_SCRIPT)();
+    play.click();
+    expect(container.querySelector("iframe")?.getAttribute("src")).toBe("/embed/video/demo-token?locale=hi&autoplay=1");
+  });
+
   it("gallery lightbox: native popovers wired to open, step through (wrapping) and close", () => {
     const { container } = renderBlocks([sample("gallery", "lightbox")]);
     const thumbs = screen.getAllByRole("button", { name: /Open image/ });

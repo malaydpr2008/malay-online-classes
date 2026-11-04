@@ -9,9 +9,14 @@ import { Curriculum } from "@/components/courses/Curriculum";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
 import { ResourceList } from "@/components/courses/ResourceList";
+import { MarkerList } from "@/components/video/MarkerList";
+import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
+import { TranscriptPanel } from "@/components/video/TranscriptPanel";
+import { VideoPoster } from "@/components/video/VideoPoster";
+import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCoursePaths, getLesson, type LessonDetail, resolveRedirect } from "@/lib/courses";
+import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
@@ -68,11 +73,18 @@ export default async function LessonReader({ params }: Props) {
     if (target) permanentRedirect(target);
     notFound();
   }
+  if (data.course.format === "masterclass") permanentRedirect(localeUrl(data.course.path, locale));
   const t = await getTranslations("lesson");
   const tCourse = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const { lesson: body, prev, next, toc } = { ...data, toc: data.lesson.toc };
   const hasResources = body.resources.length > 0;
+  // video lessons (slice 004 US2): player, chapters, transcript
+  const video = body.video;
+  const videoLabels = video ? await loadVideoLabels() : null;
+  const transcript = video?.transcript ?? null;
+  const markers = video?.markers ?? [];
+  const tabCount = 2 + (hasResources ? 1 : 0) + (transcript ? 1 : 0);
 
   const tocList = (
     <ol className="space-y-1 text-sm">
@@ -104,6 +116,16 @@ export default async function LessonReader({ params }: Props) {
               {data.course.title}
             </Link>
           </nav>
+          {video && videoLabels && (
+            <div className="video-sticky -mx-4 mt-4 sm:mx-0">
+              <VideoStage
+                playable={video}
+                labels={videoLabels}
+                poster={<VideoPoster playable={video} priority />}
+                className="sm:rounded-xl"
+              />
+            </div>
+          )}
           <header className="mt-4 border-b border-border pb-6">
             <p className="text-sm font-semibold text-muted">
               {data.chapter.title} · {t("position", { position: data.position, total: data.total })}
@@ -111,7 +133,9 @@ export default async function LessonReader({ params }: Props) {
             <h1 className="mt-2 text-3xl font-bold text-text md:text-4xl">{body.title}</h1>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <p className="text-sm text-muted">
-                {t("readingTime", { duration: formatDuration(tDuration, body.duration_minutes) })}
+                {t(video ? "watchTime" : "readingTime", {
+                  duration: formatDuration(tDuration, body.duration_minutes),
+                })}
               </p>
               <ReaderControls labels={{ group: t("textSize"), smaller: t("smaller"), larger: t("larger") }} />
             </div>
@@ -129,12 +153,7 @@ export default async function LessonReader({ params }: Props) {
             </details>
           )}
 
-          <div
-            id="lesson-tabs"
-            data-enhance="tabs"
-            data-tab-count={hasResources ? 3 : 2}
-            className="tabs-mobile-only mt-6"
-          >
+          <div id="lesson-tabs" data-enhance="tabs" data-tab-count={tabCount} className="tabs-mobile-only mt-6">
             <div
               data-tablist=""
               hidden
@@ -145,6 +164,11 @@ export default async function LessonReader({ params }: Props) {
               <button type="button" data-tab="lesson-notes" suppressHydrationWarning className="lesson-tab">
                 {t("notes")}
               </button>
+              {transcript && (
+                <button type="button" data-tab="lesson-transcript" suppressHydrationWarning className="lesson-tab">
+                  {t("transcript")}
+                </button>
+              )}
               {hasResources && (
                 <button type="button" data-tab="lesson-resources" suppressHydrationWarning className="lesson-tab">
                   {t("resources")}
@@ -161,8 +185,32 @@ export default async function LessonReader({ params }: Props) {
               aria-label={t("notes")}
               className="reader-body"
             >
+              {videoLabels && markers.length > 0 && (
+                <div className="mb-6 lg:hidden">
+                  <MarkerList markers={markers} heading={t("chapters")} />
+                </div>
+              )}
               <BlockStream blocks={body.body} locale={locale} nested />
             </section>
+            {transcript && videoLabels && (
+              <section
+                id="lesson-transcript"
+                data-tab-panel=""
+                suppressHydrationWarning
+                aria-labelledby="lesson-transcript-title"
+                className="mt-10"
+              >
+                <h2
+                  id="lesson-transcript-title"
+                  data-tab-title=""
+                  suppressHydrationWarning
+                  className="mb-4 text-xl font-bold text-text"
+                >
+                  {t("transcript")}
+                </h2>
+                <TranscriptPanel transcript={transcript} labels={videoLabels} lang={transcript.language} />
+              </section>
+            )}
             {hasResources && (
               <section
                 id="lesson-resources"
@@ -230,6 +278,7 @@ export default async function LessonReader({ params }: Props) {
 
         <aside className="hidden lg:block">
           <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-8 overflow-y-auto pb-8">
+            {videoLabels && markers.length > 0 && <MarkerList markers={markers} heading={t("chapters")} />}
             {toc.length > 1 && (
               <nav id="toc" aria-label={t("contents")}>
                 <h2 className="mb-2 px-2 text-sm font-semibold text-text">{t("contents")}</h2>

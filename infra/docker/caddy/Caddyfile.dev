@@ -36,6 +36,26 @@
 		reverse_proxy tusd:8080
 	}
 
+	# HLS streams, scrub sprites and caption files (004 research R5): unguessable per-asset paths,
+	# no per-request check (clarified). Each processing run writes a new directory, so segments are
+	# immutable; playlists are short-lived. Explicit types (Go's table lacks HLS/WebVTT).
+	@hls_playlist path_regexp ^/media/videos/.+\.m3u8$
+	@hls_segment path_regexp ^/media/videos/.+\.m4s$
+	@hls_init path_regexp ^/media/videos/.+\.mp4$
+	@vtt path_regexp ^/media/(videos|captions)/.+\.vtt$
+	@stream_immutable {
+		path /media/videos/* /media/captions/*
+		not path_regexp \.m3u8$
+	}
+	header @stream_immutable Cache-Control "public, max-age=31536000, immutable"
+	header @hls_playlist {
+		Cache-Control "public, max-age=300"
+		Content-Type "application/vnd.apple.mpegurl"
+	}
+	header @hls_segment Content-Type "video/iso.segment"
+	header @hls_init Content-Type "video/mp4"
+	header @vtt Content-Type "text/vtt; charset=utf-8"
+
 	handle_path /media/* {
 		root * /srv/media
 		file_server

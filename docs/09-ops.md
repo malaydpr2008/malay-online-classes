@@ -17,6 +17,13 @@
 
 Transcode jobs run with `nice` and lower priority so the site stays responsive.
 
+**Video (slice 004):** `worker-video` (queue `video`, one job at a time, `nice 10`, 6 ffmpeg threads, ≤ 2 GB)
+runs the `video` image target (ffmpeg); everything else stays on the `default` worker. Originals live on the
+private `video_originals` volume (never mounted in Caddy); streams in `media/videos/{token}/` take about
+1–1.5× the original's size, so plan disk at ≈ 2–2.5× of everything uploaded. tusd runs as uid 999 (the api's
+`app` user) to share the `uploads` volume; unfinished uploads are purged after 24 h. Caddy serves segments
+`immutable` and playlists for 5 minutes.
+
 ## Networking
 `cloudflared` → `caddy:80` on the internal network. The server runs the same **central database hub** stack as the dev PC
 (`postgres` with pgvector and `redis` with a password, on the external network `shared_data_net`), so the app's compose files

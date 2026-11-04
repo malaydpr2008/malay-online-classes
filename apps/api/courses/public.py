@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from wagtail.models import Page
 
 from cms.paths import DEFAULT_LANGUAGE
@@ -46,11 +46,21 @@ def public_chapters(course: Page) -> list[ChapterPage]:
     return list(ChapterPage.objects.live().child_of(course).order_by("path"))
 
 
+# A video lesson is public only while its video can be played (004 FR-016, research R12): this also
+# covers workflow approvals and scheduled publishing, which bypass the admin form's publish check.
+PLAYABLE_VIDEO = (Q(video__provider="self") & ~Q(video__stream_path="")) | (
+    Q(video__provider="youtube") & ~Q(video__youtube_id="")
+)
+VISIBLE_LESSON = ~Q(kind="video") | PLAYABLE_VIDEO
+
+
 def public_lessons(course: Page, chapters: list[ChapterPage] | None = None) -> list[LessonPage]:
     """Live lessons of live chapters, in reading order (chapter order, then lesson order)."""
     chapters = public_chapters(course) if chapters is None else chapters
     live_chapter_paths = {chapter.path for chapter in chapters}
-    lessons = LessonPage.objects.live().descendant_of(course).order_by("path")
+    lessons = (
+        LessonPage.objects.live().descendant_of(course).filter(VISIBLE_LESSON).order_by("path")
+    )
     return [lesson for lesson in lessons if lesson.path[: -Page.steplen] in live_chapter_paths]
 
 

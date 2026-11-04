@@ -21,6 +21,7 @@ from .serializers import (
     LearningPathDetailSerializer,
     LessonDetailSerializer,
     LocaleQuerySerializer,
+    MasterclassSerializer,
     PathCardSerializer,
     RedirectQuerySerializer,
     RedirectSerializer,
@@ -74,6 +75,24 @@ class LessonDetailView(PublicCmsView):
         if payload is None:
             raise NotFound("not_found")
         return cached(Response(LessonDetailSerializer(payload).data))
+
+
+class MasterclassView(PublicCmsView):
+    @extend_schema(
+        operation_id="courses_masterclass",
+        parameters=[LocaleQuerySerializer],
+        responses={200: MasterclassSerializer, 404: OpenApiResponse(description="not_found")},
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        language = language_of(request)
+        course = public_course(slug)
+        if course is None:
+            raise NotFound("not_found")
+        with translation.override(language):
+            payload = api.masterclass_payload(course, language)
+        if payload is None:
+            raise NotFound("not_found")
+        return cached(Response(MasterclassSerializer(payload).data))
 
 
 class CoursePathsView(PublicCmsView):

@@ -18,7 +18,8 @@ from wagtail.signals import page_published, post_page_move
 
 from cms.paths import DEFAULT_LANGUAGE, site_root
 
-from .models import ChapterPage, CoursePage, LearningPath, LessonPage, Subject
+from .models import ChapterPage, CoursePage, LearningPath, LessonPage, Subject, course_of
+from .paths import is_masterclass
 
 SNIPPET_PREFIX = {Subject: "/subjects/", LearningPath: "/paths/"}
 
@@ -32,6 +33,9 @@ def path_from_url_path(page: Page, url_path: str) -> str | None:
     if isinstance(page, (CoursePage, ChapterPage, LessonPage)):
         if len(parts) < 2 or parts[0] != "courses":
             return None
+        course = page if isinstance(page, CoursePage) else course_of(page)
+        if course is not None and is_masterclass(course):  # 004: one page per masterclass
+            return f"/masterclass/{parts[1]}" if not isinstance(page, ChapterPage) else None
         if isinstance(page, CoursePage):
             return f"/courses/{parts[1]}"
         if isinstance(page, LessonPage) and len(parts) >= 4:

@@ -4,6 +4,11 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 004)
+Block 14 (Video embed) gained a "From the video library" source next to YouTube links; library videos play our
+player inside `/embed/video/{token}` after a press (`specs/004-video-pipeline/contracts/blocks.md`). Hero
+`video-bg` stays deferred (home LCP/JS budgets).
+
 ## Status (slice 003)
 Slice 003 added blocks 6, 7, 17, 18, 19, 21, 22 and an "Image" block (lesson subset)
 (`specs/003-course-catalog/contracts/blocks.md`). Table rows are translatable text (one row per line, cells

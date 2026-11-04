@@ -8,10 +8,15 @@ overridden fields below, and the API localises the referenced snippets through `
 
 from __future__ import annotations
 
+import math
+import secrets
+from pathlib import PurePath
 from typing import Any
 
+from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.db import models
 from django.http import HttpRequest
 from django.utils.http import urlencode
@@ -40,6 +45,8 @@ from wagtail_localize.fields import SynchronizedField
 from cms.blocks import CourseAboutBlock, LessonBodyBlock, PageBodyBlock
 from cms.blocks.faq import FaqItemBlock
 from cms.paths import DEFAULT_LANGUAGE, RESERVED_SLUGS
+from videos import markers as marker_text
+from videos.vtt import VttError, parse_transcript, parse_vtt
 
 from . import reading_time
 
@@ -66,11 +73,11 @@ class ContentLanguage(models.TextChoices):
 class LessonKind(models.TextChoices):
     ARTICLE = "article", "Article"
     RESOURCE = "resource", "Resource"
-    VIDEO = "video", "Video (slice 004)"
+    VIDEO = "video", "Video"
 
 
-# Lesson kinds editors can pick in this slice (FR-007); video arrives with the video pipeline.
-AUTHORABLE_KINDS = (LessonKind.ARTICLE, LessonKind.RESOURCE)
+# Lesson kinds editors can pick (003 FR-007; video since slice 004 FR-013).
+AUTHORABLE_KINDS = (LessonKind.ARTICLE, LessonKind.RESOURCE, LessonKind.VIDEO)
 
 COLOURS = [
     ("navy", "Navy"),
@@ -261,6 +268,14 @@ class CoursePage(CoursePageBase):
     short_description = models.CharField(
         max_length=160, help_text="Used on cards, in search results and when shared (≤ 160)"
     )
+    trailer = models.ForeignKey(
+        "videos.VideoAsset",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        help_text="Optional: shown as “Watch trailer” on the course page (slice 004)",
+    )
     about = StreamField(CourseAboutBlock(), blank=True)
     outcomes = StreamField(
         [("outcome", blocks.CharBlock(max_length=160))],
@@ -298,7 +313,9 @@ class CoursePage(CoursePageBase):
             ],
             heading="Classification",
         ),
-        MultiFieldPanel([FieldPanel("cover"), FieldPanel("cover_alt")], heading="Cover"),
+        MultiFieldPanel(
+            [FieldPanel("cover"), FieldPanel("cover_alt"), FieldPanel("trailer")], heading="Cover"
+        ),
         FieldPanel("short_description"),
         FieldPanel("outcomes"),
         FieldPanel("about"),
@@ -388,6 +405,16 @@ class ChapterPage(CoursePageBase):
     class Meta:
         verbose_name = "Chapter"
 
+    def clean(self) -> None:
+        super().clean()
+        course = self.get_parent().specific if self.path and self.depth else None
+        if isinstance(course, CoursePage) and course.format == Format.MASTERCLASS:
+            others = ChapterPage.objects.child_of(course).exclude(pk=self.pk)
+            if others.exists():
+                raise ValidationError(
+                    "A masterclass has exactly one chapter, with one video lesson."
+                )
+
 
 def course_of(page: Page) -> Page | None:
     """The CoursePage above a lesson or chapter (specific), or None."""
@@ -411,7 +438,24 @@ def lesson_slug_error(slug: str, chapter: Page | None, exclude_pk: int | None) -
     return ascii_slug_error(slug)
 
 
+def video_seconds(video: Any) -> float:
+    return float(video.duration_seconds or 0) if video is not None else 0.0
+
+
+def unready_reason(video: Any) -> str:
+    if video.status in ("uploaded", "processing"):
+        return "still processing"
+    return "failed to process" if video.status == "failed" else "not playable"
+
+
 class LessonPageForm(WagtailAdminPageForm):
+    markers_paste = forms.CharField(
+        label="Paste markers",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 6, "placeholder": "00:00 Introduction"}),
+        help_text="One “time label” per line, e.g. a YouTube chapter list. Replaces the markers.",
+    )
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         if "kind" in self.fields:
@@ -429,11 +473,50 @@ class LessonPageForm(WagtailAdminPageForm):
         error = lesson_slug_error(cleaned.get("slug") or "", chapter, self.instance.pk)
         if error:
             self.add_error("slug", error)
+        video = cleaned.get("video")
+        pasted = (cleaned.get("markers_paste") or "").strip()
+        if pasted:
+            parsed, problems = marker_text.parse(pasted, video.duration_seconds if video else None)
+            for problem in problems:
+                self.add_error("markers_paste", problem)
+            if not problems:
+                cleaned["markers"] = self.fields["markers"].block.to_python(
+                    [{"type": "marker", "value": m} for m in parsed]
+                )
+        publishing = "action-publish" in self.data
+        if (
+            cleaned.get("kind") == LessonKind.VIDEO
+            and video
+            and publishing
+            and not video.is_playable
+        ):
+            # FR-016; the public rule also hides such lessons (workflows, scheduled publishing)
+            self.add_error("video", f"This video is {unready_reason(video)}; publish later.")
         return cleaned
+
+
+class MarkerBlock(blocks.StructBlock):
+    """(time, label): times are synchronised across languages, labels translated (004 R10)."""
+
+    time = blocks.IntegerBlock(min_value=0, help_text="Seconds from the start")
+    label = blocks.CharBlock(max_length=120)
+
+    class Meta:
+        icon = "time"
+        label = "Marker"
 
 
 class LessonPage(CoursePageBase):
     kind = models.CharField(max_length=10, choices=LessonKind.choices, default=LessonKind.ARTICLE)
+    video = models.ForeignKey(
+        "videos.VideoAsset",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        help_text="Video lessons: pick from the video library (upload there first)",
+    )
+    markers = StreamField([("marker", MarkerBlock())], blank=True)
     body = StreamField(LessonBodyBlock(), blank=True)
     duration_minutes = models.PositiveSmallIntegerField(
         default=5,
@@ -447,6 +530,16 @@ class LessonPage(CoursePageBase):
     content_panels = [
         *Page.content_panels,
         FieldPanel("kind"),
+        MultiFieldPanel(
+            [
+                FieldPanel("video"),
+                FieldPanel("markers_paste"),
+                FieldPanel("markers"),
+                InlinePanel("captions", label="Captions (WebVTT)", max_num=2),
+                InlinePanel("transcripts", label="Transcripts (WebVTT or .txt)", max_num=2),
+            ],
+            heading="Video",
+        ),
         FieldPanel("body"),
         InlinePanel("lesson_resources", label="Downloads"),
         FieldPanel("duration_minutes"),
@@ -468,7 +561,15 @@ class LessonPage(CoursePageBase):
             and course.format == Format.MASTERCLASS
             and self.kind != LessonKind.VIDEO
         ):
-            errors["kind"] = "Masterclass lessons are videos; video lessons arrive with slice 004."
+            errors["kind"] = "A masterclass has exactly one lesson, and it is a video lesson."
+        if (
+            isinstance(course, CoursePage)
+            and course.format == Format.MASTERCLASS
+            and LessonPage.objects.descendant_of(course).exclude(pk=self.pk).exists()
+        ):
+            errors["title"] = "A masterclass has exactly one lesson: edit the existing one."
+        if self.kind == LessonKind.VIDEO and not self.video_id:
+            errors["video"] = "Choose the video for this lesson."
         if errors:
             raise ValidationError(errors)
 
@@ -478,7 +579,13 @@ class LessonPage(CoursePageBase):
             self.duration_minutes = reading_time.minutes(
                 reading_time.stream_text(self.body), language
             )
+        elif self.kind == LessonKind.VIDEO and (seconds := video_seconds(self.video)):
+            self.duration_minutes = max(1, math.ceil(seconds / 60))
         return super().save(*args, **kwargs)
+
+    @property
+    def marker_list(self) -> list[dict[str, Any]]:
+        return [{"time": int(b.value["time"]), "label": b.value["label"]} for b in self.markers]
 
 
 class LessonResource(Orderable):
@@ -486,6 +593,100 @@ class LessonResource(Orderable):
     document = models.ForeignKey("wagtaildocs.Document", on_delete=models.CASCADE, related_name="+")
 
     panels = [FieldPanel("document")]
+
+
+class TrackLanguage(models.TextChoices):
+    EN = "en", "English"
+    HI = "hi", "Hindi"
+
+
+def track_path(instance: Any, filename: str) -> str:
+    """Unguessable public path (004 research R5): /media/captions/{token}.vtt or .txt."""
+    suffix = PurePath(filename).suffix.lower() or ".vtt"
+    return f"captions/{secrets.token_urlsafe(16)}{suffix}"
+
+
+class LessonTrack(Orderable):
+    """Captions and transcripts: one validated, normalised file per language (004 R11)."""
+
+    language = models.CharField(max_length=2, choices=TrackLanguage.choices)
+    file = models.FileField(upload_to=track_path, max_length=200)
+
+    panels = [FieldPanel("language"), FieldPanel("file")]
+
+    class Meta(Orderable.Meta):
+        abstract = True
+
+    def new_upload(self) -> tuple[bytes, str] | None:
+        """The bytes and name of a newly uploaded file, or None when the file is unchanged."""
+        if not self.file or getattr(self.file, "_committed", True):
+            return None
+        self.file.open("rb")
+        data = self.file.read()
+        self.file.seek(0)
+        return data, PurePath(self.file.name or "").name
+
+    def replace_file(self, text: str, suffix: str) -> None:
+        self.file.save(f"track{suffix}", ContentFile(text.encode("utf-8")), save=False)
+
+
+class LessonCaption(LessonTrack):
+    page = ParentalKey(LessonPage, on_delete=models.CASCADE, related_name="captions")
+
+    class Meta(LessonTrack.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["page", "language"], name="caption_one_per_language")
+        ]
+
+    def clean(self) -> None:
+        super().clean()
+        upload = self.new_upload()
+        if upload is None:
+            return
+        data, name = upload
+        if not name.lower().endswith(".vtt"):
+            raise ValidationError({"file": "Captions must be a WebVTT (.vtt) file."})
+        try:
+            text, _ = parse_vtt(data)
+        except VttError as exc:
+            raise ValidationError({"file": str(exc)}) from exc
+        self.replace_file(text, ".vtt")
+
+
+class TranscriptKind(models.TextChoices):
+    TIMED = "timed", "Timed (WebVTT)"
+    PLAIN = "plain", "Plain text"
+
+
+class LessonTranscript(LessonTrack):
+    page = ParentalKey(LessonPage, on_delete=models.CASCADE, related_name="transcripts")
+    kind = models.CharField(
+        max_length=5, choices=TranscriptKind.choices, default=TranscriptKind.TIMED, editable=False
+    )
+    cues = models.JSONField(default=list, editable=False)
+    text = models.TextField(blank=True, editable=False)  # kept for search (slice 010)
+
+    class Meta(LessonTrack.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["page", "language"], name="transcript_one_per_language")
+        ]
+
+    def clean(self) -> None:
+        super().clean()
+        upload = self.new_upload()
+        if upload is None:
+            return
+        data, name = upload
+        if not name.lower().endswith((".vtt", ".txt")):
+            raise ValidationError({"file": "Transcripts must be WebVTT (.vtt) or text (.txt)."})
+        try:
+            parsed = parse_transcript(data, name)
+        except VttError as exc:
+            raise ValidationError({"file": str(exc)}) from exc
+        self.kind = parsed["kind"]
+        self.cues = parsed["cues"]
+        self.text = parsed["text"] or " ".join(cue["text"] for cue in parsed["cues"])
+        self.replace_file(parsed["normalised"], ".vtt" if parsed["kind"] == "timed" else ".txt")
 
 
 # ── Learning paths ─────────────────────────────────────────────────────────────────────────
@@ -563,10 +764,13 @@ __all__ = [
     "Format",
     "Instructor",
     "LearningPath",
+    "LessonCaption",
     "LessonKind",
     "LessonPage",
     "LessonResource",
+    "LessonTranscript",
     "Level",
+    "MarkerBlock",
     "PathItem",
     "RelatedCourse",
     "Subject",

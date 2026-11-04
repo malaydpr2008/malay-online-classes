@@ -16,6 +16,7 @@ from wagtail.models import Page
 
 from cms.api import og_image
 from cms.blocks.common import image_payload
+from videos.playable import playable
 
 from .models import (
     ChapterPage,
@@ -37,6 +38,7 @@ from .public import (
     public_lessons,
 )
 from .toc import add_heading_ids
+from .video import lesson_video
 
 COVER_WIDTHS = (480, 800, 1200, 1600)
 
@@ -225,6 +227,14 @@ def seo(served: Page, description: str, image: Any) -> dict[str, Any]:
 # ── Course landing ─────────────────────────────────────────────────────────────────────────
 
 
+def course_trailer(course: CoursePage, title: str) -> dict[str, Any] | None:
+    """The course trailer (004 FR-025), played through the embed page."""
+    data = playable(course.trailer, title=title)
+    if data is None or course.trailer is None:
+        return None
+    return {**data, "embed_url": f"/embed/video/{course.trailer.embed_token}"}
+
+
 def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
     served, fallback = localized_pages([course], language)[course.translation_key]
     card = course_cards([course], language)[0]
@@ -266,6 +276,7 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
         "tags": [{"slug": tag.slug, "name": tag.name} for tag in tags.values()],
         "instructors_full": [instructor_ref(i, full=True) for i in instructors.values()],
         "faq": faq,
+        "trailer": course_trailer(course, served.title),
         "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
         "chapters": chapters,
         "first_lesson": lesson_ref(*first[:2], course) if first else None,
@@ -319,6 +330,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "allow_comments": lesson.allow_comments,
             "content_locale": served.locale.language_code,
             "fallback": fallback,
+            "video": lesson_video(lesson, served, language),
         },
         "prev": ref(index - 1),
         "next": ref(index + 1),
@@ -328,6 +340,17 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
         "seo": seo(served, served_course.short_description, course.cover),
         "translations": translations(lesson, path),
     }
+
+
+def masterclass_payload(course: CoursePage, language: str) -> dict[str, Any] | None:
+    """Course facts + its one video lesson for the masterclass page (004 FR-023)."""
+    lessons = public_lessons(course)
+    if course.format != "masterclass" or not lessons:
+        return None
+    lesson = lesson_payload(course, lessons[0].slug, language)
+    if lesson is None or lesson["lesson"]["video"] is None:
+        return None
+    return {"course": course_payload(course, language), "lesson": lesson["lesson"]}
 
 
 def course_paths_payload() -> list[dict[str, Any]]:
@@ -350,6 +373,7 @@ __all__ = [
     "course_payload",
     "document_ref",
     "lesson_payload",
+    "masterclass_payload",
     "path_cards",
 ]
 

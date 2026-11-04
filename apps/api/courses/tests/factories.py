@@ -148,3 +148,21 @@ __all__ = [
     "site",
     "translate_course",
 ]
+
+
+def ready_video(title: str = "Lecture", duration: float = 754.0, **fields: Any) -> Any:
+    """A processed, playable self-hosted video (slice 004)."""
+    from videos.models import Status, VideoAsset
+
+    values: dict[str, Any] = {"status": Status.READY, "stream_path": "videos/tok", "width": 1280,
+                              "height": 720, "duration_seconds": duration, **fields}  # fmt: skip
+    return VideoAsset.objects.create(title=title, **values)
+
+
+def video_lesson(chapter: Any, video: Any, slug: str = "video-lesson", **fields: Any) -> LessonPage:
+    lesson = LessonPage(title=fields.pop("title", "Watch this"), slug=slug, kind="video",
+                        video=video, **fields)  # fmt: skip
+    chapter.add_child(instance=lesson)
+    lesson.save_revision().publish()
+    lesson.refresh_from_db()
+    return lesson

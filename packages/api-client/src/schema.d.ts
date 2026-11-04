@@ -222,6 +222,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/masterclasses/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courses_masterclass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -406,6 +422,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/videos/{id}/retry/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Process a failed video again (or re-process a ready one) */
+        post: operations["videos_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/{id}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Processing status of a video (staff; polled by the admin) */
+        get: operations["videos_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/embed/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Playable video for the embed page (published content only)
+         * @description Public: the playable of a video used by published content (block, trailer, lesson).
+         */
+        get: operations["videos_embed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/upload-tickets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authorise one resumable video upload (staff) */
+        post: operations["videos_upload_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/uploads/{upload_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The video created from a finished upload (staff; 404 until it exists) */
+        get: operations["videos_by_upload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/videos/youtube/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a YouTube video to the library (staff); ready at once */
+        post: operations["videos_add_youtube"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -454,6 +575,12 @@ export interface components {
             kind: "note" | "tip" | "warning" | "important" | "exam-tip";
             options: components["schemas"]["CommonOptions"];
             title: string;
+        };
+        CaptionTrack: {
+            /** @description Language name in the requested locale */
+            label: string;
+            language: string;
+            src: string;
         };
         Catalog: {
             /** @description The recognised filters (unknown values are dropped) */
@@ -753,6 +880,7 @@ export interface components {
             tags: components["schemas"]["TagRef"][];
             title: string;
             total_minutes: number;
+            trailer: components["schemas"]["Trailer"] | null;
             translations: components["schemas"]["TranslationLink"][];
         };
         /**
@@ -796,6 +924,13 @@ export interface components {
             /** @enum {string} */
             variant: "simple" | "with-image" | "gradient";
         };
+        Cue: {
+            /** Format: double */
+            end: number;
+            /** Format: double */
+            start: number;
+            text: string;
+        };
         DataExport: {
             /** Format: date-time */
             readonly created_at: string;
@@ -833,6 +968,10 @@ export interface components {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        Error: {
+            code: string;
+            detail: string;
         };
         FacetOption: {
             /** @description Matches with every other facet applied */
@@ -999,6 +1138,8 @@ export interface components {
             slug: string;
             title: string;
             toc: components["schemas"]["TocEntry"][];
+            /** @description Video lessons only (slice 004) */
+            video: components["schemas"]["Playable"] | null;
         };
         LessonBodyBlock: {
             id: string;
@@ -1078,7 +1219,7 @@ export interface components {
         /**
          * @description * `article` - Article
          *     * `resource` - Resource
-         *     * `video` - Video (slice 004)
+         *     * `video` - Video
          * @enum {string}
          */
         LessonKindEnum: "article" | "resource" | "video";
@@ -1102,6 +1243,15 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        Marker: {
+            label: string;
+            /** @description Seconds from the start */
+            time: number;
+        };
+        Masterclass: {
+            course: components["schemas"]["CourseDetail"];
+            lesson: components["schemas"]["LessonBody"];
+        };
         MathBlock: {
             caption: string;
             latex: string;
@@ -1298,6 +1448,28 @@ export interface components {
             course: components["schemas"]["CourseCard"];
             note: string;
         };
+        Playable: {
+            /** Format: double */
+            aspect_ratio: number;
+            captions: components["schemas"]["CaptionTrack"][];
+            /** Format: double */
+            duration_seconds: number | null;
+            has_audio: boolean;
+            hls_url: string | null;
+            markers: components["schemas"]["Marker"][];
+            poster: components["schemas"]["Image"] | null;
+            provider: components["schemas"]["PlayableProviderEnum"];
+            thumbnails_url: string | null;
+            title: string;
+            transcript: components["schemas"]["Transcript"] | null;
+            youtube_id: string | null;
+        };
+        /**
+         * @description * `self` - self
+         *     * `youtube` - youtube
+         * @enum {string}
+         */
+        PlayableProviderEnum: "self" | "youtube";
         /**
          * @description * `account` - Account (terms & privacy)
          * @enum {string}
@@ -1533,19 +1705,117 @@ export interface components {
             level: number;
             text: string;
         };
+        Trailer: {
+            /** Format: double */
+            aspect_ratio: number;
+            captions: components["schemas"]["CaptionTrack"][];
+            /** Format: double */
+            duration_seconds: number | null;
+            /** @description Locale-free path of the embed page (slice 004) */
+            embed_url: string;
+            has_audio: boolean;
+            hls_url: string | null;
+            markers: components["schemas"]["Marker"][];
+            poster: components["schemas"]["Image"] | null;
+            provider: components["schemas"]["PlayableProviderEnum"];
+            thumbnails_url: string | null;
+            title: string;
+            transcript: components["schemas"]["Transcript"] | null;
+            youtube_id: string | null;
+        };
+        Transcript: {
+            cues: components["schemas"]["Cue"][];
+            /** @description True when shown in another language */
+            fallback: boolean;
+            kind: components["schemas"]["TranscriptKindEnum"];
+            language: string;
+            text: string | null;
+        };
+        /**
+         * @description * `timed` - Timed
+         *     * `plain` - Plain
+         * @enum {string}
+         */
+        TranscriptKindEnum: "timed" | "plain";
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
             path: string;
         };
+        UploadTicket: {
+            chunk_size: number;
+            endpoint: string;
+            /** Format: date-time */
+            expires_at: string;
+            max_size: number;
+            ticket: string;
+        };
+        UploadTicketRequestRequest: {
+            filename: string;
+            size: number;
+            /** @default  */
+            type: string;
+        };
         VideoBlock: {
+            aspect_ratio: number;
             caption: string;
+            duration_seconds: number | null;
+            /** @description Locale-free embed page path */
+            embed_url: string | null;
             options: components["schemas"]["CommonOptions"];
-            poster: components["schemas"]["Image"] | null;
+            poster: {
+                /** @description Empty for decorative images */
+                alt: string;
+                height: number;
+                sources: {
+                    srcset: string;
+                    type: string;
+                }[];
+                src: string;
+                width: number;
+            } | null;
             /** @enum {string} */
-            provider: "youtube";
+            provider: "library" | "youtube";
             title: string;
             url: string;
+            /** @description Embed token (library videos) */
+            video: string | null;
+            /** @description YouTube id (YouTube links) */
             video_id: string;
+        };
+        VideoStatus: {
+            duplicate_of: number | null;
+            /** Format: double */
+            duration_seconds: number | null;
+            error: string;
+            id: number;
+            poster: components["schemas"]["Image"] | null;
+            progress: number;
+            renditions: {
+                [key: string]: unknown;
+            }[];
+            status: components["schemas"]["VideoStatusEnum"];
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /**
+         * @description * `uploaded` - Uploaded
+         *     * `processing` - Processing
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        VideoStatusEnum: "uploaded" | "processing" | "ready" | "failed";
+        YouTubeVideo: {
+            id: number;
+            status: components["schemas"]["VideoStatusEnum"];
+            youtube_id: string;
+        };
+        YouTubeVideoRequestRequest: {
+            /** Format: double */
+            duration_seconds: number;
+            title: string;
+            /** Format: uri */
+            url: string;
         };
     };
     responses: never;
@@ -1925,6 +2195,40 @@ export interface operations {
             };
         };
     };
+    courses_masterclass: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Masterclass"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_retrieve: {
         parameters: {
             query?: never;
@@ -2233,6 +2537,172 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    videos_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    videos_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+        };
+    };
+    videos_embed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Playable"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    videos_upload_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadTicketRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UploadTicketRequestRequest"];
+                "multipart/form-data": components["schemas"]["UploadTicketRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadTicket"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    videos_by_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoStatus"];
+                };
+            };
+        };
+    };
+    videos_add_youtube: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YouTubeVideoRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["YouTubeVideoRequestRequest"];
+                "multipart/form-data": components["schemas"]["YouTubeVideoRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YouTubeVideo"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
         };
     };

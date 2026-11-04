@@ -14,15 +14,26 @@ def _slug(page: Page) -> str:
     return str(source.slug)
 
 
+def is_masterclass(course: Page) -> bool:
+    source = source_page(course) or course
+    return getattr(source.specific, "format", "") == "masterclass"
+
+
 def course_path(course: Page) -> str:
-    return f"/courses/{_slug(course)}"
+    """`/courses/{slug}`, or `/masterclass/{slug}` for masterclasses (004 FR-023)."""
+    prefix = "masterclass" if is_masterclass(course) else "courses"
+    return f"/{prefix}/{_slug(course)}"
 
 
 def lesson_path(lesson: Page, course: Page | None = None) -> str:
     from .models import course_of
 
     course = course or course_of(lesson)
-    return f"{course_path(course)}/{_slug(lesson)}" if course else f"/courses/{_slug(lesson)}"
+    if course is None:
+        return f"/courses/{_slug(lesson)}"
+    if is_masterclass(course):
+        return course_path(course)  # the masterclass page shows its one lesson
+    return f"{course_path(course)}/{_slug(lesson)}"
 
 
 def subject_path(subject: Any) -> str:

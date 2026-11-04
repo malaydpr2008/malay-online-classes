@@ -852,6 +852,7 @@ dependencies = [
     { name = "wagtail" },
     { name = "wagtail-headless-preview" },
     { name = "wagtail-localize" },
+    { name = "webvtt-py" },
     { name = "whitenoise" },
 ]
 
@@ -893,6 +894,7 @@ requires-dist = [
     { name = "wagtail", specifier = "~=8.1" },
     { name = "wagtail-headless-preview", specifier = "~=0.9" },
     { name = "wagtail-localize", specifier = "~=1.14" },
+    { name = "webvtt-py", specifier = ">=0.7.0" },
     { name = "whitenoise", specifier = "~=6.9" },
 ]
 
@@ -1600,6 +1602,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d6/f1/c123f902bc2ff9e9c2ab66241b8872204df87cbb18ecdf035e120860fedc/wcwidth-0.9.4-cp310-abi3-win_amd64.whl", hash = "sha256:f28d77153303450ee13ebbe888297e75cf532c754555b6cabafc9bdda16c421c", size = 597780, upload-time = "2026-10-24T18:11:36.952Z" },
     { url = "https://files.pythonhosted.org/packages/4b/88/1cb5ddaf5510b918e01aa95fc4b68df91dead784b63e4931037c5673e85f/wcwidth-0.9.4-cp310-abi3-win_arm64.whl", hash = "sha256:2b58fc8cf2de1bf9cdb68b8beaa5be198742414a7c8cd97aa51ec039783ffa49", size = 598786, upload-time = "2026-10-24T18:11:30.886Z" },
     { url = "https://files.pythonhosted.org/packages/6f/0c/309b1813b230d1dbbd6f2c2ab2bb21ef68992358977605d9ef289bbfedcc/wcwidth-0.9.4-py3-none-any.whl", hash = "sha256:901eace6d2dd25ebb917d0ce5db18e5c537e1504c905cf32f0d006c12098b05d", size = 301806, upload-time = "2026-10-24T18:10:52.651Z" },
+]
+
+[[package]]
+name = "webvtt-py"
+version = "0.7.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/86/4b9b62caedcdf76b7ac081a5594940e296a0b36dfd2ef5b5a27db65ac8e7/webvtt_py-0.7.0.tar.gz", hash = "sha256:4f13906917f2623d84d6e6b8741df9721b70dd30c74f1d50b2b56c90670afe9a", size = 118930, upload-time = "2026-11-01T20:41:57.014Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1b/22/abc438e26a1d34072d088539c306ff1135bb83a7af108c96c8b4c3360baa/webvtt_py-0.7.0-py3-none-any.whl", hash = "sha256:913cc0283b4b706fa52deaa48189d45c1d9ed630246f8ad64396718d608b93a8", size = 47115, upload-time = "2026-11-01T20:41:55.451Z" },
 ]
 
 [[package]]
