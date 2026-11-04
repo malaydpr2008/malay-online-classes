@@ -25,7 +25,9 @@ export function LessonTracker({
   autoCompleteAt: number | null;
 }) {
   useEffect(() => {
-    const reporter = createReporter((value, keepalive) => report(lessonKey, value.position, value.percent, keepalive));
+    const reporter = createReporter((value, keepalive) =>
+      report(lessonKey, value.position, value.percent, keepalive, autoCompleteAt),
+    );
     const cleanups: (() => void)[] = [];
     const listen = (target: EventTarget, name: string, handler: EventListener, options?: AddEventListenerOptions) => {
       target.addEventListener(name, handler, options);

@@ -14,6 +14,7 @@ import { VideoPoster } from "@/components/video/VideoPoster";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { SaveButton } from "@/components/progress/SaveButton";
 import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
@@ -96,8 +97,9 @@ export default async function MasterclassPage({ params }: Props) {
                 {course.instructors.length > 0 && <> · {tCourse("by", { names: course.instructors.join(", ") })}</>}
               </p>
               <ResumeNotice lessonKey={lesson.key} duration={video.duration_seconds ?? null} labels={progress} />
-              <div className="mt-2">
+              <div className="mt-2 flex flex-wrap items-start gap-3">
                 <CompleteButton lessonKey={lesson.key} labels={progress} tone="video" />
+                <SaveButton kind="course" itemKey={course.key} labels={progress} tone="video" />
               </div>
               {video.markers.length > 0 && (
                 <div className="masterclass-rail mt-6">

@@ -121,7 +121,9 @@ class CatalogView(PublicCmsView):
             _many("duration", "lt1h | 1to5h | gt5h (OR)"),
             _many("tag", "Tag slugs (OR); for carousels, not a visible facet"),
             OpenApiParameter("featured", OpenApiTypes.BOOL),
-            OpenApiParameter("sort", OpenApiTypes.STR, enum=["recommended", "newest", "shortest"]),
+            OpenApiParameter(
+                "sort", OpenApiTypes.STR, enum=["recommended", "newest", "shortest", "most_watched"]
+            ),
             OpenApiParameter("page", OpenApiTypes.INT, description="1-based; 24 per page"),
             OpenApiParameter(
                 "through_page", OpenApiTypes.BOOL, description="Return pages 1 to `page` (max 10)"

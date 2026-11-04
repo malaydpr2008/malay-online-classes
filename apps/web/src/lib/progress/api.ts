@@ -25,6 +25,50 @@ function ensureCsrf(): Promise<unknown> {
   return csrfReady;
 }
 
+export type LearningCourse = Schemas["LearningCourse"];
+export type LearningPathProgress = Schemas["LearningPathProgress"];
+
+type Locale = "en" | "hi";
+
+export async function fetchLearningCourses(status: "in_progress" | "completed", page: number, locale: string) {
+  const { data } = await api().GET("/api/v1/me/learning/courses/", {
+    params: { query: { status, page, locale: locale as Locale } },
+  });
+  return data ?? null;
+}
+
+export async function fetchLearningPaths(page: number, locale: string) {
+  const { data } = await api().GET("/api/v1/me/learning/paths/", {
+    params: { query: { page, locale: locale as Locale } },
+  });
+  return data ?? null;
+}
+
+export async function fetchLearningPath(pathKey: string, locale: string) {
+  const { data } = await api().GET("/api/v1/me/learning/paths/{path_key}/", {
+    params: { path: { path_key: pathKey }, query: { locale: locale as Locale } },
+  });
+  return data ?? null;
+}
+
+export type SavedItem = Schemas["SavedItem"];
+
+export async function fetchSaved(page: number, locale: string) {
+  const { data } = await api().GET("/api/v1/me/bookmarks/", {
+    params: { query: { page, locale: locale as Locale } },
+  });
+  return data ?? null;
+}
+
+/** False when the server refused or could not be reached. */
+export async function setSaved(kind: "course" | "lesson", key: string, saved: boolean): Promise<boolean> {
+  await ensureCsrf();
+  const params = { path: { kind, key } };
+  const path = "/api/v1/me/bookmarks/{kind}/{key}/";
+  const { response } = saved ? await api().PUT(path, { params }) : await api().DELETE(path, { params });
+  return response.ok;
+}
+
 export async function fetchCourseProgress(courseKey: string, locale: string): Promise<CourseProgress | null> {
   const { data } = await api().GET("/api/v1/me/progress/courses/{course_key}/", {
     params: { path: { course_key: courseKey }, query: { locale: locale as "en" | "hi" } },

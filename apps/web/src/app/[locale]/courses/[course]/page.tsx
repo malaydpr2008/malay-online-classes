@@ -11,7 +11,9 @@ import { Curriculum } from "@/components/courses/Curriculum";
 import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { ResumeCta } from "@/components/progress/ResumeCta";
+import { SaveButton } from "@/components/progress/SaveButton";
 import { progressLabels } from "@/components/progress/server-labels";
+import { SignInNote } from "@/components/progress/SignInNote";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
 import { PathCard } from "@/components/courses/PathCard";
@@ -117,7 +119,10 @@ export default async function CourseLanding({ params }: Props) {
   const t = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const labels = await progressLabels();
-  const lessonKeys = course.chapters.flatMap((chapter) => chapter.lessons.map((item) => item.key));
+  const readingOrder = course.chapters.flatMap((chapter) =>
+    chapter.lessons.map(({ key, title, path }) => ({ key, title, path })),
+  );
+  const lessonKeys = readingOrder.map((item) => item.key);
   const format = await getFormatter();
 
   return (
@@ -168,8 +173,12 @@ export default async function CourseLanding({ params }: Props) {
                   <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </ResumeCta>
               )}
+              <div className="mt-3">
+                <SaveButton kind="course" itemKey={course.key} labels={labels} />
+              </div>
               <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mt-3" />
-              <CourseProgressLayer courseKey={course.key} />
+              <CourseProgressLayer courseKey={course.key} readingOrder={readingOrder} />
+              <SignInNote labels={labels} />
             </div>
             {course.trailer ? (
               // trailer (004 FR-025): the cover is the play facade; the shell script swaps in the

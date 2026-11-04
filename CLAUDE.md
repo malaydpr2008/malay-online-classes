@@ -128,6 +128,20 @@ over everything else.
 - Playback E2E runs in the `desktop-chrome` Playwright project (bundled Chromium has no H.264); WebKit builds
   without MSE/native HLS skip playback. `just seed-videos` (worker-video) · `just video-status` · `just test-clips`.
 
+## Progress (slice 005)
+- `apps/api/learning/`: `services` (report, merge, complete: the rules), `progress` (course progress, always derived,
+  public lessons only), `lists` (My Learning, rows, paths), `bookmarks`. Content is addressed by `key` (the page's
+  `translation_key`), shared by language versions. Thresholds reach clients as `lesson.auto_complete_at`.
+- ADR-0010: public pages stay ISR. Home and catalog personal work (session, merge, rings, "Continue learning") is in
+  the shell script, as plain DOM code; keep it small. `window.mocSession` is the one session request per page load
+  (it resolves after the merge). Don't fetch `/me/session/` again.
+- Route-local UI: `components/progress/*` and `lib/progress/store` (one small external store per page). Never import
+  them from `blocks/` or `components/shell/` (ESLint). Labels come from `components/progress/server-labels.ts`.
+- A Visitor's progress is on the device only (`lib/progress/local`, key `moc-progress`), shown on course and lesson
+  pages only. New signed-in writes go to the API, never to that key.
+- Block #34 only appears where editors place it: `just seed-cms --force` resets a home page to the default composition.
+- E2E sign-ups need a raised limit (CI settings only). `scripts/progress-load.py` / `just progress-load` is the load check.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

@@ -6,6 +6,7 @@ import { LevelBadge } from "@/components/courses/Badges";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
+import { PathCta } from "@/components/progress/PathCta";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getLearningPath, getLearningPaths, resolveRedirect } from "@/lib/courses";
@@ -46,6 +47,7 @@ export default async function PathPage({ params }: Props) {
   }
   const t = await getTranslations("paths");
   const tDuration = await getTranslations("duration");
+  const tLearning = await getTranslations("learning");
   const first = path.items[0];
 
   return (
@@ -68,13 +70,10 @@ export default async function PathPage({ params }: Props) {
             </span>
           </div>
           {first && (
-            <Link
-              href={first.course.path}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-on-accent shadow-sm hover:opacity-90"
-            >
+            <PathCta pathKey={path.key} href={first.course.path} continueLabel={tLearning("continuePath")}>
               {t("startPath")}
               <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-            </Link>
+            </PathCta>
           )}
         </header>
 

@@ -6,6 +6,7 @@ import { Code } from "./Code";
 import { Columns } from "./Columns";
 import { CourseCarousel, PathShowcase } from "./CourseListing";
 import { CtaBanner } from "./CtaBanner";
+import { ContinueLearning } from "./ContinueLearning";
 import { Divider } from "./Divider";
 import { Downloads } from "./Downloads";
 import { FeatureGrid } from "./FeatureGrid";
@@ -46,6 +47,7 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   cta_banner: CtaBanner,
   announcement: AnnouncementBlock,
   divider: Divider,
+  continue_learning: ContinueLearning,
   columns: Columns,
   // slice 003
   figure: Figure,
@@ -61,4 +63,5 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
 /** Extra classes on a block's section (e.g. a background that spans the full width). */
 export const FRAME_CLASS: { [T in BlockType]?: (value: BlockValue<T>) => string } = {
   hero: heroFrameClass,
+  continue_learning: () => "continue-frame",
 };

@@ -214,7 +214,7 @@ class AppliedSerializer(serializers.Serializer):
     level = serializers.ListField(child=serializers.CharField())
     language = serializers.ListField(child=serializers.CharField())
     duration = serializers.ListField(child=serializers.CharField())
-    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest"])
+    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest", "most_watched"])
 
 
 class CatalogSerializer(serializers.Serializer):

@@ -114,7 +114,7 @@ export async function getCatalog(query: URLSearchParams, locale: Locale): Promis
         level: list("level"),
         language: list("language"),
         duration: list("duration"),
-        sort: (query.get("sort") ?? undefined) as "recommended" | "newest" | "shortest" | undefined,
+        sort: (query.get("sort") ?? undefined) as "recommended" | "newest" | "shortest" | "most_watched" | undefined,
         page: page ? Number(page) || 1 : undefined,
         through_page: page ? true : undefined,
       },

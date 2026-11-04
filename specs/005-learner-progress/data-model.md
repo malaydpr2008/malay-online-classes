@@ -39,7 +39,7 @@ New Django app: `apps/api/learning/`. See [research.md](research.md) for the rea
 
 ### Merge rules (`learning.services.merge`)
 
-For each valid entry, per FR-017: `completed_at` = earliest non-null side (or now, if the entry's percent reaches the threshold); `percent` = max; `position` and `last_touched_at` from the newer side. Invalid UUIDs, non-public lessons and out-of-range values are skipped and counted.
+For each valid entry, per FR-017: `completed_at` = earliest non-null side (or the entry's touched time, if its percent reaches the threshold); `percent` = max; `position` and `last_touched_at` from the newer side. Invalid UUIDs, non-public lessons and out-of-range values are skipped and counted.
 
 ## Bookmark
 

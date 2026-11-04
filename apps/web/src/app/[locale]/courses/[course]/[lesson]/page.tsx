@@ -13,6 +13,7 @@ import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { SaveButton } from "@/components/progress/SaveButton";
 import { progressLabels } from "@/components/progress/server-labels";
 import { MarkerList } from "@/components/video/MarkerList";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
@@ -252,8 +253,9 @@ export default async function LessonReader({ params }: Props) {
             </section>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-12 flex flex-wrap items-start gap-3">
             <CompleteButton lessonKey={body.key} labels={labels} />
+            <SaveButton kind="lesson" itemKey={body.key} labels={labels} />
           </div>
           <nav aria-label={t("pagination")} className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (

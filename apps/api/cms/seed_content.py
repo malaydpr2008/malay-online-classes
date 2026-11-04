@@ -59,6 +59,8 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(theme="muted", spacing="md"),
             },
         },
+        # docs/05 § Home, row 4: hidden until a signed-in Learner has a course in progress
+        {"type": "continue_learning", "value": {"heading": "", "options": options(spacing="md")}},
         {
             "type": "feature_grid",
             "value": {
@@ -216,6 +218,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "number, language and learning activity.",
             "We use it to sign you in, save your progress and contact you about your account. "
             "We don't sell your data.",
+            "If you learn without signing in, your progress stays in your browser and is not sent "
+            "to us. When you sign in, it moves to your account so you can continue on any device.",
             "You can download your data or delete your account at any time from My account → "
             "Privacy.",
             "For privacy questions, contact us using the details on our contact page.",
@@ -237,6 +241,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "नंबर, भाषा और पढ़ाई की गतिविधि।",
             "इसका इस्तेमाल साइन इन करने, आपकी प्रगति सहेजने और आपके खाते के बारे में संपर्क के लिए "
             "होता है। हम आपका डेटा बेचते नहीं हैं।",
+            "अगर आप बिना साइन इन किए पढ़ते हैं, तो आपकी प्रगति आपके ब्राउज़र में ही रहती है और हमें "
+            "नहीं भेजी जाती। साइन इन करने पर वह आपके खाते में आ जाती है, ताकि आप किसी भी डिवाइस पर जारी रख सकें।",
             "आप कभी भी मेरा खाता → गोपनीयता से अपना डेटा डाउनलोड कर सकते हैं या खाता हटा सकते हैं।",
             "गोपनीयता से जुड़े सवालों के लिए हमारे संपर्क पेज पर दी गई जानकारी से हमसे संपर्क करें।",
         ]),

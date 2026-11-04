@@ -83,6 +83,10 @@ video-status: _require-up
 test-clips *args:
 	bash scripts/make-test-clips.sh {{args}}
 
+# Slice 005 load check (SC-006): see the script for its arguments
+progress-load *args:
+	python scripts/progress-load.py {{args}}
+
 # Make the website refetch all CMS content now (e.g. after a deploy)
 cms-revalidate: _require-up
 	{{dc}} exec api python manage.py cms_revalidate

@@ -443,7 +443,7 @@
       "recommended": "Recommended",
       "newest": "Newest",
       "shortest": "Shortest",
-      "mostWatched": "Most watched"
+      "most_watched": "Most watched"
     },
     "facet": {
       "subject": "Subject",

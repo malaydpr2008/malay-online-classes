@@ -4,6 +4,7 @@ purged with the account (FR-027); no other learner or staff view reads them indi
 from __future__ import annotations
 
 from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import Q
 
@@ -46,3 +47,27 @@ class LessonProgress(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.user_id} · {self.lesson_id} · {self.percent}%"
+
+
+class Bookmark(models.Model):
+    """One learner + one saved piece of content (docs/03: any content; courses and lessons now)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookmarks"
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField(help_text="The English source page")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "content_type", "object_id"], name="learning_bookmark_once"
+            )
+        ]
+        indexes = [
+            models.Index(fields=["user", "-created_at"], name="learning_bookmark_recent_idx")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} · {self.content_type_id} · {self.object_id}"

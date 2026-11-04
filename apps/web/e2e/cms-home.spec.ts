@@ -4,7 +4,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const HOME_BLOCKS = ["hero", "stats", "feature_grid", "cta_banner", "faq"];
+const HOME_BLOCKS = ["hero", "stats", "continue_learning", "feature_grid", "cta_banner", "faq"];
 const DEVANAGARI = /[ऀ-ॿ]/;
 
 test("English home: CMS blocks in order, hero h1, FAQ structured data", async ({ page }) => {

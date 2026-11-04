@@ -30,12 +30,12 @@ MergeEntry           { lesson_key, position, percent, completed_at|null, touched
 | `GET /api/v1/me/learning/continue/` | `ContinueItem[]` (max 6) | Home and catalog row. In-progress only, newest first |
 | `GET /api/v1/me/learning/courses/?status=in_progress\|completed&page=` | paged `LearningCourse` | Non-public courses left out |
 | `GET /api/v1/me/learning/paths/?page=` | paged `LearningPathProgress` | Paths with any progress |
-| `GET /api/v1/me/learning/paths/{path_key}/` | `LearningPathProgress` | Path page: per-course progress, `continue` course |
+| `GET /api/v1/me/learning/paths/{path_key}/` | `LearningPathProgress` | Path page: per-course progress, `next_course` |
 | `GET /api/v1/me/bookmarks/?page=` | paged `SavedItem` | Newest first; non-public left out |
 
 ```text
 ContinueItem / LearningCourse  { course: CourseCard, progress: CourseProgressSummary }
-LearningPathProgress           { key, title, path, courses: [{ course_key, progress }], continue: { key, path } | null }
+LearningPathProgress           { key, title, path, courses: [{ course_key, progress }], next_course: { key, path } | null }
 SavedItem                      { type: "course"|"lesson", key, saved_at, course: CourseCard, lesson: { key, title, path } | null }
 ```
 

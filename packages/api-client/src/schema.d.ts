@@ -270,6 +270,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/bookmarks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_bookmarks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/bookmarks/{kind}/{key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Save and unsave: idempotent (FR-025). */
+        put: operations["me_bookmark_save"];
+        post?: never;
+        /** @description Save and unsave: idempotent (FR-025). */
+        delete: operations["me_bookmark_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/consents/": {
         parameters: {
             query?: never;
@@ -351,6 +385,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/learning/continue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_learning_continue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_learning_courses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/paths/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_learning_paths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/paths/{path_key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_learning_path"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/progress/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Summaries for the course cards on a page (research R10). */
+        get: operations["me_progress_courses_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/progress/courses/{course_key}/": {
         parameters: {
             query?: never;
@@ -396,6 +511,26 @@ export interface paths {
         post: operations["me_progress_lesson_complete"];
         /** @description Mark complete and its undo (FR-008): idempotent. */
         delete: operations["me_progress_lesson_complete_undo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/progress/merge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description A Visitor's device progress, after sign-in (FR-016, FR-017). One bad entry can't fail others,
+         *     so entries are validated one by one; only an unusable body is a 400.
+         */
+        post: operations["me_progress_merge"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -800,6 +935,15 @@ export interface components {
          * @enum {string}
          */
         ContentLanguageEnum: "en" | "hi" | "bilingual";
+        ContinueLearningBlock: {
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+        };
+        ContinuePath: {
+            /** Format: uuid */
+            key: string;
+            path: string;
+        };
         CourseAboutBlock: {
             id: string;
             /** @enum {string} */
@@ -973,7 +1117,10 @@ export interface components {
             lessons: components["schemas"]["LessonState"][];
             percent: number;
             resume: components["schemas"]["ResumeLesson"] | null;
-            status: components["schemas"]["CourseProgressDetailStatusEnum"];
+            /** @description This course is saved */
+            saved: boolean;
+            saved_lessons: string[];
+            status: components["schemas"]["CourseProgressStatusEnum"];
             total: number;
         };
         /**
@@ -982,7 +1129,18 @@ export interface components {
          *     * `completed` - completed
          * @enum {string}
          */
-        CourseProgressDetailStatusEnum: "not_started" | "in_progress" | "completed";
+        CourseProgressStatusEnum: "not_started" | "in_progress" | "completed";
+        CourseProgressSummary: {
+            completed: number;
+            /** Format: uuid */
+            course_key: string;
+            /** Format: date-time */
+            last_touched_at: string | null;
+            percent: number;
+            resume: components["schemas"]["ResumeLesson"] | null;
+            status: components["schemas"]["CourseProgressStatusEnum"];
+            total: number;
+        };
         CourseSeo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -1184,6 +1342,16 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "en" | "hi";
+        LearningCourse: {
+            course: components["schemas"]["CourseCard"];
+            progress: components["schemas"]["CourseProgressSummary"];
+        };
+        LearningCoursesPage: {
+            count: number;
+            next_page: number | null;
+            page: number;
+            results: components["schemas"]["LearningCourse"][];
+        };
         LearningPathDetail: {
             course_count: number;
             cover: components["schemas"]["Image"] | null;
@@ -1205,6 +1373,21 @@ export interface components {
             /** @description Sum of the public courses' durations */
             total_minutes: number;
             translations: components["schemas"]["TranslationLink"][];
+        };
+        LearningPathProgress: {
+            courses: components["schemas"]["PathStepProgress"][];
+            /** Format: uuid */
+            key: string;
+            /** @description The first unfinished course */
+            next_course: components["schemas"]["ContinuePath"] | null;
+            path: string;
+            title: string;
+        };
+        LearningPathsPage: {
+            count: number;
+            next_page: number | null;
+            page: number;
+            results: components["schemas"]["LearningPathProgress"][];
         };
         LegalInfo: {
             /** Format: date */
@@ -1387,6 +1570,24 @@ export interface components {
             readonly preferred_language: components["schemas"]["LanguageEnum"];
             readonly roles: string[];
         };
+        MergeEntryRequest: {
+            /** Format: date-time */
+            completed_at: string | null;
+            /** Format: uuid */
+            lesson_key: string;
+            percent: number;
+            position: number;
+            /** Format: date-time */
+            touched_at: string;
+        };
+        MergeRequestRequest: {
+            /** @description At most 500; bad entries are skipped */
+            entries: components["schemas"]["MergeEntryRequest"][];
+        };
+        MergeResult: {
+            merged: number;
+            skipped: number;
+        };
         PageBodyBlock: {
             id: string;
             /** @enum {string} */
@@ -1467,6 +1668,11 @@ export interface components {
             /** @enum {string} */
             type: "divider";
             value: components["schemas"]["DividerBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "continue_learning";
+            value: components["schemas"]["ContinueLearningBlock"];
         } | {
             id: string;
             /** @enum {string} */
@@ -1564,6 +1770,11 @@ export interface components {
             course: components["schemas"]["CourseCard"];
             note: string;
         };
+        PathStepProgress: {
+            /** Format: uuid */
+            course_key: string;
+            progress: components["schemas"]["CourseProgressSummary"];
+        };
         Playable: {
             /** Format: double */
             aspect_ratio: number;
@@ -1621,6 +1832,36 @@ export interface components {
             body: string;
             options: components["schemas"]["CommonOptions"];
         };
+        SavedItem: {
+            course: components["schemas"]["CourseCard"];
+            /** Format: uuid */
+            key: string;
+            lesson: components["schemas"]["SavedLesson"] | null;
+            /** Format: date-time */
+            saved_at: string;
+            type: components["schemas"]["SavedItemTypeEnum"];
+        };
+        SavedItemsPage: {
+            count: number;
+            next_page: number | null;
+            page: number;
+            results: components["schemas"]["SavedItem"][];
+        };
+        /**
+         * @description * `course` - course
+         *     * `lesson` - lesson
+         * @enum {string}
+         */
+        SavedItemTypeEnum: "course" | "lesson";
+        SavedLesson: {
+            /** Format: uuid */
+            key: string;
+            path: string;
+            title: string;
+        };
+        SavedState: {
+            saved: boolean;
+        };
         Seo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -1674,9 +1915,10 @@ export interface components {
          * @description * `recommended` - recommended
          *     * `newest` - newest
          *     * `shortest` - shortest
+         *     * `most_watched` - most_watched
          * @enum {string}
          */
-        SortEnum: "recommended" | "newest" | "shortest";
+        SortEnum: "recommended" | "newest" | "shortest" | "most_watched";
         /**
          * @description * `email_signup` - Email sign-up
          *     * `google` - Google
@@ -2080,7 +2322,7 @@ export interface operations {
                 locale?: "en" | "hi";
                 /** @description 1-based; 24 per page */
                 page?: number;
-                sort?: "newest" | "recommended" | "shortest";
+                sort?: "most_watched" | "newest" | "recommended" | "shortest";
                 /** @description Subject slugs (OR) */
                 subject?: string[];
                 /** @description Tag slugs (OR); for carousels, not a visible facet */
@@ -2441,6 +2683,83 @@ export interface operations {
             };
         };
     };
+    me_bookmarks_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedItemsPage"];
+                };
+            };
+        };
+    };
+    me_bookmark_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedState"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_bookmark_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedState"];
+                };
+            };
+        };
+    };
     me_consents_list: {
         parameters: {
             query?: never;
@@ -2557,6 +2876,149 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_learning_continue: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCourse"][];
+                };
+            };
+        };
+    };
+    me_learning_courses: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+                /**
+                 * @description * `in_progress` - in_progress
+                 *     * `completed` - completed
+                 */
+                status: "in_progress" | "completed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCoursesPage"];
+                };
+            };
+        };
+    };
+    me_learning_paths: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningPathsPage"];
+                };
+            };
+        };
+    };
+    me_learning_path: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                path_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningPathProgress"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_progress_courses_list: {
+        parameters: {
+            query: {
+                /** @description Course keys, comma separated, at most 48 */
+                keys: string;
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgressSummary"][];
+                };
             };
         };
     };
@@ -2681,6 +3143,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_progress_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MergeRequestRequest"];
+                "multipart/form-data": components["schemas"]["MergeRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergeResult"];
+                };
             };
         };
     };

@@ -54,43 +54,43 @@
 
 **Goal**: Visitors' on-device progress moves to their account. **Independent test**: all four merge scenarios in SC-002.
 
-- [ ] T027 [P] [US3] Write `apps/api/learning/tests/test_merge.py`: rules from FR-017, idempotent repeat, invalid/non-public skipped with others kept, 500 cap, future dates clamped, throttle scope
-- [ ] T028 [US3] Implement `merge()` and `POST /me/progress/merge/` in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
-- [ ] T029 [P] [US3] Build the device store (`moc-progress`, v1, 500 cap oldest first, corrupt-data recovery, storage-unavailable safe, thresholds from `auto_complete_at`) in `apps/web/src/lib/progress/local.ts` with `local.test.ts`
-- [ ] T030 [US3] Make `LessonTracker`, `ResumeNotice`, `ResumeCta`, `CompleteButton` and `CourseProgressLayer` use the store when `mocSession` resolves to no user, on course and lesson pages only (clarification 2)
-- [ ] T031 [US3] Build the dismissible `SignInNote` in `apps/web/src/components/progress/SignInNote.tsx`; mount on course and lesson pages for Visitors with local progress
-- [ ] T032 [US3] Add the merge step to `apps/web/src/components/shell/enhance-script.ts` (signed-in + non-empty key → ensure CSRF cookie, POST, remove key on 2xx or 400; keep it and retry on next load otherwise)
-- [ ] T033 [US3] Write `apps/web/e2e/progress-merge.spec.ts`: sign-up, sign-in with overlap, interrupted then retried, mocked social, sign-out shows no account progress, Visitor's requests contain no progress calls
+- [X] T027 [P] [US3] Write `apps/api/learning/tests/test_merge.py`: rules from FR-017, idempotent repeat, invalid/non-public skipped with others kept, 500 cap, future dates clamped, throttle scope
+- [X] T028 [US3] Implement `merge()` and `POST /me/progress/merge/` in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
+- [X] T029 [P] [US3] Build the device store (`moc-progress`, v1, 500 cap oldest first, corrupt-data recovery, storage-unavailable safe, thresholds from `auto_complete_at`) in `apps/web/src/lib/progress/local.ts` with `local.test.ts`
+- [X] T030 [US3] Make `LessonTracker`, `ResumeNotice`, `ResumeCta`, `CompleteButton` and `CourseProgressLayer` use the store when `mocSession` resolves to no user, on course and lesson pages only (clarification 2)
+- [X] T031 [US3] Build the dismissible `SignInNote` in `apps/web/src/components/progress/SignInNote.tsx`; mount on course and lesson pages for Visitors with local progress
+- [X] T032 [US3] Add the merge step to `apps/web/src/components/shell/enhance-script.ts` (signed-in + non-empty key → ensure CSRF cookie, POST, remove key on 2xx or 400; keep it and retry on next load otherwise)
+- [X] T033 [US3] Write `apps/web/e2e/progress-merge.spec.ts`: sign-up, sign-in with overlap, interrupted then retried, mocked social, sign-out shows no account progress, Visitor's requests contain no progress calls
 
 ## Phase 6: User Story 4 - My Learning and "Continue learning" (P2)
 
 **Goal**: stored progress brings Learners back. **Independent test**: sections, row, rings, path; Visitor sees no row or ring.
 
-- [ ] T034 [P] [US4] Write `apps/api/learning/tests/test_learning_lists.py`: section membership, order, paging, unpublished left out and returning, continue max 6 and no completed courses, path `continue`
-- [ ] T035 [US4] Add `GET /me/learning/continue/`, `/me/learning/courses/`, `/me/learning/paths/`, `/me/learning/paths/{path_key}/` and `GET /me/progress/courses/?keys=` (max 48) in `apps/api/learning/{serializers,views,urls}.py`; run `just gen-client`
-- [ ] T036 [US4] Build `MyLearning` (In progress, Completed, Saved placeholder wired in US5, Paths; empty states; paging) in `apps/web/src/components/progress/MyLearning.tsx` and replace the placeholder in `apps/web/src/app/[locale]/me/learning/page.tsx`
-- [ ] T037 [US4] Use `/new-cms-block ContinueLearning`: block #34 in `apps/api/cms/blocks/continue_learning.py` and `apps/web/src/blocks/ContinueLearning.tsx` (server-only: hidden section, `data-enhance`, `<template>`), registry, gallery, `docs/06-cms-blocks.md`, and home seed position per `docs/05`; confirm how `seed_cms` treats an existing home page
-- [ ] T038 [US4] Add `continue-learning` (fill, reveal, `moc-continue` hint and pre-paint reserved height, R9) and rings (collect keys, batch, absolute `conic-gradient`, R10) to `apps/web/src/components/shell/enhance-script.ts`, signed-in only; record the added size; add a Vitest test that every path in the script exists in `packages/api-client/schema.yml`
-- [ ] T039 [US4] Render the row in the unfiltered catalog via `apps/web/src/components/courses/CatalogBrowser.tsx`
-- [ ] T040 [US4] Build `PathProgress` (per-course progress, Continue path; Learners only) in `apps/web/src/components/progress/PathProgress.tsx`; mount on the path route
-- [ ] T041 [P] [US4] Add `learners_started` (PositiveIntegerField default 0, `editable=False`, never serialized) to `CoursePage` with a migration in `apps/api/courses/`; add the daily `learning.refresh_course_counts` task in `apps/api/learning/tasks.py` and beat entry in `config/settings/base.py`; test distinct users in `apps/api/learning/tests/test_counts.py`
-- [ ] T042 [US4] Add sort `most_watched` (`["-learners_started", *recommended]`) to `apps/api/courses/catalog.py`, `views.py` and `serializers.py`, and the option to `CatalogBrowser.tsx`; test the order and the count's absence in `apps/api/courses/tests/test_catalog.py`; run `just gen-client`
-- [ ] T043 [US4] Write `apps/web/e2e/progress-learning.spec.ts`: sections, empty states, row and rings, path page, Most watched, Visitor with local data sees no row or ring, axe on My Learning; `/ui-review /me/learning`
+- [X] T034 [P] [US4] Write `apps/api/learning/tests/test_learning_lists.py`: section membership, order, paging, unpublished left out and returning, continue max 6 and no completed courses, path `continue`
+- [X] T035 [US4] Add `GET /me/learning/continue/`, `/me/learning/courses/`, `/me/learning/paths/`, `/me/learning/paths/{path_key}/` (returning `next_course`) and `GET /me/progress/courses/?keys=` (max 48) in `apps/api/learning/{serializers,views,urls}.py`; run `just gen-client`
+- [X] T036 [US4] Build `MyLearning` (In progress, Completed, Saved placeholder wired in US5, Paths; empty states; paging) in `apps/web/src/components/progress/MyLearning.tsx` and replace the placeholder in `apps/web/src/app/[locale]/me/learning/page.tsx`
+- [X] T037 [US4] Use `/new-cms-block ContinueLearning`: block #34 in `apps/api/cms/blocks/continue_learning.py` and `apps/web/src/blocks/ContinueLearning.tsx` (server-only: hidden section, `data-enhance`, `<template>`), registry, gallery, `docs/06-cms-blocks.md`, and home seed position per `docs/05`; confirm how `seed_cms` treats an existing home page
+- [X] T038 [US4] Add `continue-learning` (fill, reveal, `moc-continue` hint and pre-paint reserved height, R9) and rings (collect keys, batch, absolute `conic-gradient`, R10) to `apps/web/src/components/shell/enhance-script.ts`, signed-in only; record the added size; add a Vitest test that every path in the script exists in `packages/api-client/schema.yml`
+- [X] T039 [US4] Render the row in the unfiltered catalog via `apps/web/src/components/courses/CatalogBrowser.tsx`
+- [X] T040 [US4] Build `PathProgress` (per-course progress, Continue path; Learners only) in `apps/web/src/components/progress/PathProgress.tsx`; mount on the path route
+- [X] T041 [P] [US4] Add `learners_started` (PositiveIntegerField default 0, `editable=False`, never serialized) to `CoursePage` with a migration in `apps/api/courses/`; add the daily `learning.refresh_course_counts` task in `apps/api/learning/tasks.py` and beat entry in `config/settings/base.py`; test distinct users in `apps/api/learning/tests/test_counts.py`
+- [X] T042 [US4] Add sort `most_watched` (`["-learners_started", *recommended]`) to `apps/api/courses/catalog.py`, `views.py` and `serializers.py`, and the option to `CatalogBrowser.tsx`; test the order and the count's absence in `apps/api/courses/tests/test_catalog.py`; run `just gen-client`
+- [X] T043 [US4] Write `apps/web/e2e/progress-learning.spec.ts`: sections, empty states, row and rings, path page, Most watched, Visitor with local data sees no row or ring, axe on My Learning; `/ui-review /me/learning`
 
 ## Phase 7: User Story 5 - Save for later (P3)
 
 **Goal**: Learners save courses and lessons. **Independent test**: toggle, second device, Visitor round trip.
 
-- [ ] T044 [P] [US5] Use `/new-api-resource learning Bookmark`: `content_type` FK limited to `CoursePage`/`LessonPage`, `object_id` PositiveBigIntegerField, `created_at` auto, unique `(user, content_type, object_id)`, index `(user, -created_at)`; `post_delete` cleanup in `apps/api/learning/signals.py`; tests in `apps/api/learning/tests/test_bookmarks.py`
-- [ ] T045 [US5] Add `GET /me/bookmarks/`, `PUT`/`DELETE /me/bookmarks/{type}/{key}/` and `saved`, `saved_lessons` in `CourseProgressDetail` in `apps/api/learning/{serializers,views,urls}.py`; run `just gen-client`
-- [ ] T046 [US5] Build `SaveButton` (`aria-pressed`, optimistic with rollback and message, Visitor pending-save via `sessionStorage` per R13) in `apps/web/src/components/progress/SaveButton.tsx`; mount on course, lesson and masterclass pages; wire Saved into `MyLearning.tsx`
-- [ ] T047 [US5] Write `apps/web/e2e/progress-save.spec.ts`: toggle, two contexts, double press, Visitor round trip, axe
+- [X] T044 [P] [US5] Use `/new-api-resource learning Bookmark`: `content_type` FK limited to `CoursePage`/`LessonPage`, `object_id` PositiveBigIntegerField, `created_at` auto, unique `(user, content_type, object_id)`, index `(user, -created_at)`; `post_delete` cleanup in `apps/api/learning/signals.py`; tests in `apps/api/learning/tests/test_bookmarks.py`
+- [X] T045 [US5] Add `GET /me/bookmarks/`, `PUT`/`DELETE /me/bookmarks/{type}/{key}/` and `saved`, `saved_lessons` in `CourseProgressDetail` in `apps/api/learning/{serializers,views,urls}.py`; run `just gen-client`
+- [X] T046 [US5] Build `SaveButton` (`aria-pressed`, optimistic with rollback and message, Visitor pending-save via `sessionStorage` per R13) in `apps/web/src/components/progress/SaveButton.tsx`; mount on course, lesson and masterclass pages; wire Saved into `MyLearning.tsx`
+- [X] T047 [US5] Write `apps/web/e2e/progress-save.spec.ts`: toggle, two contexts, double press, Visitor round trip, axe
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T048 Add the `learning` section and `format_version: 2` to `apps/api/accounts/privacy.py`; extend `apps/api/accounts/tests/test_privacy.py` for export contents and purge leaving nothing (FR-027, SC-008)
-- [ ] T049 [P] Write `scripts/progress-load.py` (stdlib, threads, seeded users, 15 s reports, latency sampling, R12); add a `just` recipe
-- [ ] T050 Write `docs/adr/0010-personal-data-on-cached-pages.md` (shell script, session promise, Visitor mirror; research R1, R2, R6); check the seeded privacy text in `apps/api/cms/seed_content.py` mentions on-device storage; update `docs/02-course-structure.md` § 5, `docs/03-domain-model.md` and `CLAUDE.md` (new "Progress (slice 005)" section: shell session promise, `components/progress` import rule, keys, public rule for personal data)
+- [X] T048 Add the `learning` section and `format_version: 2` to `apps/api/accounts/privacy.py`; extend `apps/api/accounts/tests/test_privacy.py` for export contents and purge leaving nothing (FR-027, SC-008)
+- [X] T049 [P] Write `scripts/progress-load.py` (stdlib, threads, seeded users, 15 s reports, latency sampling, R12); add a `just` recipe
+- [X] T050 Write `docs/adr/0010-personal-data-on-cached-pages.md` (shell script, session promise, Visitor mirror; research R1, R2, R6); check the seeded privacy text in `apps/api/cms/seed_content.py` mentions on-device storage; update `docs/02-course-structure.md` § 5, `docs/03-domain-model.md` and `CLAUDE.md` (new "Progress (slice 005)" section: shell session promise, `components/progress` import rule, keys, public rule for personal data)
 - [ ] T051 Run `specs/005-learner-progress/quickstart.md` and the measured-once items (SC-004 signed-in CLS, SC-005, SC-006); `/ui-review` on lesson and course pages; refine Hindi strings
 - [ ] T052 Run `/slice-wrapup`: converge, `just verify`, CI, `validation.md` (SC-001…SC-008, budgets, shell script size), set slice 005 ✅ in `docs/08-slice-roadmap.md`, PR, merge on green
 

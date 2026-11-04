@@ -245,6 +245,9 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         dismissible: true,
       }),
     })),
+    continue_learning: [
+      { label: "Hidden until a Learner has progress", block: block("continue_learning", { heading: "" }) },
+    ],
     divider: (["line", "dots", "wave", "space"] as const).map((style) => ({
       label: style,
       block: block("divider", { style }),

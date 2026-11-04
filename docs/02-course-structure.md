@@ -131,8 +131,11 @@ resources and comments, all on one page.
 A vertical stepper of courses with progress per course and a "Continue path" CTA.
 
 ## 5. Progress model
-- `LessonProgress(user, lesson, position_sec, percent, completed_at)`. Sent every 15 s while
-  playing and on pause or leave. Reading progress is based on scroll depth.
+- `LessonProgress(user, lesson, position, percent, completed_at, last_touched_at)`, one per learner
+  and lesson across language versions. `position` is seconds for a video and reading depth (0–100) for
+  an article. Sent every 15 s while playing and on pause or leave. Reading progress is based on scroll depth.
+- Rules live in the backend: a video completes at 90%, an article at 95% (or after 5 s on screen if it
+  can't be scrolled), a resource lesson by **Mark complete** only. Undo clears completion and resets the percent.
 - `CourseProgress` is derived: completed lessons / total. Resume points to the last lesson
   touched.
 - Anonymous users: progress is kept in localStorage and **merged on sign-in**.

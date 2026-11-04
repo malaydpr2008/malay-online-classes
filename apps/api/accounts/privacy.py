@@ -30,11 +30,39 @@ def _iso(value: Any) -> str | None:
     return value.isoformat() if value else None
 
 
+def learning_export(user: User) -> dict[str, Any]:
+    """Progress and saved items (005 FR-027). The relation lookups stay here so accounts can load
+    before learning; records are read whether or not the content is still public."""
+    from wagtail.models import Page
+
+    from learning.models import Bookmark, LessonProgress
+
+    progress = LessonProgress.objects.filter(user=user).select_related("lesson")
+    saved = Bookmark.objects.filter(user=user)
+    titles = dict(Page.objects.filter(pk__in=saved.values("object_id")).values_list("pk", "title"))
+    return {
+        "progress": [
+            {
+                "lesson": row.lesson.title,
+                "position": row.position,
+                "percent": row.percent,
+                "completed_at": _iso(row.completed_at),
+                "last_touched_at": _iso(row.last_touched_at),
+            }
+            for row in progress.order_by("created_at")
+        ],
+        "bookmarks": [
+            {"title": titles.get(row.object_id, ""), "saved_at": _iso(row.created_at)}
+            for row in saved.order_by("created_at")
+        ],
+    }
+
+
 def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 1,
+        "format_version": 2,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,
@@ -84,6 +112,7 @@ def export_payload(user: User) -> dict[str, Any]:
             }
             for e in events
         ],
+        "learning": learning_export(user),
     }
 
 

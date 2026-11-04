@@ -94,6 +94,15 @@ def public_lessons_by_key(keys: Iterable[UUID]) -> dict[UUID, LessonPage]:
 PUBLIC_LESSON_CACHE_SECONDS = 60
 
 
+def lesson_facts(lesson: LessonPage) -> dict[str, Any]:
+    video = lesson.video
+    return {
+        "pk": lesson.pk,
+        "kind": lesson.kind,
+        "duration": float(video.duration_seconds or 0) if video else 0.0,
+    }
+
+
 def public_lesson_facts(key: UUID) -> dict[str, Any] | None:
     """What a progress report needs about a public lesson, cached (005 research R4): each active
     viewer asks every 15 s. Non-public answers aren't cached; unpublishing takes up to 60 s."""
@@ -103,12 +112,7 @@ def public_lesson_facts(key: UUID) -> dict[str, Any] | None:
         lesson = public_lessons_by_key([key]).get(key)
         if lesson is None:
             return None
-        video = lesson.video
-        facts = {
-            "pk": lesson.pk,
-            "kind": lesson.kind,
-            "duration": float(video.duration_seconds or 0) if video else 0.0,
-        }
+        facts = lesson_facts(lesson)
         cache.set(cache_key, facts, PUBLIC_LESSON_CACHE_SECONDS)
     return facts
 

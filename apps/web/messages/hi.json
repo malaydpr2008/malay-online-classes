@@ -443,7 +443,7 @@
       "recommended": "सुझाए गए",
       "newest": "सबसे नए",
       "shortest": "सबसे छोटे",
-      "mostWatched": "सबसे ज़्यादा देखे गए"
+      "most_watched": "सबसे ज़्यादा देखे गए"
     },
     "facet": {
       "subject": "विषय",

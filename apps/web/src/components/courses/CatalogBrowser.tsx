@@ -96,7 +96,7 @@ export function CatalogBrowser({
           defaultValue={data.applied.sort}
           className="mt-2 block min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
         >
-          {(["recommended", "newest", "shortest"] as const).map((sort) => (
+          {(["recommended", "newest", "most_watched", "shortest"] as const).map((sort) => (
             <option key={sort} value={sort}>
               {t(`sort.${sort}`)}
             </option>

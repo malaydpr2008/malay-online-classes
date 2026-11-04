@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
+from uuid import UUID
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from accounts.models import User
 from courses.models import AUTO_COMPLETE_AT, LessonKind
+from courses.public import lesson_facts, public_lessons_by_key
 
 from .models import LessonProgress
 
@@ -55,6 +58,41 @@ def report(user: User, facts: dict[str, Any], position: int, percent: int) -> Le
             row.completed_at = now
         row.save()
     return row
+
+
+def merge(user: User, entries: list[dict[str, Any]]) -> int:
+    """A Visitor's device progress joins the account (FR-017). Monotonic, so repeats change nothing:
+    completion wins with its earliest date, the highest percent stays, the newest position stays.
+    `entries` are validated; non-public lessons are left out. Returns how many were merged."""
+    lessons: dict[UUID, Any] = public_lessons_by_key({entry["lesson_key"] for entry in entries})
+    now = timezone.now()
+    merged = 0
+    with transaction.atomic():
+        for entry in entries:
+            lesson = lessons.get(entry["lesson_key"])
+            if lesson is None:
+                continue
+            facts = lesson_facts(lesson)
+            touched: datetime = min(entry["touched_at"], now)
+            position, reported = measured(facts, entry["position"], entry["percent"])
+            threshold = AUTO_COMPLETE_AT[facts["kind"]]
+            completed = entry.get("completed_at")
+            if completed is not None:
+                completed = min(completed, now)
+            elif threshold is not None and reported >= threshold:
+                completed = touched
+
+            existed = LessonProgress.objects.filter(user=user, lesson_id=facts["pk"]).exists()
+            row = _locked_row(user, facts["pk"])
+            if not existed or touched > row.last_touched_at:
+                row.position = position
+                row.last_touched_at = touched
+            row.percent = max(row.percent, reported)
+            if completed is not None:
+                row.completed_at = min(row.completed_at or completed, completed)
+            row.save()
+            merged += 1
+    return merged
 
 
 def mark_complete(user: User, facts: dict[str, Any]) -> LessonProgress:
