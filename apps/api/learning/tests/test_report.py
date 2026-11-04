@@ -104,7 +104,9 @@ def test_the_other_tab_creating_the_row_first_is_not_an_error(learner, article, 
     from courses.public import public_lesson_facts
     from learning import services
 
-    first_report = services.report(learner, public_lesson_facts(article.translation_key), 10, 10)
+    facts = public_lesson_facts(article.translation_key)
+    assert facts is not None
+    first_report = services.report(learner, facts, 10, 10)
     original = QuerySet.first
     calls = []
 
