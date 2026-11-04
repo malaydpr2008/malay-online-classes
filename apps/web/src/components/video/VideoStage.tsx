@@ -4,12 +4,15 @@ import { Play } from "lucide-react";
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useState } from "react";
 import { formatClock, parseStartTime } from "@/lib/video/time";
-import { SEEK_EVENT, type SeekDetail } from "./events";
+import { RESUME_EVENT, type ResumeDetail, SEEK_EVENT, type SeekDetail, takePendingResume } from "./events";
 import { fmt, type VideoLabels } from "./labels";
 import type { Playable } from "./provider";
 
 // the player (and hls.js) never blocks the page (FR-028): prefetched when idle, mounted on a press
 const Player = dynamic(() => import("./Player").then((module) => module.Player), { ssr: false });
+
+/** Set by the next-lesson countdown (components/progress/NextCountdown). */
+export const AUTOPLAY_NEXT_KEY = "moc-autoplay-next";
 
 let prefetched = false;
 /** Fetch the player (and the provider it needs) ahead of a press: off the critical path. */
@@ -22,7 +25,8 @@ function prefetch(provider: Playable["provider"]) {
 
 /**
  * Poster facade → player (004 research R8). Route-local. A marker or transcript press before the
- * player exists also starts it at that time. `?t=` positions the video (play still needs a press).
+ * player exists also starts it at that time. `?t=` positions the video (play still needs a press) and wins
+ * over a saved position (005 FR-011). After a next-lesson countdown the player starts by itself.
  */
 export function VideoStage({
   playable,
@@ -41,9 +45,31 @@ export function VideoStage({
 
   useEffect(() => {
     const linked = parseStartTime(new URLSearchParams(window.location.search).get("t"));
-    // reading the URL after hydration: the page itself is static (ISR)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (linked !== null) setStart(linked);
+    if (linked !== null) {
+      // reading the URL after hydration: the page itself is static (ISR)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStart(linked);
+      return;
+    }
+    const saved = takePendingResume();
+    if (saved !== null) setStart(saved);
+    function onResume(event: Event) {
+      setStart((event as CustomEvent<ResumeDetail>).detail.time);
+    }
+    window.addEventListener(RESUME_EVENT, onResume);
+    return () => window.removeEventListener(RESUME_EVENT, onResume);
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(AUTOPLAY_NEXT_KEY)) {
+        sessionStorage.removeItem(AUTOPLAY_NEXT_KEY);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- only known in the browser
+        setStarted(true);
+      }
+    } catch {
+      // storage unavailable: the poster stays
+    }
   }, []);
 
   useEffect(() => {

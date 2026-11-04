@@ -11,6 +11,10 @@ import { MarkerList } from "@/components/video/MarkerList";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
 import { TranscriptPanel } from "@/components/video/TranscriptPanel";
 import { VideoPoster } from "@/components/video/VideoPoster";
+import { CompleteButton } from "@/components/progress/CompleteButton";
+import { LessonIsland } from "@/components/progress/LessonIsland";
+import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -61,6 +65,7 @@ export default async function MasterclassPage({ params }: Props) {
   const tCourse = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const labels = await loadVideoLabels();
+  const progress = await progressLabels();
 
   return (
     <>
@@ -90,6 +95,10 @@ export default async function MasterclassPage({ params }: Props) {
                 {formatDuration(tDuration, lesson.duration_minutes)}
                 {course.instructors.length > 0 && <> · {tCourse("by", { names: course.instructors.join(", ") })}</>}
               </p>
+              <ResumeNotice lessonKey={lesson.key} duration={video.duration_seconds ?? null} labels={progress} />
+              <div className="mt-2">
+                <CompleteButton lessonKey={lesson.key} labels={progress} tone="video" />
+              </div>
               {video.markers.length > 0 && (
                 <div className="masterclass-rail mt-6">
                   <MarkerList markers={video.markers} heading={t("chapters")} variant="rail" />
@@ -159,6 +168,15 @@ export default async function MasterclassPage({ params }: Props) {
           </aside>
         </div>
       </div>
+      <LessonIsland
+        courseKey={course.key}
+        lessonKey={lesson.key}
+        kind={lesson.kind}
+        duration={video.duration_seconds ?? null}
+        autoCompleteAt={lesson.auto_complete_at}
+        nextPath={null}
+        labels={progress}
+      />
     </>
   );
 }

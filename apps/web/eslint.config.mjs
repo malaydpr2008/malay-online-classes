@@ -27,6 +27,25 @@ const config = [
     },
   },
   {
+    // Personal features stay out of the home bundle (005 research R1): the shell and CMS blocks
+    // use the shell script instead of route-local progress components.
+    files: ["src/blocks/**/*.{ts,tsx}", "src/components/shell/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "katex", message: "Use renderMath / renderInlineMath from @/lib/math (server-only)." }],
+          patterns: [
+            {
+              group: ["@/components/progress/*", "@/lib/progress/*"],
+              message: "Route-local only: a client component here lands in the home bundle (005 research R1).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: [
       ".next/**",
       "node_modules/**",

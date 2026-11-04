@@ -76,6 +76,13 @@ class LessonKind(models.TextChoices):
     VIDEO = "video", "Video"
 
 
+# Percent at which a lesson completes by itself; resource lessons by Mark complete (005 FR-007).
+AUTO_COMPLETE_AT: dict[str, int | None] = {
+    LessonKind.ARTICLE: 95,
+    LessonKind.RESOURCE: None,
+    LessonKind.VIDEO: 90,
+}
+
 # Lesson kinds editors can pick (003 FR-007; video since slice 004 FR-013).
 AUTHORABLE_KINDS = (LessonKind.ARTICLE, LessonKind.RESOURCE, LessonKind.VIDEO)
 

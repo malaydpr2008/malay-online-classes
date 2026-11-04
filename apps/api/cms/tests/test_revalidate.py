@@ -42,7 +42,9 @@ def test_publishing_calls_the_website_with_the_secret(_web):
     assert call.request.body == b'{"tags": ["cms"]}'
 
 
-def test_a_burst_of_changes_is_coalesced(_web):
+def test_a_burst_of_changes_is_coalesced(_web, monkeypatch):
+    # longer than build_site() takes on a busy machine: this tests the rule, not the clock
+    monkeypatch.setattr("cms.revalidate.COALESCE_SECONDS", 120)
     build_site()  # many publishes in a row
     assert len(_web.calls) == 1
 

@@ -38,7 +38,7 @@ Format: Decision / Rationale / Alternatives. Findings marked **(measured)** or *
 
 ## R5. Who computes percentage and completion
 
-**Decision:** The server. For video lessons it computes percent from `position / video.duration_seconds` when the duration is known, ignoring the client's number; otherwise (YouTube assets without a stored duration) it trusts the client's percent. Article depth comes from the client, as only the browser can measure it. Automatic completion is decided from the current report (FR-004). Lesson API responses carry `auto_complete_at` (90, 95 or null), so no client hard-codes a threshold (constitution I).
+**Decision:** The server. For video lessons it computes percent from `position / video.duration_seconds`, ignoring the client's number. Every playable video has a stored duration (**code:** check constraint `video_youtube_needs_duration` for YouTube, processing for self-hosted), so the client's number is only a fallback for a zero duration. Article depth comes from the client, as only the browser can measure it. Automatic completion is decided from the current report (FR-004). Lesson API responses carry `auto_complete_at` (90, 95 or null), so no client hard-codes a threshold (constitution I).
 
 **Rationale:** the rule lives once, the mobile app gets it for free, and the Visitor's device mirror reads the same number from the API.
 

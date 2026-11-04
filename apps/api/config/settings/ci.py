@@ -9,6 +9,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 from .base import (
+    ACCOUNT_RATE_LIMITS,
     ALLOWED_HOSTS,
     CMS_REVALIDATE_SECRET,
     EMAIL_BACKEND,
@@ -23,6 +24,8 @@ DEBUG = False
 MOC_ENFORCE_PROD_CHECKS = False
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+# Every E2E sign-up comes from one IP, in two browsers. Production keeps base.py's 20/h.
+ACCOUNT_RATE_LIMITS = {**ACCOUNT_RATE_LIMITS, "signup": "500/h/ip"}
 
 _errors = production_settings_errors(
     debug=DEBUG,

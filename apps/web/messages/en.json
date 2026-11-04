@@ -385,7 +385,13 @@
     "download": "Download",
     "fileInfo": "{extension} · {size}",
     "free": "Free",
-    "watchTrailer": "Watch trailer"
+    "watchTrailer": "Watch trailer",
+    "resumeLesson": "Resume {lesson}",
+    "progress": "{completed} of {total} lessons complete",
+    "percentComplete": "{percent}% complete",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Please try again."
   },
   "lesson": {
     "contents": "On this page",
@@ -406,7 +412,15 @@
     "pagination": "Previous and next lesson",
     "transcript": "Transcript",
     "watchTime": "{duration} video",
-    "chapters": "Chapters"
+    "chapters": "Chapters",
+    "resumingFrom": "Resuming from {time}",
+    "startOver": "Start over",
+    "continueReading": "Continue reading",
+    "markComplete": "Mark complete",
+    "completedUndo": "Completed: undo",
+    "nextIn": "Next lesson in {seconds} s",
+    "cancelNext": "Cancel",
+    "completed": "Completed"
   },
   "paths": {
     "eyebrow": "Learning path",
@@ -428,7 +442,8 @@
     "sort": {
       "recommended": "Recommended",
       "newest": "Newest",
-      "shortest": "Shortest"
+      "shortest": "Shortest",
+      "mostWatched": "Most watched"
     },
     "facet": {
       "subject": "Subject",
@@ -515,5 +530,26 @@
     "chapters": "Chapters",
     "notes": "Notes",
     "transcript": "Transcript"
+  },
+  "learning": {
+    "continueLearning": "Continue learning",
+    "inProgress": "In progress",
+    "completedSection": "Completed",
+    "savedSection": "Saved",
+    "paths": "Paths",
+    "continuePath": "Continue path",
+    "nextLesson": "Next: {lesson}",
+    "browseCourses": "Browse courses",
+    "loadMore": "Load more",
+    "loadFailed": "Couldn't load this list. Please try again.",
+    "signInNote": "Sign in to keep your progress on all your devices.",
+    "signIn": "Sign in",
+    "dismiss": "Dismiss",
+    "empty": {
+      "inProgress": "Courses you start will appear here.",
+      "completed": "Courses you finish will appear here.",
+      "saved": "Press Save on a course or lesson to keep it here.",
+      "paths": "Learning paths you start will appear here."
+    }
   }
 }

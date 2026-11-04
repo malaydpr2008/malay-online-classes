@@ -7,6 +7,7 @@ from wagtail.admin import urls as wagtailadmin_urls
 api_v1 = [
     path("", include("core.urls")),
     path("me/", include("accounts.urls")),
+    path("me/", include("learning.urls")),
     path("cms/", include("cms.urls")),
     path("", include("courses.urls")),
     path("", include("videos.urls")),

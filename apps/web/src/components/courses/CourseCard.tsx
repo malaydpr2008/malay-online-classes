@@ -13,7 +13,8 @@ const SIZES = {
 
 /**
  * Course card (docs/02-course-structure.md § 4): cover, format badge, title, instructor, lessons and
- * duration, level. The whole card is one link (the title); progress and likes arrive with 005/006.
+ * duration, level. The whole card is one link (the title). The shell script adds a Learner's progress
+ * ring (005 research R10); likes arrive with 006.
  */
 export function CourseCard({
   course,
@@ -32,6 +33,9 @@ export function CourseCard({
   return (
     <article
       data-testid="course-card"
+      data-course-key={course.key}
+      data-progress-label={t("percentComplete", { percent: "{percent}" })}
+      suppressHydrationWarning
       lang={course.fallback ? "en" : undefined}
       className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-shadow duration-[var(--duration-base)] focus-within:ring-2 focus-within:ring-focus hover:shadow-md"
     >

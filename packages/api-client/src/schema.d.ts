@@ -351,6 +351,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/progress/courses/{course_key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_progress_course_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/progress/lessons/{lesson_key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["me_progress_lesson_report"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/progress/lessons/{lesson_key}/complete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mark complete and its undo (FR-008): idempotent. */
+        post: operations["me_progress_lesson_complete"];
+        /** @description Mark complete and its undo (FR-008): idempotent. */
+        delete: operations["me_progress_lesson_complete_undo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/session/": {
         parameters: {
             query?: never;
@@ -818,6 +868,11 @@ export interface components {
             featured: boolean;
             format: components["schemas"]["CourseFormatEnum"];
             instructors: string[];
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             lesson_count: number;
             level: components["schemas"]["CourseLevelEnum"];
             /** @description Locale-free path, e.g. /courses/algebra */
@@ -863,6 +918,11 @@ export interface components {
             format: components["schemas"]["CourseFormatEnum"];
             instructors: string[];
             instructors_full: components["schemas"]["Instructor"][];
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             lesson_count: number;
             level: components["schemas"]["CourseLevelEnum"];
             outcomes: string[];
@@ -904,6 +964,25 @@ export interface components {
             last_published_at: string | null;
             lessons: string[];
         };
+        CourseProgressDetail: {
+            completed: number;
+            /** Format: uuid */
+            course_key: string;
+            /** Format: date-time */
+            last_touched_at: string | null;
+            lessons: components["schemas"]["LessonState"][];
+            percent: number;
+            resume: components["schemas"]["ResumeLesson"] | null;
+            status: components["schemas"]["CourseProgressDetailStatusEnum"];
+            total: number;
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `in_progress` - in_progress
+         *     * `completed` - completed
+         * @enum {string}
+         */
+        CourseProgressDetailStatusEnum: "not_started" | "in_progress" | "completed";
         CourseSeo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -1113,6 +1192,11 @@ export interface components {
             estimated_hours: number;
             fallback: boolean;
             items: components["schemas"]["PathStep"][];
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             level: components["schemas"]["CourseLevelEnum"];
             path: string;
             seo: components["schemas"]["CourseSeo"];
@@ -1129,10 +1213,17 @@ export interface components {
         };
         LessonBody: {
             allow_comments: boolean;
+            /** @description Percent at which the lesson completes by itself (005 FR-007) */
+            auto_complete_at: number | null;
             body: components["schemas"]["LessonBodyBlock"][];
             content_locale: components["schemas"]["LanguageEnum"];
             duration_minutes: number;
             fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             kind: components["schemas"]["LessonKindEnum"];
             resources: components["schemas"]["DocumentRef"][];
             slug: string;
@@ -1200,6 +1291,11 @@ export interface components {
         LessonCourse: {
             fallback: boolean;
             format: components["schemas"]["CourseFormatEnum"];
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             path: string;
             slug: string;
             title: string;
@@ -1225,10 +1321,25 @@ export interface components {
         LessonKindEnum: "article" | "resource" | "video";
         LessonRef: {
             duration_minutes: number;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             kind: components["schemas"]["LessonKindEnum"];
             path: string;
             slug: string;
             title: string;
+        };
+        LessonState: {
+            /** Format: date-time */
+            completed_at: string | null;
+            /** Format: date-time */
+            last_touched_at: string;
+            /** Format: uuid */
+            lesson_key: string;
+            percent: number;
+            position: number;
         };
         Link: {
             external: boolean;
@@ -1428,6 +1539,11 @@ export interface components {
             /** Format: double */
             estimated_hours: number;
             fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
             level: components["schemas"]["CourseLevelEnum"];
             path: string;
             slug: string;
@@ -1488,6 +1604,17 @@ export interface components {
             permanent: boolean;
             /** @description Locale-free current path */
             to: string;
+        };
+        ReportRequest: {
+            percent: number;
+            /** @description Video: seconds. Article: reading depth 0-100 */
+            position: number;
+        };
+        ResumeLesson: {
+            /** Format: uuid */
+            key: string;
+            path: string;
+            title: string;
         };
         RichTextBlock: {
             /** @description Sanitised HTML */
@@ -2426,6 +2553,130 @@ export interface operations {
         responses: {
             /** @description JSON file attachment */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_progress_course_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                course_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseProgressDetail"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_progress_lesson_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportRequest"];
+                "multipart/form-data": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonState"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_progress_lesson_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonState"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_progress_lesson_complete_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonState"];
+                };
+            };
+            /** @description No such public lesson or course */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

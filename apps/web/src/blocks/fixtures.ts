@@ -374,6 +374,7 @@ type Text = (typeof TEXT)[keyof typeof TEXT];
 
 function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
   return {
+    key: `00000000-0000-4000-8000-0000000000${String(i).padStart(2, "0")}`,
     slug: `sample-${i}`,
     title: `${t.feature[i % 3]} ${i + 1}`,
     subtitle: t.subtitle,
@@ -394,6 +395,7 @@ function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
 
 function samplePath(t: Text): Schemas["PathCard"] {
   return {
+    key: "00000000-0000-4000-8000-000000000099",
     slug: "sample-path",
     title: t.title,
     description: t.subtitle,

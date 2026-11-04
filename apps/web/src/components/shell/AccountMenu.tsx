@@ -28,11 +28,8 @@ export function AccountMenu() {
   const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
-    // 200 with `user: null` for visitors (allauth's session endpoint answers 401, a console error per page)
-    fetch("/api/v1/me/session/", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => setUser(body?.user ?? null))
-      .catch(() => setUser(null));
+    // asked once per page load by the shell script (enhance-script.ts, 005 research R2)
+    void (window as unknown as { mocSession?: Promise<SessionUser | null> }).mocSession?.then(setUser);
   }, []);
 
   async function signOut() {

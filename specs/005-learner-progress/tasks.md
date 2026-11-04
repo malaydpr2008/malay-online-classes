@@ -8,19 +8,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the `learning` app (`apps/api/learning/{__init__,apps,models,services,progress,serializers,views,urls,signals,tasks}.py`, `tests/`) and register it, the `/api/v1/me/` routes and throttle scopes `progress_write: 60/min`, `progress_merge: 20/hour` in `apps/api/config/settings/base.py` and the URL config
-- [ ] T002 [P] Add an ESLint `no-restricted-imports` rule in `apps/web/eslint.config.*` so `src/blocks/**` and `src/components/shell/**` can't import `@/components/progress/*` (plan, Performance budgets)
-- [ ] T003 [P] Add all en/hi strings from the plan's table to `apps/web/messages/en.json` and `hi.json`; add the `learning` namespace to `AuthMessages`/`LocaleDocument.tsx` scoping only where the route needs it, then run `just i18n-check`
+- [X] T001 Create the `learning` app (`apps/api/learning/{__init__,apps,models,services,progress,serializers,views,urls,signals,tasks}.py`, `tests/`) and register it, the `/api/v1/me/` routes and throttle scopes `progress_write: 60/min`, `progress_merge: 20/hour` in `apps/api/config/settings/base.py` and the URL config
+- [X] T002 [P] Add an ESLint `no-restricted-imports` rule in `apps/web/eslint.config.*` so `src/blocks/**` and `src/components/shell/**` can't import `@/components/progress/*` (plan, Performance budgets)
+- [X] T003 [P] Add all en/hi strings from the plan's table to `apps/web/messages/en.json` and `hi.json`; add the `learning` namespace to `AuthMessages`/`LocaleDocument.tsx` scoping only where the route needs it, then run `just i18n-check`
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T004 Use `/new-api-resource learning LessonProgress`: model per `data-model.md`: `position` PositiveIntegerField default 0; `percent` PositiveSmallIntegerField default 0, check `percent BETWEEN 0 AND 100`; `completed_at` null; `last_touched_at`; `created_at` auto; FK `lesson` → English `LessonPage` CASCADE; FK `user` CASCADE; unique `(user, lesson)`; index `(user, -last_touched_at)`, in `apps/api/learning/models.py` and a migration
-- [ ] T005 Add `key` to course card, course detail, lesson ref, lesson detail and path detail serializers, and `auto_complete_at` (video 90, article 95, resource null) to lesson detail, in `apps/api/courses/serializers.py`; update tests in `apps/api/courses/tests/`; run `just gen-client`
-- [ ] T006 Add `public_lesson_by_key(key)` (English source + public rule, 60 s cache per key, research R4) to `apps/api/courses/public.py`, with a test in `apps/api/courses/tests/test_public.py`
-- [ ] T007 Move the session request into the shell script as promise `window.mocSession` in `apps/web/src/components/shell/enhance-script.ts`; make `apps/web/src/components/shell/AccountMenu.tsx` read it; extend `apps/web/e2e/shell.spec.ts` to assert exactly one `/me/session/` request per load
-- [ ] T008 Add `data-course-key` / `data-progress-label` to `apps/web/src/components/courses/CourseCard.tsx`, and `data-lesson-key` plus a fixed-size hidden tick slot with "Completed" text to `LessonRow` in `apps/web/src/components/courses/Curriculum.tsx`, with the CSS for `[data-done]` in the global stylesheet; confirm no visual change
-- [ ] T009 Add `moc:video-state {state, time, duration}` and `moc:video-resume {time}` to `apps/web/src/components/video/events.ts`; dispatch state from `Player.tsx`; make `VideoStage.tsx` pass a resume time to the player's `start` prop on press, with `?t=` winning (research R7, R8)
-- [ ] T010 Create `apps/web/src/lib/progress/api.ts`: generated-client wrapper over `@/lib/api`, including a `keepalive` send helper with the CSRF header
+- [X] T004 Use `/new-api-resource learning LessonProgress`: model per `data-model.md`: `position` PositiveIntegerField default 0; `percent` PositiveSmallIntegerField default 0, check `percent BETWEEN 0 AND 100`; `completed_at` null; `last_touched_at`; `created_at` auto; FK `lesson` → English `LessonPage` CASCADE; FK `user` CASCADE; unique `(user, lesson)`; index `(user, -last_touched_at)`, in `apps/api/learning/models.py` and a migration
+- [X] T005 Add `key` to course card, course detail, lesson ref, lesson detail and path detail serializers, and `auto_complete_at` (video 90, article 95, resource null) to lesson detail, in `apps/api/courses/serializers.py`; update tests in `apps/api/courses/tests/`; run `just gen-client`
+- [X] T006 Add `public_lesson_by_key(key)` (English source + public rule, 60 s cache per key, research R4) to `apps/api/courses/public.py`, with a test in `apps/api/courses/tests/test_public.py`
+- [X] T007 Move the session request into the shell script as promise `window.mocSession` in `apps/web/src/components/shell/enhance-script.ts`; make `apps/web/src/components/shell/AccountMenu.tsx` read it; extend `apps/web/e2e/shell.spec.ts` to assert exactly one `/me/session/` request per load
+- [X] T008 Add `data-course-key` / `data-progress-label` to `apps/web/src/components/courses/CourseCard.tsx`, and `data-lesson-key` plus a fixed-size hidden tick slot with "Completed" text to `LessonRow` in `apps/web/src/components/courses/Curriculum.tsx`, with the CSS for `[data-done]` in the global stylesheet; confirm no visual change
+- [X] T009 Add `moc:video-state {state, time, duration}` and `moc:video-resume {time}` to `apps/web/src/components/video/events.ts`; dispatch state from `Player.tsx`; make `VideoStage.tsx` pass a resume time to the player's `start` prop on press, with `?t=` winning (research R7, R8)
+- [X] T010 Create `apps/web/src/lib/progress/api.ts`: generated-client wrapper over `@/lib/api`, including a `keepalive` send helper with the CSRF header
 
 **Checkpoint**: keys are public, the session is shared, the player emits state. Home JS unchanged or smaller.
 
@@ -28,27 +28,27 @@
 
 **Goal**: a Learner's position follows them across devices. **Independent test**: two sessions, one user, video and article, resume within 15 s.
 
-- [ ] T011 [P] [US1] Write `apps/api/learning/tests/test_report.py`: position follows latest, percent only rises, video percent computed from duration when known (R5), range validation (percentage 0–100, position ≥ 0), 404 for non-public, concurrent reports on one row, position past the end of a shortened video clamps
-- [ ] T012 [P] [US1] Write `apps/api/learning/tests/test_permissions.py`: anonymous 401; another user's data unreachable; `progress_write` throttle scope applied
-- [ ] T013 [US1] Implement `report()` in `apps/api/learning/services.py` (row lock, insert retry, rules from `data-model.md`)
-- [ ] T014 [US1] Implement `course_progress()` (batched; `total`, `completed`, `percent`, `resume`, `last_touched_at`, `status`, FR-012, FR-021) in `apps/api/learning/progress.py`, with `apps/api/learning/tests/test_derivation.py` including a query-count assertion
-- [ ] T015 [US1] Add `PUT /me/progress/lessons/{lesson_key}/` and `GET /me/progress/courses/{course_key}/` in `apps/api/learning/{serializers,views,urls}.py` per `contracts/progress-api.md`; run `just gen-client`
-- [ ] T016 [US1] Build `LessonTracker` in `apps/web/src/components/progress/LessonTracker.tsx` (15 s while playing; pause, end, `visibilitychange: hidden`, `pagehide`; keepalive; retry newest; first-touch rules; 30 s short-video rule; article depth at most every 15 s; one-screen 5 s rule), with a fake-timer Vitest test proving at most one report per 15 s
-- [ ] T017 [US1] Build `ResumeNotice` (reserved-height slot; "Resuming from mm:ss · Start over"; completed or last 5% starts from the beginning; article "Continue reading" button) in `apps/web/src/components/progress/ResumeNotice.tsx`
-- [ ] T018 [US1] Build `ResumeCta` (Start learning / Resume lesson X) in `apps/web/src/components/progress/ResumeCta.tsx`
-- [ ] T019 [US1] Mount tracker, notice and CTA in `apps/web/src/app/[locale]/courses/[course]/[lesson]/page.tsx`, `courses/[course]/page.tsx` and the masterclass route
-- [ ] T020 [US1] Write `apps/web/e2e/progress-resume.spec.ts`: two contexts one user, self-hosted and YouTube, article, `?t=` wins, completed restarts, a saved position past the end of a replaced video starts from the beginning, trailers report nothing, request count during playback (SC-001, SC-005)
+- [X] T011 [P] [US1] Write `apps/api/learning/tests/test_report.py`: position follows latest, percent only rises, video percent computed from duration when known (R5), range validation (percentage 0–100, position ≥ 0), 404 for non-public, concurrent reports on one row, position past the end of a shortened video clamps
+- [X] T012 [P] [US1] Write `apps/api/learning/tests/test_permissions.py`: anonymous 401; another user's data unreachable; `progress_write` throttle scope applied
+- [X] T013 [US1] Implement `report()` in `apps/api/learning/services.py` (row lock, insert retry, rules from `data-model.md`)
+- [X] T014 [US1] Implement `course_progress()` (batched; `total`, `completed`, `percent`, `resume`, `last_touched_at`, `status`, FR-012, FR-021) in `apps/api/learning/progress.py`, with `apps/api/learning/tests/test_derivation.py` including a query-count assertion
+- [X] T015 [US1] Add `PUT /me/progress/lessons/{lesson_key}/` and `GET /me/progress/courses/{course_key}/` in `apps/api/learning/{serializers,views,urls}.py` per `contracts/progress-api.md`; run `just gen-client`
+- [X] T016 [US1] Build `LessonTracker` in `apps/web/src/components/progress/LessonTracker.tsx` (15 s while playing; pause, end, `visibilitychange: hidden`, `pagehide`; keepalive; retry newest; first-touch rules; 30 s short-video rule; article depth at most every 15 s; one-screen 5 s rule), with a fake-timer Vitest test proving at most one report per 15 s
+- [X] T017 [US1] Build `ResumeNotice` (reserved-height slot; "Resuming from mm:ss · Start over"; completed or last 5% starts from the beginning; article "Continue reading" button) in `apps/web/src/components/progress/ResumeNotice.tsx`
+- [X] T018 [US1] Build `ResumeCta` (Start learning / Resume lesson X) in `apps/web/src/components/progress/ResumeCta.tsx`
+- [X] T019 [US1] Mount tracker, notice and CTA in `apps/web/src/app/[locale]/courses/[course]/[lesson]/page.tsx`, `courses/[course]/page.tsx` and the masterclass route
+- [X] T020 [US1] Write `apps/web/e2e/progress-resume.spec.ts`: two contexts one user, self-hosted and YouTube, article, `?t=` wins, completed restarts, a saved position past the end of a replaced video starts from the beginning, trailers report nothing, request count during playback (SC-001, SC-005)
 
 ## Phase 4: User Story 2 - Completion and course progress (P1) 🎯 MVP
 
 **Goal**: lessons complete by the server's rules; course progress is visible. **Independent test**: thresholds, ticks, Mark complete and undo, countdown.
 
-- [ ] T021 [P] [US2] Write `apps/api/learning/tests/test_completion.py`: 89/90 video, 94/95 article, resource never automatic, undo resets percent to 0 and can complete again, completed date unchanged on rewatch, en/hi share one record, new lessons reopen a course, unpublished lessons don't count (SC-003)
-- [ ] T022 [US2] Add completion to `report()` and `POST`/`DELETE /me/progress/lessons/{lesson_key}/complete/` (throttle `account_write`) in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
-- [ ] T023 [US2] Build `CompleteButton` (real toggle, Mark complete / Completed: undo) in `apps/web/src/components/progress/CompleteButton.tsx` and add it to the lesson footer and masterclass page
-- [ ] T024 [US2] Build `CourseProgressLayer` (sets `data-done` on `[data-lesson-key]`, shows "{completed} of {total}") in `apps/web/src/components/progress/CourseProgressLayer.tsx`; mount on course and lesson pages; update immediately when a lesson completes
-- [ ] T025 [US2] Build `NextCountdown` (5 s after `ended`, Cancel by mouse/keyboard/touch, `aria-live="polite"`, reduced motion, autoplay flag in `sessionStorage`, none on the last lesson) in `apps/web/src/components/progress/NextCountdown.tsx`; honour the flag in `VideoStage.tsx`
-- [ ] T026 [US2] Write `apps/web/e2e/progress-complete.spec.ts`: automatic completion, ticks and progress, undo, language switch, countdown and cancel by keyboard, axe on footer and countdown in both themes and languages
+- [X] T021 [P] [US2] Write `apps/api/learning/tests/test_completion.py`: 89/90 video, 94/95 article, resource never automatic, undo resets percent to 0 and can complete again, completed date unchanged on rewatch, en/hi share one record, new lessons reopen a course, unpublished lessons don't count (SC-003)
+- [X] T022 [US2] Add completion to `report()` and `POST`/`DELETE /me/progress/lessons/{lesson_key}/complete/` (throttle `account_write`) in `apps/api/learning/{services,views,urls}.py`; run `just gen-client`
+- [X] T023 [US2] Build `CompleteButton` (real toggle, Mark complete / Completed: undo) in `apps/web/src/components/progress/CompleteButton.tsx` and add it to the lesson footer and masterclass page
+- [X] T024 [US2] Build `CourseProgressLayer` (sets `data-done` on `[data-lesson-key]`, shows "{completed} of {total}") in `apps/web/src/components/progress/CourseProgressLayer.tsx`; mount on course and lesson pages; update immediately when a lesson completes
+- [X] T025 [US2] Build `NextCountdown` (5 s after `ended`, Cancel by mouse/keyboard/touch, `aria-live="polite"`, reduced motion, autoplay flag in `sessionStorage`, none on the last lesson) in `apps/web/src/components/progress/NextCountdown.tsx`; honour the flag in `VideoStage.tsx`
+- [X] T026 [US2] Write `apps/web/e2e/progress-complete.spec.ts`: automatic completion, ticks and progress, undo, language switch, countdown and cancel by keyboard, axe on footer and countdown in both themes and languages
 
 ## Phase 5: User Story 3 - Anonymous progress merges at sign-in (P2)
 

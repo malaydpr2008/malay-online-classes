@@ -14,6 +14,7 @@
  * - `dismiss`  announcement bar with `data-dismiss-key`: its `[data-dismiss]` button hides it for good.
  * - `video`    poster link with `data-video-src` / `data-video-title`: replaced by the player on click.
  * Gallery lightbox `[data-step]` buttons (delegated) close the open image before opening the next one.
+ * It also asks once per page load who is signed in: `window.mocSession` (005 research R2).
  * Without JavaScript all of these remain working HTML. Elements it changes carry suppressHydrationWarning.
  */
 const SOURCE = function enhance() {
@@ -71,6 +72,13 @@ const SOURCE = function enhance() {
     style.textContent = `${hidden.join(",")}{display:none!important}`;
     doc.head.appendChild(style);
   }
+
+  // ── session (one request per page load; sign-in and sign-out reload the page) ─────────
+  const session: Promise<unknown> = fetch("/api/v1/me/session/", { credentials: "include" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body) => body?.user ?? null)
+    .catch(() => null);
+  (window as unknown as { mocSession: Promise<unknown> }).mocSession = session;
 
   // ── enhancements ──────────────────────────────────────────────────────────────────────
   const done = new WeakSet<Element>();

@@ -638,6 +638,127 @@ paths:
       responses:
         '200':
           description: JSON file attachment
+  /api/v1/me/progress/courses/{course_key}/:
+    get:
+      operationId: me_progress_course_retrieve
+      parameters:
+      - in: path
+        name: course_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseProgressDetail'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/lessons/{lesson_key}/:
+    put:
+      operationId: me_progress_lesson_report
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/lessons/{lesson_key}/complete/:
+    post:
+      operationId: me_progress_lesson_complete
+      description: 'Mark complete and its undo (FR-008): idempotent.'
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+    delete:
+      operationId: me_progress_lesson_complete_undo
+      description: 'Mark complete and its undo (FR-008): idempotent.'
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
   /api/v1/me/session/:
     get:
       operationId: me_session
@@ -1211,6 +1332,10 @@ components:
     CourseCard:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1253,6 +1378,7 @@ components:
       - featured
       - format
       - instructors
+      - key
       - lesson_count
       - level
       - path
@@ -1265,6 +1391,10 @@ components:
     CourseDetail:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1380,6 +1510,7 @@ components:
       - format
       - instructors
       - instructors_full
+      - key
       - lesson_count
       - level
       - outcomes
@@ -1438,6 +1569,52 @@ components:
       - course
       - last_published_at
       - lessons
+    CourseProgressDetail:
+      type: object
+      properties:
+        course_key:
+          type: string
+          format: uuid
+        completed:
+          type: integer
+        total:
+          type: integer
+        percent:
+          type: integer
+        status:
+          $ref: '#/components/schemas/CourseProgressDetailStatusEnum'
+        last_touched_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        resume:
+          oneOf:
+          - $ref: '#/components/schemas/ResumeLesson'
+          - type: 'null'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonState'
+      required:
+      - completed
+      - course_key
+      - last_touched_at
+      - lessons
+      - percent
+      - resume
+      - status
+      - total
+    CourseProgressDetailStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - completed
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `in_progress` - in_progress
+        * `completed` - completed
     CourseSeo:
       type: object
       properties:
@@ -1672,6 +1849,10 @@ components:
     LearningPathDetail:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1713,6 +1894,7 @@ components:
       - estimated_hours
       - fallback
       - items
+      - key
       - level
       - path
       - seo
@@ -1734,12 +1916,21 @@ components:
     LessonBody:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
           type: string
         kind:
           $ref: '#/components/schemas/LessonKindEnum'
+        auto_complete_at:
+          type:
+          - integer
+          - 'null'
+          description: Percent at which the lesson completes by itself (005 FR-007)
         duration_minutes:
           type: integer
         body:
@@ -1767,10 +1958,12 @@ components:
           description: Video lessons only (slice 004)
       required:
       - allow_comments
+      - auto_complete_at
       - body
       - content_locale
       - duration_minutes
       - fallback
+      - key
       - kind
       - resources
       - slug
@@ -1780,6 +1973,10 @@ components:
     LessonCourse:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1793,6 +1990,7 @@ components:
       required:
       - fallback
       - format
+      - key
       - path
       - slug
       - title
@@ -1851,6 +2049,10 @@ components:
     LessonRef:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1863,10 +2065,35 @@ components:
           type: string
       required:
       - duration_minutes
+      - key
       - kind
       - path
       - slug
       - title
+    LessonState:
+      type: object
+      properties:
+        lesson_key:
+          type: string
+          format: uuid
+        position:
+          type: integer
+        percent:
+          type: integer
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_touched_at:
+          type: string
+          format: date-time
+      required:
+      - completed_at
+      - last_touched_at
+      - lesson_key
+      - percent
+      - position
     Liveness:
       type: object
       properties:
@@ -2011,6 +2238,10 @@ components:
     PathCard:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -2041,6 +2272,7 @@ components:
       - description
       - estimated_hours
       - fallback
+      - key
       - level
       - path
       - slug
@@ -2139,6 +2371,34 @@ components:
       required:
       - permanent
       - to
+    ReportRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+          minimum: 0
+          description: 'Video: seconds. Article: reading depth 0-100'
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+      required:
+      - percent
+      - position
+    ResumeLesson:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        title:
+          type: string
+        path:
+          type: string
+      required:
+      - key
+      - path
+      - title
     Seo:
       type: object
       properties:

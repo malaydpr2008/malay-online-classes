@@ -216,6 +216,14 @@
       display: revert;
     }
   }
+  /* a completed lesson's tick (components/progress/CourseProgressLayer, 005 research R10) */
+  [data-tick] {
+    visibility: hidden;
+  }
+  [data-lesson-key][data-done] [data-tick] {
+    visibility: visible;
+  }
+
   .lesson-tab {
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
