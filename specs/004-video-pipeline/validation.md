@@ -52,4 +52,8 @@ on the CI stack (`just verify`: 195 passed in the full run plus the resume test 
 - **WebKit playback in CI** (research R16 note): no VP9 rendition; WebKit builds without HLS skip playback tests.
 - The slice-002 YouTube **embed block** still shows YouTube's thumbnail when no poster is uploaded (002 decision); the
   lesson and masterclass pages do not. Revisit with slice 008 (sharing/privacy).
+- **Next 16 duplicate `Location`:** an uncached (ISR MISS) `permanentRedirect()` sends the header twice and Safari
+  joins the values into a broken URL. Masterclass redirects now happen in the proxy (`lib/masterclass-redirect.ts`,
+  one header); slice 003's rename redirects (`resolveRedirect` → `permanentRedirect`) still have the issue on a cold
+  cache: fix at the edge in slice 014 (or when Next fixes it).
 - `worker-video` peaked at ≈ 1.6 of 2 GiB on a 1080p ladder; raise the limit if 4K sources appear.

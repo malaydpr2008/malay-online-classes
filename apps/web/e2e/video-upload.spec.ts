@@ -10,6 +10,17 @@ import { staffWithTwoFactor } from "./helpers/staff";
 test.skip(({ browserName }) => browserName === "webkit", "admin flows run once (desktop Chromium)");
 test.describe.configure({ mode: "serial" });
 
+// One Content Editor (with 2FA used in this session) for every test: new sign-ups are rate limited.
+let editorState = "";
+test.beforeAll(async ({ browser }, info) => {
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL });
+  await staffWithTwoFactor(await context.newPage(), "Content Editor");
+  editorState = info.outputPath("editor-state.json");
+  await context.storageState({ path: editorState });
+  await context.close();
+});
+test.use({ storageState: async ({}, provide) => provide(editorState) });
+
 const UPLOAD_PAGE = "/cms-admin/snippets/videos/videoasset/add/";
 
 function makeClip(path: string, seconds: number) {
@@ -50,7 +61,6 @@ test("a 30 MB upload survives going offline and becomes a ready video", async ({
   test.setTimeout(300_000);
   const clip = info.outputPath("lecture-drop.mp4");
   makeClip(clip, 25);
-  await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
   await slowChunks(page);
   const accepted = recordPatches(page);
@@ -78,7 +88,6 @@ test("after a reload the same file resumes instead of starting over", async ({ p
   test.setTimeout(240_000);
   const clip = info.outputPath("lecture-reload.mp4");
   makeClip(clip, 25);
-  await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
   await slowChunks(page);
   await page.getByTestId("video-file").setInputFiles(clip);
@@ -97,7 +106,6 @@ test("a broken file ends Failed with a reason and a Retry button", async ({ page
   test.setTimeout(180_000);
   const broken = info.outputPath("broken.mp4");
   writeFileSync(broken, Buffer.alloc(4096, 7));
-  await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
   await page.getByTestId("video-file").setInputFiles(broken);
   await expect(page).toHaveURL(/\/videoasset\/edit\/\d+\//, { timeout: 60_000 });
@@ -109,7 +117,6 @@ test("a broken file ends Failed with a reason and a Retry button", async ({ page
 test("files that are not videos are refused before uploading", async ({ page }, info) => {
   const pdf = info.outputPath("notes.pdf");
   writeFileSync(pdf, "%PDF-1.4 not a video");
-  await staffWithTwoFactor(page, "Content Editor");
   await page.goto(UPLOAD_PAGE);
   await page.getByTestId("video-file").setInputFiles(pdf);
   await expect(page.getByTestId("upload-error")).toContainText("Only MP4, MOV, MKV and WebM");

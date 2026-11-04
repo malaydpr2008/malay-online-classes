@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { negotiateLocale } from "./i18n/negotiate";
+import { masterclassTarget } from "./lib/masterclass-redirect";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale, routing } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -29,9 +30,15 @@ function localeOfPath(pathname: string): Locale {
  * - The language a visitor last viewed is remembered (1 year). The cookie is only written when it
  *   changes, so default-language visitors without a cookie get cacheable responses (no Set-Cookie).
  */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const remembered = request.cookies.get(LOCALE_COOKIE)?.value;
+
+  // masterclass course/lesson URLs → their own page (slice 004; see lib/masterclass-redirect.ts)
+  if (pathname.includes("/courses/")) {
+    const target = await masterclassTarget(pathname);
+    if (target) return NextResponse.redirect(new URL(target, request.url), 308);
+  }
 
   if (pathname === "/") {
     const preferred = remembered ?? negotiateLocale(request.headers.get("accept-language"));
