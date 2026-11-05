@@ -35,20 +35,20 @@
 - [X] T015 [US1] Build `LikeButton` in `apps/web/src/components/engagement/LikeButton.tsx`: fixed size, reserved count slot, `aria-pressed`, summary requested when idle, uses `window.mocSession`, Visitor round trip via sessionStorage as `SaveButton` does, last press wins across quick presses
 - [X] T016 [US1] Build `apps/web/src/components/courses/LikeCount.tsx` (plain markup, no state and no `server-only`: `MyLearning` renders cards in a client component), add it to `CourseCard.tsx`, and confirm the catalog's refresh interval is within FR-005's 1 hour (`courses/page.tsx` declares no `revalidate`)
 - [X] T017 [US1] Mount `LikeButton` on `apps/web/src/app/[locale]/courses/[course]/page.tsx`, `.../[lesson]/page.tsx` and `.../masterclass/[course]/page.tsx` (masterclass passes the course key)
-- [ ] T018 [US1] Write `apps/web/e2e/engagement-likes.spec.ts`: seeded 24 and 25, like and unlike, two contexts, Hindi page shares state, Visitor round trip, axe
+- [X] T018 [US1] Write `apps/web/e2e/engagement-likes.spec.ts`: seeded 24 and 25, like and unlike, two contexts, Hindi page shares state, Visitor round trip, axe
 
 ## Phase 4: User Story 2 - Reading and writing comments (P1) 🎯 MVP
 
 **Goal**: anyone reads, Learners write. **Independent test**: Visitor reads; Learner posts, replies, edits, deletes.
 
-- [ ] T019 [P] [US2] Write `apps/api/engagement/tests/test_names.py` and implement `apps/api/engagement/names.py` (R6)
-- [ ] T020 [P] [US2] Write `apps/api/engagement/tests/test_comments_write.py`: edit window at 14:59 and 15:01, reply to a reply, 60 s duplicate, parent gone, length, control characters, closed comments, `comment_write` scope, delete with and without replies
-- [ ] T021 [P] [US2] Write `apps/api/engagement/tests/test_comments_read.py`: anonymous list, order, keyset paging stable under new posts, 3 earliest replies, placeholders, field allow-list (no full name, email, avatar, IDs, flagged words), asserted query count, inactive authors hidden, deep link thread
-- [ ] T022 [US2] Implement create, edit and delete in `apps/api/engagement/services.py` (visible path; holds arrive in T030) and reads in `apps/api/engagement/selectors.py` (keyset, window for replies, R12)
-- [ ] T023 [US2] Add the comment and replies endpoints per the contract in `apps/api/engagement/{serializers,views,urls}.py`; `just gen-client`
-- [ ] T024 [US2] Build `DiscussionLoader` (IntersectionObserver + `import()`, min-height placeholder, Retry, `commentsTab` trigger) and `Discussion`, `CommentItem`, `CommentForm` in `apps/web/src/components/engagement/`: plain text with `whitespace-pre-wrap`, counter near the limit, name notice, relative dates, edit and delete controls from `viewer`, `#comment-{id}` deep link, text kept on failure, focus and `aria-live` handling
-- [ ] T025 [US2] Mount the discussion on course, lesson and masterclass pages; add the Comments tab to the lesson's mobile tabs (`tabCount` + 1) in `apps/web/src/app/[locale]/courses/[course]/[lesson]/page.tsx`; check that playback and the saved position are undisturbed
-- [ ] T026 [US2] Write `apps/web/e2e/engagement-comments.spec.ts`: Visitor reads on all three pages in en and hi, post, reply to a reply, edit, delete with placeholder, 429 keeps text, closed comments, load failure doesn't affect the page, axe, keyboard-only post; a Vitest test that no route statically imports `Discussion`
+- [X] T019 [P] [US2] Write `apps/api/engagement/tests/test_names.py` and implement `apps/api/engagement/names.py` (R6)
+- [X] T020 [P] [US2] Write `apps/api/engagement/tests/test_comments_write.py`: edit window at 14:59 and 15:01, reply to a reply, 60 s duplicate, parent gone, length, control characters, closed comments, `comment_write` scope, delete with and without replies
+- [X] T021 [P] [US2] Write `apps/api/engagement/tests/test_comments_read.py`: anonymous list, order, keyset paging stable under new posts, 3 earliest replies, placeholders, field allow-list (no full name, email, avatar, IDs, flagged words), asserted query count, inactive authors hidden, deep link thread
+- [X] T022 [US2] Implement create, edit and delete in `apps/api/engagement/services.py` (visible path; holds arrive in T030) and reads in `apps/api/engagement/selectors.py` (keyset, window for replies, R12)
+- [X] T023 [US2] Add the comment and replies endpoints per the contract in `apps/api/engagement/{serializers,views,urls}.py`; `just gen-client`
+- [X] T024 [US2] Build `DiscussionLoader` (IntersectionObserver + `import()`, min-height placeholder, Retry, `commentsTab` trigger) and `Discussion`, `CommentItem`, `CommentForm` in `apps/web/src/components/engagement/`: plain text with `whitespace-pre-wrap`, counter near the limit, name notice, relative dates, edit and delete controls from `viewer`, `#comment-{id}` deep link, text kept on failure, focus and `aria-live` handling
+- [X] T025 [US2] Mount the discussion on course, lesson and masterclass pages; add the Comments tab to the lesson's mobile tabs (`tabCount` + 1) in `apps/web/src/app/[locale]/courses/[course]/[lesson]/page.tsx`; check that playback and the saved position are undisturbed
+- [X] T026 [US2] Write `apps/web/e2e/engagement-comments.spec.ts`: Visitor reads on all three pages in en and hi, post, reply to a reply, edit, delete with placeholder, 429 keeps text, closed comments, load failure doesn't affect the page, axe, keyboard-only post; a Vitest test that no route statically imports `Discussion`
 
 ## Phase 5: User Story 3 - Reports and moderation (P1) 🎯 MVP
 

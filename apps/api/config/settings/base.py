@@ -221,6 +221,13 @@ SPECTACULAR_SETTINGS = {
         "PlayableProviderEnum": ["self", "youtube"],
         "CourseProgressStatusEnum": ["not_started", "in_progress", "completed"],
         "LearningListStatusEnum": ["in_progress", "completed"],
+        "CommentStatusEnum": [
+            "visible",
+            "held",
+            "hidden",
+            "placeholder_deleted",
+            "placeholder_removed",
+        ],
         "SavedItemTypeEnum": ["course", "lesson"],
         "TranscriptKindEnum": ["timed", "plain"],
     },

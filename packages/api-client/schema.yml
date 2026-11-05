@@ -118,6 +118,129 @@ paths:
               schema:
                 $ref: '#/components/schemas/SiteChrome'
           description: ''
+  /api/v1/comments/{comment_id}/:
+    get:
+      operationId: comment_thread
+      description: The whole thread around a comment, for a link to it.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '404':
+          description: No such public content
+    patch:
+      operationId: comment_edit
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentEditRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentEditRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+    delete:
+      operationId: comment_delete
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+  /api/v1/comments/{comment_id}/replies/:
+    get:
+      operationId: comment_replies
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplyPage'
+          description: ''
+        '404':
+          description: No such public content
   /api/v1/courses/:
     get:
       operationId: courses_catalog
@@ -364,6 +487,105 @@ paths:
           description: ''
         '404':
           description: No such public content
+  /api/v1/engagement/{kind}/{key}/comments/:
+    get:
+      operationId: comments_list
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentPage'
+          description: ''
+        '404':
+          description: No such public content
+    post:
+      operationId: comments_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - engagement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: A repeat within 60 s
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_readiness
@@ -1689,6 +1911,141 @@ components:
       - seo
       - title
       - translations
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        parent:
+          type:
+          - integer
+          - 'null'
+        status:
+          $ref: '#/components/schemas/CommentStatusEnum'
+        text:
+          type:
+          - string
+          - 'null'
+        author:
+          oneOf:
+          - $ref: '#/components/schemas/CommentAuthor'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        edited:
+          type: boolean
+        is_pinned:
+          type: boolean
+        is_instructor_answer:
+          type: boolean
+        reply_count:
+          type: integer
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        viewer:
+          $ref: '#/components/schemas/CommentViewer'
+      required:
+      - author
+      - created_at
+      - edited
+      - id
+      - is_instructor_answer
+      - is_pinned
+      - parent
+      - replies
+      - reply_count
+      - status
+      - text
+      - viewer
+    CommentAuthor:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          description: 'Null: show the word for a learner'
+        is_instructor:
+          type: boolean
+      required:
+      - is_instructor
+      - name
+    CommentCreateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: 1-2000
+        parent:
+          type:
+          - integer
+          - 'null'
+      required:
+      - text
+    CommentPage:
+      type: object
+      properties:
+        next:
+          type:
+          - string
+          - 'null'
+        pinned:
+          oneOf:
+          - $ref: '#/components/schemas/Comment'
+          - type: 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+      required:
+      - next
+      - pinned
+      - results
+    CommentStatusEnum:
+      enum:
+      - visible
+      - held
+      - hidden
+      - placeholder_deleted
+      - placeholder_removed
+      type: string
+      description: |-
+        * `visible` - visible
+        * `held` - held
+        * `hidden` - hidden
+        * `placeholder_deleted` - placeholder_deleted
+        * `placeholder_removed` - placeholder_removed
+    CommentViewer:
+      type: object
+      properties:
+        mine:
+          type: boolean
+        can_edit:
+          type: boolean
+        editable_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        can_delete:
+          type: boolean
+        can_report:
+          type: boolean
+        reported:
+          type: boolean
+        can_moderate:
+          type: boolean
+      required:
+      - can_delete
+      - can_edit
+      - can_moderate
+      - can_report
+      - editable_until
+      - mine
+      - reported
     ConsentRecord:
       type: object
       properties:
@@ -2176,6 +2533,16 @@ components:
       - size_bytes
       - title
       - url
+    EngagementError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
     EngagementSummary:
       type: object
       properties:
@@ -2192,12 +2559,18 @@ components:
           type: boolean
         can_moderate:
           type: boolean
+        your_name:
+          type:
+          - string
+          - 'null'
+          description: How the signed-in viewer appears on comments; null = no name
       required:
       - can_moderate
       - comment_count
       - comments_open
       - like_count
       - liked
+      - your_name
     Error:
       type: object
       properties:
@@ -2836,6 +3209,11 @@ components:
         * `home` - home
         * `standard` - standard
         * `legal` - legal
+    PatchedCommentEditRequest:
+      type: object
+      properties:
+        text:
+          type: string
     PatchedMeUpdateRequest:
       type: object
       properties:
@@ -2999,6 +3377,20 @@ components:
       required:
       - permanent
       - to
+    ReplyPage:
+      type: object
+      properties:
+        next:
+          type:
+          - string
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+      required:
+      - next
+      - results
     ReportRequest:
       type: object
       properties:

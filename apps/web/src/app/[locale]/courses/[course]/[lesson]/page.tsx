@@ -11,6 +11,7 @@ import { formatDuration } from "@/components/courses/format";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
+import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { LessonIsland } from "@/components/progress/LessonIsland";
@@ -93,9 +94,10 @@ export default async function LessonReader({ params }: Props) {
   const transcript = video?.transcript ?? null;
   const labels = await progressLabels();
   const engagement = await engagementLabels();
+  const tEngagement = await getTranslations("engagement");
   const lessonKeys = data.curriculum.flatMap((chapter) => chapter.lessons.map((item) => item.key));
   const markers = video?.markers ?? [];
-  const tabCount = 2 + (hasResources ? 1 : 0) + (transcript ? 1 : 0);
+  const tabCount = 3 + (hasResources ? 1 : 0) + (transcript ? 1 : 0);
 
   const tocList = (
     <ol className="space-y-1 text-sm">
@@ -189,6 +191,9 @@ export default async function LessonReader({ params }: Props) {
               <button type="button" data-tab="lesson-contents" suppressHydrationWarning className="lesson-tab">
                 {t("curriculum")}
               </button>
+              <button type="button" data-tab="lesson-comments" suppressHydrationWarning className="lesson-tab">
+                {tEngagement("commentsTab")}
+              </button>
             </div>
             <section
               id="lesson-notes"
@@ -255,6 +260,21 @@ export default async function LessonReader({ params }: Props) {
               <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mb-2" />
               <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
             </section>
+            {/* On phones the discussion is a tab; on desktop it follows the lesson's footer, below */}
+            <section
+              id="lesson-comments"
+              data-tab-panel=""
+              suppressHydrationWarning
+              aria-label={tEngagement("commentsTab")}
+              className="mt-10 lg:hidden"
+            >
+              <DiscussionLoader
+                kind="lesson"
+                itemKey={body.key}
+                labels={engagement}
+                heading={tEngagement("commentsTab")}
+              />
+            </section>
           </div>
 
           <div className="mt-12 flex flex-wrap items-start gap-3">
@@ -292,6 +312,14 @@ export default async function LessonReader({ params }: Props) {
               </Link>
             )}
           </nav>
+          <div className="mt-12 hidden lg:block">
+            <DiscussionLoader
+              kind="lesson"
+              itemKey={body.key}
+              labels={engagement}
+              heading={tEngagement("commentsTab")}
+            />
+          </div>
         </div>
 
         <aside className="hidden lg:block">

@@ -2,25 +2,44 @@
 
 from __future__ import annotations
 
+from typing import Any
 from uuid import UUID
 
 from django.http import Http404
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from . import likes, targets
+from accounts.views import AccountWriteThrottle
+
+from . import likes, selectors, services, targets
 from .models import Comment
-from .serializers import EngagementSummarySerializer, LikeStateSerializer
+from .names import short_name
+from .serializers import (
+    CommentCreateSerializer,
+    CommentEditSerializer,
+    CommentPageSerializer,
+    CommentSerializer,
+    CursorQuerySerializer,
+    EngagementErrorSerializer,
+    EngagementSummarySerializer,
+    LikeStateSerializer,
+    ReplyPageSerializer,
+)
 
 NOT_PUBLIC = OpenApiResponse(description="No such public content")
 
 
 class LikeThrottle(UserRateThrottle):
     scope = "like_write"
+
+
+class CommentWriteThrottle(UserRateThrottle):
+    scope = "comment_write"
 
 
 def _target(kind: str, key: UUID) -> targets.Target:
@@ -30,10 +49,24 @@ def _target(kind: str, key: UUID) -> targets.Target:
     return target
 
 
+def _comment(comment_id: int) -> tuple[Comment, targets.Target]:
+    """A comment on content that is public now."""
+    comment = Comment.objects.select_related("author").filter(pk=comment_id).first()
+    target = targets.of_comment(comment) if comment is not None else None
+    if comment is None or target is None:
+        raise Http404
+    return comment, target
+
+
 def _no_store(response: Response, request: Request) -> Response:
     if request.user.is_authenticated:
         response["Cache-Control"] = "no-store"
     return response
+
+
+def _one(comment: Comment, target: targets.Target, request: Request) -> dict[str, Any]:
+    ctx = selectors.context_for(request.user, target)
+    return selectors.payload(comment, ctx, [], comment.replies.count())
 
 
 class EngagementSummaryView(APIView):
@@ -46,16 +79,18 @@ class EngagementSummaryView(APIView):
     )
     def get(self, request: Request, kind: str, key: UUID) -> Response:
         target = _target(kind, key)
-        count = Comment.objects.filter(
-            state=Comment.State.VISIBLE, author__is_active=True, **target.filter
-        ).count()
+        ctx = selectors.context_for(request.user, target)
+        your_name = None
+        if ctx.viewer_id is not None:
+            your_name = ctx.instructors.get(ctx.viewer_id) or short_name(ctx.viewer.full_name)
         return _no_store(
             Response(
                 {
                     **likes.state(request.user, target),
-                    "comment_count": count,
+                    "comment_count": selectors.visible_count(target),
                     "comments_open": target.comments_open,
-                    "can_moderate": False,
+                    "can_moderate": ctx.can_moderate,
+                    "your_name": your_name,
                 }
             ),
             request,
@@ -85,3 +120,116 @@ class LikeView(APIView):
     )
     def delete(self, request: Request, kind: str, key: UUID) -> Response:
         return Response(likes.unlike(request.user, _target(kind, key)))
+
+
+class CommentListView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_throttles(self) -> list[Any]:
+        return [CommentWriteThrottle()] if self.request.method == "POST" else []
+
+    @extend_schema(
+        operation_id="comments_list",
+        tags=["engagement"],
+        parameters=[CursorQuerySerializer],
+        responses={200: CommentPageSerializer, 404: NOT_PUBLIC},
+    )
+    def get(self, request: Request, kind: str, key: UUID) -> Response:
+        target = _target(kind, key)
+        ctx = selectors.context_for(request.user, target)
+        return _no_store(
+            Response(selectors.discussion(target, ctx, request.query_params.get("cursor"))),
+            request,
+        )
+
+    @extend_schema(
+        operation_id="comments_create",
+        tags=["engagement"],
+        request=CommentCreateSerializer,
+        responses={
+            200: OpenApiResponse(CommentSerializer, description="A repeat within 60 s"),
+            201: CommentSerializer,
+            400: EngagementErrorSerializer,
+            403: EngagementErrorSerializer,
+            404: NOT_PUBLIC,
+            409: EngagementErrorSerializer,
+        },
+    )
+    def post(self, request: Request, kind: str, key: UUID) -> Response:
+        target = _target(kind, key)
+        body = CommentCreateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        comment, created = services.create(
+            request.user, target, body.validated_data["text"], body.validated_data.get("parent")
+        )
+        return Response(
+            _one(comment, target, request),
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class CommentView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_throttles(self) -> list[Any]:
+        return [AccountWriteThrottle()] if self.request.method != "GET" else []
+
+    @extend_schema(
+        operation_id="comment_thread",
+        tags=["engagement"],
+        description="The whole thread around a comment, for a link to it.",
+        responses={200: CommentSerializer, 404: NOT_PUBLIC},
+    )
+    def get(self, request: Request, comment_id: int) -> Response:
+        comment, target = _comment(comment_id)
+        data = selectors.thread(comment, target, selectors.context_for(request.user, target))
+        if data is None:
+            raise Http404
+        return _no_store(Response(data), request)
+
+    @extend_schema(
+        operation_id="comment_edit",
+        tags=["engagement"],
+        request=CommentEditSerializer,
+        responses={
+            200: CommentSerializer,
+            400: EngagementErrorSerializer,
+            403: EngagementErrorSerializer,
+            404: NOT_PUBLIC,
+        },
+    )
+    def patch(self, request: Request, comment_id: int) -> Response:
+        _, target = _comment(comment_id)
+        body = CommentEditSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        comment = services.edit(request.user, comment_id, body.validated_data["text"])
+        return Response(_one(comment, target, request))
+
+    @extend_schema(
+        operation_id="comment_delete",
+        tags=["engagement"],
+        request=None,
+        responses={204: None, 403: EngagementErrorSerializer, 404: NOT_PUBLIC},
+    )
+    def delete(self, request: Request, comment_id: int) -> Response:
+        _comment(comment_id)
+        services.delete(request.user, comment_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CommentRepliesView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="comment_replies",
+        tags=["engagement"],
+        parameters=[CursorQuerySerializer],
+        responses={200: ReplyPageSerializer, 404: NOT_PUBLIC},
+    )
+    def get(self, request: Request, comment_id: int) -> Response:
+        comment, target = _comment(comment_id)
+        ctx = selectors.context_for(request.user, target)
+        return _no_store(
+            Response(selectors.replies_page(comment, ctx, request.query_params.get("cursor"))),
+            request,
+        )

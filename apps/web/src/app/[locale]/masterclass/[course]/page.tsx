@@ -14,6 +14,7 @@ import { VideoPoster } from "@/components/video/VideoPoster";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { SaveButton } from "@/components/progress/SaveButton";
@@ -70,6 +71,7 @@ export default async function MasterclassPage({ params }: Props) {
   const labels = await loadVideoLabels();
   const progress = await progressLabels();
   const engagement = await engagementLabels();
+  const tEngagement = await getTranslations("engagement");
 
   return (
     <>
@@ -137,6 +139,12 @@ export default async function MasterclassPage({ params }: Props) {
                 <TranscriptPanel transcript={video.transcript} labels={labels} lang={video.transcript.language} />
               </section>
             )}
+            <DiscussionLoader
+              kind="course"
+              itemKey={course.key}
+              labels={engagement}
+              heading={tEngagement("commentsTab")}
+            />
           </div>
           <aside className="space-y-10">
             {lesson.resources.length > 0 && (

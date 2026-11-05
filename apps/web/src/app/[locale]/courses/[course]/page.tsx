@@ -8,6 +8,7 @@ import { Picture } from "@/components/cms/Picture";
 import { FormatBadge, LanguageBadge, LevelBadge } from "@/components/courses/Badges";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { Curriculum } from "@/components/courses/Curriculum";
+import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
@@ -122,6 +123,7 @@ export default async function CourseLanding({ params }: Props) {
   const tDuration = await getTranslations("duration");
   const labels = await progressLabels();
   const engagement = await engagementLabels();
+  const tEngagement = await getTranslations("engagement");
   const readingOrder = course.chapters.flatMap((chapter) =>
     chapter.lessons.map(({ key, title, path }) => ({ key, title, path })),
   );
@@ -310,6 +312,14 @@ export default async function CourseLanding({ params }: Props) {
           )}
         </div>
 
+        <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <DiscussionLoader
+            kind="course"
+            itemKey={course.key}
+            labels={engagement}
+            heading={tEngagement("commentsTab")}
+          />
+        </div>
         {(course.related.length > 0 || course.paths.length > 0) && (
           <div className="border-t border-border bg-surface-2">
             <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">

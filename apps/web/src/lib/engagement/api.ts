@@ -60,3 +60,85 @@ export async function setLiked(kind: EngagementKind, key: string, liked: boolean
     return null;
   }
 }
+
+export type CommentData = Schemas["Comment"];
+export type CommentPage = Schemas["CommentPage"];
+export type ReplyPage = Schemas["ReplyPage"];
+
+/** What a refused write says: the HTTP status, and the API's stable code when it sent one. */
+export type Problem = { status: number; code?: string };
+type Written = { comment: CommentData } | { problem: Problem };
+
+function problemOf(error: unknown, response: Response | undefined): Problem {
+  const code = (error as { code?: unknown } | undefined)?.code;
+  return { status: response?.status ?? 0, code: typeof code === "string" ? code : undefined };
+}
+
+export async function fetchComments(kind: EngagementKind, key: string, cursor?: string): Promise<CommentPage | null> {
+  try {
+    const { data } = await api().GET("/api/v1/engagement/{kind}/{key}/comments/", {
+      params: { path: { kind, key }, query: cursor ? { cursor } : {} },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchThread(id: number): Promise<CommentData | null> {
+  try {
+    const { data } = await api().GET("/api/v1/comments/{comment_id}/", { params: { path: { comment_id: id } } });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchReplies(id: number, cursor?: string): Promise<ReplyPage | null> {
+  try {
+    const { data } = await api().GET("/api/v1/comments/{comment_id}/replies/", {
+      params: { path: { comment_id: id }, query: cursor ? { cursor } : {} },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function postComment(kind: EngagementKind, key: string, text: string, parent?: number): Promise<Written> {
+  await ensureCsrf();
+  try {
+    const { data, error, response } = await api().POST("/api/v1/engagement/{kind}/{key}/comments/", {
+      params: { path: { kind, key } },
+      body: { text, parent: parent ?? null },
+    });
+    return data ? { comment: data } : { problem: problemOf(error, response) };
+  } catch {
+    return { problem: { status: 0 } };
+  }
+}
+
+export async function editComment(id: number, text: string): Promise<Written> {
+  await ensureCsrf();
+  try {
+    const { data, error, response } = await api().PATCH("/api/v1/comments/{comment_id}/", {
+      params: { path: { comment_id: id } },
+      body: { text },
+    });
+    return data ? { comment: data } : { problem: problemOf(error, response) };
+  } catch {
+    return { problem: { status: 0 } };
+  }
+}
+
+export async function deleteComment(id: number): Promise<boolean> {
+  await ensureCsrf();
+  try {
+    const { response } = await api().DELETE("/api/v1/comments/{comment_id}/", {
+      params: { path: { comment_id: id } },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

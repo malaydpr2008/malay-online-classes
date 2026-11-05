@@ -69,6 +69,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/comments/{comment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The whole thread around a comment, for a link to it. */
+        get: operations["comment_thread"];
+        put?: never;
+        post?: never;
+        delete: operations["comment_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["comment_edit"];
+        trace?: never;
+    };
+    "/api/v1/comments/{comment_id}/replies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["comment_replies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/": {
         parameters: {
             query?: never;
@@ -160,6 +193,22 @@ export interface paths {
         get: operations["engagement_summary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagement/{kind}/{key}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["comments_list"];
+        put?: never;
+        post: operations["comments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -943,6 +992,55 @@ export interface components {
             /** @enum {string} */
             ratio: "1-1" | "2-1" | "1-2" | "1-1-1";
         };
+        Comment: {
+            author: components["schemas"]["CommentAuthor"] | null;
+            /** Format: date-time */
+            created_at: string;
+            edited: boolean;
+            id: number;
+            is_instructor_answer: boolean;
+            is_pinned: boolean;
+            parent: number | null;
+            replies: components["schemas"]["Comment"][];
+            reply_count: number;
+            status: components["schemas"]["CommentStatusEnum"];
+            text: string | null;
+            viewer: components["schemas"]["CommentViewer"];
+        };
+        CommentAuthor: {
+            is_instructor: boolean;
+            /** @description Null: show the word for a learner */
+            name: string | null;
+        };
+        CommentCreateRequest: {
+            parent?: number | null;
+            /** @description 1-2000 */
+            text: string;
+        };
+        CommentPage: {
+            next: string | null;
+            pinned: components["schemas"]["Comment"] | null;
+            results: components["schemas"]["Comment"][];
+        };
+        /**
+         * @description * `visible` - visible
+         *     * `held` - held
+         *     * `hidden` - hidden
+         *     * `placeholder_deleted` - placeholder_deleted
+         *     * `placeholder_removed` - placeholder_removed
+         * @enum {string}
+         */
+        CommentStatusEnum: "visible" | "held" | "hidden" | "placeholder_deleted" | "placeholder_removed";
+        CommentViewer: {
+            can_delete: boolean;
+            can_edit: boolean;
+            can_moderate: boolean;
+            can_report: boolean;
+            /** Format: date-time */
+            editable_until: string | null;
+            mine: boolean;
+            reported: boolean;
+        };
         CommonOptions: {
             anchor_id: string;
             /** @enum {string} */
@@ -1244,6 +1342,10 @@ export interface components {
             items: components["schemas"]["DocumentRef"][];
             options: components["schemas"]["CommonOptions"];
         };
+        EngagementError: {
+            code: string;
+            detail: string;
+        };
         EngagementSummary: {
             can_moderate: boolean;
             comment_count: number;
@@ -1251,6 +1353,8 @@ export interface components {
             /** @description Null below the site's threshold, for everyone */
             like_count: number | null;
             liked: boolean;
+            /** @description How the signed-in viewer appears on comments; null = no name */
+            your_name: string | null;
         };
         Error: {
             code: string;
@@ -1783,6 +1887,9 @@ export interface components {
          * @enum {string}
          */
         PageTypeEnum: "home" | "standard" | "legal";
+        PatchedCommentEditRequest: {
+            text?: string;
+        };
         PatchedMeUpdateRequest: {
             full_name?: string;
             phone?: string;
@@ -1865,6 +1972,10 @@ export interface components {
             permanent: boolean;
             /** @description Locale-free current path */
             to: string;
+        };
+        ReplyPage: {
+            next: string | null;
+            results: components["schemas"]["Comment"][];
         };
         ReportRequest: {
             percent: number;
@@ -2352,6 +2463,149 @@ export interface operations {
             };
         };
     };
+    comment_thread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comment_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comment_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCommentEditRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentEditRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCommentEditRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comment_replies: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyPage"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     courses_catalog: {
         parameters: {
             query?: {
@@ -2534,6 +2788,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    comments_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPage"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentCreateRequest"];
+                "multipart/form-data": components["schemas"]["CommentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description A repeat within 60 s */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
+                };
             };
         };
     };

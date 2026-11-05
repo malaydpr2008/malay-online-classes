@@ -3,12 +3,16 @@
 // them: tests run in parallel, so everything that presses Like does it on a lesson. Crossing the threshold
 // by pressing is proved in engagement/tests/test_likes.py.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Response, test } from "@playwright/test";
 import { PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { ARTICLE, secondDevice } from "./helpers/progress";
 
 const AT_24 = "/courses/algebra-basics";
 const AT_25 = "/courses/python-for-beginners";
+
+function isRemoval(response: Response) {
+  return response.url().includes("/me/likes/") && response.request().method() === "DELETE";
+}
 
 test("a Visitor sees no count at 24 and sees 25 at 25, on the page and the card", async ({ page }) => {
   await ready(page, AT_24);
@@ -37,13 +41,16 @@ test("like and unlike follow the learner to another device and language", async 
   await expect(phone.getByTestId("like-lesson")).toHaveAttribute("aria-pressed", "true");
   await context.close();
 
+  const unliked = page.waitForResponse(isRemoval);
   await like.click();
+  await unliked;
   await expect(like).toHaveAttribute("aria-pressed", "false");
 
   // A double press ends where it started, and the server agrees.
+  const removed = page.waitForResponse(isRemoval);
   await like.dblclick();
+  await removed;
   await expect(like).toHaveAttribute("aria-pressed", "false");
-  await page.waitForLoadState("networkidle");
   await ready(page, ARTICLE);
   await expect(page.getByTestId("like-lesson")).toBeEnabled();
   await expect(page.getByTestId("like-lesson")).toHaveAttribute("aria-pressed", "false");
