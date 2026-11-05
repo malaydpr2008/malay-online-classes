@@ -1,4 +1,6 @@
 # Quality gate for every push and pull request (constitution: CI must be green to merge).
+# The slow jobs use most of the Actions minutes, so they run only for a PR labelled `full-ci` (added just
+# before merging) or a manual run (`gh workflow run ci.yml --ref <branch>`), not on every push.
 # Jobs: api · web · contract (client drift) · e2e (Playwright on the production-like stack) ·
 # lighthouse (one leg per URL, in parallel with e2e, to keep the run under 10 minutes).
 name: CI
@@ -8,6 +10,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 concurrency:
@@ -134,6 +137,7 @@ jobs:
   e2e:
     name: E2E · Playwright (${{ matrix.shard }}/2)
     needs: [api, web]
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # two shards, each on its own stack: one runner worker took > 20 min after slice 004's video specs
@@ -196,6 +200,7 @@ jobs:
     # in this job, so `next build` prerenders the home page from it exactly like production.
     name: Lighthouse · ${{ matrix.name }} (simulated gate + real-throttling LCP gate)
     needs: [web]
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

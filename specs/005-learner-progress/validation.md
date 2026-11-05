@@ -7,15 +7,15 @@
 | SC-001 resume across devices | Within 15 s, self-hosted and YouTube, 100% of automated checks | `progress-resume.spec.ts` (separate browser contexts: YouTube stub, article, `?t=` wins, Start over, completed restarts) and `video-player.spec.ts` (real HLS in Chrome): all pass in Chromium and mobile WebKit where the browser can play the video | ✅ |
 | SC-002 anonymous merge | No loss across sign-up, overlapping sign-in, repeat, interruption | `progress-merge.spec.ts`: sign-up, mocked social, interrupted then retried, unusable data dropped. `test_merge.py`: overlap rules, repeat changes nothing, 500 cap, bad entries skipped | ✅ |
 | SC-003 completion thresholds | 89% no, 90% yes, for all kinds and both languages | `test_completion.py`: video 89/90, article 94/95, resource never automatic, undo, sticky date, en/hi one record. `progress-complete.spec.ts` end to end | ✅ |
-| SC-004 budgets | Home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1; signed-in row CLS ≤ 0.1 | Signed-in row: **CLS 0.0005**, first and returning visit (`progress-learning.spec.ts`). CI budgets: see below | see CI numbers |
+| SC-004 budgets | Home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1; signed-in row CLS ≤ 0.1 | Signed-in row: **CLS 0.0005**, first and returning visit (`progress-learning.spec.ts`). Home and catalog JS **152,626 B** on CI. LCP within the limit on this PC, not yet confirmed on CI: see § CI | ⚠️ awaiting CI |
 | SC-005 report rate | At most one per 15 s | Vitest fake timers over 60 s of playback; E2E over 17 s with a running clock: at most 2 requests (first play + one tick) | ✅ |
 | SC-006 200 concurrent viewers | Page times intact | **Dev PC, production image:** 200 viewers, 5 min, 3,995 reports at **13.3/s, all 200**, report p50 28 ms, p95 37 ms. Under load p95: home 18 ms, catalog 53 ms, course 41 ms. The "idle" sample ran first on cold caches, so it shows no degradation rather than a fair baseline. Load generator on the same machine. Home-server timing belongs to slice 014 | ⚠️ server timing pending (slice 014) |
 | SC-007 accessibility | 0 serious or critical, both themes and languages | axe (WCAG tags, as `account-a11y.spec.ts`): My Learning, lesson footer and countdown, Save control | ✅ |
 | SC-008 export and purge | Present in export; nothing left after purge | `test_export.py`: both sections, unpublished content included, user deletion leaves no rows | ✅ |
 
-**Test totals:** API **772** pytest (`learning`: report, completion, merge, derivation, lists, counts, bookmarks, export, permissions). Web **337** Vitest (reporter, device store, resume rule, shell script including a check of its API paths against `schema.yml`). E2E: full suite on the CI stack, Chromium and mobile WebKit.
+**Test totals:** API **772** pytest (`learning`: report, completion, merge, derivation, lists, counts, bookmarks, export, permissions). Web **339** Vitest (reporter, device store, resume rule, shell script including a check of its API paths against `schema.yml`). E2E: full suite on the CI stack, Chromium and mobile WebKit.
 
-**CI budgets:** recorded after the PR's CI run.
+**CI budgets:** see § CI. The last commits couldn't run on CI.
 
 ## Constitution re-check (after implementation)
 
@@ -31,7 +31,7 @@
 | VIII. Simplicity | Direct database writes, no new dependencies, count stored on the existing page model |
 | IX. Automate | `just progress-load` |
 
-**PASS**, with the home-server timing (SC-006, slice 014) open.
+**PASS**, with CI confirmation of SC-004 and the home-server timing (SC-006, slice 014) open. Constitution's "CI must be green to merge" was waived by the owner for this merge: see § CI.
 
 ## Quickstart results
 
@@ -55,9 +55,32 @@ Screens were reviewed by screenshot on desktop and phone sizes, English and Hind
 - **A Visitor's pending Save** is lost if email verification finishes in another tab. They can press Save again.
 - **Hindi strings** are reviewed by screenshot only; a native reader's review is still worthwhile.
 - **Fixed along the way:** the mobile catalog was 928 px wide on a 360 px phone (existing bug, a grid column without a minimum width), and a flaky timing test in `cms/tests/test_revalidate.py`. CI's sign-up limit was raised (CI settings only), because E2E sign-ups outgrew 20 per hour from one IP.
-- **API test time:** about 22 min on this PC while other work runs. CI's job limit is 20 min; see the CI timing below.
+- **API test time:** 19–22 min on this PC, 7–10 min on CI (limit 20 min).
+- **Quick Save presses** could reach the server out of order, leaving the button and the server in disagreement. A local E2E run caught it; saves now go out one at a time, with a unit test.
 - **Avatar button:** axe's experimental `label-content-name-mismatch` flags the signed-in header button (visible initials, label "Account menu"). Existing since slice 001 and outside the WCAG tags the project checks; left for a later review.
 
-## CI timing
+## CI
 
-Recorded after the PR's CI run.
+**This slice merged on local checks, not green CI.** GitHub stopped starting Actions jobs on 2026-11-05 ("recent account payments have failed or your spending limit needs to be increased"). The owner can't pay at the moment and approved merging on local checks for now (2026-11-05).
+
+| Commit | CI result |
+|---|---|
+| `4e471a1` | API, web, contract, E2E, and 4 of 6 Lighthouse legs passed. Catalog script budget failed (158,854 B) |
+| `db1f927` (cards don't prefetch) | API, web, contract, E2E, course, home and video lesson legs passed. Script budget fixed: **152,626 B** of 153,600 B on home and catalog. Catalog real-throttling LCP failed (2,075 and 2,102 ms; limit 2,000). Hindi home scored 0.89 (limit 0.90). Masterclass stopped at the job's 15 min limit, without a report |
+| `55cd2f0`, `3c59b87` (session after page load; Save order) | **Never ran on CI** (billing) |
+
+**Local gate for the final code:** API 772 and web 339 tests passed, lint and types clean. Full E2E on the production image, Chromium and mobile WebKit, `--workers=2`: **260 passed, 0 failed, 62 skipped** (skips are browser-specific by design). At the default 8 workers, the same suite gave 2–5 unrelated timeouts: the 2-worker API can't keep up, and the run passes at CI-like concurrency.
+
+**LCP on this PC, real throttling, median of 3 (ms).** Compared on one machine, because Windows numbers don't match CI's:
+
+| Page | `main` | Before fix | After fix | `main` again |
+|---|---|---|---|---|
+| `/courses` | 2,695 | 1,965 | **1,571** | 2,715 |
+| `/hi/courses` | 1,978 | 2,016 | **1,965** | 1,563 |
+| `/` | 1,571 | 1,572 | **1,556** | 1,293 |
+
+The fix helps the English catalog, and nothing is worse than `main`. Results jump in steps, even on `main`. `/hi/courses` is close to the limit and is the likeliest leg to fail on Linux. On CI, `main`'s own `catalog-hi` failed at 2,072 ms before this slice.
+
+**Still owed:** run the full CI on `main` when Actions works again (`gh workflow run ci.yml --ref main`), read the catalog and masterclass legs, and record the numbers here. SC-004 stays unconfirmed on CI until then.
+
+**Workflow change:** E2E and Lighthouse now run only for a PR labelled `full-ci` or a manual run. A push costs about 12 min of Actions instead of over an hour.
