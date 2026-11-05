@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-05
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Slice 006 · Engagement. Scope: generic likes (threshold display from SiteSettings), comments with replies, edit window, report, pin, instructor badge, rate limits, profanity auto-flag, moderation queue in admin, notification to the instructor on a new comment. Acceptance: the like count is hidden at 24 and shown at 25, comments are visible to anonymous users, and a reported comment appears in the queue. Constraints: see constitution I–IX." (see `docs/08-slice-roadmap.md` § 006, `docs/02-course-structure.md` §§ 3, 4, 6, `docs/03-domain-model.md`, `docs/04-roles-permissions.md`)
 
