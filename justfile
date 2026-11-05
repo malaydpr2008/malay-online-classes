@@ -83,6 +83,10 @@ video-status: _require-up
 test-clips *args:
 	bash scripts/make-test-clips.sh {{args}}
 
+# Backup performance check when Actions can't run: LCP and script size, base ref against this tree
+lcp-compare base="main":
+	bash scripts/lcp-compare.sh {{base}}
+
 # Slice 005 load check (SC-006): see the script for its arguments
 progress-load *args:
 	python scripts/progress-load.py {{args}}
@@ -133,7 +137,7 @@ e2e:
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
 e2e-ci:
 	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
-	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e --workers=2; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:

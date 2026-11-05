@@ -33,7 +33,9 @@ reading summaries (`just verify`) instead of logs.
    "Generated with Claude Code" line.
 7. **CI:** add the slow jobs once, now: `gh pr edit <n> --add-label full-ci`. Then `gh pr checks <n> --watch --interval 30` (one background command; don't poll). On failure:
    `gh run view <id> --log-failed | grep -E "failure for|found:|Error|FAILED|✘"`, fix, push, repeat.
-8. **Merge** when green: `gh pr merge <n> --merge` (merge commit keeps per-story history), then
+   **If Actions can't run** (limits or billing, not a failing test): don't stop. Use the backup gate in `CLAUDE.md`
+   (`just verify`, `just lcp-compare`, record it in `validation.md`), then merge and report the CI run still owed.
+8. **Merge** when green, or when the backup gate passes: `gh pr merge <n> --merge` (merge commit keeps per-story history), then
    `git checkout main && git pull --ff-only`. GitHub decisions are delegated: don't ask.
 9. **Report** to the user in a few lines: merged PR, SC status, anything pending on their side
    (keys, manual checks), and the next slice from the roadmap. Suggest starting it in a **new
