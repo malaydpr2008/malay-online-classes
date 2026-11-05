@@ -118,11 +118,20 @@ export async function toggleComplete(lessonKey: string, complete: boolean): Prom
   }
 }
 
-/** Shows the new state at once, and puts it back if the server refuses (US5 scenario 1). */
-export async function changeSaved(kind: "course" | "lesson", key: string, saved: boolean): Promise<boolean> {
+let saving: Promise<unknown> = Promise.resolve();
+
+/**
+ * Shows the new state at once, and puts it back if the server refuses (US5 scenario 1). Saves go out one
+ * at a time: quick presses must reach the server in order, or the button and the server disagree.
+ */
+export function changeSaved(kind: "course" | "lesson", key: string, saved: boolean): Promise<boolean> {
   const before = snapshot.saved;
   publish({ ...snapshot, saved: saved ? [...before, key] : before.filter((item) => item !== key) });
-  const ok = await setSaved(kind, key, saved).catch(() => false);
-  if (!ok) publish({ ...snapshot, saved: before });
-  return ok;
+  const result = saving.then(async () => {
+    const ok = await setSaved(kind, key, saved).catch(() => false);
+    if (!ok) publish({ ...snapshot, saved: before });
+    return ok;
+  });
+  saving = result;
+  return result;
 }
