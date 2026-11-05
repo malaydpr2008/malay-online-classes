@@ -13,7 +13,7 @@
 | SC-007 accessibility | 0 serious or critical, both themes and languages | axe (WCAG tags, as `account-a11y.spec.ts`): My Learning, lesson footer and countdown, Save control | ✅ |
 | SC-008 export and purge | Present in export; nothing left after purge | `test_export.py`: both sections, unpublished content included, user deletion leaves no rows | ✅ |
 
-**Test totals:** API **772** pytest (`learning`: report, completion, merge, derivation, lists, counts, bookmarks, export, permissions). Web **339** Vitest (reporter, device store, resume rule, shell script including a check of its API paths against `schema.yml`). E2E: full suite on the CI stack, Chromium and mobile WebKit.
+**Test totals:** API **772** pytest (`learning`: report, completion, merge, derivation, lists, counts, bookmarks, export, permissions). Web **340** Vitest (reporter, device store, resume rule, shell script including a check of its API paths against `schema.yml`). E2E: full suite on the CI stack, Chromium and mobile WebKit.
 
 **CI budgets:** see § CI. The last commits couldn't run on CI.
 
@@ -69,7 +69,7 @@ Screens were reviewed by screenshot on desktop and phone sizes, English and Hind
 | `db1f927` (cards don't prefetch) | API, web, contract, E2E, course, home and video lesson legs passed. Script budget fixed: **152,626 B** of 153,600 B on home and catalog. Catalog real-throttling LCP failed (2,075 and 2,102 ms; limit 2,000). Hindi home scored 0.89 (limit 0.90). Masterclass stopped at the job's 15 min limit, without a report |
 | `55cd2f0`, `3c59b87` (session after page load; Save order) | **Never ran on CI** (billing) |
 
-**Local gate for the final code:** API 772 and web 339 tests passed, lint and types clean. Full E2E on the production image, Chromium and mobile WebKit, `--workers=2`: **260 passed, 0 failed, 62 skipped** (skips are browser-specific by design). At the default 8 workers, the same suite gave 2–5 unrelated timeouts: the 2-worker API can't keep up, and the run passes at CI-like concurrency.
+**Local gate for the final code:** API 772 and web 340 tests passed, lint and types clean. Full E2E on the production image, Chromium and mobile WebKit, `--workers=2`: **260 passed, 0 failed, 62 skipped** (skips are browser-specific by design). At the default 8 workers, the same suite gave 2–5 unrelated timeouts: the 2-worker API can't keep up, and the run passes at CI-like concurrency.
 
 **LCP on this PC, real throttling, median of 3 (ms).** Compared on one machine, because Windows numbers don't match CI's:
 
