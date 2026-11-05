@@ -117,6 +117,20 @@ test("when comments fail to load, the lesson still works and Retry recovers", as
   await expect(section.getByRole("alert")).toHaveCount(0);
 });
 
+test("closed comments can still be read, and the form says they are closed", async ({ page }) => {
+  // Editors close comments per page in the admin; the API's answer is what the page goes by
+  await page.route("**/api/v1/engagement/course/*/", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), comments_open: false } });
+  });
+  await signUpAndVerify(page, "comment-closed");
+  const section = await openDiscussion(page, SEEDED);
+  await expect(section.getByText("Comments are closed.")).toBeVisible();
+  await expect(section.getByText("This chapter really helped.")).toBeVisible();
+  await expect(section.getByTestId("comment-input")).toHaveCount(0);
+  await expect(section.getByRole("button", { name: "Reply" })).toHaveCount(0);
+});
+
 test("the phone layout has a Comments tab that loads the discussion when opened", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await ready(page, ARTICLE);

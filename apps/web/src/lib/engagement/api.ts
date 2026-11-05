@@ -75,7 +75,26 @@ function problemOf(error: unknown, response: Response | undefined): Problem {
   return { status: response?.status ?? 0, code: typeof code === "string" ? code : undefined };
 }
 
-export async function fetchComments(kind: EngagementKind, key: string, cursor?: string): Promise<CommentPage | null> {
+const primed = new Map<string, Promise<CommentPage | null>>();
+
+/** Starts the first page while the discussion's code downloads, rather than after it (SC-007). */
+export function primeComments(kind: EngagementKind, key: string): void {
+  const id = `${kind}:${key}`;
+  if (!primed.has(id)) primed.set(id, requestComments(kind, key));
+}
+
+/** The first page may already be on its way; it is used once, so Retry asks again. */
+export function fetchComments(kind: EngagementKind, key: string, cursor?: string): Promise<CommentPage | null> {
+  const id = `${kind}:${key}`;
+  const waiting = cursor ? undefined : primed.get(id);
+  if (waiting) {
+    primed.delete(id);
+    return waiting;
+  }
+  return requestComments(kind, key, cursor);
+}
+
+async function requestComments(kind: EngagementKind, key: string, cursor?: string): Promise<CommentPage | null> {
   try {
     const { data } = await api().GET("/api/v1/engagement/{kind}/{key}/comments/", {
       params: { path: { kind, key }, query: cursor ? { cursor } : {} },

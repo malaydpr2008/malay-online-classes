@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentType, useEffect, useRef, useState } from "react";
-import type { EngagementKind } from "@/lib/engagement/api";
+import { type EngagementKind, fetchSummary, primeComments } from "@/lib/engagement/api";
 import type { EngagementLabels } from "./labels";
 
 type Props = { kind: EngagementKind; itemKey: string; labels: EngagementLabels; heading: string };
@@ -26,6 +26,8 @@ export function DiscussionLoader({ kind, itemKey, labels, heading }: Props) {
       if (done) return;
       done = true;
       observer?.disconnect();
+      primeComments(kind, itemKey);
+      void fetchSummary(kind, itemKey);
       import("./Discussion").then((module) => setDiscussion(() => module.Discussion)).catch(() => setFailed(true));
     };
     let observer: IntersectionObserver | null = null;
@@ -43,7 +45,7 @@ export function DiscussionLoader({ kind, itemKey, labels, heading }: Props) {
       observer.observe(element);
     }
     return () => observer?.disconnect();
-  }, [attempt]);
+  }, [attempt, kind, itemKey]);
 
   return (
     <section ref={section} data-testid="discussion" className="min-h-40 scroll-mt-20">
