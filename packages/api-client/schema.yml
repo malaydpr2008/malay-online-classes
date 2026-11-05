@@ -212,6 +212,180 @@ paths:
           description: ''
         '404':
           description: No such public content
+  /api/v1/comments/{comment_id}/hide/:
+    post:
+      operationId: comment_hide
+      description: Instructors of the course and moderators, under the staff 2FA policy.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+  /api/v1/comments/{comment_id}/instructor-answer/:
+    put:
+      operationId: comment_mark_answer
+      description: Instructors of the course and moderators, under the staff 2FA policy.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+    delete:
+      operationId: comment_unmark_answer
+      description: Instructors of the course and moderators, under the staff 2FA policy.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+  /api/v1/comments/{comment_id}/pin/:
+    put:
+      operationId: comment_pin
+      description: Instructors of the course and moderators, under the staff 2FA policy.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+    delete:
+      operationId: comment_unpin
+      description: Instructors of the course and moderators, under the staff 2FA policy.
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
   /api/v1/comments/{comment_id}/replies/:
     get:
       operationId: comment_replies

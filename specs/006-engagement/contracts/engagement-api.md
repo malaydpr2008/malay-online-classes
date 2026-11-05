@@ -11,7 +11,8 @@ Base `/api/v1`. Documented in OpenAPI, called only through the generated client.
 | `DELETE /me/likes/{kind}/{key}/` | Required | `like_write` | Idempotent. `LikeState` |
 
 ```text
-EngagementSummary { like_count: int|null, liked: bool, comment_count: int, comments_open: bool, can_moderate: bool }
+EngagementSummary { like_count: int|null, liked: bool, comment_count: int, comments_open: bool, can_moderate: bool,
+                    your_name: string|null }   // how the signed-in viewer appears on comments
 LikeState         { like_count: int|null, liked: bool }
 ```
 
@@ -58,10 +59,10 @@ Allowed to the course's linked instructors and to holders of `engagement.moderat
 
 | Method, path | Result |
 |---|---|
-| `PUT /comments/{id}/pin/`, `DELETE` | `Comment`. Replaces an earlier pin on that content. 409 unless top-level and visible |
-| `PUT /comments/{id}/instructor-answer/`, `DELETE` | `Comment`. 409 unless visible |
+| `PUT /comments/{id}/pin/`, `DELETE` | `Comment`. Replaces an earlier pin on that content. 409 `not_available` unless top-level and visible |
+| `PUT /comments/{id}/instructor-answer/`, `DELETE` | `Comment`. 409 `not_available` unless visible |
 | `POST /comments/{id}/hide/` | 204. 409 `already_handled` if not visible |
 
 ## Admin queue (not part of the public API)
 
-`/cms-admin/` snippet for `CommentForReview`: list of open items oldest first; filters Reason (reported, profanity, new account) and a Hidden view; columns text, author (name and email), age, report count and reasons, matched words, content link; row and bulk actions Approve, Hide, Restore. An item handled by someone else meanwhile is skipped with a message.
+`/cms-admin/` snippet for `CommentForReview`: list of open items oldest first; filters Reason (reported, profanity, new account) and a Hidden view; columns text, author (name and email), age, report count and reasons, matched words, content link; bulk actions Approve (which also restores a hidden comment) and Hide, on one or many. An item handled by someone else meanwhile is skipped with a message.

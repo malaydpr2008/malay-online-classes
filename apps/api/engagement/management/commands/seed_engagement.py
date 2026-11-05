@@ -13,7 +13,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand, CommandError
 
-from courses.models import CoursePage
+from courses.models import CoursePage, Instructor
 from courses.public import public_courses
 from engagement.models import Comment, Like, Report
 
@@ -25,10 +25,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: Any) -> None:
         parser.add_argument("--comments", type=int, default=0, help="Add a long discussion")
+        parser.add_argument(
+            "--link-instructor", default="", help="Link this account to the seeded instructor"
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         if getattr(settings, "MOC_ENFORCE_PROD_CHECKS", False):
             raise CommandError("seed_engagement never runs in production")
+        if options["link_instructor"]:
+            self._link_instructor(options["link_instructor"])
+            return
         courses = list(public_courses().exclude(format="masterclass").order_by("path")[:3])
         if len(courses) < 2:
             raise CommandError("Run seed_courses first: this needs two public courses")
@@ -44,6 +50,10 @@ class Command(BaseCommand):
                 f"{courses[0].slug}."
             )
         )
+
+    def _link_instructor(self, email: str) -> None:
+        user = get_user_model().objects.get(email=email)
+        Instructor.objects.update(user=user)
 
     def _person(self, n: int) -> Any:
         users = get_user_model()

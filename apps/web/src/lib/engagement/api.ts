@@ -156,3 +156,46 @@ export async function reportComment(id: number, reason: ReportReason, note: stri
     return false;
   }
 }
+
+async function staffCall(
+  call: () => Promise<{ data?: CommentData; error?: unknown; response: Response }>,
+): Promise<Written> {
+  await ensureCsrf();
+  try {
+    const { data, error, response } = await call();
+    return data ? { comment: data } : { problem: problemOf(error, response) };
+  } catch {
+    return { problem: { status: 0 } };
+  }
+}
+
+export function setPinned(id: number, pinned: boolean): Promise<Written> {
+  const params = { params: { path: { comment_id: id } } };
+  return staffCall(() =>
+    pinned
+      ? api().PUT("/api/v1/comments/{comment_id}/pin/", params)
+      : api().DELETE("/api/v1/comments/{comment_id}/pin/", params),
+  );
+}
+
+export function setAnswer(id: number, marked: boolean): Promise<Written> {
+  const params = { params: { path: { comment_id: id } } };
+  return staffCall(() =>
+    marked
+      ? api().PUT("/api/v1/comments/{comment_id}/instructor-answer/", params)
+      : api().DELETE("/api/v1/comments/{comment_id}/instructor-answer/", params),
+  );
+}
+
+/** Null when done, otherwise what went wrong. */
+export async function hideComment(id: number): Promise<Problem | null> {
+  await ensureCsrf();
+  try {
+    const { error, response } = await api().POST("/api/v1/comments/{comment_id}/hide/", {
+      params: { path: { comment_id: id } },
+    });
+    return response.ok ? null : problemOf(error, response);
+  } catch {
+    return { status: 0 };
+  }
+}

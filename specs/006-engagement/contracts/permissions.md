@@ -7,7 +7,7 @@
 | Edit own (15 min), delete own | - | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Report another's comment | - | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Pin, Instructor answer, Hide on site | - | - | own courses, 2FA | all, 2FA | all, 2FA | - |
-| Queue: view, Approve, Hide, Restore | - | - | - | ✓, 2FA | ✓, 2FA | - |
+| Queue: view, Approve (also restores), Hide | - | - | - | ✓, 2FA | ✓, 2FA | - |
 | Edit threshold, pre-moderation, word list | - | - | - | - | ✓, 2FA | - |
 
 - "Course's instructor" means a user linked through `Instructor.user` to a `CourseInstructor` of the course that holds the content. The check is made at request time, and a linked account without staff status fails the 2FA policy.

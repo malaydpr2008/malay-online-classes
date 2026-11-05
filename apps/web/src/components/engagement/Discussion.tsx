@@ -74,22 +74,28 @@ export function Discussion({
   }, [linked]);
 
   const change = useCallback((updated: CommentData) => {
-    setItems((list) =>
-      list.map((item) =>
+    setItems((list) => {
+      const next = list.map((item) =>
         item.id === updated.id
           ? { ...updated, replies: item.replies, reply_count: item.reply_count }
-          : { ...item, replies: item.replies.map((reply) => (reply.id === updated.id ? updated : reply)) },
-      ),
-    );
+          : {
+              ...item,
+              // one pin per discussion: the server replaced any earlier one
+              is_pinned: updated.is_pinned ? false : item.is_pinned,
+              replies: item.replies.map((reply) => (reply.id === updated.id ? updated : reply)),
+            },
+      );
+      return [...next.filter((item) => item.is_pinned), ...next.filter((item) => !item.is_pinned)];
+    });
   }, []);
 
-  /** Removes a comment, or a parent's whole entry if nothing in it remains to read. */
-  const remove = useCallback((id: number, placeholder: boolean) => {
+  /** Takes a comment away, leaving a placeholder only while someone's reply needs it. */
+  const remove = useCallback((id: number, placeholder: "placeholder_deleted" | "placeholder_removed") => {
     setItems((list) =>
       list.flatMap((item) => {
         if (item.id === id) {
-          return placeholder && item.replies.some((reply) => reply.status === "visible")
-            ? [{ ...item, status: "placeholder_deleted" as const, text: null, author: null }]
+          return item.replies.some((reply) => reply.status === "visible")
+            ? [{ ...item, status: placeholder, text: null, author: null, is_pinned: false }]
             : [];
         }
         return [

@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% autoescape off %}{% if lang == "hi" %}{{ title }} पर नई टिप्पणी{% else %}New comment on {{ title }}{% endif %}{% endautoescape %}

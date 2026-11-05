@@ -38,6 +38,10 @@ Built in slice 004 (`apps/api/videos/`, `specs/004-video-pipeline/data-model.md`
 video, reused by lessons, trailers and Video embed blocks; private original, HLS stream under an unguessable
 path), `LessonPage.video` / `markers`, orderables `LessonCaption`, `LessonTranscript`, and `CoursePage.trailer`.
 
+Built in slice 006 (`apps/api/engagement/`, `specs/006-engagement/data-model.md`): `Like`, `Comment` (state visible, held,
+hidden or deleted; proxy `CommentForReview` for the admin queue), `Report`; `CoursePage.allow_comments`; `SiteSettings`
+gains `premoderate_new_accounts` and `blocked_words`, and `like_threshold` now means what docs/02 says (default 25).
+
 ## CMS
 Built in slice 002 (`apps/api/cms/`, `specs/002-cms-core-home/data-model.md`): `HomePage`, `StandardPage`,
 `LegalPage` (version + last updated), snippets `Testimonial`, `NavigationMenu`, `Footer`,
@@ -47,7 +51,7 @@ pages mirror them. `CoursesIndexPage` and `AnswersIndexPage` arrive with slices 
 `HomePage`, `StandardPage` (About, Goals, Donate…), `LegalPage`, `CoursesIndexPage`,
 `AnswersIndexPage` are Wagtail pages with a `body` StreamField of blocks (see
 `06-cms-blocks.md`). Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,
-`FooterSettings*`, `SiteSettings` (social links, UPI VPA, like threshold, contact info).
+`FooterSettings*`, `SiteSettings` (social links, UPI VPA, like threshold, comment moderation, contact info).
 
 ## Accounts
 ```mermaid

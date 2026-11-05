@@ -12,6 +12,7 @@ import {
 } from "@/lib/engagement/api";
 import { CommentForm } from "./CommentForm";
 import { type EngagementLabels, fill } from "./labels";
+import { ModeratorMenu } from "./ModeratorMenu";
 import { relativeDate } from "./relative-date";
 import { ReportButton } from "./ReportDialog";
 
@@ -23,6 +24,7 @@ export function problemMessage(problem: Problem, labels: EngagementLabels): stri
   return labels.postFailed;
 }
 
+const BADGE = "rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-text";
 const ACTION =
   "min-h-11 min-w-11 px-2 text-sm font-semibold text-muted hover:text-text underline-offset-2 hover:underline";
 
@@ -51,7 +53,7 @@ export function CommentItem({
   highlighted: boolean;
   linked: number | null;
   onChange: (comment: CommentData) => void;
-  onRemove: (id: number, placeholder: boolean) => void;
+  onRemove: (id: number, placeholder: "placeholder_deleted" | "placeholder_removed") => void;
   onReply: (comment: CommentData) => void;
 }) {
   const [mode, setMode] = useState<"read" | "edit" | "reply">("read");
@@ -66,7 +68,7 @@ export function CommentItem({
   async function remove() {
     if (!window.confirm(labels.confirmDelete)) return;
     setProblem(null);
-    if (await deleteComment(comment.id)) onRemove(comment.id, true);
+    if (await deleteComment(comment.id)) onRemove(comment.id, "placeholder_deleted");
     else setProblem(labels.actionFailed);
   }
 
@@ -117,10 +119,13 @@ export function CommentItem({
               {Array.from(name)[0]}
             </span>
             <span className="font-semibold text-text">{name}</span>
+            {comment.author?.is_instructor && <span className={BADGE}>{labels.instructorBadge}</span>}
             <time dateTime={comment.created_at} className="text-muted">
               {relativeDate(comment.created_at, locale)}
             </time>
             {comment.edited && <span className="text-muted">· {labels.edited}</span>}
+            {comment.is_pinned && <span className={BADGE}>{labels.pinned}</span>}
+            {comment.is_instructor_answer && <span className={BADGE}>{labels.instructorAnswer}</span>}
           </header>
           {mode === "edit" ? (
             <div className="mt-2">
@@ -165,6 +170,14 @@ export function CommentItem({
                   reported={comment.viewer.reported}
                   labels={labels}
                   actionClass={ACTION}
+                />
+              )}
+              {comment.viewer.can_moderate && (
+                <ModeratorMenu
+                  comment={comment}
+                  labels={labels}
+                  onChange={onChange}
+                  onHidden={() => onRemove(comment.id, "placeholder_removed")}
                 />
               )}
             </div>

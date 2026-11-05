@@ -18,6 +18,7 @@ from .names import short_name
 from .services import EDIT_WINDOW, can_edit
 from .targets import Target
 
+MODERATE = "engagement.moderate_comment"
 PAGE_SIZE = 20
 REPLY_PREVIEW = 3
 THREAD_REPLY_LIMIT = 200
@@ -55,6 +56,7 @@ def instructors_of(course: Any) -> dict[int, str]:
 def context_for(viewer: Any, target: Target) -> Context:
     ctx = Context(viewer=viewer, instructors=instructors_of(target.course))
     if ctx.viewer_id is not None:
+        ctx.can_moderate = ctx.viewer_id in ctx.instructors or viewer.has_perm(MODERATE)
         ctx.reported = set(
             Report.objects.filter(
                 reporter=viewer,

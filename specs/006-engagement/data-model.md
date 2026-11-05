@@ -54,7 +54,7 @@ Proxy `CommentForReview`: the admin queue. Audit: `state`, `is_pinned`, `is_inst
 | `held` | Author edits within 15 min, clean, reason was `profanity` | `visible` (+ notify if never notified) |
 | `held` | Moderator approves | `visible`, reports closed (+ notify if never notified) |
 | `held` / `visible` | Moderator or course instructor hides | `hidden`, reports closed, pin cleared |
-| `hidden` | Moderator restores from the Hidden filter | `visible` |
+| `hidden` | Moderator approves it from the Hidden filter | `visible` |
 | any but `deleted` | Author deletes, or account purged | Row removed if it has no replies in any state, otherwise `deleted` with empty text; reports closed |
 
 A `new_account` hold is not lifted by an edit. An approved comment is rechecked only when edited.

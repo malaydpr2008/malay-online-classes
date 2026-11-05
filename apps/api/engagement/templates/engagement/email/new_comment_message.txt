@@ -1,0 +1,9 @@
+{% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}{{ title }} पर {% if author %}{{ author }} ने {% else %}एक शिक्षार्थी ने {% endif %}टिप्पणी की है:
+
+{{ excerpt }}
+
+पढ़ें और जवाब दें: {{ url }}{% else %}{% if author %}{{ author }}{% else %}A learner{% endif %} commented on {{ title }}:
+
+{{ excerpt }}
+
+Read and reply: {{ url }}{% endif %}{% endblock content %}

@@ -67,18 +67,18 @@
 
 **Goal**: instructors are told and can act on their own courses. **Independent test**: email arrives; controls work on own course and fail on another.
 
-- [ ] T035 [P] [US4] Write `apps/api/engagement/tests/test_instructor.py`: badge follows assignment, own course only, 2FA gate answers `staff_2fa_required`, one pin per content, hide clears a pin
-- [ ] T036 [P] [US4] Write `apps/api/engagement/tests/test_notify.py`: one email, recipient's language, not to self, none while held, sent on approval, no resend on edit, broker failure doesn't fail the post, no linked account sends nothing
-- [ ] T037 [US4] Add instructor checks in `apps/api/engagement/permissions.py` and pin, instructor-answer, hide endpoints; add `author.is_instructor` and `can_moderate` to reads; `just gen-client`
-- [ ] T038 [US4] Implement `notify_instructors` in `apps/api/engagement/tasks.py` with `templates/engagement/email/new_comment_{subject,message}.txt` (R14), queued on commit from `services.py`
-- [ ] T039 [US4] Build `ModeratorMenu`, badges and the pinned position in `apps/web/src/components/engagement/`, with the 2FA prompt linking to re-authentication
-- [ ] T040 [US4] Write `apps/web/e2e/engagement-instructor.spec.ts`: email in Mailpit, reply with badge, pin, mark answer, hide, refused on another course
+- [X] T035 [P] [US4] Write `apps/api/engagement/tests/test_instructor.py`: badge follows assignment, own course only, 2FA gate answers `staff_2fa_required`, one pin per content, hide clears a pin
+- [X] T036 [P] [US4] Write `apps/api/engagement/tests/test_notify.py`: one email, recipient's language, not to self, none while held, sent on approval, no resend on edit, broker failure doesn't fail the post, no linked account sends nothing
+- [X] T037 [US4] Add instructor checks in `apps/api/engagement/permissions.py` and pin, instructor-answer, hide endpoints; add `author.is_instructor` and `can_moderate` to reads; `just gen-client`
+- [X] T038 [US4] Implement `notify_instructors` in `apps/api/engagement/tasks.py` with `templates/engagement/email/new_comment_{subject,message}.txt` (R14), queued on commit from `services.py`
+- [X] T039 [US4] Build `ModeratorMenu`, badges and the pinned position in `apps/web/src/components/engagement/`, with the 2FA prompt linking to re-authentication
+- [X] T040 [US4] Write `apps/web/e2e/engagement-instructor.spec.ts`: email in Mailpit, reply with badge, pin, mark answer, hide, refused on another course
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T041 Add the `engagement` export section and `format_version` 3 in `apps/api/accounts/privacy.py`; `pre_delete` handling in `apps/api/engagement/privacy.py`; `apps/api/engagement/tests/test_privacy.py` (export, grace period hides, cancel restores, purge keeps others' replies); update `learning/tests/test_export.py`
-- [ ] T042 [P] Add a course and a lesson path to `scripts/lcp-compare.sh` (R17)
-- [ ] T043 [P] Update `docs/02-course-structure.md` § 6, `docs/03-domain-model.md`, `docs/04-roles-permissions.md`, `docs/06-cms-blocks.md` if needed, and add an "Engagement (slice 006)" section to `CLAUDE.md`
+- [X] T041 Add the `engagement` export section and `format_version` 3 in `apps/api/accounts/privacy.py`; `pre_delete` handling in `apps/api/engagement/privacy.py`; `apps/api/engagement/tests/test_privacy.py` (export, grace period hides, cancel restores, purge keeps others' replies); update `learning/tests/test_export.py`
+- [X] T042 [P] Add a course and a lesson path to `scripts/lcp-compare.sh` (R17)
+- [X] T043 [P] Update `docs/02-course-structure.md` § 6, `docs/03-domain-model.md`, `docs/04-roles-permissions.md`, `docs/06-cms-blocks.md` if needed, and add an "Engagement (slice 006)" section to `CLAUDE.md`
 - [ ] T044 Run `/ui-review` on the discussion in both languages and themes, and review the Hindi strings
 - [ ] T045 Measure the first comment page at 1,000 comments (`just seed-engagement --comments 1000`), and record it with JS sizes and the time to post a comment on a throttled phone profile (SC-004) in `specs/006-engagement/validation.md`
 - [ ] T046 Run the quickstart demo in the dev stack, then `/slice-wrapup`

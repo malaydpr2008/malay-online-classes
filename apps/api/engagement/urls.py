@@ -20,6 +20,13 @@ urlpatterns = [
         views.CommentReportView.as_view(),
         name="comment-report",
     ),
+    path("comments/<int:comment_id>/pin/", views.CommentPinView.as_view(), name="comment-pin"),
+    path(
+        "comments/<int:comment_id>/instructor-answer/",
+        views.CommentAnswerView.as_view(),
+        name="comment-answer",
+    ),
+    path("comments/<int:comment_id>/hide/", views.CommentHideView.as_view(), name="comment-hide"),
     path(
         "comments/<int:comment_id>/replies/",
         views.CommentRepliesView.as_view(),

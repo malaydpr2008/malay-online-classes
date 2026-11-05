@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import unicodedata
 from datetime import timedelta
 from typing import Any
@@ -15,6 +16,9 @@ from . import errors
 from .models import MAX_TEXT, Comment, Report
 from .profanity import find_listed
 from .targets import Target
+from .tasks import notify_instructors
+
+log = logging.getLogger(__name__)
 
 EDIT_WINDOW = timedelta(minutes=15)
 DUPLICATE_WINDOW = timedelta(seconds=60)
@@ -88,7 +92,8 @@ def create(author: Any, target: Target, raw_text: str, parent_id: int | None = N
         comment = Comment.objects.create(
             author=author, parent=parent, text=text, **target.filter, **_review(author, text)
         )
-    _after_visible(comment)
+    if comment.state == Comment.State.VISIBLE:
+        _after_visible(comment)
     return comment, True
 
 
@@ -125,7 +130,7 @@ def edit(author: Any, comment_id: int, raw_text: str) -> Comment:
     return comment
 
 
-def _erase(comment: Comment) -> None:
+def erase(comment: Comment) -> None:
     """Text goes at once. The row stays only while replies of any state need it (research R7)."""
     parent_id = comment.parent_id
     _close_reports(comment, None)
@@ -153,11 +158,51 @@ def delete(author: Any, comment_id: int) -> None:
             raise errors.forbidden()
         if comment.state == Comment.State.DELETED:
             return
-        _erase(comment)
+        erase(comment)
+
+
+def _send_notification(comment_id: int) -> None:
+    try:
+        notify_instructors.delay(comment_id)
+    except Exception:  # a broker outage must never fail a post (FR-025)
+        log.exception("could not queue the instructor email for comment %s", comment_id)
 
 
 def _after_visible(comment: Comment) -> None:
-    """Runs when a comment first becomes public (US4 sends the instructor's email from here)."""
+    """A comment has become public: tell its instructors, once (`notified_at`, research R14)."""
+    if comment.notified_at is None:
+        transaction.on_commit(lambda: _send_notification(comment.pk))
+
+
+def set_pinned(comment_id: int, pinned: bool) -> Comment:
+    """One pin per piece of content: a new pin replaces the old one (FR-024)."""
+    with transaction.atomic():
+        comment = Comment.objects.select_for_update().get(pk=comment_id)
+        if pinned:
+            if comment.parent_id is not None or comment.state != Comment.State.VISIBLE:
+                raise errors.not_available()
+            Comment.objects.filter(
+                content_type_id=comment.content_type_id,
+                object_id=comment.object_id,
+                is_pinned=True,
+            ).exclude(pk=comment.pk).update(is_pinned=False)
+        comment.is_pinned = pinned
+        try:
+            with transaction.atomic():
+                comment.save(update_fields=["is_pinned", "updated_at"])
+        except IntegrityError as error:  # two moderators pinned at the same moment
+            raise errors.already_handled() from error
+    return comment
+
+
+def set_answer(comment_id: int, marked: bool) -> Comment:
+    with transaction.atomic():
+        comment = Comment.objects.select_for_update().get(pk=comment_id)
+        if comment.state != Comment.State.VISIBLE:
+            raise errors.not_available()
+        comment.is_instructor_answer = marked
+        comment.save(update_fields=["is_instructor_answer", "updated_at"])
+    return comment
 
 
 def _close_reports(comment: Comment, actor: Any) -> None:

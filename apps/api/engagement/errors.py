@@ -44,6 +44,12 @@ def staff_2fa_required() -> EngagementError:
     )
 
 
+def not_available() -> EngagementError:
+    return EngagementError(
+        "not_available", "This can't be done to this comment.", status.HTTP_409_CONFLICT
+    )
+
+
 def already_handled() -> EngagementError:
     return EngagementError(
         "already_handled", "This comment has already been handled.", status.HTTP_409_CONFLICT

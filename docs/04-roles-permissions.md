@@ -98,3 +98,11 @@ any signed-in user.
   switch, poster); Reviewer: view. Instructor-role "CRU own" access is deferred.
 - Uploads need a signed ticket from `POST /api/v1/videos/upload-tickets/` (staff 2FA policy); tusd's pre-create
   hook rejects anything else. Videos in use cannot be deleted.
+
+## Comments (slice 006, `specs/006-engagement/contracts/permissions.md`)
+- Permission `engagement.moderate_comment`: Super Admin, Admin, Reviewer. They use the queue at `/cms-admin/` ("Comments
+  to review") and the on-site controls. Content Editors don't moderate.
+- A user linked through `Instructor.user` to a course's instructor gets a badge, and the on-site controls (pin, instructor
+  answer, hide) on that course only, under the staff 2FA policy. They have no CMS access and can't release held comments.
+- The threshold, pre-moderation and the profanity list are in site settings: Admin only.
+- Decisions are audit-logged without comment text, so erasing a comment truly erases it.

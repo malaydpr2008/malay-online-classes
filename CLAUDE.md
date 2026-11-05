@@ -150,6 +150,22 @@ over everything else.
 - Block #34 only appears where editors place it: `just seed-cms --force` resets a home page to the default composition.
 - E2E sign-ups need a raised limit (CI settings only). `scripts/progress-load.py` / `just progress-load` is the load check.
 
+## Engagement (slice 006)
+- `apps/api/engagement/`: `targets` (what can be liked or discussed: `(kind, key)` → English page; slice 007 adds
+  `question` here), `likes`, `services` (the rules for writing and moderating), `selectors` (reads, the queue), `profanity`,
+  `names`, `permissions`, `tasks` (the instructor's email), `wagtail_hooks` (the queue at `/cms-admin/`).
+- **Every public like count passes `likes.public_count`:** the API sends `null` below the threshold, and the UI shows a
+  number only when it gets one. Cards get theirs in `courses.api.course_cards`.
+- Comments are built as allow-listed dicts in `selectors.payload`. Never serialise a `Comment` or a `User` directly: the
+  public name is `names.short_name`, and full names, emails and avatars must not reach a response.
+- `Comment.__str__` must never include the text: it is the audit log's label (research R15).
+- Route-local UI: `components/engagement/*` and `lib/engagement/*` (ESLint keeps them out of blocks and the shell).
+  `DiscussionLoader` calls `import("./Discussion")` in an effect, so nothing else may import the discussion statically (a
+  unit test checks). A lesson has two loaders, its mobile tab and desktop; only the showing one wakes.
+- `just seed-engagement` (after `seed-courses`): `algebra-basics` has 24 likes, `python-for-beginners` 25. `--comments N`
+  adds a long discussion, `--link-instructor EMAIL` links the seeded instructor. E2E presses Like on a lesson, never on
+  those two courses, because tests run in parallel.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
@@ -163,5 +179,5 @@ over everything else.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-restart` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
-`just seed` · `just seed-cms` · `just seed-courses` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
+`just seed` · `just seed-cms` · `just seed-courses` · `just seed-engagement` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

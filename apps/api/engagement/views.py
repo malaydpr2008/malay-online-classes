@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 
 from accounts.views import AccountWriteThrottle
 
-from . import likes, selectors, services, targets
+from . import likes, permissions, selectors, services, targets
 from .models import Comment
 from .names import short_name
 from .serializers import (
@@ -273,3 +273,85 @@ class CommentReportView(APIView):
         return Response(
             {"reported": True}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
         )
+
+
+class _StaffActionView(APIView):
+    """Instructors of the course and moderators, under the staff 2FA policy."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [AccountWriteThrottle]
+
+    def _authorised(self, request: Request, comment_id: int) -> targets.Target:
+        _, target = _comment(comment_id)
+        permissions.require_staff_action(request, target)
+        return target
+
+    def _set(self, request: Request, comment_id: int, action: Any, value: bool) -> Response:
+        target = self._authorised(request, comment_id)
+        return Response(_one(action(comment_id, value), target, request))
+
+
+STAFF_RESPONSES: dict[int, Any] = {
+    200: CommentSerializer,
+    403: EngagementErrorSerializer,
+    404: NOT_PUBLIC,
+    409: EngagementErrorSerializer,
+}
+
+
+class CommentPinView(_StaffActionView):
+    @extend_schema(
+        operation_id="comment_pin",
+        tags=["engagement"],
+        request=None,
+        responses=STAFF_RESPONSES,
+    )
+    def put(self, request: Request, comment_id: int) -> Response:
+        return self._set(request, comment_id, services.set_pinned, True)
+
+    @extend_schema(
+        operation_id="comment_unpin",
+        tags=["engagement"],
+        request=None,
+        responses=STAFF_RESPONSES,
+    )
+    def delete(self, request: Request, comment_id: int) -> Response:
+        return self._set(request, comment_id, services.set_pinned, False)
+
+
+class CommentAnswerView(_StaffActionView):
+    @extend_schema(
+        operation_id="comment_mark_answer",
+        tags=["engagement"],
+        request=None,
+        responses=STAFF_RESPONSES,
+    )
+    def put(self, request: Request, comment_id: int) -> Response:
+        return self._set(request, comment_id, services.set_answer, True)
+
+    @extend_schema(
+        operation_id="comment_unmark_answer",
+        tags=["engagement"],
+        request=None,
+        responses=STAFF_RESPONSES,
+    )
+    def delete(self, request: Request, comment_id: int) -> Response:
+        return self._set(request, comment_id, services.set_answer, False)
+
+
+class CommentHideView(_StaffActionView):
+    @extend_schema(
+        operation_id="comment_hide",
+        tags=["engagement"],
+        request=None,
+        responses={
+            204: None,
+            403: EngagementErrorSerializer,
+            404: NOT_PUBLIC,
+            409: EngagementErrorSerializer,
+        },
+    )
+    def post(self, request: Request, comment_id: int) -> Response:
+        self._authorised(request, comment_id)
+        services.hide_or_raise(comment_id, request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
