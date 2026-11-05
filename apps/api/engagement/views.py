@@ -23,12 +23,14 @@ from .serializers import (
     CommentCreateSerializer,
     CommentEditSerializer,
     CommentPageSerializer,
+    CommentReportSerializer,
     CommentSerializer,
     CursorQuerySerializer,
     EngagementErrorSerializer,
     EngagementSummarySerializer,
     LikeStateSerializer,
     ReplyPageSerializer,
+    ReportedSerializer,
 )
 
 NOT_PUBLIC = OpenApiResponse(description="No such public content")
@@ -40,6 +42,10 @@ class LikeThrottle(UserRateThrottle):
 
 class CommentWriteThrottle(UserRateThrottle):
     scope = "comment_write"
+
+
+class CommentReportThrottle(UserRateThrottle):
+    scope = "comment_report"
 
 
 def _target(kind: str, key: UUID) -> targets.Target:
@@ -232,4 +238,38 @@ class CommentRepliesView(APIView):
         return _no_store(
             Response(selectors.replies_page(comment, ctx, request.query_params.get("cursor"))),
             request,
+        )
+
+
+class CommentReportView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [CommentReportThrottle]
+
+    @extend_schema(
+        operation_id="comment_report",
+        tags=["engagement"],
+        request=CommentReportSerializer,
+        responses={
+            200: OpenApiResponse(ReportedSerializer, description="Already reported"),
+            201: ReportedSerializer,
+            403: EngagementErrorSerializer,
+            404: NOT_PUBLIC,
+        },
+    )
+    def post(self, request: Request, comment_id: int) -> Response:
+        comment, _ = _comment(comment_id)
+        if comment.state != Comment.State.VISIBLE or not (
+            comment.author and comment.author.is_active
+        ):
+            raise Http404
+        body = CommentReportSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        created = services.report(
+            request.user,
+            comment,
+            body.validated_data["reason"],
+            body.validated_data.get("note", ""),
+        )
+        return Response(
+            {"reported": True}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
         )

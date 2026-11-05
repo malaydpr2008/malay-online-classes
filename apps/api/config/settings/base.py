@@ -221,6 +221,7 @@ SPECTACULAR_SETTINGS = {
         "PlayableProviderEnum": ["self", "youtube"],
         "CourseProgressStatusEnum": ["not_started", "in_progress", "completed"],
         "LearningListStatusEnum": ["in_progress", "completed"],
+        "ReportReasonEnum": "engagement.models.Report.Reason",
         "CommentStatusEnum": [
             "visible",
             "held",

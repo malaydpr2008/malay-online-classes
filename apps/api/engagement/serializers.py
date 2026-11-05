@@ -6,7 +6,7 @@ from __future__ import annotations
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from .models import MAX_TEXT
+from .models import MAX_NOTE, MAX_TEXT, Report
 
 
 class EngagementSummarySerializer(serializers.Serializer):
@@ -88,6 +88,15 @@ class CommentCreateSerializer(serializers.Serializer):
     # the length is checked after cleaning (services.clean_text), so its error has one shape
     text = serializers.CharField(trim_whitespace=False, allow_blank=True, help_text=f"1-{MAX_TEXT}")
     parent = serializers.IntegerField(required=False, allow_null=True)  # type: ignore[assignment]
+
+
+class CommentReportSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=Report.Reason.choices)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=MAX_NOTE)
+
+
+class ReportedSerializer(serializers.Serializer):
+    reported = serializers.BooleanField()
 
 
 class CommentEditSerializer(serializers.Serializer):

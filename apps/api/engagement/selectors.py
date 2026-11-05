@@ -13,7 +13,7 @@ from django.db.models.functions import RowNumber
 
 from courses.models import CourseInstructor
 
-from .models import Comment
+from .models import Comment, Report
 from .names import short_name
 from .services import EDIT_WINDOW, can_edit
 from .targets import Target
@@ -53,7 +53,16 @@ def instructors_of(course: Any) -> dict[int, str]:
 
 
 def context_for(viewer: Any, target: Target) -> Context:
-    return Context(viewer=viewer, instructors=instructors_of(target.course))
+    ctx = Context(viewer=viewer, instructors=instructors_of(target.course))
+    if ctx.viewer_id is not None:
+        ctx.reported = set(
+            Report.objects.filter(
+                reporter=viewer,
+                comment__content_type_id=target.content_type_id,
+                comment__object_id=target.object_id,
+            ).values_list("comment_id", flat=True)
+        )
+    return ctx
 
 
 def _readable(viewer_id: int | None) -> Q:
@@ -225,3 +234,37 @@ def thread(comment: Comment, target: Target, ctx: Context) -> dict[str, Any] | N
         .order_by("created_at", "id")[:THREAD_REPLY_LIMIT]
     )
     return payload(root, ctx, replies, len(replies))
+
+
+# --- The moderation queue (research R7): derived, so items can't get out of step with comments.
+_OPEN_REPORT = Exists(Report.objects.filter(comment=OuterRef("pk"), closed_at__isnull=True))
+
+
+def open_items(rows: QuerySet[Any]) -> QuerySet[Any]:
+    return rows.filter(
+        Q(state=Comment.State.HELD) | (Q(state=Comment.State.VISIBLE) & _OPEN_REPORT)
+    )
+
+
+def reviewable(rows: QuerySet[Any]) -> QuerySet[Any]:
+    """Everything the admin screen can show: open items, and hidden comments it can restore."""
+    return rows.filter(
+        Q(state__in=[Comment.State.HELD, Comment.State.HIDDEN])
+        | (Q(state=Comment.State.VISIBLE) & _OPEN_REPORT)
+    )
+
+
+def queue_reason(rows: QuerySet[Any], reason: str) -> QuerySet[Any]:
+    if reason == "hidden":
+        return rows.filter(state=Comment.State.HIDDEN)
+    if reason == "reported":
+        return rows.filter(_OPEN_REPORT)
+    return rows.filter(state=Comment.State.HELD, held_reason=reason)
+
+
+def queue() -> QuerySet[Comment]:
+    return open_items(Comment.objects.all()).order_by("created_at")
+
+
+def queue_count() -> int:
+    return open_items(Comment.objects.all()).count()

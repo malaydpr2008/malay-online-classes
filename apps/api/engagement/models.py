@@ -109,7 +109,7 @@ class Comment(TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.pk} · {self.text[:40]}"
+        return f"Comment {self.pk}"  # also the audit log's label: never the text (research R15)
 
 
 class CommentForReview(Comment):

@@ -102,6 +102,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/comments/{comment_id}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["comment_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses/": {
         parameters: {
             query?: never;
@@ -1021,6 +1037,10 @@ export interface components {
             next: string | null;
             pinned: components["schemas"]["Comment"] | null;
             results: components["schemas"]["Comment"][];
+        };
+        CommentReportRequest: {
+            note?: string;
+            reason: components["schemas"]["ReportReasonEnum"];
         };
         /**
          * @description * `visible` - visible
@@ -1977,6 +1997,17 @@ export interface components {
             next: string | null;
             results: components["schemas"]["Comment"][];
         };
+        Reported: {
+            reported: boolean;
+        };
+        /**
+         * @description * `spam` - Spam
+         *     * `abuse` - Abuse or harassment
+         *     * `inappropriate` - Inappropriate for learners
+         *     * `other` - Something else
+         * @enum {string}
+         */
+        ReportReasonEnum: "spam" | "abuse" | "inappropriate" | "other";
         ReportRequest: {
             percent: number;
             /** @description Video: seconds. Article: reading depth 0-100 */
@@ -2595,6 +2626,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyPage"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comment_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentReportRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentReportRequest"];
+                "multipart/form-data": components["schemas"]["CommentReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Already reported */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reported"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reported"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementError"];
                 };
             };
             /** @description No such public content */

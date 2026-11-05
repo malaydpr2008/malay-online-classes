@@ -13,6 +13,7 @@ import {
 import { CommentForm } from "./CommentForm";
 import { type EngagementLabels, fill } from "./labels";
 import { relativeDate } from "./relative-date";
+import { ReportButton } from "./ReportDialog";
 
 /** The problem a person can act on, in their language. */
 export function problemMessage(problem: Problem, labels: EngagementLabels): string {
@@ -157,6 +158,14 @@ export function CommentItem({
                 <button type="button" className={ACTION} onClick={() => void remove()}>
                   {labels.delete}
                 </button>
+              )}
+              {(comment.viewer.can_report || comment.viewer.reported) && (
+                <ReportButton
+                  commentId={comment.id}
+                  reported={comment.viewer.reported}
+                  labels={labels}
+                  actionClass={ACTION}
+                />
               )}
             </div>
           )}

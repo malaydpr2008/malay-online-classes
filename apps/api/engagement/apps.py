@@ -6,4 +6,10 @@ class EngagementConfig(AppConfig):
     name = "engagement"
 
     def ready(self) -> None:
+        from auditlog.registry import auditlog
+
         from . import signals  # noqa: F401
+        from .models import Comment
+
+        # No text: erasing a comment truly erases it (research R15)
+        auditlog.register(Comment, include_fields=["state", "is_pinned", "is_instructor_answer"])

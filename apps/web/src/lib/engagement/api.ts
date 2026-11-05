@@ -64,6 +64,7 @@ export async function setLiked(kind: EngagementKind, key: string, liked: boolean
 export type CommentData = Schemas["Comment"];
 export type CommentPage = Schemas["CommentPage"];
 export type ReplyPage = Schemas["ReplyPage"];
+export type ReportReason = Schemas["ReportReasonEnum"];
 
 /** What a refused write says: the HTTP status, and the API's stable code when it sent one. */
 export type Problem = { status: number; code?: string };
@@ -136,6 +137,19 @@ export async function deleteComment(id: number): Promise<boolean> {
   try {
     const { response } = await api().DELETE("/api/v1/comments/{comment_id}/", {
       params: { path: { comment_id: id } },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function reportComment(id: number, reason: ReportReason, note: string): Promise<boolean> {
+  await ensureCsrf();
+  try {
+    const { response } = await api().POST("/api/v1/comments/{comment_id}/report/", {
+      params: { path: { comment_id: id } },
+      body: { reason, note },
     });
     return response.ok;
   } catch {

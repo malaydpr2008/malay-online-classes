@@ -16,6 +16,11 @@ urlpatterns = [
     ),
     path("comments/<int:comment_id>/", views.CommentView.as_view(), name="comment"),
     path(
+        "comments/<int:comment_id>/report/",
+        views.CommentReportView.as_view(),
+        name="comment-report",
+    ),
+    path(
         "comments/<int:comment_id>/replies/",
         views.CommentRepliesView.as_view(),
         name="comment-replies",

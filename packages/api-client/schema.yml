@@ -241,6 +241,53 @@ paths:
           description: ''
         '404':
           description: No such public content
+  /api/v1/comments/{comment_id}/report/:
+    post:
+      operationId: comment_report
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - engagement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentReportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentReportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentReportRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reported'
+          description: Already reported
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reported'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementError'
+          description: ''
+        '404':
+          description: No such public content
   /api/v1/courses/:
     get:
       operationId: courses_catalog
@@ -2004,6 +2051,16 @@ components:
       - next
       - pinned
       - results
+    CommentReportRequest:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReportReasonEnum'
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     CommentStatusEnum:
       enum:
       - visible
@@ -3391,6 +3448,18 @@ components:
       required:
       - next
       - results
+    ReportReasonEnum:
+      enum:
+      - spam
+      - abuse
+      - inappropriate
+      - other
+      type: string
+      description: |-
+        * `spam` - Spam
+        * `abuse` - Abuse or harassment
+        * `inappropriate` - Inappropriate for learners
+        * `other` - Something else
     ReportRequest:
       type: object
       properties:
@@ -3405,6 +3474,13 @@ components:
       required:
       - percent
       - position
+    Reported:
+      type: object
+      properties:
+        reported:
+          type: boolean
+      required:
+      - reported
     ResumeLesson:
       type: object
       properties:

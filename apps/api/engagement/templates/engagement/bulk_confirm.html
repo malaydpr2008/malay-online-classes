@@ -1,0 +1,29 @@
+{% extends 'wagtailadmin/bulk_actions/confirmation/base.html' %}
+{% load wagtailadmin_tags %}
+
+{% block titletag %}{{ verb }} {{ items|length }} comment(s){% endblock %}
+
+{% block header %}
+    {% include "wagtailadmin/shared/header.html" with title=verb subtitle=model_opts.verbose_name_plural|capfirst icon=header_icon only %}
+{% endblock header %}
+
+{% block items_with_access %}
+    {% if items %}
+        <p>{{ verb }} {{ items|length }} comment(s)?</p>
+        <ul>
+            {% for snippet in items %}
+                <li>{{ snippet.item.text|truncatechars:200 }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock items_with_access %}
+
+{% block items_with_no_access %}{% endblock items_with_no_access %}
+
+{% block form_section %}
+    {% if items %}
+        {% include 'wagtailadmin/bulk_actions/confirmation/form.html' with action_button_text=verb action_button_class="serious" %}
+    {% else %}
+        {% include 'wagtailadmin/bulk_actions/confirmation/go_back.html' %}
+    {% endif %}
+{% endblock form_section %}

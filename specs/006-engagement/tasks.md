@@ -54,14 +54,14 @@
 
 **Goal**: reported and flagged comments reach a working queue. **Independent test**: report → queue → approve; listed word → held; Content Editor refused.
 
-- [ ] T027 [P] [US3] Write `apps/api/engagement/tests/test_profanity.py` (flagged set and harmless set for SC-005) and implement `apps/api/engagement/profanity.py` (R10) with `data/starter_words.txt` and its data migration
-- [ ] T028 [P] [US3] Write `apps/api/engagement/tests/test_reports.py`: once per user, not own, stays public, closed reports, `comment_report` scope
-- [ ] T029 [P] [US3] Write `apps/api/engagement/tests/test_queue.py`, `test_permissions.py`, `test_audit.py`: membership, approve, hide, restore, two moderators, bulk, Content Editor refused, 2FA, no comment text in the audit log
-- [ ] T030 [US3] Add holds to `services.py` (listed word, pre-moderation, recheck on edit) and held/hidden states for authors in `selectors.py`, with tests added to `test_comments_write.py`
-- [ ] T031 [US3] Add report, approve, hide and restore services and `POST /comments/{id}/report/`; register auditlog per R15; `just gen-client`
-- [ ] T032 [US3] Build the queue in `apps/api/engagement/wagtail_hooks.py`: `CommentForReview` `SnippetViewSet`, filters, columns, bulk and row actions, menu label with open count (R8)
-- [ ] T033 [US3] Build `ReportDialog` and the "awaiting review" and "removed" states in `apps/web/src/components/engagement/`
-- [ ] T034 [US3] Write `apps/web/e2e/engagement-moderation.spec.ts`: report → Reviewer's queue → approve; listed word held and invisible to a Visitor; hide removes it; axe on the dialog
+- [X] T027 [P] [US3] Write `apps/api/engagement/tests/test_profanity.py` (flagged set and harmless set for SC-005) and implement `apps/api/engagement/profanity.py` (R10) with `data/starter_words.txt` and its data migration
+- [X] T028 [P] [US3] Write `apps/api/engagement/tests/test_reports.py`: once per user, not own, stays public, closed reports, `comment_report` scope
+- [X] T029 [P] [US3] Write `apps/api/engagement/tests/test_queue.py`, `test_permissions.py`, `test_audit.py`: membership, approve, hide, restore, two moderators, bulk, Content Editor refused, 2FA, no comment text in the audit log
+- [X] T030 [US3] Add holds to `services.py` (listed word, pre-moderation, recheck on edit) and held/hidden states for authors in `selectors.py`, with tests added to `test_comments_write.py`
+- [X] T031 [US3] Add report, approve, hide and restore services and `POST /comments/{id}/report/`; register auditlog per R15; `just gen-client`
+- [X] T032 [US3] Build the queue in `apps/api/engagement/wagtail_hooks.py`: `CommentForReview` `SnippetViewSet`, filters, columns, bulk and row actions, menu label with open count (R8)
+- [X] T033 [US3] Build `ReportDialog` and the "awaiting review" and "removed" states in `apps/web/src/components/engagement/`
+- [X] T034 [US3] Write `apps/web/e2e/engagement-moderation.spec.ts`: report → Reviewer's queue → approve; listed word held and invisible to a Visitor; hide removes it; axe on the dialog
 
 ## Phase 6: User Story 4 - Instructors (P2)
 
