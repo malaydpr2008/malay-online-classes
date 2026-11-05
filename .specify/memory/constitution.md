@@ -9,6 +9,9 @@ Sync Impact Report
 Amendment 1.1.0 (2026-11-05, slice 005): Principle I gains two narrow exceptions (inline shell script;
 display-only rule mirror for Visitors' on-device data). Rationale: specs/005-learner-progress/research.md R1, R6;
 ADR-0010. No principle removed. Dependent docs updated: CLAUDE.md.
+
+Amendment 1.2.0 (2026-11-05): quality gates gain a backup for when CI cannot run (Actions limits or billing), at
+the owner's direction: work must not stop for that. Dependent docs updated: CLAUDE.md, slice-wrapup skill.
 -->
 
 # Malay Online Classes Constitution
@@ -95,6 +98,10 @@ so that each repetition costs few tokens and gives consistent results.
 1. Branch per slice: `NNN-slice-name`. Conventional Commits.
 2. Before merge: lint (Ruff, mypy, ESLint, Prettier), unit and API tests, Playwright smoke,
    OpenAPI client regenerated with no diff, migrations checked (`makemigrations --check`).
+   If CI **cannot run** because of GitHub Actions limits or billing, work continues on the backup gate:
+   every check above run locally, plus the performance comparison (`just lcp-compare`), recorded in
+   the slice's `validation.md`, with the full CI run owed once Actions works. A test or budget that
+   fails, on CI or locally, always blocks the merge: the backup never excuses a failure.
 3. The definition of done for a slice: acceptance criteria pass in the docker dev stack, docs
    are updated, en and hi strings are present, a11y and performance are spot-checked, and the
    roadmap status is updated.
@@ -107,4 +114,4 @@ bump (MAJOR: removing or redefining a principle; MINOR: adding a principle or se
 wording), and an update to dependent docs. Every `/speckit-plan` MUST include a Constitution
 Check against principles I–IX. Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-02 | **Last Amended**: 2026-11-05
+**Version**: 1.2.0 | **Ratified**: 2026-11-02 | **Last Amended**: 2026-11-05

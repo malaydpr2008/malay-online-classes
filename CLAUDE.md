@@ -49,9 +49,13 @@ over everything else.
 - One slice per session: the specs, `validation.md` and this file carry the state between sessions.
 - GitHub (PRs, merges, Actions) is delegated: decide and report, don't ask. Merge only on green CI.
   E2E and Lighthouse use most of the Actions minutes: they run only for a PR labelled `full-ci` or a manual run. Add
-  the label once, when the slice is otherwise ready, not on every push. When Actions is unavailable, see
-  `specs/005-learner-progress/validation.md` § CI for the local gate (the owner decides; never assume it).
-  Local E2E: `--workers=2`. More than that overloads the 2-worker CI API and gives false failures.
+  the label once, when the slice is otherwise ready, not on every push. Conserve minutes: check locally before pushing,
+  batch pushes, and never rerun without reading the failure.
+  **If Actions can't run** (limits or billing: jobs stop in seconds with no steps, and the annotation says so), don't
+  stop and don't ask: use the backup gate. `just verify`, then `just lcp-compare`, record it in `validation.md` (format:
+  `specs/005-learner-progress/validation.md` § CI), merge, tell the owner, and owe the full CI run on `main`.
+  A real failure in a test or budget always blocks the merge.
+  Local E2E runs at `--workers=2` (`just e2e-ci`). More overloads the 2-worker CI API and gives false failures.
 
 ## Conventions
 - Business rules live in the backend (permissions, like threshold, fee math). The UI never re-implements them.
