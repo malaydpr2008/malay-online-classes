@@ -61,6 +61,19 @@ describe("session", () => {
     expect(calls.filter((call) => call.url.includes("/me/session/"))).toHaveLength(1);
   });
 
+  it("waits for the page to load, so it can't queue the LCP image (005 CI)", async () => {
+    const state = vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+    const calls = mockFetch(null);
+    run();
+    await settle();
+    expect(calls).toEqual([]);
+    state.mockReturnValue("complete");
+    window.dispatchEvent(new Event("load"));
+    await settle();
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/me/session/"]);
+    state.mockRestore();
+  });
+
   it("a Visitor costs nothing further, even with local progress and cards on the page", async () => {
     localStorage.setItem("moc-progress", JSON.stringify({ v: 1, lessons: { a: { percent: 1 } } }));
     document.body.innerHTML = `${ROW}<article data-course-key="k"><div></div></article>`;

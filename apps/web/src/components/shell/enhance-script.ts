@@ -122,7 +122,17 @@ const SOURCE = function enhance() {
       })
       .catch(() => null);
   };
-  const session: Promise<unknown> = fetch("/api/v1/me/session/", { credentials: "include" })
+  // After the page has loaded: an API call during parsing takes one of the browser's six connections
+  // and queues the LCP image behind the script chunks (+570 ms on the catalog, 005 CI).
+  const pageLoaded = new Promise<void>((resolve) => {
+    if (doc.readyState === "complete") resolve();
+    else {
+      addEventListener("load", () => resolve(), { once: true });
+      setTimeout(resolve, 3000);
+    }
+  });
+  const session: Promise<unknown> = pageLoaded
+    .then(() => fetch("/api/v1/me/session/", { credentials: "include" }))
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => body?.user ?? null)
     .catch(() => null)

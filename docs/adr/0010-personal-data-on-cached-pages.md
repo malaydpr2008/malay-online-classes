@@ -10,7 +10,7 @@ Public pages are ISR and identical for everyone, and the home page has a hard Ja
 
 1. **Home, catalog and every page with course cards:** personal work runs in the existing inline shell script (`components/shell/enhance-script.ts`), which ships as HTML outside the JS budget. Blocks and the shell may not import `components/progress` or `lib/progress` (ESLint).
 2. **Course, lesson, masterclass, path and My Learning pages:** route-local client components in `components/progress/`, which never reach the home bundle.
-3. **One session request per page load:** the shell script asks `/api/v1/me/session/` and exposes the promise as `window.mocSession`. `AccountMenu` and route-local components read it. Sign-in and sign-out reload the page, so one answer per load stays correct.
+3. **One session request per page load:** after the page's `load` event (3 s at most; earlier, it delayed the LCP image by about 570 ms), the shell script asks `/api/v1/me/session/`. It exposes the promise as `window.mocSession`. `AccountMenu` and route-local components read it. Sign-in and sign-out reload the page, so one answer per load stays correct.
 4. **The merge runs before that promise resolves,** on any page. A page load is the one point every sign-in method passes through, and a failure retries on the next page. Everything else that reads progress therefore sees merged data.
 5. **Two exceptions to constitution principle I** (version 1.1.0): the shell script uses plain `fetch` and can't import the generated client (a test checks its paths against `schema.yml`), and a Visitor's device mirrors the completion and resume rules for display, using thresholds from the API. The server re-decides everything at the merge.
 
