@@ -25,7 +25,6 @@ const CHROME: SiteChrome = {
     address: "Main Road, Patna",
     social: { facebook: "https://facebook.com/moc", youtube: "", instagram: "" },
     upi_vpa: "",
-    like_threshold: 10,
   },
   navigation: [
     { label: "About", href: "/about", external: false },

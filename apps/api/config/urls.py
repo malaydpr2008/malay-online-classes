@@ -11,6 +11,7 @@ api_v1 = [
     path("cms/", include("cms.urls")),
     path("", include("courses.urls")),
     path("", include("videos.urls")),
+    path("", include("engagement.urls")),
 ]
 
 urlpatterns = [

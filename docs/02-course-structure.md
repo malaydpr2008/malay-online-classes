@@ -149,6 +149,14 @@ A vertical stepper of courses with progress per course and a "Continue path" CTA
   under 24 h old. Admin can pin a comment and mark an "Instructor answer".
 - Moderation queue in the admin, with a profanity list (en/hi) to auto-flag.
 
+**As built (slice 006, `specs/006-engagement/`):** courses, masterclasses and lessons (a masterclass uses its course's
+likes and discussion); Questions join in slice 007. No CMS article page type exists yet, so About, Goals and Legal pages
+have neither. Discussions and likes are shared by language versions. Comments are plain text of up to 2,000 characters
+with no clickable links, and names show as "Priya S." with no profile photo. A listed word holds a comment hidden until
+a moderator approves it; reports only add to the queue and never hide anything by themselves. Pre-moderation of accounts
+under 24 hours old is a site setting, off by default. Discussions load in the browser, so comment text isn't in the
+page's HTML or indexed by search engines.
+
 ## 7. Video Q&A (`/answers`)
 - `Question`: title, question body, **video answer** (VideoAsset), optional text answer (blocks),
   subject or tags, linked course or lesson, asked-by (optional credit), published date.

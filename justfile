@@ -71,6 +71,10 @@ seed-cms *args: _require-up
 seed-courses: _require-up
 	{{dc}} exec api python manage.py seed_courses
 
+# Demo likes and a discussion (slice 006; development and CI only). `--comments N` adds a long one
+seed-engagement *args: _require-up
+	{{dc}} exec api python manage.py seed_engagement {{args}}
+
 # Demo videos (generated clip processed to Ready, a YouTube video, a video course, a masterclass)
 seed-videos: _require-up
 	{{dc}} exec worker-video python manage.py seed_videos

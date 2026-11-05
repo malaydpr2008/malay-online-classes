@@ -107,6 +107,9 @@ def course_cards(courses: Iterable[CoursePage], language: str) -> list[dict[str,
         names.setdefault(link.page_id, []).append(link.instructor.name)
     served = localized_pages(courses, language)
     subjects = localized_snippets([course.subject for course in courses], language)
+    from engagement.likes import public_counts  # engagement builds on courses
+
+    like_counts = public_counts(CoursePage, ids)
     cards = []
     for course in courses:
         page, fallback = served[course.translation_key]
@@ -129,6 +132,7 @@ def course_cards(courses: Iterable[CoursePage], language: str) -> list[dict[str,
                 "featured": course.featured,
                 "path": course_path(course),
                 "fallback": fallback,
+                "like_count": like_counts[course.pk],
             }
         )
     return cards

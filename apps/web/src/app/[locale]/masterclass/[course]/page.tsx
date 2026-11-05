@@ -14,6 +14,9 @@ import { VideoPoster } from "@/components/video/VideoPoster";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
+import { LikeButton } from "@/components/engagement/LikeButton";
+import { engagementLabels } from "@/components/engagement/server-labels";
 import { SaveButton } from "@/components/progress/SaveButton";
 import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
@@ -67,6 +70,8 @@ export default async function MasterclassPage({ params }: Props) {
   const tDuration = await getTranslations("duration");
   const labels = await loadVideoLabels();
   const progress = await progressLabels();
+  const engagement = await engagementLabels();
+  const tEngagement = await getTranslations("engagement");
 
   return (
     <>
@@ -100,6 +105,7 @@ export default async function MasterclassPage({ params }: Props) {
               <div className="mt-2 flex flex-wrap items-start gap-3">
                 <CompleteButton lessonKey={lesson.key} labels={progress} tone="video" />
                 <SaveButton kind="course" itemKey={course.key} labels={progress} tone="video" />
+                <LikeButton kind="course" itemKey={course.key} labels={engagement} tone="video" />
               </div>
               {video.markers.length > 0 && (
                 <div className="masterclass-rail mt-6">
@@ -133,6 +139,12 @@ export default async function MasterclassPage({ params }: Props) {
                 <TranscriptPanel transcript={video.transcript} labels={labels} lang={video.transcript.language} />
               </section>
             )}
+            <DiscussionLoader
+              kind="course"
+              itemKey={course.key}
+              labels={engagement}
+              heading={tEngagement("commentsTab")}
+            />
           </div>
           <aside className="space-y-10">
             {lesson.resources.length > 0 && (

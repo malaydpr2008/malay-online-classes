@@ -8,6 +8,9 @@ import { Picture } from "@/components/cms/Picture";
 import { FormatBadge, LanguageBadge, LevelBadge } from "@/components/courses/Badges";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { Curriculum } from "@/components/courses/Curriculum";
+import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
+import { LikeButton } from "@/components/engagement/LikeButton";
+import { engagementLabels } from "@/components/engagement/server-labels";
 import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { ResumeCta } from "@/components/progress/ResumeCta";
@@ -119,6 +122,8 @@ export default async function CourseLanding({ params }: Props) {
   const t = await getTranslations("course");
   const tDuration = await getTranslations("duration");
   const labels = await progressLabels();
+  const engagement = await engagementLabels();
+  const tEngagement = await getTranslations("engagement");
   const readingOrder = course.chapters.flatMap((chapter) =>
     chapter.lessons.map(({ key, title, path }) => ({ key, title, path })),
   );
@@ -173,8 +178,9 @@ export default async function CourseLanding({ params }: Props) {
                   <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </ResumeCta>
               )}
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap items-start gap-3">
                 <SaveButton kind="course" itemKey={course.key} labels={labels} />
+                <LikeButton kind="course" itemKey={course.key} labels={engagement} />
               </div>
               <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mt-3" />
               <CourseProgressLayer courseKey={course.key} readingOrder={readingOrder} />
@@ -306,6 +312,14 @@ export default async function CourseLanding({ params }: Props) {
           )}
         </div>
 
+        <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <DiscussionLoader
+            kind="course"
+            itemKey={course.key}
+            labels={engagement}
+            heading={tEngagement("commentsTab")}
+          />
+        </div>
         {(course.related.length > 0 || course.paths.length > 0) && (
           <div className="border-t border-border bg-surface-2">
             <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">

@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "courses",
     "videos",  # slice 004: video library, upload pipeline, playables
     "learning",  # slice 005: learner progress and bookmarks
+    "engagement",  # slice 006: likes, comments, moderation
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -180,6 +181,9 @@ REST_FRAMEWORK = {
         "account_export": "3/day",
         "progress_write": "60/min",
         "progress_merge": "20/hour",
+        "comment_write": "5/min",
+        "comment_report": "10/hour",
+        "like_write": "60/min",
     },
 }
 
@@ -217,6 +221,14 @@ SPECTACULAR_SETTINGS = {
         "PlayableProviderEnum": ["self", "youtube"],
         "CourseProgressStatusEnum": ["not_started", "in_progress", "completed"],
         "LearningListStatusEnum": ["in_progress", "completed"],
+        "ReportReasonEnum": "engagement.models.Report.Reason",
+        "CommentStatusEnum": [
+            "visible",
+            "held",
+            "hidden",
+            "placeholder_deleted",
+            "placeholder_removed",
+        ],
         "SavedItemTypeEnum": ["course", "lesson"],
         "TranscriptKindEnum": ["timed", "plain"],
     },

@@ -20,6 +20,8 @@ classes. Self-hosted with Docker.
   course trailers and a library Video embed block.
 - **Slice 005 (Learner progress):** resume on any device, automatic completion, course progress, a visitor's
   on-device progress merged at sign-in, My Learning, "Continue learning", progress rings, Save and Most watched.
+- **Slice 006 (Engagement):** likes with a public count from 25, public discussions with replies, reports, a moderation
+  queue with an English and Hindi word list, and instructor tools and email.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 

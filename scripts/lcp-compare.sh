@@ -7,7 +7,8 @@ set -u
 BASE_REF="${1:-main}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 TREE="$(dirname "$REPO")/lcp-compare-base"
-PAGES="/ /hi /courses /hi/courses"
+# The course and lesson are where slice 006's like button and discussion sit (006 research R17).
+PAGES="/ /hi /courses /hi/courses /courses/algebra-basics /courses/algebra-basics/what-is-a-variable"
 COMPOSE="docker compose -p moc-ci -f $REPO/infra/docker/compose.ci.yml"
 export CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090
 export API_INTERNAL_URL=http://127.0.0.1:8090 MEDIA_ORIGIN=http://127.0.0.1:8090 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100

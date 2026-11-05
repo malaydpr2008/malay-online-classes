@@ -140,7 +140,6 @@ def site_payload(language: str) -> dict[str, Any]:
                 "instagram": settings.instagram_url,
             },
             "upi_vpa": settings.upi_vpa,
-            "like_threshold": settings.like_threshold,
         },
         "navigation": stream_links(menu.items) if menu else [],
         "footer": footer_payload(footer),

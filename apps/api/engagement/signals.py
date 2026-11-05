@@ -1,0 +1,38 @@
+"""Generic relations don't cascade: a deleted page takes its likes and comments with it. A changed
+site setting takes effect at once on this process, and within 60 s elsewhere."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.contrib.contenttypes.models import ContentType
+from django.db.models.signals import post_delete, post_save, pre_delete
+from django.dispatch import receiver
+
+from accounts.models import User
+from cms.models import SiteSettings
+from courses.models import CoursePage, LessonPage
+
+from .likes import clear_threshold
+from .models import Comment, Like
+
+
+@receiver(post_delete, sender=CoursePage)
+@receiver(post_delete, sender=LessonPage)
+def delete_engagement(sender: Any, instance: Any, **_: Any) -> None:
+    content_type = ContentType.objects.get_for_model(sender)
+    Like.objects.filter(content_type=content_type, object_id=instance.pk).delete()
+    Comment.objects.filter(content_type=content_type, object_id=instance.pk).delete()
+
+
+@receiver(pre_delete, sender=User)
+def forget_user(instance: Any, **_: Any) -> None:
+    """Covers the purge and an admin delete: text never outlives its author (research R16)."""
+    from .privacy import forget
+
+    forget(instance)
+
+
+@receiver(post_save, sender=SiteSettings)
+def settings_saved(**_: Any) -> None:
+    clear_threshold()

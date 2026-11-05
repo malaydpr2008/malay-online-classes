@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.http import HttpRequest
 from django.utils import timezone
@@ -17,6 +17,8 @@ from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
 from wagtail.models import Page, TranslatableMixin
 from wagtail_headless_preview.models import HeadlessPreviewMixin
+
+from engagement.profanity import starter_words
 
 from .blocks import PageBodyBlock
 from .blocks.common import LinkBlock, link_payload
@@ -268,7 +270,23 @@ class SiteSettings(BaseGenericSetting):
     instagram_url = models.URLField(blank=True)
     upi_vpa = models.CharField("UPI ID", max_length=320, blank=True, validators=[upi_validator])
     like_threshold = models.PositiveSmallIntegerField(
-        default=10, help_text="Likes needed before a comment is highlighted (slice 006)"
+        default=25,
+        validators=[MinValueValidator(1)],
+        help_text="Likes needed before a public like count is shown",
+    )
+    premoderate_new_accounts = models.BooleanField(
+        "Review comments from new accounts",
+        default=False,
+        help_text="Comments from accounts under 24 hours old wait for a moderator",
+    )
+    blocked_words = models.TextField(
+        "Profanity list",
+        blank=True,
+        default=starter_words,
+        help_text=(
+            "One word or phrase per line, in English, Devanagari or romanised Hindi. Comments "
+            "containing one wait for a moderator. Lines starting with # are ignored."
+        ),
     )
 
     panels = [
@@ -286,7 +304,14 @@ class SiteSettings(BaseGenericSetting):
             heading="Social",
         ),
         FieldPanel("upi_vpa"),
-        FieldPanel("like_threshold"),
+        MultiFieldPanel(
+            [
+                FieldPanel("like_threshold"),
+                FieldPanel("premoderate_new_accounts"),
+                FieldPanel("blocked_words"),
+            ],
+            heading="Likes and comments",
+        ),
     ]
 
     class Meta:

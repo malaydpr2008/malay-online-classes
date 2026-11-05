@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { CourseCard as Card } from "@/lib/courses";
 import { FormatBadge } from "./Badges";
 import { formatDuration } from "./format";
+import { LikeCount } from "./LikeCount";
 
 const SIZES = {
   s: "(min-width: 1024px) 18rem, (min-width: 640px) 45vw, 80vw",
@@ -14,7 +15,7 @@ const SIZES = {
 /**
  * Course card (docs/02-course-structure.md § 4): cover, format badge, title, instructor, lessons and
  * duration, level. The whole card is one link (the title). The shell script adds a Learner's progress
- * ring (005 research R10); likes arrive with 006.
+ * ring (005 research R10). The like count appears only when the API sends one (006 FR-002).
  */
 export function CourseCard({
   course,
@@ -67,6 +68,7 @@ export function CourseCard({
           <span>{formatDuration(tDuration, course.total_minutes)}</span>
           <span aria-hidden="true">·</span>
           <span>{t(`level.${course.level}`)}</span>
+          <LikeCount count={course.like_count} />
         </p>
       </div>
     </article>

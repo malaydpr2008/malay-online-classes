@@ -15,7 +15,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 003 | Course structure & catalog | 002 | ✅ |
 | 004 | Video pipeline & player | 003 | ✅ |
 | 005 | Learner progress | 004 | ✅ |
-| 006 | Engagement (likes, comments, moderation) | 005 | ⬜ |
+| 006 | Engagement (likes, comments, moderation) | 005 | ✅ |
 | 007 | Video Q&A | 004, 006 | ⬜ |
 | 008 | Sharing & SEO | 003 | ⬜ |
 | 009 | Donations + Goals/About pages | 002 | ⬜ |
