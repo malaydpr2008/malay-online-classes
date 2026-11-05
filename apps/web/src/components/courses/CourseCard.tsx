@@ -53,7 +53,8 @@ export function CourseCard({
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">{course.subject.name}</p>
         <Heading className="text-lg leading-snug font-semibold text-text">
-          <Link href={course.path} className="after:absolute after:inset-0 focus-visible:outline-none">
+          {/* no prefetch: the course route's progress components would count on every page with cards */}
+          <Link href={course.path} prefetch={false} className="after:absolute after:inset-0 focus-visible:outline-none">
             {course.title}
           </Link>
         </Heading>

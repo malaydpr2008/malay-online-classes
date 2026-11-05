@@ -54,7 +54,7 @@ over everything else.
 - The web app calls the API only through `@/lib/api` (`serverApi()` / `browserApi()`), which wraps `@moc/api-client`.
 - All UI strings go through next-intl (`apps/web/messages/en.json` and `hi.json`). Add both languages (`just i18n-check`). Client components only receive the namespaces listed in `src/components/shell/LocaleDocument.tsx`.
 - Locale-aware links: `Link` from `@/i18n/navigation` (never `next/link` in shared components; it adds a chunk to every page).
-- Shell links (header, tab bar, menu) to auth or account routes use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
+- Shell links (header, tab bar, menu) to auth or account routes, and course and path cards, use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
 - Use design tokens only (`bg-surface`, `text-muted`, `bg-accent`…). AA contrast is enforced by `tests/unit/tokens-contrast.test.ts`.
 - **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Avoid new global client providers or dependencies on every page.
 - Money is integer **paise**. Timezone is `Asia/Kolkata` for display and UTC in the DB.

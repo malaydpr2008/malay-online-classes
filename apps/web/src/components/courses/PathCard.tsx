@@ -31,7 +31,7 @@ export function PathCard({ path }: { path: Card }) {
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">{t("eyebrow")}</p>
         <h3 className="text-lg font-semibold text-text">
-          <Link href={path.path} className="after:absolute after:inset-0 focus-visible:outline-none">
+          <Link prefetch={false} href={path.path} className="after:absolute after:inset-0 focus-visible:outline-none">
             {path.title}
           </Link>
         </h3>
