@@ -8,19 +8,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the `engagement` app (`apps/api/engagement/`, `tests/`, `conftest.py` clearing the cache) and register it, its throttle scopes (`comment_write` 5/min, `comment_report` 10/hour, `like_write` 60/min) in `apps/api/config/settings/base.py`, a raised `comment_write` in `settings/ci.py`, and its routes in `apps/api/config/urls.py`
-- [ ] T002 [P] Extend the ESLint `no-restricted-imports` group in `apps/web/eslint.config.*` so `src/blocks/**` and `src/components/shell/**` can't import `@/components/engagement/*` or `@/lib/engagement/*`
-- [ ] T003 [P] Add all en/hi strings from the plan's table to `apps/web/messages/en.json` and `hi.json` under `engagement`; create `apps/web/src/components/engagement/{labels.ts,server-labels.ts}` on the `progress` pattern
+- [X] T001 Create the `engagement` app (`apps/api/engagement/`, `tests/`, `conftest.py` clearing the cache) and register it, its throttle scopes (`comment_write` 5/min, `comment_report` 10/hour, `like_write` 60/min) in `apps/api/config/settings/base.py`, and its routes in `apps/api/config/urls.py`
+- [X] T002 [P] Extend the ESLint `no-restricted-imports` group in `apps/web/eslint.config.*` so `src/blocks/**` and `src/components/shell/**` can't import `@/components/engagement/*` or `@/lib/engagement/*`
+- [X] T003 [P] Add all en/hi strings from the plan's table to `apps/web/messages/en.json` and `hi.json` under `engagement`; create `apps/web/src/components/engagement/{labels.ts,server-labels.ts}` on the `progress` pattern
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T004 Use `/new-api-resource engagement Like`, then add `Comment`, `CommentForReview`, `Report` per `data-model.md` in `apps/api/engagement/models.py`, with all constraints, indexes and the `moderate_comment` permission; migration granting it to Reviewer, Admin, Super Admin
-- [ ] T005 [P] Write `apps/api/engagement/tests/test_targets.py` and implement `apps/api/engagement/targets.py`: `(kind, key)` → English public page; registry for slice 007; `course_of(target)`; masterclass lesson refused; unpublished returns nothing
-- [ ] T006 Add `post_delete` receivers for pages in `apps/api/engagement/signals.py`, removing likes and comments (R3), tested in `test_targets.py`
-- [ ] T007 Fix `SiteSettings.like_threshold` (default 25, min 1, help text, data migration 10 → 25), add `premoderate_new_accounts`, `blocked_words` and their panels in `apps/api/cms/models.py`; remove `like_threshold` from `apps/api/cms/{api,serializers}.py` and update `cms/tests/test_site_api.py`
-- [ ] T008 Add `CoursePage.allow_comments` with its settings panel and migration in `apps/api/courses/models.py`
-- [ ] T009 Add `apps/api/engagement/management/commands/seed_engagement.py` (idempotent, refused in production, `--comments N`) and the `just seed-engagement` recipe
-- [ ] T010 [P] Create `apps/web/src/lib/engagement/api.ts`, a generated-client wrapper over `@/lib/api`, after `just gen-client`
+- [X] T004 Use `/new-api-resource engagement Like`, then add `Comment`, `CommentForReview`, `Report` per `data-model.md` in `apps/api/engagement/models.py`, with all constraints, indexes and the `moderate_comment` permission; migration granting it to Reviewer, Admin, Super Admin
+- [X] T005 [P] Write `apps/api/engagement/tests/test_targets.py` and implement `apps/api/engagement/targets.py`: `(kind, key)` → English public page; registry for slice 007; `course_of(target)`; masterclass lesson refused; unpublished returns nothing
+- [X] T006 Add `post_delete` receivers for pages in `apps/api/engagement/signals.py`, removing likes and comments (R3), tested in `test_targets.py`
+- [X] T007 Fix `SiteSettings.like_threshold` (default 25, min 1, help text, data migration 10 → 25), add `premoderate_new_accounts`, `blocked_words` and their panels in `apps/api/cms/models.py`; remove `like_threshold` from `apps/api/cms/{api,serializers}.py` and update `cms/tests/test_site_api.py`
+- [X] T008 Add `CoursePage.allow_comments` with its settings panel and migration in `apps/api/courses/models.py`
+- [X] T009 Add `apps/api/engagement/management/commands/seed_engagement.py` (idempotent, refused in production, `--comments N`) and the `just seed-engagement` recipe
+- [X] T010 [P] Create `apps/web/src/lib/engagement/api.ts`, a generated-client wrapper over `@/lib/api`, after `just gen-client`
 
 **Checkpoint**: models migrate, targets resolve, the threshold is right. Run `just verify --fast`.
 
@@ -28,13 +28,13 @@
 
 **Goal**: one like per user, and no count below the threshold anywhere. **Independent test**: 24 hidden, 25 shown, threshold change followed.
 
-- [ ] T011 [P] [US1] Write `apps/api/engagement/tests/test_likes.py`: 24 → `null`, 25 → number on summary, like response, cards and details; threshold change; idempotent PUT and DELETE; shared across languages; anonymous 401; non-public 404; `like_write` scope
-- [ ] T012 [US1] Implement `public_count()` and the cached threshold (cleared on settings save) in `apps/api/engagement/likes.py`
-- [ ] T013 [US1] Add `GET /engagement/{kind}/{key}/`, `PUT`/`DELETE /me/likes/{kind}/{key}/` per the contract in `apps/api/engagement/{serializers,views,urls}.py`; `just gen-client`
-- [ ] T014 [US1] Add `like_count` with one `GROUP BY` per list to `course_cards` and the serializers in `apps/api/courses/{api,serializers}.py`, with a query-count test
-- [ ] T015 [US1] Build `LikeButton` in `apps/web/src/components/engagement/LikeButton.tsx`: fixed size, reserved count slot, `aria-pressed`, summary requested when idle, uses `window.mocSession`, Visitor round trip via sessionStorage as `SaveButton` does, last press wins across quick presses
-- [ ] T016 [US1] Build `apps/web/src/components/courses/LikeCount.tsx` (plain markup, no state and no `server-only`: `MyLearning` renders cards in a client component), add it to `CourseCard.tsx`, and confirm the catalog's refresh interval is within FR-005's 1 hour (`courses/page.tsx` declares no `revalidate`)
-- [ ] T017 [US1] Mount `LikeButton` on `apps/web/src/app/[locale]/courses/[course]/page.tsx`, `.../[lesson]/page.tsx` and `.../masterclass/[course]/page.tsx` (masterclass passes the course key)
+- [X] T011 [P] [US1] Write `apps/api/engagement/tests/test_likes.py`: 24 → `null`, 25 → number on summary, like response, cards and details; threshold change; idempotent PUT and DELETE; shared across languages; anonymous 401; non-public 404; `like_write` scope
+- [X] T012 [US1] Implement `public_count()` and the cached threshold (cleared on settings save) in `apps/api/engagement/likes.py`
+- [X] T013 [US1] Add `GET /engagement/{kind}/{key}/`, `PUT`/`DELETE /me/likes/{kind}/{key}/` per the contract in `apps/api/engagement/{serializers,views,urls}.py`; `just gen-client`
+- [X] T014 [US1] Add `like_count` with one `GROUP BY` per list to `course_cards` and the serializers in `apps/api/courses/{api,serializers}.py`, with a query-count test
+- [X] T015 [US1] Build `LikeButton` in `apps/web/src/components/engagement/LikeButton.tsx`: fixed size, reserved count slot, `aria-pressed`, summary requested when idle, uses `window.mocSession`, Visitor round trip via sessionStorage as `SaveButton` does, last press wins across quick presses
+- [X] T016 [US1] Build `apps/web/src/components/courses/LikeCount.tsx` (plain markup, no state and no `server-only`: `MyLearning` renders cards in a client component), add it to `CourseCard.tsx`, and confirm the catalog's refresh interval is within FR-005's 1 hour (`courses/page.tsx` declares no `revalidate`)
+- [X] T017 [US1] Mount `LikeButton` on `apps/web/src/app/[locale]/courses/[course]/page.tsx`, `.../[lesson]/page.tsx` and `.../masterclass/[course]/page.tsx` (masterclass passes the course key)
 - [ ] T018 [US1] Write `apps/web/e2e/engagement-likes.spec.ts`: seeded 24 and 25, like and unlike, two contexts, Hindi page shares state, Visitor round trip, axe
 
 ## Phase 4: User Story 2 - Reading and writing comments (P1) 🎯 MVP

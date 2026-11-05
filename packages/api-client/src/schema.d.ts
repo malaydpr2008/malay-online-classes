@@ -150,6 +150,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/engagement/{kind}/{key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["engagement_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -444,6 +460,24 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/likes/{kind}/{key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Idempotent: a retried or repeated press can't change the outcome (FR-001). */
+        put: operations["me_like_add"];
+        post?: never;
+        /** @description Idempotent: a retried or repeated press can't change the outcome (FR-001). */
+        delete: operations["me_like_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1019,6 +1053,8 @@ export interface components {
             key: string;
             lesson_count: number;
             level: components["schemas"]["CourseLevelEnum"];
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
             /** @description Locale-free path, e.g. /courses/algebra */
             path: string;
             short_description: string;
@@ -1069,6 +1105,8 @@ export interface components {
             key: string;
             lesson_count: number;
             level: components["schemas"]["CourseLevelEnum"];
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
             outcomes: string[];
             /** @description Locale-free path, e.g. /courses/algebra */
             path: string;
@@ -1205,6 +1243,14 @@ export interface components {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        EngagementSummary: {
+            can_moderate: boolean;
+            comment_count: number;
+            comments_open: boolean;
+            /** @description Null below the site's threshold, for everyone */
+            like_count: number | null;
+            liked: boolean;
         };
         Error: {
             code: string;
@@ -1523,6 +1569,10 @@ export interface components {
             lesson_key: string;
             percent: number;
             position: number;
+        };
+        LikeState: {
+            like_count: number | null;
+            liked: boolean;
         };
         Link: {
             external: boolean;
@@ -1900,7 +1950,6 @@ export interface components {
         SiteSettings: {
             address: string;
             contact_email: string;
-            like_threshold: number;
             phone: string;
             social: components["schemas"]["SocialLinks"];
             upi_vpa: string;
@@ -2459,6 +2508,35 @@ export interface operations {
             };
         };
     };
+    engagement_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementSummary"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     health_readiness: {
         parameters: {
             query?: never;
@@ -2987,6 +3065,64 @@ export interface operations {
                 };
             };
             /** @description No such public lesson or course */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_like_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeState"];
+                };
+            };
+            /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_like_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeState"];
+                };
+            };
+            /** @description No such public content */
             404: {
                 headers: {
                     [name: string]: unknown;

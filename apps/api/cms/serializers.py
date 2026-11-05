@@ -118,7 +118,6 @@ class SiteSettingsSerializer(serializers.Serializer):
     address = serializers.CharField(allow_blank=True)
     social = SocialLinksSerializer()
     upi_vpa = serializers.CharField(allow_blank=True)
-    like_threshold = serializers.IntegerField()
 
 
 class FooterColumnSerializer(serializers.Serializer):

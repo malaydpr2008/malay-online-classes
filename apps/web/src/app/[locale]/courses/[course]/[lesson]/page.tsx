@@ -11,6 +11,8 @@ import { formatDuration } from "@/components/courses/format";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
+import { LikeButton } from "@/components/engagement/LikeButton";
+import { engagementLabels } from "@/components/engagement/server-labels";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
 import { SaveButton } from "@/components/progress/SaveButton";
@@ -90,6 +92,7 @@ export default async function LessonReader({ params }: Props) {
   const videoLabels = video ? await loadVideoLabels() : null;
   const transcript = video?.transcript ?? null;
   const labels = await progressLabels();
+  const engagement = await engagementLabels();
   const lessonKeys = data.curriculum.flatMap((chapter) => chapter.lessons.map((item) => item.key));
   const markers = video?.markers ?? [];
   const tabCount = 2 + (hasResources ? 1 : 0) + (transcript ? 1 : 0);
@@ -257,6 +260,7 @@ export default async function LessonReader({ params }: Props) {
           <div className="mt-12 flex flex-wrap items-start gap-3">
             <CompleteButton lessonKey={body.key} labels={labels} />
             <SaveButton kind="lesson" itemKey={body.key} labels={labels} />
+            <LikeButton kind="lesson" itemKey={body.key} labels={engagement} />
           </div>
           <nav aria-label={t("pagination")} className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (

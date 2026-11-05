@@ -301,6 +301,7 @@ class CoursePage(CoursePageBase):
     total_minutes = models.PositiveIntegerField(default=0, editable=False)
     # learners who have started this course: orders the catalog, never served (005 research R11)
     learners_started = models.PositiveIntegerField(default=0, editable=False)
+    allow_comments = models.BooleanField(default=True)
     content_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     override_translatable_fields = [SynchronizedField("subject"), SynchronizedField("cover")]
@@ -344,7 +345,7 @@ class CoursePage(CoursePageBase):
             ObjectList(content_panels, heading="Content"),
             ObjectList(promotion_panels, heading="Promotion"),
             ObjectList(Page.promote_panels, heading="SEO"),
-            ObjectList(Page.settings_panels, heading="Settings"),
+            ObjectList([*Page.settings_panels, FieldPanel("allow_comments")], heading="Settings"),
         ]
     )
 

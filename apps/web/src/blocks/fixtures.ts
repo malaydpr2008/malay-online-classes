@@ -393,6 +393,7 @@ function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
     featured: i === 0,
     path: "/courses",
     fallback: false,
+    like_count: null,
   };
 }
 

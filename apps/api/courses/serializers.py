@@ -62,6 +62,9 @@ class CourseCardSerializer(serializers.Serializer):
     featured = serializers.BooleanField()
     path = serializers.CharField(help_text="Locale-free path, e.g. /courses/algebra")
     fallback = serializers.BooleanField()
+    like_count = serializers.IntegerField(
+        allow_null=True, help_text="Null below the site's threshold (006 FR-002)"
+    )
 
 
 class LessonRefSerializer(serializers.Serializer):

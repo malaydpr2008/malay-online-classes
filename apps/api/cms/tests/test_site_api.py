@@ -27,7 +27,7 @@ def locale(code: str) -> Locale:
 def test_empty_site_has_defaults():
     data = site()
     assert data["navigation"] == [] and data["footer"] is None and data["announcement"] is None
-    assert data["settings"]["like_threshold"] == 10
+    assert "like_threshold" not in data["settings"]  # the server decides (006 research R5)
 
 
 def test_navigation_per_language_with_english_fallback():

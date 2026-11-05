@@ -76,7 +76,7 @@ A masterclass uses its course as the target. Its lesson URL already redirects to
 
 ## R11. Rate limits
 
-**Decision:** New DRF scopes: `comment_write` 5/min (create only), `comment_report` 10/hour, `like_write` 60/min. Edits, deletes and moderator actions use the existing `account_write` (30/min). CI settings raise `comment_write`, as they already do for sign-ups **(code: `settings/ci.py`)**. A 429 keeps the typed text in the form (FR-014).
+**Decision:** New DRF scopes: `comment_write` 5/min (create only), `comment_report` 10/hour, `like_write` 60/min. Edits, deletes and moderator actions use the existing `account_write` (30/min). A 429 keeps the typed text in the form (FR-014).
 
 ## R12. Reading a discussion efficiently
 

@@ -1,0 +1,63 @@
+/** Strings for the route-local engagement components, passed as props (CLAUDE.md: labels as props). */
+export type EngagementLabels = {
+  like: string;
+  liked: string;
+  likeCount: string;
+  likeFailed: string;
+  comments: string;
+  commentsEmpty: string;
+  commentsClosed: string;
+  signInToComment: string;
+  placeholder: string;
+  replyPlaceholder: string;
+  reply: string;
+  post: string;
+  nameNotice: string;
+  learner: string;
+  edit: string;
+  delete: string;
+  save: string;
+  cancel: string;
+  edited: string;
+  confirmDelete: string;
+  deletedPlaceholder: string;
+  removedPlaceholder: string;
+  awaitingReview: string;
+  removedNotice: string;
+  report: string;
+  reported: string;
+  reportTitle: string;
+  reportThanks: string;
+  reasonSpam: string;
+  reasonAbuse: string;
+  reasonInappropriate: string;
+  reasonOther: string;
+  reportNote: string;
+  reportSend: string;
+  instructorBadge: string;
+  instructorAnswer: string;
+  pinned: string;
+  pin: string;
+  unpin: string;
+  markAnswer: string;
+  unmarkAnswer: string;
+  hide: string;
+  moderate: string;
+  verify2fa: string;
+  verify2faLink: string;
+  loadMore: string;
+  moreReplies: string;
+  tooFast: string;
+  loadFailed: string;
+  retry: string;
+  postFailed: string;
+  parentGone: string;
+  charsLeft: string;
+  actionFailed: string;
+  closed: string;
+  yourComment: string;
+};
+
+export function fill(template: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), template);
+}

@@ -334,6 +334,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/CatalogRows'
           description: ''
+  /api/v1/engagement/{kind}/{key}/:
+    get:
+      operationId: engagement_summary
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementSummary'
+          description: ''
+        '404':
+          description: No such public content
   /api/v1/health/:
     get:
       operationId: health_readiness
@@ -876,6 +906,67 @@ paths:
           description: ''
         '404':
           description: No such public lesson or course
+  /api/v1/me/likes/{kind}/{key}/:
+    put:
+      operationId: me_like_add
+      description: 'Idempotent: a retried or repeated press can''t change the outcome
+        (FR-001).'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeState'
+          description: ''
+        '404':
+          description: No such public content
+    delete:
+      operationId: me_like_remove
+      description: 'Idempotent: a retried or repeated press can''t change the outcome
+        (FR-001).'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - engagement
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeState'
+          description: ''
+        '404':
+          description: No such public content
   /api/v1/me/progress/courses/:
     get:
       operationId: me_progress_courses_list
@@ -1688,6 +1779,11 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
       required:
       - content_language
       - cover
@@ -1698,6 +1794,7 @@ components:
       - key
       - lesson_count
       - level
+      - like_count
       - path
       - short_description
       - slug
@@ -1747,6 +1844,11 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
         content_locale:
           $ref: '#/components/schemas/LanguageEnum'
         about:
@@ -1830,6 +1932,7 @@ components:
       - key
       - lesson_count
       - level
+      - like_count
       - outcomes
       - path
       - paths
@@ -2073,6 +2176,28 @@ components:
       - size_bytes
       - title
       - url
+    EngagementSummary:
+      type: object
+      properties:
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold, for everyone
+        liked:
+          type: boolean
+        comment_count:
+          type: integer
+        comments_open:
+          type: boolean
+        can_moderate:
+          type: boolean
+      required:
+      - can_moderate
+      - comment_count
+      - comments_open
+      - like_count
+      - liked
     Error:
       type: object
       properties:
@@ -2527,6 +2652,18 @@ components:
       - lesson_key
       - percent
       - position
+    LikeState:
+      type: object
+      properties:
+        like_count:
+          type:
+          - integer
+          - 'null'
+        liked:
+          type: boolean
+      required:
+      - like_count
+      - liked
     Liveness:
       type: object
       properties:
@@ -3069,12 +3206,9 @@ components:
           $ref: '#/components/schemas/SocialLinks'
         upi_vpa:
           type: string
-        like_threshold:
-          type: integer
       required:
       - address
       - contact_email
-      - like_threshold
       - phone
       - social
       - upi_vpa
