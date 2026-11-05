@@ -60,7 +60,6 @@ export async function engagementLabels(): Promise<EngagementLabels> {
     parentGone: t("parentGone"),
     charsLeft: t("charsLeft", { count: "{count}" }),
     actionFailed: t("actionFailed"),
-    closed: t("closed"),
     yourComment: t("yourComment"),
   };
 }

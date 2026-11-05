@@ -38,6 +38,9 @@ test("a Visitor reads comments and replies, in both languages, and is invited to
     await expect(section.getByTestId("comment-input")).toHaveCount(0);
     await expect(section.getByRole("link", { name: /Sign in|साइन इन/ })).toBeVisible();
     await expect(section.getByText("A flagged comment waiting for review")).toHaveCount(0);
+    // What a Visitor sees differs from a Learner's form, so it gets its own check
+    const { violations } = await new AxeBuilder({ page }).include('[data-testid="discussion-loaded"]').analyze();
+    expect(violations).toEqual([]);
   }
 });
 

@@ -54,7 +54,6 @@ export type EngagementLabels = {
   parentGone: string;
   charsLeft: string;
   actionFailed: string;
-  closed: string;
   yourComment: string;
 };
 

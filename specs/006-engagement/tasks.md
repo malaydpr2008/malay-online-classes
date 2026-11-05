@@ -79,7 +79,7 @@
 - [X] T041 Add the `engagement` export section and `format_version` 3 in `apps/api/accounts/privacy.py`; `pre_delete` handling in `apps/api/engagement/privacy.py`; `apps/api/engagement/tests/test_privacy.py` (export, grace period hides, cancel restores, purge keeps others' replies); update `learning/tests/test_export.py`
 - [X] T042 [P] Add a course and a lesson path to `scripts/lcp-compare.sh` (R17)
 - [X] T043 [P] Update `docs/02-course-structure.md` § 6, `docs/03-domain-model.md`, `docs/04-roles-permissions.md`, `docs/06-cms-blocks.md` if needed, and add an "Engagement (slice 006)" section to `CLAUDE.md`
-- [ ] T044 Run `/ui-review` on the discussion in both languages and themes, and review the Hindi strings
+- [X] T044 Run `/ui-review` on the discussion in both languages and themes, and review the Hindi strings
 - [ ] T045 Measure the first comment page at 1,000 comments (`just seed-engagement --comments 1000`), and record it with JS sizes and the time to post a comment on a throttled phone profile (SC-004) in `specs/006-engagement/validation.md`
 - [ ] T046 Run the quickstart demo in the dev stack, then `/slice-wrapup`
 

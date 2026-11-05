@@ -567,7 +567,7 @@
     "replyPlaceholder": "Write a reply…",
     "reply": "Reply",
     "post": "Post",
-    "nameNotice": "Others will see your name as {name}.",
+    "nameNotice": "Others will see your name as: {name}",
     "learner": "Learner",
     "edit": "Edit",
     "delete": "Delete",
@@ -609,7 +609,6 @@
     "parentGone": "This comment is no longer available.",
     "charsLeft": "{count} characters left",
     "actionFailed": "That didn't work. Please try again.",
-    "closed": "Comments are closed.",
     "yourComment": "Your comment"
   }
 }

@@ -174,7 +174,7 @@ export function Discussion({
           <Link
             href={`/auth/login?next=${encodeURIComponent(window.location.pathname)}`}
             prefetch={false}
-            className="font-semibold text-accent underline"
+            className="inline-flex min-h-11 items-center font-semibold text-text underline"
           >
             {labels.signInToComment}
           </Link>

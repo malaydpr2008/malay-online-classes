@@ -20,7 +20,7 @@ import { ReportButton } from "./ReportDialog";
 export function problemMessage(problem: Problem, labels: EngagementLabels): string {
   if (problem.status === 429) return labels.tooFast;
   if (problem.code === "parent_unavailable") return labels.parentGone;
-  if (problem.code === "comments_closed") return labels.closed;
+  if (problem.code === "comments_closed") return labels.commentsClosed;
   return labels.postFailed;
 }
 
