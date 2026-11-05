@@ -6,8 +6,11 @@ lesson (a live lesson in a live chapter). Translations are looked up from the En
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
+from uuid import UUID
 
+from django.core.cache import cache
 from django.db.models import Q, QuerySet
 from wagtail.models import Page
 
@@ -62,6 +65,56 @@ def public_lessons(course: Page, chapters: list[ChapterPage] | None = None) -> l
         LessonPage.objects.live().descendant_of(course).filter(VISIBLE_LESSON).order_by("path")
     )
     return [lesson for lesson in lessons if lesson.path[: -Page.steplen] in live_chapter_paths]
+
+
+def public_lessons_by_key(keys: Iterable[UUID]) -> dict[UUID, LessonPage]:
+    """translation_key → the English public lesson (the public_lessons rule, across courses)."""
+    lessons = list(
+        LessonPage.objects.live()
+        .filter(translation_key__in=list(keys), locale__language_code=DEFAULT_LANGUAGE)
+        .filter(VISIBLE_LESSON)
+        .select_related("video")
+    )
+    chapter_paths = {lesson.path[: -Page.steplen] for lesson in lessons}
+    live_chapters = set(
+        ChapterPage.objects.live().filter(path__in=chapter_paths).values_list("path", flat=True)
+    )
+    course_paths = {path[: -Page.steplen] for path in live_chapters}
+    live_courses = set(
+        public_courses().filter(path__in=course_paths).values_list("path", flat=True)
+    )
+    return {
+        lesson.translation_key: lesson
+        for lesson in lessons
+        if lesson.path[: -Page.steplen] in live_chapters
+        and lesson.path[: -2 * Page.steplen] in live_courses
+    }
+
+
+PUBLIC_LESSON_CACHE_SECONDS = 60
+
+
+def lesson_facts(lesson: LessonPage) -> dict[str, Any]:
+    video = lesson.video
+    return {
+        "pk": lesson.pk,
+        "kind": lesson.kind,
+        "duration": float(video.duration_seconds or 0) if video else 0.0,
+    }
+
+
+def public_lesson_facts(key: UUID) -> dict[str, Any] | None:
+    """What a progress report needs about a public lesson, cached (005 research R4): each active
+    viewer asks every 15 s. Non-public answers aren't cached; unpublishing takes up to 60 s."""
+    cache_key = f"courses:public-lesson:{key}"
+    facts: dict[str, Any] | None = cache.get(cache_key)
+    if facts is None:
+        lesson = public_lessons_by_key([key]).get(key)
+        if lesson is None:
+            return None
+        facts = lesson_facts(lesson)
+        cache.set(cache_key, facts, PUBLIC_LESSON_CACHE_SECONDS)
+    return facts
 
 
 def localized_pages(pages: list[Any], language: str) -> dict[Any, tuple[Any, bool]]:

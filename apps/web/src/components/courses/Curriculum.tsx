@@ -1,4 +1,4 @@
-import { ChevronDown, Download, FileText, PlayCircle } from "lucide-react";
+import { Check, ChevronDown, Download, FileText, PlayCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Chapter, LessonRef } from "@/lib/courses";
@@ -12,7 +12,7 @@ function LessonRow({ lesson, current }: { lesson: LessonRef; current: boolean })
   const tDuration = useTranslations("duration");
   const Icon = KIND_ICON[lesson.kind];
   return (
-    <li>
+    <li data-lesson-key={lesson.key} suppressHydrationWarning>
       <Link
         href={lesson.path}
         aria-current={current ? "page" : undefined}
@@ -24,6 +24,11 @@ function LessonRow({ lesson, current }: { lesson: LessonRef; current: boolean })
         <span className="sr-only">{t(lesson.kind)}: </span>
         <span className="flex-1">{lesson.title}</span>
         {current && <span className="sr-only">({tLesson("current")})</span>}
+        {/* fixed slot: the tick appears without moving anything (005 research R10) */}
+        <span data-tick="" className="size-4 shrink-0 text-success">
+          <Check aria-hidden="true" className="size-4" />
+          <span className="sr-only">{tLesson("completed")}</span>
+        </span>
         <span className="shrink-0 text-xs text-muted">{formatDuration(tDuration, lesson.duration_minutes)}</span>
       </Link>
     </li>

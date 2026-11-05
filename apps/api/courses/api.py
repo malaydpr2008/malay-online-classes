@@ -19,6 +19,7 @@ from cms.blocks.common import image_payload
 from videos.playable import playable
 
 from .models import (
+    AUTO_COMPLETE_AT,
     ChapterPage,
     CourseInstructor,
     CoursePage,
@@ -112,6 +113,7 @@ def course_cards(courses: Iterable[CoursePage], language: str) -> list[dict[str,
         subject = subjects[course.subject.translation_key]
         cards.append(
             {
+                "key": course.translation_key,
                 "slug": course.slug,
                 "title": page.title,
                 "subtitle": page.subtitle,
@@ -138,6 +140,7 @@ def card_queryset(queryset: Any) -> Any:
 
 def lesson_ref(lesson: LessonPage, served: LessonPage, course: CoursePage) -> dict[str, Any]:
     return {
+        "key": lesson.translation_key,
         "slug": lesson.slug,
         "title": served.title,
         "kind": lesson.kind,
@@ -200,6 +203,7 @@ def path_cards(paths: Iterable[LearningPath], language: str) -> list[dict[str, A
         cover = image_payload(path.cover, page.cover_alt, COVER_WIDTHS) if path.cover else None
         cards.append(
             {
+                "key": path.translation_key,
                 "slug": path.slug,
                 "title": page.title,
                 "description": page.description,
@@ -312,6 +316,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
     path = lesson_path(lesson, course)
     return {
         "course": {
+            "key": course.translation_key,
             "slug": course.slug,
             "title": served_course.title,
             "format": course.format,
@@ -320,9 +325,11 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
         },
         "chapter": {"slug": chapter.slug, "title": served_chapter.title},
         "lesson": {
+            "key": lesson.translation_key,
             "slug": lesson.slug,
             "title": served.title,
             "kind": lesson.kind,
+            "auto_complete_at": AUTO_COMPLETE_AT[lesson.kind],
             "duration_minutes": served.duration_minutes,
             "body": body,
             "toc": toc,

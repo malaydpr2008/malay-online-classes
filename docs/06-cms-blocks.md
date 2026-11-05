@@ -69,6 +69,7 @@ and **require alt text**.
 | 31 | **Newsletter signup** | inline · card | Footer, articles |
 | 32 | **Divider / spacer** | line · dots · wave · space | Layout |
 | 33 | **Columns** | 2/3 columns of nested simple blocks | Layout |
+| 34 | **Continue learning** | optional heading; empty for Visitors, filled in the browser for Learners with a course in progress (slice 005) | Home |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.

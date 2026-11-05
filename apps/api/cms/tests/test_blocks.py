@@ -28,6 +28,7 @@ def test_seeded_home_blocks_match_their_schema():
     names = {
         "hero": "HeroBlock",
         "stats": "StatsBlock",
+        "continue_learning": "ContinueLearningBlock",
         "feature_grid": "FeatureGridBlock",
         "cta_banner": "CtaBannerBlock",
         "faq": "FaqBlock",

@@ -385,7 +385,13 @@
     "download": "डाउनलोड करें",
     "fileInfo": "{extension} · {size}",
     "free": "मुफ़्त",
-    "watchTrailer": "ट्रेलर देखें"
+    "watchTrailer": "ट्रेलर देखें",
+    "resumeLesson": "{lesson} जारी रखें",
+    "progress": "{total} में से {completed} पाठ पूरे",
+    "percentComplete": "{percent}% पूरा",
+    "save": "सहेजें",
+    "saved": "सहेजा गया",
+    "saveFailed": "सहेजा नहीं जा सका। कृपया फिर कोशिश करें।"
   },
   "lesson": {
     "contents": "इस पेज पर",
@@ -406,7 +412,15 @@
     "pagination": "पिछला और अगला पाठ",
     "transcript": "ट्रांसक्रिप्ट",
     "watchTime": "{duration} का वीडियो",
-    "chapters": "अध्याय"
+    "chapters": "अध्याय",
+    "resumingFrom": "{time} से जारी",
+    "startOver": "शुरू से देखें",
+    "continueReading": "पढ़ना जारी रखें",
+    "markComplete": "पूरा हुआ चिह्नित करें",
+    "completedUndo": "पूरा हुआ: वापस लें",
+    "nextIn": "{seconds} सेकंड में अगला पाठ",
+    "cancelNext": "रद्द करें",
+    "completed": "पूरा हुआ"
   },
   "paths": {
     "eyebrow": "लर्निंग पाथ",
@@ -428,7 +442,8 @@
     "sort": {
       "recommended": "सुझाए गए",
       "newest": "सबसे नए",
-      "shortest": "सबसे छोटे"
+      "shortest": "सबसे छोटे",
+      "most_watched": "सबसे ज़्यादा देखे गए"
     },
     "facet": {
       "subject": "विषय",
@@ -515,5 +530,26 @@
     "chapters": "अध्याय",
     "notes": "नोट्स",
     "transcript": "ट्रांसक्रिप्ट"
+  },
+  "learning": {
+    "continueLearning": "सीखना जारी रखें",
+    "inProgress": "जारी",
+    "completedSection": "पूरे हुए",
+    "savedSection": "सहेजे गए",
+    "paths": "लर्निंग पाथ",
+    "continuePath": "पाथ जारी रखें",
+    "nextLesson": "अगला: {lesson}",
+    "browseCourses": "कोर्स देखें",
+    "loadMore": "और देखें",
+    "loadFailed": "यह सूची लोड नहीं हो सकी। कृपया फिर कोशिश करें।",
+    "signInNote": "आपकी प्रगति सिर्फ़ इस डिवाइस पर है।",
+    "signIn": "सभी डिवाइस पर रखने के लिए साइन इन करें",
+    "dismiss": "बंद करें",
+    "empty": {
+      "inProgress": "आप जो कोर्स शुरू करेंगे, वे यहाँ दिखेंगे।",
+      "completed": "आप जो कोर्स पूरे करेंगे, वे यहाँ दिखेंगे।",
+      "saved": "किसी कोर्स या पाठ पर \"सहेजें\" दबाएँ, वह यहाँ रहेगा।",
+      "paths": "आप जो लर्निंग पाथ शुरू करेंगे, वे यहाँ दिखेंगे।"
+    }
   }
 }

@@ -99,3 +99,7 @@ self-reported, because UPI has no callback without a gateway. The admin can mark
 - `ShareEvent(content, channel, utm, at)`, `RedirectRule`.
 - Every model has `created_at`, `updated_at`, `created_by`. Soft delete (`is_archived`) for
   institute records. Money is stored in **paise** (integer), never as a float.
+
+Built in slice 005 (`apps/api/learning/`, `specs/005-learner-progress/data-model.md`): `LessonProgress` (FK to the
+English source lesson; the course comes from the tree path) and `Bookmark` (generic; courses and lessons are exposed
+for now). `CoursePage.learners_started` orders the Most watched sort and is never served.

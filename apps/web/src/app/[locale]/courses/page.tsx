@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogBrowser } from "@/components/courses/CatalogBrowser";
+import { ContinueRow } from "@/components/courses/ContinueRow";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { PathCard } from "@/components/courses/PathCard";
 import { Link } from "@/i18n/navigation";
@@ -78,6 +79,11 @@ export default async function CatalogPage({ params, searchParams }: Props) {
         formAction={locale === "hi" ? "/hi/courses" : "/courses"}
         showResults={!rows}
       >
+        {rows && (
+          <div className="continue-frame mb-10">
+            <ContinueRow id="continue-learning-catalog" />
+          </div>
+        )}
         {rows && (
           <div className="mb-12">
             {rows.featured.length > 0 && (

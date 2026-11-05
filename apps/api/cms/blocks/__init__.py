@@ -9,6 +9,7 @@ from .announcement import AnnouncementBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .columns import ColumnsBlock
+from .continue_learning import ContinueLearningBlock
 from .course_listing import CourseCarouselBlock, PathShowcaseBlock
 from .cta import CtaBannerBlock
 from .divider import DividerBlock
@@ -48,6 +49,7 @@ class PageBodyBlock(blocks.StreamBlock):
     cta_banner = CtaBannerBlock()
     announcement = AnnouncementBlock()
     divider = DividerBlock()
+    continue_learning = ContinueLearningBlock()
     columns = ColumnsBlock()
     # slice 003 (contracts/blocks.md)
     figure = FigureBlock()

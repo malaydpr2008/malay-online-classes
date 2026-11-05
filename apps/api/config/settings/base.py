@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "cms",
     "courses",
     "videos",  # slice 004: video library, upload pipeline, playables
+    "learning",  # slice 005: learner progress and bookmarks
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -174,7 +175,12 @@ REST_FRAMEWORK = {
         "core.authentication.BrowserSessionAuthentication",
         "allauth.headless.contrib.rest_framework.authentication.XSessionTokenAuthentication",
     ],
-    "DEFAULT_THROTTLE_RATES": {"account_write": "30/min", "account_export": "3/day"},
+    "DEFAULT_THROTTLE_RATES": {
+        "account_write": "30/min",
+        "account_export": "3/day",
+        "progress_write": "60/min",
+        "progress_merge": "20/hour",
+    },
 }
 
 # OpenAPI schema (drf-spectacular) -> packages/api-client via `just gen-client`
@@ -209,6 +215,9 @@ SPECTACULAR_SETTINGS = {
         "VideoProviderEnum": "videos.models.Provider",
         "VideoStatusEnum": "videos.models.Status",
         "PlayableProviderEnum": ["self", "youtube"],
+        "CourseProgressStatusEnum": ["not_started", "in_progress", "completed"],
+        "LearningListStatusEnum": ["in_progress", "completed"],
+        "SavedItemTypeEnum": ["course", "lesson"],
         "TranscriptKindEnum": ["timed", "plain"],
     },
 }
@@ -222,6 +231,10 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 1, "socket_timeout": 2}
 CELERY_BEAT_SCHEDULE = {
     "core-heartbeat": {"task": "core.heartbeat", "schedule": 60.0},
+    "learning-refresh-course-counts": {
+        "task": "learning.refresh_course_counts",
+        "schedule": crontab(hour=3, minute=15),  # daily, UTC
+    },
     "accounts-purge-expired-exports": {
         "task": "accounts.purge_expired_exports",
         "schedule": crontab(minute=15),  # hourly

@@ -4,6 +4,8 @@
 // Chromium runs as Google Chrome; a WebKit build without H.264 skips playback (research R16).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { ready, signUpAndVerify } from "./helpers/account";
+import { secondDevice } from "./helpers/progress";
 
 const LESSON = "/courses/shapes-on-video/shapes-video";
 const TITLE = "Shapes in 20 seconds";
@@ -179,4 +181,22 @@ test("video lesson has no serious accessibility violations", async ({ page }) =>
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, serious.map((v) => v.id).join(", ")).toEqual([]);
   }
+});
+
+test("a self-hosted video resumes on another device (005 SC-001)", async ({ page, browser }) => {
+  const email = await signUpAndVerify(page, "hls-resume");
+  const player = await startPlayer(page);
+  await video(page).evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 10;
+  });
+  await expect.poll(() => currentTime(page)).toBeGreaterThanOrEqual(10);
+  const saved = page.waitForResponse((response) => response.url().includes("/me/progress/lessons/") && response.ok());
+  await player.getByRole("button", { name: "Pause" }).first().click();
+  expect((await (await saved).json()).position).toBeGreaterThanOrEqual(9);
+
+  const { context, page: phone } = await secondDevice(browser, email);
+  await ready(phone, LESSON);
+  await expect(phone.getByTestId("resume-notice")).toContainText(/Resuming from 0:1\d/);
+  await expect(phone.getByRole("button", { name: /^Play from 0:1\d/ })).toBeVisible();
+  await context.close();
 });

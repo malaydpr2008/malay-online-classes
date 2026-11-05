@@ -18,7 +18,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatClock } from "@/lib/video/time";
 import { type Cue, cueAt, parseCues, parseThumbnails, type Thumbnail } from "@/lib/video/vtt";
-import { announceTime, SEEK_EVENT, type SeekDetail } from "./events";
+import { announceState, announceTime, SEEK_EVENT, type SeekDetail } from "./events";
 import { keyAction, nextSpeed, ownsKeys, SPEEDS } from "./keyboard";
 import { fmt, type VideoLabels } from "./labels";
 import { Menu } from "./Menu";
@@ -63,6 +63,7 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
   const provider = useRef<Provider | null>(null);
   const hideTimer = useRef<number>(0);
   const lastSecond = useRef(-1);
+  const lastTime = useRef(start);
   const closeHelp = useRef<HTMLButtonElement>(null);
 
   const [attempt, setAttempt] = useState(0);
@@ -165,7 +166,15 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
       lastSecond.current = second;
       announceTime(current);
     }
+    lastTime.current = current;
   }, [current]);
+
+  // tell the lesson tracker about playing, pausing and ending (005 research R7)
+  useEffect(() => {
+    announceState(state, lastTime.current, duration);
+    // only a state change is news; the time is reported above
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   // ---- actions ------------------------------------------------------------------------------
   const seekTo = useCallback(

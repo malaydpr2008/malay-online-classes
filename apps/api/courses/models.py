@@ -76,6 +76,13 @@ class LessonKind(models.TextChoices):
     VIDEO = "video", "Video"
 
 
+# Percent at which a lesson completes by itself; resource lessons by Mark complete (005 FR-007).
+AUTO_COMPLETE_AT: dict[str, int | None] = {
+    LessonKind.ARTICLE: 95,
+    LessonKind.RESOURCE: None,
+    LessonKind.VIDEO: 90,
+}
+
 # Lesson kinds editors can pick (003 FR-007; video since slice 004 FR-013).
 AUTHORABLE_KINDS = (LessonKind.ARTICLE, LessonKind.RESOURCE, LessonKind.VIDEO)
 
@@ -292,6 +299,8 @@ class CoursePage(CoursePageBase):
     # denormalised on publish (research R4); per locale
     lesson_count = models.PositiveSmallIntegerField(default=0, editable=False)
     total_minutes = models.PositiveIntegerField(default=0, editable=False)
+    # learners who have started this course: orders the catalog, never served (005 research R11)
+    learners_started = models.PositiveIntegerField(default=0, editable=False)
     content_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     override_translatable_fields = [SynchronizedField("subject"), SynchronizedField("cover")]

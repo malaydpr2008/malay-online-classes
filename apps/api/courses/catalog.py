@@ -28,6 +28,13 @@ SORTS = {
     "recommended": ["-featured", "sort_priority", "-first_published_at", "pk"],
     "newest": ["-first_published_at", "pk"],
     "shortest": ["total_minutes", "title", "pk"],
+    "most_watched": [
+        "-learners_started",
+        "-featured",
+        "sort_priority",
+        "-first_published_at",
+        "pk",
+    ],
 }
 FIELDS = {"format": "format", "level": "level", "language": "content_language"}
 CHOICES = {

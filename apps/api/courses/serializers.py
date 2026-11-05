@@ -46,6 +46,7 @@ class DocumentRefSerializer(serializers.Serializer):
 
 
 class CourseCardSerializer(serializers.Serializer):
+    key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
     title = serializers.CharField()
     subtitle = serializers.CharField(allow_blank=True)
@@ -64,6 +65,7 @@ class CourseCardSerializer(serializers.Serializer):
 
 
 class LessonRefSerializer(serializers.Serializer):
+    key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=LessonKind.choices)
@@ -79,6 +81,7 @@ class ChapterSerializer(serializers.Serializer):
 
 
 class PathCardSerializer(serializers.Serializer):
+    key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
     title = serializers.CharField()
     description = serializers.CharField(allow_blank=True)
@@ -128,6 +131,7 @@ class CourseDetailSerializer(CourseCardSerializer):
 
 
 class LessonCourseSerializer(serializers.Serializer):
+    key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
     title = serializers.CharField()
     format = serializers.ChoiceField(choices=Format.choices)
@@ -142,9 +146,13 @@ class TocEntrySerializer(serializers.Serializer):
 
 
 class LessonBodySerializer(serializers.Serializer):
+    key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=LessonKind.choices)
+    auto_complete_at = serializers.IntegerField(
+        allow_null=True, help_text="Percent at which the lesson completes by itself (005 FR-007)"
+    )
     duration_minutes = serializers.IntegerField()
     body = LessonBodyField()
     toc = TocEntrySerializer(many=True)
@@ -206,7 +214,7 @@ class AppliedSerializer(serializers.Serializer):
     level = serializers.ListField(child=serializers.CharField())
     language = serializers.ListField(child=serializers.CharField())
     duration = serializers.ListField(child=serializers.CharField())
-    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest"])
+    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest", "most_watched"])
 
 
 class CatalogSerializer(serializers.Serializer):

@@ -96,7 +96,7 @@ export function CatalogBrowser({
           defaultValue={data.applied.sort}
           className="mt-2 block min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
         >
-          {(["recommended", "newest", "shortest"] as const).map((sort) => (
+          {(["recommended", "newest", "most_watched", "shortest"] as const).map((sort) => (
             <option key={sort} value={sort}>
               {t(`sort.${sort}`)}
             </option>
@@ -127,7 +127,7 @@ export function CatalogBrowser({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
         <details className="rounded-lg border border-border bg-surface lg:hidden">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-3 font-semibold text-text">

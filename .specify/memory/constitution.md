@@ -5,6 +5,10 @@ Sync Impact Report
 - Sections added: Technology & Platform Constraints; Development Workflow & Quality Gates; Governance
 - Templates requiring updates: none (plan/spec/tasks templates read this file at runtime) ✅
 - Deferred TODOs: none
+
+Amendment 1.1.0 (2026-11-05, slice 005): Principle I gains two narrow exceptions (inline shell script;
+display-only rule mirror for Visitors' on-device data). Rationale: specs/005-learner-progress/research.md R1, R6;
+ADR-0010. No principle removed. Dependent docs updated: CLAUDE.md.
 -->
 
 # Malay Online Classes Constitution
@@ -17,7 +21,13 @@ Every capability is exposed through the Django REST API and documented in the Op
 app MUST use the same endpoints through the generated TypeScript client in `packages/api-client`.
 UI-only business logic is forbidden: rules such as permissions, like thresholds and fee math live
 in the backend.
-*Rationale:* the mobile app is planned, and duplicated rules drift.
+Two narrow exceptions, and only these: (a) the inline shell script
+(`components/shell/enhance-script.ts`) can't import the client, so it MAY use plain `fetch`, and a
+test MUST check its API paths against the OpenAPI schema; (b) a Visitor's device MAY mirror backend
+rules to display on-device data that has no server record, with thresholds supplied by the API,
+and the backend MUST re-decide everything when that data reaches it.
+*Rationale:* the mobile app is planned, and duplicated rules drift. The exceptions exist because the
+shell script ships as HTML outside the home JS budget, and anonymous data never reaches the server.
 
 ### II. Vertical Slices via Spec Kit (NON-NEGOTIABLE)
 Work is delivered as vertical slices (DB → API → UI → tests) following
@@ -97,4 +107,4 @@ bump (MAJOR: removing or redefining a principle; MINOR: adding a principle or se
 wording), and an update to dependent docs. Every `/speckit-plan` MUST include a Constitution
 Check against principles I–IX. Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-02 | **Last Amended**: 2026-11-02
+**Version**: 1.1.0 | **Ratified**: 2026-11-02 | **Last Amended**: 2026-11-05

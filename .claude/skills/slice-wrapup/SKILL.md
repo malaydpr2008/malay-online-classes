@@ -31,7 +31,7 @@ reading summaries (`just verify`) instead of logs.
 6. **Commit** (Conventional Commits, attribution line), **push**, **open the PR** to `main` with
    `gh pr create`: what's in it (per story), quality numbers, known/open items, then the
    "Generated with Claude Code" line.
-7. **CI:** `gh pr checks <n> --watch --interval 30` (one background command; don't poll). On failure:
+7. **CI:** add the slow jobs once, now: `gh pr edit <n> --add-label full-ci`. Then `gh pr checks <n> --watch --interval 30` (one background command; don't poll). On failure:
    `gh run view <id> --log-failed | grep -E "failure for|found:|Error|FAILED|✘"`, fix, push, repeat.
 8. **Merge** when green: `gh pr merge <n> --merge` (merge commit keeps per-story history), then
    `git checkout main && git pull --ff-only`. GitHub decisions are delegated: don't ask.

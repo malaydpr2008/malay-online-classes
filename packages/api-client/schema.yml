@@ -182,6 +182,7 @@ paths:
         schema:
           type: string
           enum:
+          - most_watched
           - newest
           - recommended
           - shortest
@@ -543,6 +544,97 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/bookmarks/:
+    get:
+      operationId: me_bookmarks_list
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedItemsPage'
+          description: ''
+  /api/v1/me/bookmarks/{kind}/{key}/:
+    put:
+      operationId: me_bookmark_save
+      description: 'Save and unsave: idempotent (FR-025).'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+    delete:
+      operationId: me_bookmark_remove
+      description: 'Save and unsave: idempotent (FR-025).'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedState'
+          description: ''
   /api/v1/me/consents/:
     get:
       operationId: me_consents_list
@@ -638,6 +730,341 @@ paths:
       responses:
         '200':
           description: JSON file attachment
+  /api/v1/me/learning/continue/:
+    get:
+      operationId: me_learning_continue
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LearningCourse'
+          description: ''
+  /api/v1/me/learning/courses/:
+    get:
+      operationId: me_learning_courses
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: status
+        schema:
+          enum:
+          - in_progress
+          - completed
+          type: string
+          minLength: 1
+        description: |-
+          * `in_progress` - in_progress
+          * `completed` - completed
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningCoursesPage'
+          description: ''
+  /api/v1/me/learning/paths/:
+    get:
+      operationId: me_learning_paths
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPathsPage'
+          description: ''
+  /api/v1/me/learning/paths/{path_key}/:
+    get:
+      operationId: me_learning_path
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: path_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningPathProgress'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/courses/:
+    get:
+      operationId: me_progress_courses_list
+      description: Summaries for the course cards on a page (research R10).
+      parameters:
+      - in: query
+        name: keys
+        schema:
+          type: string
+          minLength: 1
+        description: Course keys, comma separated, at most 48
+        required: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseProgressSummary'
+          description: ''
+  /api/v1/me/progress/courses/{course_key}/:
+    get:
+      operationId: me_progress_course_retrieve
+      parameters:
+      - in: path
+        name: course_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseProgressDetail'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/lessons/{lesson_key}/:
+    put:
+      operationId: me_progress_lesson_report
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/lessons/{lesson_key}/complete/:
+    post:
+      operationId: me_progress_lesson_complete
+      description: 'Mark complete and its undo (FR-008): idempotent.'
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+    delete:
+      operationId: me_progress_lesson_complete_undo
+      description: 'Mark complete and its undo (FR-008): idempotent.'
+      parameters:
+      - in: path
+        name: lesson_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonState'
+          description: ''
+        '404':
+          description: No such public lesson or course
+  /api/v1/me/progress/merge/:
+    post:
+      operationId: me_progress_merge
+      description: |-
+        A Visitor's device progress, after sign-in (FR-016, FR-017). One bad entry can't fail others,
+        so entries are validated one by one; only an unusable body is a 400.
+      tags:
+      - progress
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergeResult'
+          description: ''
   /api/v1/me/session/:
     get:
       operationId: me_session
@@ -1208,9 +1635,24 @@ components:
         * `en` - English
         * `hi` - Hindi
         * `bilingual` - Bilingual
+    ContinuePath:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        path:
+          type: string
+      required:
+      - key
+      - path
     CourseCard:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1253,6 +1695,7 @@ components:
       - featured
       - format
       - instructors
+      - key
       - lesson_count
       - level
       - path
@@ -1265,6 +1708,10 @@ components:
     CourseDetail:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1380,6 +1827,7 @@ components:
       - format
       - instructors
       - instructors_full
+      - key
       - lesson_count
       - level
       - outcomes
@@ -1438,6 +1886,93 @@ components:
       - course
       - last_published_at
       - lessons
+    CourseProgressDetail:
+      type: object
+      properties:
+        course_key:
+          type: string
+          format: uuid
+        completed:
+          type: integer
+        total:
+          type: integer
+        percent:
+          type: integer
+        status:
+          $ref: '#/components/schemas/CourseProgressStatusEnum'
+        last_touched_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        resume:
+          oneOf:
+          - $ref: '#/components/schemas/ResumeLesson'
+          - type: 'null'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonState'
+        saved:
+          type: boolean
+          description: This course is saved
+        saved_lessons:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - completed
+      - course_key
+      - last_touched_at
+      - lessons
+      - percent
+      - resume
+      - saved
+      - saved_lessons
+      - status
+      - total
+    CourseProgressStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - completed
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `in_progress` - in_progress
+        * `completed` - completed
+    CourseProgressSummary:
+      type: object
+      properties:
+        course_key:
+          type: string
+          format: uuid
+        completed:
+          type: integer
+        total:
+          type: integer
+        percent:
+          type: integer
+        status:
+          $ref: '#/components/schemas/CourseProgressStatusEnum'
+        last_touched_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        resume:
+          oneOf:
+          - $ref: '#/components/schemas/ResumeLesson'
+          - type: 'null'
+      required:
+      - completed
+      - course_key
+      - last_touched_at
+      - percent
+      - resume
+      - status
+      - total
     CourseSeo:
       type: object
       properties:
@@ -1669,9 +2204,43 @@ components:
       description: |-
         * `en` - English
         * `hi` - हिन्दी
+    LearningCourse:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseCard'
+        progress:
+          $ref: '#/components/schemas/CourseProgressSummary'
+      required:
+      - course
+      - progress
+    LearningCoursesPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningCourse'
+      required:
+      - count
+      - next_page
+      - page
+      - results
     LearningPathDetail:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1713,6 +2282,7 @@ components:
       - estimated_hours
       - fallback
       - items
+      - key
       - level
       - path
       - seo
@@ -1720,6 +2290,51 @@ components:
       - title
       - total_minutes
       - translations
+    LearningPathProgress:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        title:
+          type: string
+        path:
+          type: string
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PathStepProgress'
+        next_course:
+          oneOf:
+          - $ref: '#/components/schemas/ContinuePath'
+          - type: 'null'
+          description: The first unfinished course
+      required:
+      - courses
+      - key
+      - next_course
+      - path
+      - title
+    LearningPathsPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningPathProgress'
+      required:
+      - count
+      - next_page
+      - page
+      - results
     LegalInfo:
       type: object
       properties:
@@ -1734,12 +2349,21 @@ components:
     LessonBody:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
           type: string
         kind:
           $ref: '#/components/schemas/LessonKindEnum'
+        auto_complete_at:
+          type:
+          - integer
+          - 'null'
+          description: Percent at which the lesson completes by itself (005 FR-007)
         duration_minutes:
           type: integer
         body:
@@ -1767,10 +2391,12 @@ components:
           description: Video lessons only (slice 004)
       required:
       - allow_comments
+      - auto_complete_at
       - body
       - content_locale
       - duration_minutes
       - fallback
+      - key
       - kind
       - resources
       - slug
@@ -1780,6 +2406,10 @@ components:
     LessonCourse:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1793,6 +2423,7 @@ components:
       required:
       - fallback
       - format
+      - key
       - path
       - slug
       - title
@@ -1851,6 +2482,10 @@ components:
     LessonRef:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -1863,10 +2498,35 @@ components:
           type: string
       required:
       - duration_minutes
+      - key
       - kind
       - path
       - slug
       - title
+    LessonState:
+      type: object
+      properties:
+        lesson_key:
+          type: string
+          format: uuid
+        position:
+          type: integer
+        percent:
+          type: integer
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_touched_at:
+          type: string
+          format: date-time
+      required:
+      - completed_at
+      - last_touched_at
+      - lesson_key
+      - percent
+      - position
     Liveness:
       type: object
       properties:
@@ -1961,6 +2621,53 @@ components:
       - phone
       - preferred_language
       - roles
+    MergeEntryRequest:
+      type: object
+      properties:
+        lesson_key:
+          type: string
+          format: uuid
+        position:
+          type: integer
+          minimum: 0
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        touched_at:
+          type: string
+          format: date-time
+      required:
+      - completed_at
+      - lesson_key
+      - percent
+      - position
+      - touched_at
+    MergeRequestRequest:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MergeEntryRequest'
+          description: At most 500; bad entries are skipped
+      required:
+      - entries
+    MergeResult:
+      type: object
+      properties:
+        merged:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - merged
+      - skipped
     PagePath:
       type: object
       properties:
@@ -2011,6 +2718,10 @@ components:
     PathCard:
       type: object
       properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
         slug:
           type: string
         title:
@@ -2041,6 +2752,7 @@ components:
       - description
       - estimated_hours
       - fallback
+      - key
       - level
       - path
       - slug
@@ -2056,6 +2768,17 @@ components:
       required:
       - course
       - note
+    PathStepProgress:
+      type: object
+      properties:
+        course_key:
+          type: string
+          format: uuid
+        progress:
+          $ref: '#/components/schemas/CourseProgressSummary'
+      required:
+      - course_key
+      - progress
     Playable:
       type: object
       properties:
@@ -2139,6 +2862,106 @@ components:
       required:
       - permanent
       - to
+    ReportRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+          minimum: 0
+          description: 'Video: seconds. Article: reading depth 0-100'
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+      required:
+      - percent
+      - position
+    ResumeLesson:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        title:
+          type: string
+        path:
+          type: string
+      required:
+      - key
+      - path
+      - title
+    SavedItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SavedItemTypeEnum'
+        key:
+          type: string
+          format: uuid
+        saved_at:
+          type: string
+          format: date-time
+        course:
+          $ref: '#/components/schemas/CourseCard'
+        lesson:
+          oneOf:
+          - $ref: '#/components/schemas/SavedLesson'
+          - type: 'null'
+      required:
+      - course
+      - key
+      - lesson
+      - saved_at
+      - type
+    SavedItemTypeEnum:
+      enum:
+      - course
+      - lesson
+      type: string
+      description: |-
+        * `course` - course
+        * `lesson` - lesson
+    SavedItemsPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedItem'
+      required:
+      - count
+      - next_page
+      - page
+      - results
+    SavedLesson:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        title:
+          type: string
+        path:
+          type: string
+      required:
+      - key
+      - path
+      - title
+    SavedState:
+      type: object
+      properties:
+        saved:
+          type: boolean
+      required:
+      - saved
     Seo:
       type: object
       properties:
@@ -2274,11 +3097,13 @@ components:
       - recommended
       - newest
       - shortest
+      - most_watched
       type: string
       description: |-
         * `recommended` - recommended
         * `newest` - newest
         * `shortest` - shortest
+        * `most_watched` - most_watched
     SourceEnum:
       enum:
       - email_signup
@@ -2973,6 +3798,16 @@ components:
       - width
       - anchor_id
       - visible_on
+    ContinueLearningBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - options
     CourseAboutBlock:
       oneOf:
       - type: object
@@ -3967,6 +4802,20 @@ components:
             type: string
           value:
             $ref: '#/components/schemas/DividerBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - continue_learning
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ContinueLearningBlock'
         required:
         - type
         - id

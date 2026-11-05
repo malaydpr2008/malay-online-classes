@@ -13,7 +13,12 @@
  * - `catalog`  GET filter form: applies on change (loads the same URL the Apply button would).
  * - `dismiss`  announcement bar with `data-dismiss-key`: its `[data-dismiss]` button hides it for good.
  * - `video`    poster link with `data-video-src` / `data-video-title`: replaced by the player on click.
+ * - `continue-learning`  a signed-in Learner's row: filled from `[data-continue-prototype]`, then shown.
  * Gallery lightbox `[data-step]` buttons (delegated) close the open image before opening the next one.
+ * It also asks once per page load who is signed in: `window.mocSession` (005 research R2). When that is a
+ * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
+ * is the one point every sign-in method passes through, and a failure simply retries on the next page.
+ * Course cards (`data-course-key`) get a signed-in Learner's progress ring. Visitors cost nothing further.
  * Without JavaScript all of these remain working HTML. Elements it changes carry suppressHydrationWarning.
  */
 const SOURCE = function enhance() {
@@ -71,6 +76,68 @@ const SOURCE = function enhance() {
     style.textContent = `${hidden.join(",")}{display:none!important}`;
     doc.head.appendChild(style);
   }
+
+  // a returning Learner's "Continue learning" row keeps its space (005 research R9)
+  let rowSpace: HTMLStyleElement | null = null;
+  if (store.get("moc-continue")) {
+    rowSpace = doc.createElement("style");
+    rowSpace.textContent =
+      '.continue-frame:has([data-enhance="continue-learning"][hidden]){display:block!important}[data-enhance="continue-learning"][hidden]{display:block!important;visibility:hidden}';
+    doc.head.appendChild(rowSpace);
+  }
+
+  // ── session (one request per page load; sign-in and sign-out reload the page) ─────────
+  const forget = (key: string) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // storage unavailable
+    }
+  };
+  const csrfToken = () => doc.cookie.match(/(?:^|; )csrftoken=([^;]*)/)?.[1] ?? "";
+  const post = (path: string, body: unknown) =>
+    (csrfToken() ? Promise.resolve() : fetch("/_allauth/browser/v1/config", { credentials: "include" })).then(() =>
+      fetch(path, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
+        body: JSON.stringify(body),
+      }),
+    );
+  const mergeProgress = (): Promise<unknown> => {
+    const raw = store.get("moc-progress");
+    if (!raw) return Promise.resolve();
+    let lessons: Record<string, Record<string, unknown>>;
+    try {
+      lessons = JSON.parse(raw).lessons ?? {};
+    } catch {
+      forget("moc-progress");
+      return Promise.resolve();
+    }
+    const entries = Object.entries(lessons).map(([lesson_key, entry]) => ({ lesson_key, ...entry }));
+    return post("/api/v1/me/progress/merge/", { entries })
+      .then((response) => {
+        // a 400 means this data can never be merged; anything else may work on the next page
+        if (response.ok || response.status === 400) forget("moc-progress");
+      })
+      .catch(() => null);
+  };
+  // After the page has loaded: an API call during parsing takes one of the browser's six connections
+  // and queues the LCP image behind the script chunks (+570 ms on the catalog, 005 CI).
+  const pageLoaded = new Promise<void>((resolve) => {
+    if (doc.readyState === "complete") resolve();
+    else {
+      addEventListener("load", () => resolve(), { once: true });
+      setTimeout(resolve, 3000);
+    }
+  });
+  const session: Promise<unknown> = pageLoaded
+    .then(() => fetch("/api/v1/me/session/", { credentials: "include" }))
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body) => body?.user ?? null)
+    .catch(() => null)
+    .then((user) => (user ? mergeProgress().then(() => user) : user));
+  (window as unknown as { mocSession: Promise<unknown> }).mocSession = session;
 
   // ── enhancements ──────────────────────────────────────────────────────────────────────
   const done = new WeakSet<Element>();
@@ -188,7 +255,82 @@ const SOURCE = function enhance() {
     target.querySelector<HTMLElement>("[data-step=next]")?.focus();
   });
 
+  const lang = html.lang || "en";
+  const prefix = lang === "en" ? "" : `/${lang}`;
+  const fromApi = (path: string) =>
+    fetch(path, { credentials: "include" }).then((response) => (response.ok ? response.json() : []));
+  const fill = (template: string | undefined, name: string, value: unknown) =>
+    (template ?? "").replace(`{${name}}`, String(value));
+
+  const continueLearning = (box: HTMLElement): boolean => {
+    const card = box.querySelector("[data-continue-prototype] li");
+    const list = box.querySelector("[data-continue-list]");
+    if (!card || !list) return false;
+    void session
+      .then((user) => (user ? fromApi(`/api/v1/me/learning/continue/?locale=${lang}`) : []))
+      .catch(() => [])
+      .then(
+        (
+          rows: {
+            course: { title: string; path: string; cover: { src: string } | null };
+            progress: { percent: number; resume: { title: string; path: string } | null };
+          }[],
+        ) => {
+          rows.forEach(({ course, progress }) => {
+            const item = card.cloneNode(true) as HTMLElement;
+            const slot = <T extends HTMLElement>(name: string) => item.querySelector<T>(`[data-slot=${name}]`) as T;
+            slot<HTMLAnchorElement>("link").href = `${prefix}${progress.resume?.path ?? course.path}`;
+            slot<HTMLImageElement>("cover").src = course.cover?.src ?? "";
+            slot("title").textContent = course.title;
+            slot("next").textContent = fill(box.dataset.nextLabel, "lesson", progress.resume?.title ?? "");
+            slot("percent").textContent = fill(box.dataset.progressLabel, "percent", progress.percent);
+            slot("bar").style.width = `${progress.percent}%`;
+            list.append(item);
+          });
+          if (rows.length) {
+            box.hidden = false;
+            store.set("moc-continue", "1");
+          } else {
+            forget("moc-continue");
+          }
+          rowSpace?.remove();
+        },
+      );
+    return true;
+  };
+
+  // ── progress rings ────────────────────────────────────────────────────────────────────
+  const ringed = new WeakSet<Element>();
+  let signedIn = false;
+  const rings = () => {
+    const cards = Array.from(doc.querySelectorAll<HTMLElement>("[data-course-key]")).filter(
+      (card) => !ringed.has(card),
+    );
+    cards.forEach((card) => ringed.add(card));
+    for (let start = 0; start < cards.length; start += 48) {
+      const batch = cards.slice(start, start + 48);
+      const keys = batch.map((card) => card.dataset.courseKey).join(",");
+      void fromApi(`/api/v1/me/progress/courses/?keys=${keys}`)
+        .then((rows: { course_key: string; percent: number }[]) => {
+          rows.forEach((row) => {
+            batch
+              .filter((card) => card.dataset.courseKey === row.course_key)
+              .forEach((card) => {
+                const ring = doc.createElement("span");
+                ring.className = "progress-ring";
+                ring.setAttribute("role", "img");
+                ring.setAttribute("aria-label", fill(card.dataset.progressLabel, "percent", row.percent));
+                ring.style.setProperty("--progress", `${row.percent}%`);
+                card.firstElementChild?.append(ring);
+              });
+          });
+        })
+        .catch(() => null);
+    }
+  };
+
   const handlers: Record<string, (element: HTMLElement) => boolean> = {
+    "continue-learning": continueLearning,
     tabs,
     copy,
     catalog: (element) => catalog(element as HTMLFormElement),
@@ -202,6 +344,7 @@ const SOURCE = function enhance() {
       // incomplete while the parser is still inside it: retried on the next pass
       if (handler && !done.has(element) && handler(element)) done.add(element);
     });
+    if (signedIn) rings();
   };
 
   let queued = false;
@@ -214,6 +357,10 @@ const SOURCE = function enhance() {
     });
   };
   new MutationObserver(schedule).observe(html, { childList: true, subtree: true });
+  void session.then((user) => {
+    signedIn = Boolean(user);
+    if (signedIn) schedule();
+  });
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", run);
   run();
 };

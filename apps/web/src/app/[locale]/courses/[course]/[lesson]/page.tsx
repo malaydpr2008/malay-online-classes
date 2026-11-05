@@ -9,6 +9,12 @@ import { Curriculum } from "@/components/courses/Curriculum";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
 import { ResourceList } from "@/components/courses/ResourceList";
+import { CompleteButton } from "@/components/progress/CompleteButton";
+import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
+import { LessonIsland } from "@/components/progress/LessonIsland";
+import { ResumeNotice } from "@/components/progress/ResumeNotice";
+import { SaveButton } from "@/components/progress/SaveButton";
+import { progressLabels } from "@/components/progress/server-labels";
 import { MarkerList } from "@/components/video/MarkerList";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
 import { TranscriptPanel } from "@/components/video/TranscriptPanel";
@@ -83,6 +89,8 @@ export default async function LessonReader({ params }: Props) {
   const video = body.video;
   const videoLabels = video ? await loadVideoLabels() : null;
   const transcript = video?.transcript ?? null;
+  const labels = await progressLabels();
+  const lessonKeys = data.curriculum.flatMap((chapter) => chapter.lessons.map((item) => item.key));
   const markers = video?.markers ?? [];
   const tabCount = 2 + (hasResources ? 1 : 0) + (transcript ? 1 : 0);
 
@@ -126,7 +134,8 @@ export default async function LessonReader({ params }: Props) {
               />
             </div>
           )}
-          <header className="mt-4 border-b border-border pb-6">
+          <ResumeNotice lessonKey={body.key} duration={video?.duration_seconds ?? null} labels={labels} />
+          <header className="mt-2 border-b border-border pb-6">
             <p className="text-sm font-semibold text-muted">
               {data.chapter.title} · {t("position", { position: data.position, total: data.total })}
             </p>
@@ -240,11 +249,16 @@ export default async function LessonReader({ params }: Props) {
               >
                 {t("curriculum")}
               </h2>
+              <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mb-2" />
               <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
             </section>
           </div>
 
-          <nav aria-label={t("pagination")} className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+          <div className="mt-12 flex flex-wrap items-start gap-3">
+            <CompleteButton lessonKey={body.key} labels={labels} />
+            <SaveButton kind="lesson" itemKey={body.key} labels={labels} />
+          </div>
+          <nav aria-label={t("pagination")} className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (
               <Link href={prev.path} rel="prev" className="lesson-nav">
                 <ChevronLeft aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
@@ -287,12 +301,22 @@ export default async function LessonReader({ params }: Props) {
             )}
             <div>
               <h2 className="mb-2 px-2 text-sm font-semibold text-text">{t("curriculum")}</h2>
+              <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mb-2 px-2" />
               <Curriculum chapters={data.curriculum} currentLesson={body.slug} compact />
             </div>
           </div>
         </aside>
       </div>
       {toc.length > 1 && <TocHighlighter navId="toc" headingIds={toc.map((entry) => entry.id)} />}
+      <LessonIsland
+        courseKey={data.course.key}
+        lessonKey={body.key}
+        kind={body.kind}
+        duration={video?.duration_seconds ?? null}
+        autoCompleteAt={body.auto_complete_at}
+        nextPath={next?.path ?? null}
+        labels={labels}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbs(data, locale, tCourse("breadcrumb")) }}

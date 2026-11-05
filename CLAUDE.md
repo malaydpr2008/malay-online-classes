@@ -48,13 +48,17 @@ over everything else.
 - Work through a slice's stories without stopping for "continue" (commit per story). Stop only for real decisions: spec approval, missing keys or credentials.
 - One slice per session: the specs, `validation.md` and this file carry the state between sessions.
 - GitHub (PRs, merges, Actions) is delegated: decide and report, don't ask. Merge only on green CI.
+  E2E and Lighthouse use most of the Actions minutes: they run only for a PR labelled `full-ci` or a manual run. Add
+  the label once, when the slice is otherwise ready, not on every push. When Actions is unavailable, see
+  `specs/005-learner-progress/validation.md` § CI for the local gate (the owner decides; never assume it).
+  Local E2E: `--workers=2`. More than that overloads the 2-worker CI API and gives false failures.
 
 ## Conventions
 - Business rules live in the backend (permissions, like threshold, fee math). The UI never re-implements them.
 - The web app calls the API only through `@/lib/api` (`serverApi()` / `browserApi()`), which wraps `@moc/api-client`.
 - All UI strings go through next-intl (`apps/web/messages/en.json` and `hi.json`). Add both languages (`just i18n-check`). Client components only receive the namespaces listed in `src/components/shell/LocaleDocument.tsx`.
 - Locale-aware links: `Link` from `@/i18n/navigation` (never `next/link` in shared components; it adds a chunk to every page).
-- Shell links (header, tab bar, menu) to auth or account routes use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
+- Shell links (header, tab bar, menu) to auth or account routes, and course and path cards, use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
 - Use design tokens only (`bg-surface`, `text-muted`, `bg-accent`…). AA contrast is enforced by `tests/unit/tokens-contrast.test.ts`.
 - **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Avoid new global client providers or dependencies on every page.
 - Money is integer **paise**. Timezone is `Asia/Kolkata` for display and UTC in the DB.
@@ -127,6 +131,20 @@ over everything else.
   `/embed/video/{token}?locale=` in an iframe (own document outside `[locale]`, skipped by the proxy).
 - Playback E2E runs in the `desktop-chrome` Playwright project (bundled Chromium has no H.264); WebKit builds
   without MSE/native HLS skip playback. `just seed-videos` (worker-video) · `just video-status` · `just test-clips`.
+
+## Progress (slice 005)
+- `apps/api/learning/`: `services` (report, merge, complete: the rules), `progress` (course progress, always derived,
+  public lessons only), `lists` (My Learning, rows, paths), `bookmarks`. Content is addressed by `key` (the page's
+  `translation_key`), shared by language versions. Thresholds reach clients as `lesson.auto_complete_at`.
+- ADR-0010: public pages stay ISR. Home and catalog personal work (session, merge, rings, "Continue learning") is in
+  the shell script, as plain DOM code; keep it small. `window.mocSession` is the one session request per page load
+  (it resolves after the merge). Don't fetch `/me/session/` again.
+- Route-local UI: `components/progress/*` and `lib/progress/store` (one small external store per page). Never import
+  them from `blocks/` or `components/shell/` (ESLint). Labels come from `components/progress/server-labels.ts`.
+- A Visitor's progress is on the device only (`lib/progress/local`, key `moc-progress`), shown on course and lesson
+  pages only. New signed-in writes go to the API, never to that key.
+- Block #34 only appears where editors place it: `just seed-cms --force` resets a home page to the default composition.
+- E2E sign-ups need a raised limit (CI settings only). `scripts/progress-load.py` / `just progress-load` is the load check.
 
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).

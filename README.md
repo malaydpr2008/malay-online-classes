@@ -18,6 +18,8 @@ classes. Self-hosted with Docker.
   adaptive HLS (360p–1080p), YouTube videos, and one accessible player for both: speed, quality, captions,
   chapter markers, transcript, keyboard shortcuts, picture-in-picture. Video lessons, masterclass pages,
   course trailers and a library Video embed block.
+- **Slice 005 (Learner progress):** resume on any device, automatic completion, course progress, a visitor's
+  on-device progress merged at sign-in, My Learning, "Continue learning", progress rings, Save and Most watched.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 
