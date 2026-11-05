@@ -57,7 +57,7 @@ Screens were reviewed by screenshot: desktop and 360 px, English and Hindi, ligh
 
 ## CI
 
-**This slice merged on the backup gate, not CI, if Actions still can't run when the PR opens** (the PR records which happened). GitHub stopped starting Actions jobs on 2026-11-05 (billing). The latest run on `main` stopped with 0 steps.
+**This slice merged on the backup gate, not CI** (constitution 1.2.0). On PR #23, run `42039002594`, every job stopped in about 2 s with 0 steps, and the annotation reads "The job was not started because recent account payments have failed or your spending limit needs to be increased". No test ran on Actions, and none failed.
 
 **Local gate for the final code (`7de5b3b`):** `just verify` all passed: API 953, web 343, lint, types, i18n, build, migrations, client drift. Full E2E on the production image, `--workers=2`: **289 passed, 0 failed, 67 skipped**.
 
