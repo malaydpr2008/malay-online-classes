@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatClock } from "@/lib/video/time";
-import { type Cue, cueAt, parseCues, parseThumbnails, type Thumbnail } from "@/lib/video/vtt";
+import { cueAt, parseThumbnails, type Thumbnail } from "@/lib/video/vtt";
 import { announceState, announceTime, SEEK_EVENT, type SeekDetail } from "./events";
 import { keyAction, nextSpeed, ownsKeys, SPEEDS } from "./keyboard";
 import { fmt, type VideoLabels } from "./labels";
@@ -53,13 +53,12 @@ type Props = {
 };
 
 /**
- * The video player (004 FR-017–FR-020, contracts/web-routes.md): one UI for every provider, keyboard
- * map, menus, marker ticks, scrub thumbnails, captions, preferences. Loaded only after a press.
+ * The self-hosted video player (004 FR-017–FR-020, contracts/web-routes.md): keyboard map, menus, marker
+ * ticks, scrub thumbnails, captions, preferences. Loaded only after a press. YouTube has YouTubePlayer.
  */
 export function Player({ playable, labels, start = 0, autoplay = true, className = "" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
   const provider = useRef<Provider | null>(null);
   const hideTimer = useRef<number>(0);
   const lastSecond = useRef(-1);
@@ -78,7 +77,6 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
   const [qualities, setQualities] = useState<Quality[]>([]);
   const [quality, setQuality] = useState(-1);
   const [captions, setCaptions] = useState<string | null>(null);
-  const [cueCache, setCueCache] = useState<Record<string, Cue[]>>({});
   const [thumbnails, setThumbnails] = useState<Thumbnail[]>([]);
   const [error, setError] = useState<ProviderError | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -88,7 +86,6 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
   const [announcement, setAnnouncement] = useState("");
   const [supports, setSupports] = useState<Provider["supports"] | null>(null);
 
-  const isYouTube = playable.provider === "youtube";
   const withHours = duration >= 3600;
   const shown = scrub ?? current;
   const playing = state === "playing" || state === "buffering";
@@ -103,16 +100,14 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
   // ---- provider lifecycle -----------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
-    const host = isYouTube ? hostRef.current : videoRef.current;
+    const host = videoRef.current;
     if (!host) return;
     const storedRate = Number(readPref(PREFS.rate));
     const storedVolume = Number(readPref(PREFS.volume));
     const storedCaptions = readPref(PREFS.captions);
     (async () => {
-      const create = isYouTube
-        ? (await import("./providers/youtube")).createYouTubeProvider
-        : (await import("./providers/hls")).createHlsProvider;
-      const instance = await create(
+      const { createHlsProvider } = await import("./providers/hls");
+      const instance = await createHlsProvider(
         host,
         playable,
         {
@@ -266,7 +261,7 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
     return () => window.removeEventListener(SEEK_EVENT, onSeek);
   }, [seekTo]);
 
-  // scrub thumbnails (self-hosted) and caption cues for our overlay (YouTube)
+  // scrub thumbnails
   useEffect(() => {
     if (!supports?.thumbnails || !playable.thumbnails_url) return;
     const url = playable.thumbnails_url;
@@ -275,16 +270,6 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
       .then((text) => setThumbnails(parseThumbnails(text, url)))
       .catch(() => setThumbnails([]));
   }, [supports, playable.thumbnails_url]);
-
-  const overlayNeeded = Boolean(captions && supports && !supports.nativeCaptions);
-  useEffect(() => {
-    const track = playable.captions.find((item) => item.language === captions);
-    if (!overlayNeeded || !track || cueCache[track.language]) return;
-    fetch(track.src)
-      .then((response) => (response.ok ? response.text() : ""))
-      .then((text) => setCueCache((cache) => ({ ...cache, [track.language]: parseCues(text) })))
-      .catch(() => undefined);
-  }, [captions, overlayNeeded, cueCache, playable.captions]);
 
   // controls fade while playing without interaction (never while focused or a menu is open)
   const wake = useCallback(() => {
@@ -347,7 +332,6 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
 
   const hoverThumb = hover ? cueAt(thumbnails, hover.time) : null;
   const hoverMarker = hover ? [...markers].reverse().find((marker) => marker.time <= hover.time) : undefined;
-  const overlay = overlayNeeded && captions ? cueAt(cueCache[captions] ?? [], current) : null;
   const total = formatClock(duration, withHours);
   const qualityOptions = useMemo(
     () => [
@@ -380,34 +364,21 @@ export function Player({ playable, labels, start = 0, autoplay = true, className
       className={`video-player group relative overflow-hidden bg-video text-on-video focus-visible:outline-none ${className}`}
       style={{ aspectRatio: fullscreen ? undefined : String(playable.aspect_ratio) }}
     >
-      {isYouTube ? (
-        <div ref={hostRef} className="absolute inset-0 [&_iframe]:size-full" />
-      ) : (
-        // captions are the lesson's <track> elements below (FR-015); the rule cannot see a .map()
-        // eslint-disable-next-line jsx-a11y/media-has-caption
-        <video
-          ref={videoRef}
-          className="absolute inset-0 size-full object-contain"
-          playsInline
-          preload="metadata"
-          poster={posterSrc}
-          onClick={toggle}
-          aria-hidden="true"
-        >
-          {playable.captions.map((track) => (
-            <track key={track.language} kind="captions" src={track.src} srcLang={track.language} label={track.label} />
-          ))}
-        </video>
-      )}
-      {isYouTube && (
-        <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={toggle} />
-      )}
-
-      {overlay && (
-        <div className="video-caption pointer-events-none absolute inset-x-4 bottom-20 flex justify-center">
-          <span className="whitespace-pre-line">{overlay.text}</span>
-        </div>
-      )}
+      {/* captions are the lesson's <track> elements below (FR-015); the rule cannot see a .map() */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <video
+        ref={videoRef}
+        className="absolute inset-0 size-full object-contain"
+        playsInline
+        preload="metadata"
+        poster={posterSrc}
+        onClick={toggle}
+        aria-hidden="true"
+      >
+        {playable.captions.map((track) => (
+          <track key={track.language} kind="captions" src={track.src} srcLang={track.language} label={track.label} />
+        ))}
+      </video>
 
       {(state === "loading" || state === "buffering") && !error && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">

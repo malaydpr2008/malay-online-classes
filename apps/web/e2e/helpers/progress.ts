@@ -35,14 +35,11 @@ window.YT = {
     window.__yt.player = state;
     window.__yt.start = options.playerVars.start || 0;
     var emit = function (data) { options.events.onStateChange({ data: data }); };
+    // what a viewer's press on YouTube's own controls does
+    window.__yt.pause = function () { emit(2); };
     var api = {
       playVideo: function () { emit(1); },
-      pauseVideo: function () { emit(2); },
       seekTo: function (t) { state.t = t; },
-      setPlaybackRate: function () {},
-      setVolume: function () {},
-      mute: function () {},
-      unMute: function () {},
       getCurrentTime: function () { return state.t; },
       getDuration: function () { return ${YOUTUBE_DURATION}; },
       destroy: function () {},
@@ -85,6 +82,11 @@ export async function pressPlay(page: Page, title = YOUTUBE_TITLE) {
   return player;
 }
 
+/** A viewer pausing with YouTube's own controls (the stub's stand-in for them). */
+export async function pauseOnYouTube(page: Page) {
+  await page.evaluate(() => (window as unknown as { __yt: { pause(): void } }).__yt.pause());
+}
+
 /** Moves the stub's clock, lets the player see it, then pauses: the pause is what sends the report. */
 export async function playTo(page: Page, seconds: number) {
   await page.evaluate((t) => {
@@ -92,11 +94,7 @@ export async function playTo(page: Page, seconds: number) {
   }, seconds);
   await page.waitForTimeout(600);
   const saved = waitForReport(page);
-  await page
-    .getByRole("region", { name: `Video player: ${YOUTUBE_TITLE}` })
-    .getByRole("button", { name: "Pause" })
-    .first()
-    .click();
+  await pauseOnYouTube(page);
   return saved;
 }
 

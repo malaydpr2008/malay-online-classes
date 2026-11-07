@@ -29,7 +29,7 @@ private `video_originals` volume (never mounted in Caddy); streams in `media/vid
 (`postgres` with pgvector and `redis` with a password, on the external network `shared_data_net`), so the app's compose files
 work unchanged. `just db-bootstrap` verifies or creates the network, role, database and extensions.
 Cloudflare settings: always HTTPS, cache rules for `/_next/static/*` and `/media/images/*`,
-bypass the cache for `/api/*`. HLS segments are cached carefully (see ADR-0002).
+bypass the cache for `/api/*`. **Self-hosted video must not be public through the tunnel** (see the correction in ADR-0002): Cloudflare's free plan doesn't allow it.
 
 ## Databases
 - Database `malay_online_classes_db`, role `malay_online_classes_user` (no superuser, CREATEDB for tests); extensions

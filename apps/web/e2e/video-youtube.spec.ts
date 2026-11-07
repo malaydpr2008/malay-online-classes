@@ -1,4 +1,4 @@
-// Slice 004 acceptance 3 (SC-003, US3): a YouTube-provider lesson plays in the same player. The
+// A YouTube-provider lesson plays in YouTube's own player, with nothing over it (ADR-0012). The
 // IFrame API is replaced by a stub (deterministic, no network to YouTube in CI); a real-YouTube smoke
 // runs only with E2E_REAL_YOUTUBE=1. Nothing may be requested from YouTube before a press (FR-021).
 import { expect, type Page, test } from "@playwright/test";
@@ -12,7 +12,7 @@ window.__yt = {};
 window.YT = {
   PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
   Player: function (element, options) {
-    var state = { t: options.playerVars.start || 0, rate: 1, playing: false, volume: 100, muted: false };
+    var state = { t: options.playerVars.start || 0, rate: 1, playing: false };
     var timer = 0;
     element.setAttribute("data-yt-stub", options.videoId);
     window.__yt.player = state;
@@ -21,12 +21,7 @@ window.YT = {
     var api = {
       playVideo: function () { state.playing = true; clearInterval(timer);
         timer = setInterval(function () { state.t += 0.25 * state.rate; }, 250); emit(1); },
-      pauseVideo: function () { state.playing = false; clearInterval(timer); emit(2); },
       seekTo: function (t) { state.t = t; },
-      setPlaybackRate: function (r) { state.rate = r; },
-      setVolume: function (v) { state.volume = v; },
-      mute: function () { state.muted = true; },
-      unMute: function () { state.muted = false; },
       getCurrentTime: function () { return state.t; },
       getDuration: function () { return 634; },
       destroy: function () { clearInterval(timer); },
@@ -66,23 +61,23 @@ test("nothing comes from YouTube until play is pressed", async ({ page }) => {
   expect(youtubeRequests[0]).toBe("https://www.youtube.com/iframe_api");
 });
 
-test("our controls drive the YouTube player", async ({ page, isMobile }) => {
+test("YouTube's own player shows, with nothing of ours over it, and markers still seek it", async ({ page }) => {
   await stubYouTube(page);
   await page.goto(LESSON);
   await page.getByRole("button", { name: `Play video: ${TITLE}` }).click();
   const player = page.getByRole("region", { name: `Video player: ${TITLE}` });
   await expect(player).toHaveAttribute("data-state", "playing");
-  expect(
-    await page.evaluate(() => (window as unknown as { __yt: { options: { host: string } } }).__yt.options.host),
-  ).toBe("https://www.youtube-nocookie.com");
+  const options = await page.evaluate(
+    () =>
+      (window as unknown as { __yt: { options: { host: string; playerVars: Record<string, unknown> } } }).__yt.options,
+  );
+  expect(options.host).toBe("https://www.youtube-nocookie.com");
+  expect(options.playerVars.controls).toBe(1);
 
-  // YouTube cannot do these: hidden, not broken (US3-3)
-  await expect(player.getByRole("button", { name: /^Quality/ })).toHaveCount(0);
-  await expect(player.getByRole("button", { name: "Picture in picture" })).toHaveCount(0);
-
-  await player.getByRole("button", { name: /^Speed/ }).click();
-  await player.getByRole("menuitemradio", { name: "1.5×" }).click();
-  expect((await stub(page)).rate).toBe(1.5);
+  // ADR-0012: YouTube's rules don't allow elements in front of its player
+  await expect(player.getByRole("button")).toHaveCount(0);
+  await expect(player.getByRole("slider")).toHaveCount(0);
+  await expect(player.locator("> *")).toHaveCount(1); // only the element YouTube fills
 
   await page
     .getByTestId("marker-list")
@@ -91,15 +86,6 @@ test("our controls drive the YouTube player", async ({ page, isMobile }) => {
     .getByRole("button", { name: "0:12 Summary" })
     .click();
   await expect.poll(async () => Number((await stub(page)).t)).toBeGreaterThanOrEqual(12);
-
-  if (!isMobile) {
-    await player.focus();
-    await page.keyboard.press("k");
-    await expect(player).toHaveAttribute("data-state", "paused");
-    expect((await stub(page)).playing).toBe(false);
-    await page.keyboard.press("m");
-    expect((await stub(page)).muted).toBe(true);
-  }
 });
 
 test("a removed or private YouTube video shows a friendly message (US3-5)", async ({ page }) => {

@@ -10,6 +10,7 @@ import type { Playable } from "./provider";
 
 // the player (and hls.js) never blocks the page (FR-028): prefetched when idle, mounted on a press
 const Player = dynamic(() => import("./Player").then((module) => module.Player), { ssr: false });
+const YouTubePlayer = dynamic(() => import("./YouTubePlayer").then((module) => module.YouTubePlayer), { ssr: false });
 
 /** Set by the next-lesson countdown (components/progress/NextCountdown). */
 export const AUTOPLAY_NEXT_KEY = "moc-autoplay-next";
@@ -19,8 +20,13 @@ let prefetched = false;
 function prefetch(provider: Playable["provider"]) {
   if (prefetched) return;
   prefetched = true;
-  void import("./Player");
-  void (provider === "youtube" ? import("./providers/youtube") : import("./providers/hls"));
+  if (provider === "youtube") {
+    void import("./YouTubePlayer");
+    void import("./providers/youtube");
+  } else {
+    void import("./Player");
+    void import("./providers/hls");
+  }
 }
 
 /**
@@ -88,7 +94,8 @@ export function VideoStage({
   }, [started]);
 
   if (started) {
-    return <Player playable={playable} labels={labels} start={start} className={className} />;
+    const Chosen = playable.provider === "youtube" ? YouTubePlayer : Player;
+    return <Chosen playable={playable} labels={labels} start={start} className={className} />;
   }
   const label =
     start > 0 ? fmt(labels.playFrom, { time: formatClock(start) }) : fmt(labels.playVideo, { title: playable.title });

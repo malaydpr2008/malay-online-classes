@@ -1,4 +1,4 @@
-// YouTube provider contract (004 research R6, US3): driven through a stub of the IFrame Player API.
+// YouTube's player (ADR-0012): driven through a stub of the IFrame Player API.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Playable, ProviderCallbacks } from "@/components/video/provider";
 import { createYouTubeProvider, IFRAME_API, PLAYER_HOST } from "@/components/video/providers/youtube";
@@ -28,12 +28,7 @@ let options: Record<string, unknown> = {};
 let handlers: Handlers;
 const player = {
   playVideo: vi.fn(),
-  pauseVideo: vi.fn(),
   seekTo: vi.fn(),
-  setPlaybackRate: vi.fn(),
-  setVolume: vi.fn(),
-  mute: vi.fn(),
-  unMute: vi.fn(),
   getCurrentTime: vi.fn(() => 12),
   getDuration: vi.fn(() => 212),
   destroy: vi.fn(),
@@ -51,8 +46,8 @@ function installStub(error?: number) {
   };
 }
 
-function callbacks(): ProviderCallbacks & Record<string, ReturnType<typeof vi.fn>> {
-  return { time: vi.fn(), duration: vi.fn(), state: vi.fn(), qualities: vi.fn(), error: vi.fn() };
+function callbacks(): Omit<ProviderCallbacks, "qualities"> & Record<string, ReturnType<typeof vi.fn>> {
+  return { time: vi.fn(), duration: vi.fn(), state: vi.fn(), error: vi.fn() };
 }
 
 describe("YouTube provider", () => {
@@ -63,30 +58,16 @@ describe("YouTube provider", () => {
     delete window.YT;
   });
 
-  it("uses the privacy-enhanced host with our controls only", async () => {
+  it("uses the privacy-enhanced host and leaves YouTube's own player features on", async () => {
     installStub();
     const cb = callbacks();
-    const provider = await createYouTubeProvider(document.createElement("div"), PLAYABLE, cb, {
-      start: 30,
-      autoplay: true,
-    });
+    await createYouTubeProvider(document.createElement("div"), PLAYABLE, cb, { start: 30, autoplay: true });
     expect(options.host).toBe(PLAYER_HOST);
-    expect(options.playerVars).toMatchObject({
-      controls: 0,
-      disablekb: 1,
-      rel: 0,
-      playsinline: 1,
-      start: 30,
-      autoplay: 1,
-    });
+    expect(options.playerVars).toMatchObject({ controls: 1, rel: 0, playsinline: 1, start: 30, autoplay: 1 });
+    for (const off of ["disablekb", "fs", "cc_load_policy", "iv_load_policy"]) {
+      expect(options.playerVars).not.toHaveProperty(off);
+    }
     expect(cb.duration).toHaveBeenCalledWith(212);
-    expect(provider.supports).toEqual({
-      quality: false,
-      pip: false,
-      thumbnails: false,
-      nativeCaptions: false,
-      volume: true,
-    });
   });
 
   it("drives the YouTube player and reports its state and time", async () => {
@@ -100,12 +81,6 @@ describe("YouTube provider", () => {
     expect(player.playVideo).toHaveBeenCalled();
     provider.seek(95);
     expect(player.seekTo).toHaveBeenCalledWith(95, true);
-    provider.setRate(1.5);
-    expect(player.setPlaybackRate).toHaveBeenCalledWith(1.5);
-    provider.setVolume(0.4);
-    expect(player.setVolume).toHaveBeenCalledWith(40);
-    provider.setMuted(true);
-    expect(player.mute).toHaveBeenCalled();
     handlers.onStateChange({ data: 1 });
     expect(cb.state).toHaveBeenLastCalledWith("playing");
     vi.advanceTimersByTime(300);
