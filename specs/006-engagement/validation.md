@@ -9,7 +9,7 @@
 | SC-003 queue | Within 5 s; hidden on next load | The report and the queue use the same database rows, so it is immediate. `engagement-moderation.spec.ts` goes report → Reviewer's queue → approve in a real browser | ✅ |
 | SC-004 post in under 30 s | On a mid-range phone | Machine time 1.6 s (Pixel 7 profile, 4G, CPU ×4, production image). A person's reading and typing come on top. Not measured with people or on a physical phone | ✅ |
 | SC-005 profanity | 100% of the flagged set, none of the harmless set | `test_profanity.py`: English, Devanagari, romanised Hindi, capitals, spacing, symbols, repeats, invisible characters. Harmless set includes "class", "assess", "Scunthorpe" and "गांडीव" | ✅ |
-| SC-006 budgets | Home and catalog within budgets; no regression elsewhere | Scripts on home and catalog **identical to `main`** (152,589 B of 153,600 B). LCP within noise or better on all six pages (§ CI). CI's Linux gate is still owed | ✅ local |
+| SC-006 budgets | Home and catalog within budgets; no regression elsewhere | On CI: home and catalog JS **152,626 B** of 153,600 B, LCP **723–1,179 ms**, CLS at most 0.001 (§ CI) | ✅ |
 | SC-007 first page at 1,000 comments | Within 1 s on 4G | **920 ms** median of 5 (4G, production image, jump straight to the section, the worst case). With an added CPU ×4 slowdown: **1,136 ms**, over the target. API alone: about 44 ms, 8 KB | ✅ on 4G, ⚠️ on a slow CPU |
 | SC-008 email within 2 min | When mail is healthy | `engagement-instructor.spec.ts` found it in Mailpit within its 15 s wait. `test_notify.py` covers once-only, language, self, held and broker failure | ✅ |
 
@@ -29,7 +29,7 @@
 | VIII. Simplicity | Counts are derived, the word list is one text field, no new dependencies |
 | IX. Automate | `just seed-engagement`; `lcp-compare` gains course and lesson pages |
 
-**PASS** on the backup gate. Merging needs no waiver: constitution 1.2.0 allows this while Actions can't run. CI's confirmation is owed: see § CI.
+**PASS** on the backup gate, as constitution 1.2.0 allows while Actions can't run. CI on `main` confirmed it on 2026-11-08: see § CI.
 
 ## Quickstart results
 
@@ -74,4 +74,16 @@ Screens were reviewed by screenshot: desktop and 360 px, English and Hindi, ligh
 
 The course page gains 1.9 KB and the lesson 3.6 KB (like button, loader). The discussion's own code isn't counted: it arrives when the section nears the screen.
 
-**Still owed when Actions works:** `gh workflow run ci.yml --ref main`, which also settles slice 005's owed run. Read the catalog (`/hi/courses` is closest to the limit) and masterclass Lighthouse legs, and record them here and in `specs/005-learner-progress/validation.md` § CI. If a leg fails, fix it.
+**CI confirmed, 2026-11-08.** Run `42401746982` on `main` at `44fb22e`: all 12 jobs passed on the self-hosted runner `dev-pc`. API 953 tests. E2E 298 passed, 58 skipped by design, 0 flaky.
+
+| Page | LCP, median of 3 | Limit | Scripts | Layout shift |
+|---|---|---|---|---|
+| `/` | 723 ms | 2,000 ms | 152,626 B | 0.001 |
+| `/hi` | 735 ms | 2,000 ms | 152,626 B | 0 |
+| `/courses` | 1,178 ms | 2,000 ms | 152,626 B | 0 |
+| `/hi/courses` | 1,179 ms | 2,000 ms | 152,626 B | 0 |
+| `/courses/algebra-basics` | 711 ms | advisory | 160,729 B | 0 |
+| `/masterclass/thinking-with-shapes` | 1,233 ms | advisory | 175,696 B | 0 |
+| `/courses/shapes-on-video/shapes-video` | 1,235 ms | advisory | 184,519 B | 0 |
+
+The catalog needed a fix first. Run `42385201098` failed `/hi/courses` at 2,063 ms, so PR #25 preloads priority images and stops preloading Inter. Advisory pages are still over the 153,600 B script target. On both catalog pages the first of three loads is slower (2,011 ms and 1,929 ms), which the median hides. The cause isn't known yet.
