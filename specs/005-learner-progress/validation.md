@@ -7,7 +7,7 @@
 | SC-001 resume across devices | Within 15 s, self-hosted and YouTube, 100% of automated checks | `progress-resume.spec.ts` (separate browser contexts: YouTube stub, article, `?t=` wins, Start over, completed restarts) and `video-player.spec.ts` (real HLS in Chrome): all pass in Chromium and mobile WebKit where the browser can play the video | ✅ |
 | SC-002 anonymous merge | No loss across sign-up, overlapping sign-in, repeat, interruption | `progress-merge.spec.ts`: sign-up, mocked social, interrupted then retried, unusable data dropped. `test_merge.py`: overlap rules, repeat changes nothing, 500 cap, bad entries skipped | ✅ |
 | SC-003 completion thresholds | 89% no, 90% yes, for all kinds and both languages | `test_completion.py`: video 89/90, article 94/95, resource never automatic, undo, sticky date, en/hi one record. `progress-complete.spec.ts` end to end | ✅ |
-| SC-004 budgets | Home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1; signed-in row CLS ≤ 0.1 | Signed-in row: **CLS 0.0005**, first and returning visit (`progress-learning.spec.ts`). Home and catalog JS **152,626 B** on CI. LCP within the limit on this PC, not yet confirmed on CI: see § CI | ⚠️ awaiting CI |
+| SC-004 budgets | Home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1; signed-in row CLS ≤ 0.1 | Signed-in row: **CLS 0.0005**, first and returning visit (`progress-learning.spec.ts`). On CI: home and catalog JS **152,626 B**, LCP **723–1,179 ms**, CLS at most 0.001: see § CI | ✅ |
 | SC-005 report rate | At most one per 15 s | Vitest fake timers over 60 s of playback; E2E over 17 s with a running clock: at most 2 requests (first play + one tick) | ✅ |
 | SC-006 200 concurrent viewers | Page times intact | **Dev PC, production image:** 200 viewers, 5 min, 3,995 reports at **13.3/s, all 200**, report p50 28 ms, p95 37 ms. Under load p95: home 18 ms, catalog 53 ms, course 41 ms. The "idle" sample ran first on cold caches, so it shows no degradation rather than a fair baseline. Load generator on the same machine. Home-server timing belongs to slice 014 | ⚠️ server timing pending (slice 014) |
 | SC-007 accessibility | 0 serious or critical, both themes and languages | axe (WCAG tags, as `account-a11y.spec.ts`): My Learning, lesson footer and countdown, Save control | ✅ |
@@ -15,7 +15,7 @@
 
 **Test totals:** API **772** pytest (`learning`: report, completion, merge, derivation, lists, counts, bookmarks, export, permissions). Web **340** Vitest (reporter, device store, resume rule, shell script including a check of its API paths against `schema.yml`). E2E: full suite on the CI stack, Chromium and mobile WebKit.
 
-**CI budgets:** see § CI. The last commits couldn't run on CI.
+**CI budgets:** confirmed on `main` on 2026-11-08: see § CI.
 
 ## Constitution re-check (after implementation)
 
@@ -31,7 +31,7 @@
 | VIII. Simplicity | Direct database writes, no new dependencies, count stored on the existing page model |
 | IX. Automate | `just progress-load` |
 
-**PASS**, with CI confirmation of SC-004 and the home-server timing (SC-006, slice 014) open. Constitution's "CI must be green to merge" was waived by the owner for this merge: see § CI.
+**PASS**, with the home-server timing (SC-006, slice 014) open. This slice merged on local checks with the owner's waiver, and CI on `main` confirmed it on 2026-11-08: see § CI.
 
 ## Quickstart results
 
@@ -81,6 +81,18 @@ Screens were reviewed by screenshot on desktop and phone sizes, English and Hind
 
 The fix helps the English catalog, and nothing is worse than `main`. Results jump in steps, even on `main`. `/hi/courses` is close to the limit and is the likeliest leg to fail on Linux. On CI, `main`'s own `catalog-hi` failed at 2,072 ms before this slice.
 
-**Still owed:** run the full CI on `main` when Actions works again (`gh workflow run ci.yml --ref main`), read the catalog and masterclass legs, and record the numbers here. SC-004 stays unconfirmed on CI until then.
+**CI confirmed, 2026-11-08.** Run `42401746982` on `main` at `44fb22e`: all 12 jobs passed on the self-hosted runner `dev-pc`. API 953 tests. E2E 298 passed, 58 skipped by design, 0 flaky.
+
+| Page | LCP, median of 3 | Limit | Scripts | Layout shift |
+|---|---|---|---|---|
+| `/` | 723 ms | 2,000 ms | 152,626 B | 0.001 |
+| `/hi` | 735 ms | 2,000 ms | 152,626 B | 0 |
+| `/courses` | 1,178 ms | 2,000 ms | 152,626 B | 0 |
+| `/hi/courses` | 1,179 ms | 2,000 ms | 152,626 B | 0 |
+| `/courses/algebra-basics` | 711 ms | advisory | 160,729 B | 0 |
+| `/masterclass/thinking-with-shapes` | 1,233 ms | advisory | 175,696 B | 0 |
+| `/courses/shapes-on-video/shapes-video` | 1,235 ms | advisory | 184,519 B | 0 |
+
+The catalog needed a fix first. Run `42385201098` failed `/hi/courses` at 2,063 ms, so PR #25 preloads priority images and stops preloading Inter. Advisory pages are still over the 153,600 B script target. On both catalog pages the first of three loads is slower (2,011 ms and 1,929 ms), which the median hides. The cause isn't known yet.
 
 **Workflow change:** E2E and Lighthouse now run only for a PR labelled `full-ci` or a manual run. A push costs about 12 min of Actions instead of over an hour.
