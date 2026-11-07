@@ -7,6 +7,24 @@ export const YOUTUBE_TITLE = "An open movie on YouTube";
 export const ARTICLE = "/courses/algebra-basics/what-is-a-variable";
 export const YOUTUBE_DURATION = 634;
 
+/**
+ * Switches the theme for an axe check. Links fade between themes over 150 ms, so this waits for the colours
+ * they settle on: a frame on the way there gave false contrast failures (#acb3c1 on #586175, neither a token).
+ */
+export async function settleOnTheme(page: Page, theme: string) {
+  await page.evaluate(async (value) => {
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(value);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    );
+  }, theme);
+}
+
 /** The YouTube IFrame API as a clock (no network to YouTube; see video-youtube.spec.ts). */
 const STUB = `
 window.__yt = {};

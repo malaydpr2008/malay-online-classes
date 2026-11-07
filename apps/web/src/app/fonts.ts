@@ -10,7 +10,9 @@ export const inter = Inter({
   subsets: ["latin"],
   display: "optional",
   variable: "--font-inter",
-  preload: true, // small (~48 KB) and needed by every page; CSS is inlined, so no contention
+  // Not preloaded: on a slow first visit it arrives too late for "optional" to use it, and it competed with
+  // the catalog's main image on the same connection (/hi/courses LCP 2,063 ms on CI, limit 2,000).
+  preload: false,
 });
 
 export const devanagari = Noto_Sans_Devanagari({
