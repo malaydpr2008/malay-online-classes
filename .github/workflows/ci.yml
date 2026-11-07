@@ -143,6 +143,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 25
+    # WSL distros on one PC share a network, so these ports must differ from the dev stack (8080, 8025)
+    # and `just e2e-ci` (8090, 8026), or a job fails while either of those is running.
+    env:
+      CI_HTTP_PORT: "18080"
+      CI_MAILPIT_PORT: "18025"
+      CI_SITE_URL: http://127.0.0.1:18080
+      MAILPIT_URL: http://127.0.0.1:18025
     # two shards, each on its own stack: one runner worker took > 20 min after slice 004's video specs
     strategy:
       fail-fast: false
@@ -163,7 +170,7 @@ jobs:
         env:
           APP_VERSION: ${{ github.sha }}
       - name: Readiness check
-        run: curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/health/
+        run: curl --fail --silent --show-error "$CI_SITE_URL/api/v1/health/"
       # Browsers are cached per Playwright version; system deps still install each run. A stalled download
       # once hung this step until the job timeout (003a), so it is time-boxed and retried once.
       - name: Playwright version
@@ -186,7 +193,7 @@ jobs:
         run: pnpm --filter web e2e --shard=${{ matrix.shard }}/2
         env:
           CI: "true"
-          E2E_BASE_URL: http://127.0.0.1:8080
+          E2E_BASE_URL: ${{ env.CI_SITE_URL }}
       - name: Stack logs on failure
         if: failure()
         run: docker compose -p moc-ci -f infra/docker/compose.ci.yml logs --tail 200
