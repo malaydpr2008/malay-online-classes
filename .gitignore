@@ -21,6 +21,8 @@ coverage/
 # media & data (never commit uploads)
 media/
 data/
+# source data the app needs at runtime, not an upload
+!apps/api/engagement/data/
 *.log
 # os / editors
 .DS_Store

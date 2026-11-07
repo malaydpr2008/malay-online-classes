@@ -1,0 +1,51 @@
+# Starter profanity list. A comment containing one of these waits for a moderator.
+# Add a word or phrase per line. Capitals, repeated letters, and spacing or symbol tricks are handled.
+# Words that are also names or ordinary words are left out on purpose: review before adding them.
+
+# English
+fuck
+fucker
+fucking
+motherfucker
+shit
+bullshit
+bitch
+asshole
+bastard
+cunt
+slut
+whore
+nigger
+faggot
+
+# Romanised Hindi
+madarchod
+maderchod
+behenchod
+bhenchod
+bhosdike
+bhosdi
+chutiya
+chutiye
+gaandu
+randi
+harami
+haramzada
+laude
+lauda
+
+# Devanagari
+मादरचोद
+बहनचोद
+भेनचोद
+भोसड़ीके
+भोसड़ी
+चूतिया
+चूतिये
+गांड
+गांडू
+रंडी
+हरामी
+हरामज़ादा
+लौड़ा
+लौड़े
