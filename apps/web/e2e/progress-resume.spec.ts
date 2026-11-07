@@ -6,6 +6,7 @@ import { ready, signUpAndVerify } from "./helpers/account";
 import {
   ARTICLE,
   currentRow,
+  pauseOnYouTube,
   pressPlay,
   playTo,
   secondDevice,
@@ -117,11 +118,7 @@ test("a Visitor sends no progress to the server", async ({ page }) => {
   await ready(page, YOUTUBE_LESSON);
   await pressPlay(page);
   await page.waitForTimeout(500);
-  await page
-    .getByRole("region", { name: /Video player/ })
-    .getByRole("button", { name: "Pause" })
-    .first()
-    .click();
+  await pauseOnYouTube(page);
   await page.waitForTimeout(500);
   expect(calls).toEqual([]);
 });

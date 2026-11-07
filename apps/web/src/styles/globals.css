@@ -396,7 +396,6 @@
   .video-marker {
     background: var(--color-on-video);
   }
-  .video-caption span,
   .video-player video::cue {
     background: color-mix(in srgb, var(--color-video) 80%, transparent);
     color: var(--color-on-video);

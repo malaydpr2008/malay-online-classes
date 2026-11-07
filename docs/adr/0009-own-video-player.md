@@ -1,5 +1,5 @@
 # ADR-0009 · Our own video player over a provider interface
-- **Status:** Accepted · 2026-11-04 (slice 004)
+- **Status:** Accepted · 2026-11-04 (slice 004). YouTube part replaced by [ADR-0012](0012-youtube-own-player.md): this now covers self-hosted video.
 
 ## Context
 Videos are self-hosted HLS or YouTube (ADR-0002), and both must play in the same UI with chapter

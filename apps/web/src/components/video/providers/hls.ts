@@ -72,7 +72,7 @@ export const createHlsProvider: CreateProvider = async (host, playable, callback
     "webkitSetPresentationMode" in video;
 
   const provider: Provider = {
-    supports: { quality: true, pip: Boolean(pipSupported), thumbnails: true, nativeCaptions: true, volume: true },
+    supports: { quality: true, pip: Boolean(pipSupported), thumbnails: true, volume: true },
     async play() {
       await video.play();
     },

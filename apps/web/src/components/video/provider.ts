@@ -1,6 +1,6 @@
 /**
- * One player, several providers (ADR-0002, 004 research R6): the controls talk to this interface,
- * never to hls.js or the YouTube IFrame API directly.
+ * The self-hosted player's controls talk to this interface, never to hls.js directly (ADR-0009).
+ * YouTube videos use YouTube's own player instead (ADR-0012).
  */
 import type { components } from "@moc/api-client";
 
@@ -23,8 +23,6 @@ export interface Supports {
   quality: boolean;
   pip: boolean;
   thumbnails: boolean;
-  /** captions rendered by the browser (<track>); otherwise our overlay draws them */
-  nativeCaptions: boolean;
   volume: boolean;
 }
 

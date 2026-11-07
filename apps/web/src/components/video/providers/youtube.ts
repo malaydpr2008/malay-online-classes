@@ -1,19 +1,15 @@
 /**
- * YouTube provider (ADR-0002, 004 research R6, FR-021): the IFrame Player API on the privacy-enhanced
- * host, loaded only after the Visitor presses play. Our controls drive it (`controls=0`); captions
- * are drawn by our overlay from the lesson's VTT. YouTube does not allow choosing the quality,
- * scrub thumbnails or picture-in-picture, so those controls are hidden (US3-3).
+ * YouTube's player (ADR-0012, FR-021): the IFrame Player API on the privacy-enhanced host, loaded only
+ * after the Visitor presses play. YouTube's own controls, captions, keyboard keys and fullscreen stay on.
+ * We only read its time and state, and seek when a marker or transcript line asks.
  */
-import type { CreateProvider, Provider } from "../provider";
+import type { Playable, Provider, ProviderCallbacks, ProviderOptions } from "../provider";
+
+export type YouTubeControls = Pick<Provider, "play" | "seek" | "destroy">;
 
 type YTPlayer = {
   playVideo(): void;
-  pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
-  setPlaybackRate(rate: number): void;
-  setVolume(volume: number): void;
-  mute(): void;
-  unMute(): void;
   getCurrentTime(): number;
   getDuration(): number;
   destroy(): void;
@@ -56,7 +52,12 @@ function loadApi(): Promise<YTNamespace> {
   return api;
 }
 
-export const createYouTubeProvider: CreateProvider = async (host, playable, callbacks, options) => {
+export async function createYouTubeProvider(
+  host: HTMLElement,
+  playable: Playable,
+  callbacks: Omit<ProviderCallbacks, "qualities">,
+  options: ProviderOptions,
+): Promise<YouTubeControls> {
   const YT = await loadApi();
   const mount = document.createElement("div");
   host.appendChild(mount);
@@ -72,13 +73,9 @@ export const createYouTubeProvider: CreateProvider = async (host, playable, call
       host: PLAYER_HOST,
       videoId: playable.youtube_id ?? "",
       playerVars: {
-        controls: 0,
-        disablekb: 1,
+        controls: 1,
         rel: 0,
         playsinline: 1,
-        iv_load_policy: 3,
-        cc_load_policy: 0,
-        fs: 0,
         start: Math.floor(options.start),
         autoplay: options.autoplay ? 1 : 0,
         origin: window.location.origin,
@@ -86,7 +83,6 @@ export const createYouTubeProvider: CreateProvider = async (host, playable, call
       events: {
         onReady: () => {
           callbacks.duration(instance.getDuration());
-          callbacks.qualities([], -1);
           callbacks.state(options.autoplay ? "buffering" : "paused");
           resolve(instance);
         },
@@ -112,27 +108,18 @@ export const createYouTubeProvider: CreateProvider = async (host, playable, call
     });
   });
 
-  const provider: Provider = {
-    supports: { quality: false, pip: false, thumbnails: false, nativeCaptions: false, volume: true },
+  return {
     async play() {
       player.playVideo();
     },
-    pause: () => player.pauseVideo(),
     seek: (seconds) => {
       player.seekTo(Math.max(0, seconds), true);
       callbacks.time(seconds);
     },
-    setRate: (rate) => player.setPlaybackRate(rate),
-    setVolume: (volume) => player.setVolume(Math.round(volume * 100)),
-    setMuted: (muted) => (muted ? player.mute() : player.unMute()),
-    setQuality: () => undefined,
-    setCaptions: () => undefined, // drawn by the player's overlay
-    togglePip: () => Promise.reject(new Error("not supported")),
     destroy() {
       window.clearInterval(poll);
       player.destroy();
       mount.remove();
     },
   };
-  return provider;
-};
+}

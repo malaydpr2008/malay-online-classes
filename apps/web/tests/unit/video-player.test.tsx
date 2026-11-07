@@ -74,7 +74,7 @@ const PLAYABLE: Playable = {
   transcript: null,
 };
 
-// a fake provider stands in for hls.js / YouTube: the contract the controls rely on
+// a fake provider stands in for hls.js: the contract the controls rely on
 const fake = vi.hoisted(() => ({
   provider: null as unknown as Provider,
   callbacks: null as unknown as ProviderCallbacks,
@@ -83,7 +83,7 @@ const fake = vi.hoisted(() => ({
 
 function makeProvider(supports: Partial<Supports> = {}): Provider {
   return {
-    supports: { quality: true, pip: false, thumbnails: false, nativeCaptions: true, volume: true, ...supports },
+    supports: { quality: true, pip: false, thumbnails: false, volume: true, ...supports },
     play: vi.fn(async () => fake.callbacks.state("playing")),
     pause: vi.fn(() => fake.callbacks.state("paused")),
     seek: vi.fn(),

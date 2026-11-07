@@ -17,6 +17,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 005 | Learner progress | 004 | ✅ |
 | 006 | Engagement (likes, comments, moderation) | 005 | ✅ |
 | 007 | Video Q&A | 004, 006 | ⬜ |
+| 007a | YouTube playlist sync | 004, 007 | ⬜ |
 | 008 | Sharing & SEO | 003 | ⬜ |
 | 009 | Donations + Goals/About pages | 002 | ⬜ |
 | 010 | Search & recommendations | 003, 007 | ⬜ |
@@ -93,6 +94,16 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
   queue, comments and likes on questions, block 8.
 - **Acceptance:** the admin publishes a question with a video answer, and a user's suggestion
   flows through the queue.
+
+### 007a · YouTube playlist sync
+- **Goal:** a course can be managed from a YouTube playlist, and the website follows.
+- **Scope:** link a playlist to a course or chapter; a scheduled read-only sync through the YouTube Data API; YouTube owns
+  each video's title, description, thumbnail and playlist order; the website owns chapters, Hindi text and publishing.
+  New videos arrive as drafts. A video removed from YouTube shows as unavailable and alerts the editor.
+- **Check first:** whether an API key can read unlisted videos, the API key setup without a card, and how Hindi titles
+  work with YouTube's translations.
+- **Acceptance:** a title edited on YouTube updates on the site after the next sync, a new playlist video appears as a
+  draft, and a daily sync stays well inside the free quota.
 
 ### 008 · Sharing & SEO
 - **Scope:** share sheet + Web Share API, UTM, ShareEvent tracking, `next/og` images per type,
