@@ -112,6 +112,8 @@ test("an Admin publishes a 3-chapter text course; it is browsable, filterable an
 
   // readable, lesson by lesson, in both languages
   for (const prefix of ["", "/hi"]) {
+    // the draft check above cached a 404: the first request after publishing can still get it, and refreshes it
+    await eventually(browser, `${prefix}/courses/${SLUG}`, (_html, status) => status === 200);
     await page.goto(`${prefix}/courses/${SLUG}`);
     await expect(page.locator("section[aria-labelledby='curriculum'] details")).toHaveCount(3);
     await page.locator(`a[href$="/courses/${SLUG}/${LESSONS[0]}"]`).first().click();

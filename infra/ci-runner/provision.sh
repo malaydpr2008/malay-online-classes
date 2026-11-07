@@ -8,7 +8,12 @@
 # Then, as user `runner`, in ~/actions-runner:
 #   ./config.sh --unattended --url https://github.com/malaydpr2008/malay-online-classes \
 #     --token <registration token> --name dev-pc --labels dev-pc --work _work --replace
-# And as root: ./svc.sh install runner && ./svc.sh start
+# And as root: ./svc.sh install runner, then add a drop-in for the service before ./svc.sh start:
+#   /etc/systemd/system/$(cat .service).d/ci.conf
+#     [Service]
+#     ExecStartPre=-/usr/bin/sudo -u runner /usr/local/bin/ci-clean.sh
+#     # WSL's virtual GPU freezes video in Playwright WebKit (about 5 of 6 plays), and CI doesn't need it.
+#     InaccessiblePaths=-/dev/dxg
 #
 # WSL stops an idle distro, so Windows needs something attached to it after login: a Startup-folder script
 # that runs `wsl.exe -d moc-ci -u runner --exec /bin/sleep infinity` in a hidden window.
