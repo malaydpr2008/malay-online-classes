@@ -7,7 +7,13 @@ const DEVANAGARI = /[ऀ-ॿ]/;
 test("paths list and a path's stepper with notes; Start the path opens the first course", async ({ page }) => {
   await page.goto("/paths");
   await expect(page.getByRole("heading", { level: 1, name: "Learning paths" })).toBeVisible();
-  await page.getByTestId("path-card").getByRole("link", { name: "First steps" }).click();
+  const card = page.getByTestId("path-card").getByRole("link", { name: "First steps" });
+  // the build cached this page before the data was seeded: the first request can get the empty copy, and refreshes it
+  await expect(async () => {
+    await page.reload();
+    await expect(card).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  await card.click();
   await expect(page).toHaveURL(/\/paths\/first-steps$/);
   const steps = page.locator("section[aria-labelledby='path-steps'] li");
   await expect(steps).toHaveCount(2);
