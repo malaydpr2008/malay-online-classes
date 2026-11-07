@@ -190,7 +190,8 @@ jobs:
           done
           exit 1
       - name: Playwright
-        run: pnpm --filter web e2e --shard=${{ matrix.shard }}/2
+        # by default Playwright uses half the CPU threads, 8 on this runner, which overloads the 2-worker CI API
+        run: pnpm --filter web e2e --workers=2 --shard=${{ matrix.shard }}/2
         env:
           CI: "true"
           E2E_BASE_URL: ${{ env.CI_SITE_URL }}

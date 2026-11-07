@@ -34,6 +34,10 @@ appendWindowsPath=false
 default=runner
 EOF
 
+# --- Lighthouse's chrome-launcher treats WSL as "use the Windows Chrome" and fails to find it. Its is-wsl
+# check returns false inside Docker, which it detects from this file, so it uses the Linux Chrome below.
+touch /.dockerenv
+
 # --- user
 id runner >/dev/null 2>&1 || useradd -m -s /bin/bash runner
 echo 'runner ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-runner
