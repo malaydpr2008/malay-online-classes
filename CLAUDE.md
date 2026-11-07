@@ -48,11 +48,12 @@ over everything else.
 - Work through a slice's stories without stopping for "continue" (commit per story). Stop only for real decisions: spec approval, missing keys or credentials.
 - One slice per session: the specs, `validation.md` and this file carry the state between sessions.
 - GitHub (PRs, merges, Actions) is delegated: decide and report, don't ask. Merge only on green CI.
-  E2E and Lighthouse use most of the Actions minutes: they run only for a PR labelled `full-ci` or a manual run. Add
-  the label once, when the slice is otherwise ready, not on every push. Conserve minutes: check locally before pushing,
-  batch pushes, and never rerun without reading the failure.
-  **If Actions can't run** (limits or billing: jobs stop in seconds with no steps, and the annotation says so), don't
-  stop and don't ask: use the backup gate. `just verify`, then `just lcp-compare`, record it in `validation.md` (format:
+  CI runs on one self-hosted runner, `dev-pc`, in the `moc-ci` WSL distro on the owner's Windows PC. It uses no Actions
+  minutes, but jobs run one at a time and queue while that PC is off. E2E and Lighthouse take the longest: they run only
+  for a PR labelled `full-ci` or a manual run. Add the label once, when the slice is otherwise ready, not on every push.
+  Check locally before pushing, batch pushes, and never rerun without reading the failure.
+  **If Actions can't run** (limits, billing, or the runner is unavailable: jobs stop in seconds with no steps, or stay
+  queued), don't stop and don't ask: use the backup gate. `just verify`, then `just lcp-compare`, record it in `validation.md` (format:
   `specs/005-learner-progress/validation.md` § CI), merge, tell the owner, and owe the full CI run on `main`.
   A real failure in a test or budget always blocks the merge.
   Local E2E runs at `--workers=2` (`just e2e-ci`). More overloads the 2-worker CI API and gives false failures.

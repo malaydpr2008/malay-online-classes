@@ -1,8 +1,11 @@
 # Quality gate for every push and pull request (constitution: CI must be green to merge).
-# The slow jobs use most of the Actions minutes, so they run only for a PR labelled `full-ci` (added just
-# before merging) or a manual run (`gh workflow run ci.yml --ref <branch>`), not on every push.
+# Every job runs on the self-hosted `dev-pc` runner (WSL distro `moc-ci` on the owner's PC): no Actions minutes,
+# one job at a time, and jobs queue while that PC is off. Fixed ports and the `moc-ci` Compose project rely on
+# that one-at-a-time rule, so a second runner on the same machine would need its own network.
+# The slow jobs run only for a PR labelled `full-ci` (added just before merging) or a manual run
+# (`gh workflow run ci.yml --ref <branch>`), not on every push.
 # Jobs: api · web · contract (client drift) · e2e (Playwright on the production-like stack) ·
-# lighthouse (one leg per URL, in parallel with e2e, to keep the run under 10 minutes).
+# lighthouse (one leg per URL).
 name: CI
 
 on:
@@ -28,7 +31,7 @@ env:
 jobs:
   api:
     name: API · lint, types, migrations, tests, schema
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 20 # slice 004 adds ffmpeg processing tests (6–11 min on runners)
     services:
       postgres:
@@ -76,7 +79,7 @@ jobs:
 
   web:
     name: Web · lint, format, types, unit tests, i18n, build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -103,7 +106,7 @@ jobs:
 
   contract:
     name: Contract · generated client is up to date
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
@@ -138,7 +141,7 @@ jobs:
     name: E2E · Playwright (${{ matrix.shard }}/2)
     needs: [api, web]
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 25
     # two shards, each on its own stack: one runner worker took > 20 min after slice 004's video specs
     strategy:
@@ -201,7 +204,7 @@ jobs:
     name: Lighthouse · ${{ matrix.name }} (simulated gate + real-throttling LCP gate)
     needs: [web]
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, dev-pc]
     timeout-minutes: 15
     strategy:
       fail-fast: false
