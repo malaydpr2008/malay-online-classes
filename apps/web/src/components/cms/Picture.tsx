@@ -1,8 +1,11 @@
+import { preload } from "react-dom";
 import type { CmsImage } from "@/lib/cms";
 
 /**
  * A CMS image as <picture> with AVIF/WebP sources and explicit dimensions (no layout shift).
  * No next/image: its client runtime would ship to every page that shows a CMS image (research R13).
+ * A priority image is announced in <head>: otherwise the browser finds it far down the HTML, after the
+ * scripts have taken every connection (/hi/courses: the <img> sits about 25 KB after the first script).
  */
 export function Picture({
   image,
@@ -15,6 +18,14 @@ export function Picture({
   priority?: boolean;
   className?: string;
 }) {
+  if (priority) {
+    const best = image.sources[0]; // sources are ordered best format first; a browser without it skips the hint
+    preload(image.src, {
+      as: "image",
+      fetchPriority: "high",
+      ...(best && { imageSrcSet: best.srcset, imageSizes: sizes, type: best.type }),
+    });
+  }
   return (
     <picture>
       {image.sources.map((source) => (

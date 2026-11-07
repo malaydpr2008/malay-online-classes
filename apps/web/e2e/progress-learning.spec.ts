@@ -2,7 +2,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { ready, signUpAndVerify } from "./helpers/account";
-import { ARTICLE } from "./helpers/progress";
+import { ARTICLE, settleOnTheme } from "./helpers/progress";
 
 const COURSE = "/courses/algebra-basics";
 
@@ -135,10 +135,7 @@ for (const [name, path] of [
     await ready(page, path);
     await expect(page.getByTestId("learning-in-progress").getByTestId("course-card").first()).toBeVisible();
     for (const theme of ["light", "dark"]) {
-      await page.evaluate((value) => {
-        document.documentElement.classList.remove("light", "dark");
-        document.documentElement.classList.add(value);
-      }, theme);
+      await settleOnTheme(page, theme);
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
       expect(serious.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
