@@ -30,5 +30,5 @@ task reads it daily at 03:30 IST and on "Sync now", **read-only**, with a server
 + About 1 % of the free allowance for 10 playlists of 200 videos; no billing, no OAuth tokens to store.
 + Resolves ADR-0012's open item: a synced video's poster is YouTube's thumbnail and can't be replaced while synced.
 − Edits to an English title must be made on YouTube; the admin shows those fields read-only.
-− Private playlists can't be synced (a key reads public and, to be confirmed with the live check, unlisted ones).
+− Private playlists can't be synced (a key reads public and unlisted ones; unlisted confirmed live on 2026-11-08).
 − Two writes per changed lesson when an editor has a draft open (live row + draft revision).

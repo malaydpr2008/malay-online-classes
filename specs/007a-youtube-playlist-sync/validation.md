@@ -18,9 +18,9 @@
 
 | Item | Result |
 |---|---|
-| Can an API key read unlisted videos? | Not stated by Google's docs; designed for public and unlisted with a plain refusal on 403/404. **Live check owed** with the owner's key: `just yt-check <unlisted playlist>` (research C1) |
-| API key setup without a card | Steps in `docs/09-ops.md`; secondary sources agree no billing is needed. **Confirm when the key is created** (C2) |
-| Hindi titles and YouTube's translations | `videos.list part=localizations` returns `localizations.hi`; the sync uses it once to create a Hindi draft (clarification Q2). Whether a key may read `localizations` is part of the live check; without it the sync notes it once and continues (C3) |
+| Can an API key read unlisted videos? | **Yes** (live, 2026-11-08): the owner's unlisted playlist "Table Tennis" read in full, 16 videos, 3 units (research C1) |
+| API key setup without a card | Steps in `docs/09-ops.md`; the owner created the key with no billing reported (C2) |
+| Hindi titles and YouTube's translations | `videos.list part=localizations` returns `localizations.hi`; the sync uses it once to create a Hindi draft (clarification Q2). Live: the key reads `localizations` (16/16 videos); none had Hindi yet, so the prefill is covered by tests (C3) |
 
 ## Constitution re-check (after implementation)
 
@@ -47,11 +47,11 @@
 | 5 Left the playlist / Keep | Automated (`test_availability.py`, `test_admin.py`) |
 | 6 Hindi prefill | Automated (`test_hindi.py`) |
 | 7 Errors (no key, bad key) | Automated (`test_admin.py`, `test_quota.py`, `test_problems.py`) |
-| 8 Live check with a real key | **Owed** (needs the owner's key) |
+| 8 Live check with a real key | Done 2026-11-08: unlisted playlist readable, `localizations` readable, 3 units per 16-video playlist |
 
 ## Known issues and decisions
 
-- **Live YouTube check owed** (clarification Q4): everything is built and tested against recorded responses. Unlisted playlists and `localizations` must be confirmed with a real key before relying on them.
+- **Live YouTube check done** (clarification Q4): the owner's key reads unlisted playlists and `localizations`. No channel video has a Hindi translation yet, so the Hindi prefill is proven by tests only.
 - **Unavailable means hidden**, not greyed out: a lesson whose video is unavailable or left the playlist disappears from the course and comes back by itself (spec assumption). Published state is kept.
 - **YouTube's Hindi** fills only a first Hindi draft, which an editor publishes. A channel that adds Hindi later on YouTube gets it only for lessons the site hasn't translated yet.
 - **Translations aren't flagged out of date automatically** by wagtail-localize, for sync edits or manual ones; editors use "Sync translated pages" (research R11).

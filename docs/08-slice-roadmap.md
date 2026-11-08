@@ -17,7 +17,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 005 | Learner progress | 004 | ✅ |
 | 006 | Engagement (likes, comments, moderation) | 005 | ✅ |
 | 007 | Video Q&A | 004, 006 | ✅ |
-| 007a | YouTube playlist sync | 004, 007 | 🟨 |
+| 007a | YouTube playlist sync | 004, 007 | ✅ |
 | 008 | Sharing & SEO | 003 | ⬜ |
 | 009 | Donations + Goals/About pages | 002 | ⬜ |
 | 010 | Search & recommendations | 003, 007 | ⬜ |

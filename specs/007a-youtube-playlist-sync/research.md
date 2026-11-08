@@ -6,16 +6,19 @@ Decisions for [plan.md](plan.md). Format as in `specs/000-foundation/research.md
 
 ### C1 · Does an API key read unlisted playlists and videos?
 - **Found (2026-11-08):** Google's `playlistItems.list` reference doesn't say. It documents only `403 playlistItemsNotAccessible` ("not properly authorized"). Community reports say an API key reads an unlisted playlist by id and `videos.list` returns unlisted videos by id. Nothing official.
-- **Decision:** support public and unlisted; treat 403/404 on the playlist as "can't be read" with a plain message (FR-003). **Live check owed** (clarification Q4): once `YOUTUBE_API_KEY` is in the dev `.env`, `just yt-check <playlist-url>` prints what the key sees, and the result is recorded here before merge.
+- **Decision:** support public and unlisted; treat 403/404 on the playlist as "can't be read" with a plain message (FR-003).
+- **Live check (2026-11-08, owner's key, T036):** `just yt-check` on the owner's **unlisted** playlist "Table Tennis" (16 public videos) read the playlist (`status.privacyStatus: unlisted`), all 16 items and all 16 videos, 0 unavailable, **3 units**. A key probe with a made-up playlist id came back "not found" (the `unreadable` message), not "key rejected". **Confirmed: an API key reads unlisted playlists.**
 - **Alternatives:** OAuth with the channel owner's account. It reads private playlists, but it needs a consent screen, token storage and refresh, and scope verification. It's out of scope (spec).
 
 ### C2 · Key setup without a card
 - **Found:** default allowance 10,000 units/day per project; secondary sources agree that creating a project, enabling "YouTube Data API v3" and creating an API key needs no billing account. More quota can't be bought (an audit form only), and several projects to multiply quota break the terms.
 - **Decision:** `docs/09-ops.md` gets the steps: create a project → enable YouTube Data API v3 → create an API key → restrict it to that API (and to the server's IP in prod) → put it in `.env` as `YOUTUBE_API_KEY`. Confirm "no card asked" in the live check.
+- **Live check (2026-11-08):** the owner created the key and enabled the API without trouble; no billing was reported. The key works from the dev stack (calls above).
 
 ### C3 · Hindi titles and YouTube translations
 - **Found:** `videos.list` `part=localizations` returns `localizations.{lang}.title/description` when the owner added translations in YouTube Studio; `hl=hi` fills `snippet.localized` (falls back to the default language). Whether a key may read `localizations` isn't stated (it isn't listed as owner-only).
 - **Decision:** request `localizations` and use `localizations.hi` only (never `snippet.localized`, whose fallback is English text that would look Hindi-sourced). Use it once to create a lesson's first Hindi draft (clarification Q2). If the part is refused or empty, continue without Hindi and note it once in the run log (US5 scenario 4).
+- **Live check (2026-11-08):** the key may read `localizations`: it came back for all 16 videos of the owner's playlist and for the public demo video (`aqz-KE-bpKQ`, `en` only). None had a Hindi translation ("with Hindi: 0"), so the Hindi prefill is exercised by tests only until a channel adds Hindi in YouTube Studio.
 
 ## Design decisions
 
