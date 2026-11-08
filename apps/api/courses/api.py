@@ -475,7 +475,8 @@ def learning_path_payload(path: LearningPath, language: str) -> dict[str, Any]:
     served = localized_snippets([path], language)[path.translation_key]
     card = path_cards([path], language)[0]
     public = {course.pk: course for course in card_queryset(public_courses())}
-    items = [item for item in served.items.order_by("sort_order") if item.course_id in public]
+    # pk breaks ties: items saved outside the admin form have no sort_order (a flaky test showed it)
+    items = [item for item in served.items.order_by("sort_order", "pk") if item.course_id in public]
     cards = {c["slug"]: c for c in course_cards([public[i.course_id] for i in items], language)}
     url = learning_path_path(path)
     languages = LearningPath.objects.filter(
