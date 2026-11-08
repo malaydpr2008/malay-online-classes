@@ -45,7 +45,9 @@ test("the list filters, sorts and loads more with shareable addresses", async ({
   await ready(page, "/answers");
   const cards = page.getByTestId("question-card");
   await expect(cards).toHaveCount(12);
-  await expect(page.getByRole("status").first()).toHaveText(/30 answers/);
+  // 30 seeded; qa-suggestion.spec.ts may publish one more while this runs in parallel
+  const total = Number((await page.getByRole("status").first().textContent())?.match(/\d+/)?.[0]);
+  expect(total).toBeGreaterThanOrEqual(30);
 
   await page.getByRole("navigation", { name: en.qa.sortLabel }).getByRole("link", { name: en.qa.sortLiked }).click();
   await expect(page).toHaveURL(/sort=liked/);
