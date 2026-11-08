@@ -140,8 +140,18 @@ class AnnouncementSerializer(serializers.Serializer):
     ends_at = serializers.DateTimeField()
 
 
+class SiteCardsSerializer(serializers.Serializer):
+    """Preview images (1200x630 cards) for home and the listing routes (slice 008)."""
+
+    home = ImageField()
+    courses = ImageField()
+    paths = ImageField()
+    answers = ImageField()
+
+
 class SiteChromeSerializer(serializers.Serializer):
     settings = SiteSettingsSerializer()
     navigation = serializers.ListField(child=LinkField())
     footer = FooterSerializer(allow_null=True)
     announcement = AnnouncementSerializer(allow_null=True)
+    cards = SiteCardsSerializer()

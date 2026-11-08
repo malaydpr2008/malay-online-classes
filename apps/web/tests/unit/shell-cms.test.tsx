@@ -17,7 +17,10 @@ vi.mock("@/i18n/navigation", () => ({
 
 const { SiteShell } = await import("@/components/shell/SiteShell");
 
+const card = (name: string) => ({ src: `/og/site/${name}/en-0.jpg`, width: 1200, height: 630, alt: name, sources: [] });
+
 const CHROME: SiteChrome = {
+  cards: { home: card("home"), courses: card("courses"), paths: card("paths"), answers: card("answers") },
   settings: {
     contact_email: "hello@example.org",
     phone: "+91 98765 43210",

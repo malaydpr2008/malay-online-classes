@@ -3408,6 +3408,12 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         fallback:
           type: boolean
+        published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: First publication of the served page (VideoObject uploadDate)
         video:
           oneOf:
           - $ref: '#/components/schemas/Playable'
@@ -3423,6 +3429,7 @@ components:
       - fallback
       - key
       - kind
+      - published_at
       - resources
       - slug
       - title
@@ -4335,6 +4342,24 @@ components:
       - avatar_url
       - email
       - full_name
+    SiteCards:
+      type: object
+      description: Preview images (1200×630 cards) for home and the listing routes
+        (slice 008).
+      properties:
+        home:
+          $ref: '#/components/schemas/Image'
+        courses:
+          $ref: '#/components/schemas/Image'
+        paths:
+          $ref: '#/components/schemas/Image'
+        answers:
+          $ref: '#/components/schemas/Image'
+      required:
+      - answers
+      - courses
+      - home
+      - paths
     SiteChrome:
       type: object
       properties:
@@ -4352,8 +4377,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Announcement'
           - type: 'null'
+        cards:
+          $ref: '#/components/schemas/SiteCards'
       required:
       - announcement
+      - cards
       - footer
       - navigation
       - settings

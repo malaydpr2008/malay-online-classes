@@ -27,7 +27,7 @@ import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
 
@@ -47,14 +47,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course, lesson } = await params;
   const data = await getLesson(course, lesson, locale);
   if (!data) return {};
-  const image = data.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: lessonPath(data),
     title: `${data.lesson.title} · ${data.course.title}`,
-    description: data.seo.description || undefined,
-    alternates: localeAlternates(lessonPath(data), locale),
-    robots: data.lesson.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    description: data.seo.description,
+    image: data.seo.image,
+    type: data.lesson.kind === "video" ? "video.other" : "website",
+    translations: data.translations,
+    fallback: data.lesson.fallback,
+  });
 }
 
 function breadcrumbs(data: LessonDetail, locale: Locale, coursesLabel: string): string {

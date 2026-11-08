@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { resolveRedirect } from "@/lib/courses";
 import { getQuestion } from "@/lib/qa";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; question: string }> };
 
@@ -31,12 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, question } = await params;
   const data = await getQuestion(question, locale);
   if (!data) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: data.path,
     title: data.seo.title,
     description: data.seo.description,
-    alternates: localeAlternates(data.path, locale),
-    robots: data.fallback ? { index: false, follow: true } : undefined,
-  };
+    image: data.seo.image,
+    type: "video.other",
+    translations: data.translations,
+    fallback: data.fallback,
+  });
 }
 
 /**

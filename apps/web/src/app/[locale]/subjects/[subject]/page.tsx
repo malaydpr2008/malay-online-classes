@@ -14,7 +14,7 @@ import {
   resolveRedirect,
   type SearchParams,
 } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; subject: string }>; searchParams: Promise<SearchParams> };
 
@@ -22,12 +22,16 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { locale, subject: slug } = await params;
   const subject = await getSubject(slug, locale);
   if (!subject) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: `/subjects/${slug}`,
     title: subject.seo.title,
-    description: subject.seo.description || undefined,
-    alternates: localeAlternates(`/subjects/${slug}`, locale),
-    robots: subject.fallback || hasCatalogFilters(await searchParams) ? { index: false, follow: true } : undefined,
-  };
+    description: subject.seo.description,
+    image: subject.seo.image,
+    translations: subject.translations,
+    fallback: subject.fallback,
+    noindex: hasCatalogFilters(await searchParams),
+  });
 }
 
 /** /subjects/[subject] (US3-7): the subject's introduction and the catalog with the subject fixed. */

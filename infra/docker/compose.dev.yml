@@ -79,6 +79,7 @@ services:
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set NEXT_PUBLIC_SITE_URL in .env}
       NEXT_PUBLIC_SHOW_DEV_STATUS: ${NEXT_PUBLIC_SHOW_DEV_STATUS:-true}
       NEXT_PUBLIC_DEV_ROUTES: ${NEXT_PUBLIC_DEV_ROUTES:-true}
+      SEO_INDEXABLE: "false" # dev is never indexable (008 R9)
       APP_VERSION: ${APP_VERSION:-dev}
       # Windows bind mounts deliver no file events: webpack dev server polls (Turbopack's poller rescans
       # the whole workspace and took ~40 s per change here). 1 s instead of 300 ms: polling every

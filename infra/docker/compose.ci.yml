@@ -144,6 +144,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${CI_SITE_URL:-http://127.0.0.1:8080}
         NEXT_PUBLIC_SHOW_DEV_STATUS: "false"
         NEXT_PUBLIC_DEV_ROUTES: "true" # /dev/blocks for the gallery E2E (never in production builds)
+        SEO_INDEXABLE: ${CI_SEO_INDEXABLE:-true} # CI is never public; Lighthouse SEO and the SEO E2E need it (008 R9)
     image: moc-web:ci
     environment:
       API_INTERNAL_URL: http://api:8000

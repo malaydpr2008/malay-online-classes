@@ -13,10 +13,13 @@ api_v1 = [
     path("", include("videos.urls")),
     path("", include("engagement.urls")),
     path("", include("qa.urls")),
+    path("", include("sharing.urls")),
 ]
 
 urlpatterns = [
     path("api/v1/", include(api_v1)),
+    # Preview cards (slice 008): /og/{kind}/{key}/{locale}-{version}.jpg, cached on the media volume
+    path("og/", include("sharing.og_urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     # allauth headless: /_allauth/browser/v1/... (web) and /_allauth/app/v1/... (mobile)
     path("_allauth/", include("accounts.headless_views")),  # stricter overrides first

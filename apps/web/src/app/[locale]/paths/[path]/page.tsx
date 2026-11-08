@@ -10,7 +10,7 @@ import { PathCta } from "@/components/progress/PathCta";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getLearningPath, getLearningPaths, resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; path: string }> };
 
@@ -25,14 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, path: slug } = await params;
   const path = await getLearningPath(slug, locale);
   if (!path) return {};
-  const image = path.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: path.path,
     title: path.seo.title,
-    description: path.seo.description || undefined,
-    alternates: localeAlternates(path.path, locale),
-    robots: path.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    description: path.seo.description,
+    image: path.seo.image,
+    translations: path.translations,
+    fallback: path.fallback,
+  });
 }
 
 /** /paths/[path] (US4-1): a numbered stepper of courses with notes and a "Start the path" CTA. */

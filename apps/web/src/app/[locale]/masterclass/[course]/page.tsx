@@ -23,7 +23,7 @@ import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getMasterclass, resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -39,14 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course } = await params;
   const data = await getMasterclass(course, locale);
   if (!data) return {};
-  const image = data.course.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: data.course.path,
     title: data.course.title,
     description: data.course.short_description,
-    alternates: localeAlternates(data.course.path, locale),
-    robots: data.course.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    image: data.course.seo.image,
+    type: "video.other",
+    translations: data.course.translations,
+    fallback: data.course.fallback,
+  });
 }
 
 /**

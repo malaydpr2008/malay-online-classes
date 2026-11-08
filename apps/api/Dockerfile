@@ -11,6 +11,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH" \
     MEDIA_ROOT=/srv/media \
     EXPORTS_ROOT=/srv/exports
+# libraqm0: HarfBuzz text shaping for Hindi preview cards (slice 008, research R1); Pillow loads it at runtime
+RUN apt-get update && apt-get install -y --no-install-recommends libraqm0 && rm -rf /var/lib/apt/lists/*
 # uid/gid 999 pinned: tusd runs as the same user, so both can write the shared uploads volume (004)
 RUN groupadd --system --gid 999 app && useradd --system --uid 999 --gid app --create-home app \
     && mkdir -p /srv/media /srv/uploads /srv/exports /srv/video-originals \

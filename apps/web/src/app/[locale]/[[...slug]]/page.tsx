@@ -7,7 +7,7 @@ import { findUpcomingRoute, UPCOMING_ROUTES, type UpcomingRoute } from "@/config
 import type { Locale } from "@/i18n/routing";
 import { getPage, getPagePaths, pathFromSegments } from "@/lib/cms";
 import { resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { localeAlternates, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; slug?: string[] }> };
 
@@ -39,15 +39,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const route = findUpcomingRoute(path);
     return route ? { title: await sectionLabel(locale, route), alternates: localeAlternates(path, locale) } : {};
   }
-  const image = page.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path,
     // the home page's SEO title stands alone; other pages get the "· Malay Online Classes" suffix
-    title: page.page_type === "home" ? { absolute: page.seo.title } : page.seo.title,
-    description: page.seo.description || undefined,
-    alternates: localeAlternates(path, locale),
-    robots: page.seo.noindex || page.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    title: page.seo.title,
+    absoluteTitle: page.page_type === "home",
+    description: page.seo.description,
+    image: page.seo.image,
+    translations: page.translations,
+    fallback: page.fallback,
+    noindex: page.seo.noindex,
+  });
 }
 
 /** CMS page → "coming soon" section linked from the shell → 404. */

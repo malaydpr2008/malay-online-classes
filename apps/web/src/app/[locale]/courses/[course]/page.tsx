@@ -24,7 +24,7 @@ import { ResourceList } from "@/components/courses/ResourceList";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { type CourseDetail, getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -40,14 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course: slug } = await params;
   const course = await getCourse(slug, locale);
   if (!course) return {};
-  const image = course.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: course.path,
     title: course.seo.title,
-    description: course.seo.description || undefined,
-    alternates: localeAlternates(course.path, locale),
-    robots: course.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    description: course.seo.description,
+    image: course.seo.image,
+    translations: course.translations,
+    fallback: course.fallback,
+  });
 }
 
 function jsonLd(course: CourseDetail, locale: Locale): string {

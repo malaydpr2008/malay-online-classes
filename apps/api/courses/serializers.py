@@ -167,6 +167,9 @@ class LessonBodySerializer(serializers.Serializer):
     allow_comments = serializers.BooleanField()
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     fallback = serializers.BooleanField()
+    published_at = serializers.DateTimeField(
+        allow_null=True, help_text="First publication of the served page (VideoObject uploadDate)"
+    )
     video = PlayableSerializer(allow_null=True, help_text="Video lessons only (slice 004)")
 
 

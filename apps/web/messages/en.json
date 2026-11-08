@@ -688,5 +688,24 @@
     "submitFailed": "Couldn't send. Your text is still here.",
     "actionFailed": "That didn't work. Please try again.",
     "sentOn": "Sent {date}"
+  },
+  "seo": {
+    "siteDescription": "Free courses and video answers in English and Hindi."
+  },
+  "share": {
+    "share": "Share",
+    "sheetTitle": "Share this",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy. Select the link below.",
+    "linkLabel": "Link to share",
+    "startAt": "Start at {time}",
+    "close": "Close",
+    "textCourse": "{title} — free course by Malay Online Classes {url}",
+    "textLesson": "{title} — free lesson by Malay Online Classes {url}",
+    "textPath": "{title} — free learning path by Malay Online Classes {url}",
+    "textQuestion": "{title} — free video answer by Malay Online Classes {url}"
   }
 }

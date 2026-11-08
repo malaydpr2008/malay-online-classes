@@ -1721,6 +1721,11 @@ export interface components {
              */
             key: string;
             kind: components["schemas"]["LessonKindEnum"];
+            /**
+             * Format: date-time
+             * @description First publication of the served page (VideoObject uploadDate)
+             */
+            published_at: string | null;
             resources: components["schemas"]["DocumentRef"][];
             slug: string;
             title: string;
@@ -2328,8 +2333,16 @@ export interface components {
             email: string;
             full_name: string;
         };
+        /** @description Preview images (1200×630 cards) for home and the listing routes (slice 008). */
+        SiteCards: {
+            answers: components["schemas"]["Image"];
+            courses: components["schemas"]["Image"];
+            home: components["schemas"]["Image"];
+            paths: components["schemas"]["Image"];
+        };
         SiteChrome: {
             announcement: components["schemas"]["Announcement"] | null;
+            cards: components["schemas"]["SiteCards"];
             footer: components["schemas"]["Footer"] | null;
             navigation: components["schemas"]["Link"][];
             settings: components["schemas"]["SiteSettings"];

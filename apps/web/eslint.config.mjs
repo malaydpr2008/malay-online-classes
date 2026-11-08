@@ -44,6 +44,8 @@ const config = [
                 "@/lib/engagement/*",
                 "@/components/qa/client/*",
                 "@/lib/qa/*",
+                "@/components/sharing/*",
+                "@/lib/sharing/*",
               ],
               message: "Route-local only: a client component here lands in the home bundle (005 research R1).",
             },
