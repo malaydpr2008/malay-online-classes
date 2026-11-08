@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
@@ -195,6 +197,22 @@ export default async function QuestionPage({ params }: Props) {
           </section>
         )}
       </div>
+      <JsonLd
+        data={[
+          ld.video(
+            data.video,
+            { name: data.title, description: data.question, uploadDate: data.published_at, path: data.path },
+            locale,
+          ),
+          ld.breadcrumbs(
+            [
+              { name: t("title"), path: "/answers" },
+              { name: data.title, path: data.path },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

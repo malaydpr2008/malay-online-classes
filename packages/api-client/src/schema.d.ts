@@ -807,6 +807,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seo/sitemap/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["seo_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seo/sitemap/{section}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["seo_sitemap_section"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects/": {
         parameters: {
             query?: never;
@@ -1910,6 +1942,16 @@ export interface components {
             merged: number;
             skipped: number;
         };
+        /**
+         * @description * `pages` - pages
+         *     * `courses` - courses
+         *     * `lessons` - lessons
+         *     * `paths` - paths
+         *     * `subjects` - subjects
+         *     * `questions` - questions
+         * @enum {string}
+         */
+        NameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions";
         NullEnum: null;
         PageBodyBlock: {
             id: string;
@@ -2115,6 +2157,8 @@ export interface components {
             captions: components["schemas"]["CaptionTrack"][];
             /** Format: double */
             duration_seconds: number | null;
+            /** @description Locale-free path of the embed page (VideoObject embedUrl, slice 008) */
+            embed_url: string;
             has_audio: boolean;
             hls_url: string | null;
             markers: components["schemas"]["Marker"][];
@@ -2346,6 +2390,32 @@ export interface components {
             footer: components["schemas"]["Footer"] | null;
             navigation: components["schemas"]["Link"][];
             settings: components["schemas"]["SiteSettings"];
+        };
+        SitemapEntry: {
+            /** Format: date-time */
+            lastmod: string | null;
+            locales: components["schemas"]["SitemapEntryLocalesEnum"][];
+            /** @description Locale-less path, e.g. /courses/algebra-basics */
+            path: string;
+        };
+        /**
+         * @description * `en` - en
+         *     * `hi` - hi
+         * @enum {string}
+         */
+        SitemapEntryLocalesEnum: "en" | "hi";
+        SitemapIndex: {
+            sections: components["schemas"]["SitemapSection"][];
+        };
+        SitemapSection: {
+            /** Format: date-time */
+            lastmod: string | null;
+            name: components["schemas"]["NameEnum"];
+            /** @description Number of files: /sitemaps/{name}-{n}.xml past 1 */
+            pages: number;
+        };
+        SitemapSectionEntries: {
+            entries: components["schemas"]["SitemapEntry"][];
         };
         SiteSettings: {
             address: string;
@@ -4554,6 +4624,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    seo_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapIndex"];
+                };
+            };
+        };
+    };
+    seo_sitemap_section: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapSectionEntries"];
+                };
             };
         };
     };

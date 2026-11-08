@@ -1,0 +1,186 @@
+/**
+ * Structured data builders (slice 008, research R11, FR-022–FR-026). Pure functions: pages pass the
+ * API data, the builders return schema.org objects with absolute, canonical URLs in the page language.
+ */
+import type { Schemas } from "@moc/api-client";
+import type { Locale } from "@/i18n/routing";
+import { absoluteUrl, localePath, SITE_URL } from "@/lib/seo";
+
+export type Thing = Record<string, unknown>;
+type Playable = Schemas["Playable"];
+
+const CONTEXT = "https://schema.org";
+export const ORGANIZATION_NAME = "Malay Online Classes";
+
+const pageUrl = (path: string, locale: Locale) => absoluteUrl(localePath(path, locale));
+
+/** One `<script type="application/ld+json">` body; `<` is escaped so text can't close the tag. */
+export function serialize(data: Thing | Thing[]): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** ISO 8601 duration: 754 s → "PT12M34S". */
+export function isoDuration(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s || (!h && !m) ? `${s}S` : ""}`;
+}
+
+export type SiteSettings = {
+  contact_email: string;
+  phone: string;
+  whatsapp: string;
+  social: { facebook: string; youtube: string; instagram: string };
+};
+
+export function organization(settings: SiteSettings | null | undefined): Thing {
+  const sameAs = settings ? Object.values(settings.social).filter(Boolean) : [];
+  const contact =
+    settings && (settings.contact_email || settings.phone)
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            availableLanguage: ["English", "Hindi"],
+            ...(settings.contact_email ? { email: settings.contact_email } : {}),
+            ...(settings.phone ? { telephone: settings.phone } : {}),
+          },
+        }
+      : {};
+  return {
+    "@context": CONTEXT,
+    "@type": "EducationalOrganization",
+    "@id": `${SITE_URL}/#organization`,
+    name: ORGANIZATION_NAME,
+    url: `${SITE_URL}/`,
+    logo: absoluteUrl("/logo.png"),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...contact,
+  };
+}
+
+export function website(locale: Locale): Thing {
+  return {
+    "@context": CONTEXT,
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: ORGANIZATION_NAME,
+    url: pageUrl("/", locale),
+    inLanguage: locale,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+export function breadcrumbs(items: { name: string; path: string }[], locale: Locale): Thing {
+  return {
+    "@context": CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: pageUrl(item.path, locale),
+    })),
+  };
+}
+
+export function course(
+  data: {
+    title: string;
+    short_description: string;
+    path: string;
+    content_language: string;
+    total_minutes: number;
+  },
+  locale: Locale,
+): Thing {
+  return {
+    "@context": CONTEXT,
+    "@type": "Course",
+    name: data.title,
+    description: data.short_description,
+    url: pageUrl(data.path, locale),
+    inLanguage: data.content_language === "bilingual" ? ["en", "hi"] : data.content_language,
+    isAccessibleForFree: true,
+    provider: { "@type": "Organization", name: ORGANIZATION_NAME, sameAs: SITE_URL },
+    offers: { "@type": "Offer", price: 0, priceCurrency: "INR", category: "Free" },
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "online",
+      courseWorkload: `PT${Math.max(1, data.total_minutes)}M`,
+    },
+  };
+}
+
+export function faq(items: { question: string; answer: string }[]): Thing | null {
+  if (!items.length) return null;
+  return {
+    "@context": CONTEXT,
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+/**
+ * A page may declare FAQPage once (FR-025): when it already has one (a course's own FAQs), FAQ blocks
+ * in its body render without their own FAQPage output.
+ */
+export function withoutFaqSchema<T extends { type: string; value: unknown }>(blocks: T[]): T[] {
+  return blocks.map((block) =>
+    block.type === "faq" ? ({ ...block, value: { ...(block.value as object), faq_schema: false } } as T) : block,
+  );
+}
+
+/**
+ * VideoObject for a lesson, masterclass or Question. Null when Google's required fields
+ * (thumbnail, upload date) are missing, rather than publishing invalid data.
+ */
+export function video(
+  playable: Playable | null | undefined,
+  meta: { name: string; description: string; uploadDate: string | null | undefined; path: string },
+  locale: Locale,
+): Thing | null {
+  if (!playable || !meta.uploadDate) return null;
+  const youtube = playable.provider === "youtube" && playable.youtube_id;
+  const thumbnail = playable.poster?.src
+    ? absoluteUrl(playable.poster.src)
+    : youtube
+      ? `https://i.ytimg.com/vi/${playable.youtube_id}/hqdefault.jpg`
+      : null;
+  if (!thumbnail) return null;
+  const url = pageUrl(meta.path, locale);
+  const duration = playable.duration_seconds ?? 0;
+  const markers = playable.markers;
+  return {
+    "@context": CONTEXT,
+    "@type": "VideoObject",
+    name: meta.name,
+    description: meta.description || meta.name,
+    thumbnailUrl: [thumbnail],
+    uploadDate: meta.uploadDate,
+    ...(duration ? { duration: isoDuration(duration) } : {}),
+    embedUrl: youtube
+      ? `https://www.youtube.com/embed/${playable.youtube_id}`
+      : absoluteUrl(playable.embed_url || meta.path),
+    url,
+    inLanguage: locale,
+    isAccessibleForFree: true,
+    ...(markers.length
+      ? {
+          hasPart: markers.map((marker, index) => ({
+            "@type": "Clip",
+            name: marker.label,
+            startOffset: Math.floor(marker.time),
+            endOffset: Math.floor(markers[index + 1]?.time ?? (duration || marker.time + 1)),
+            url: `${url}?t=${Math.floor(marker.time)}`,
+          })),
+        }
+      : {}),
+  };
+}

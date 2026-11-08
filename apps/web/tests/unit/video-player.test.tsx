@@ -63,6 +63,7 @@ const PLAYABLE: Playable = {
   hls_url: "/media/videos/tok/master.m3u8",
   thumbnails_url: null,
   youtube_id: null,
+  embed_url: "/embed/video/tok",
   captions: [
     { language: "en", label: "English", src: "/media/captions/en.vtt" },
     { language: "hi", label: "Hindi", src: "/media/captions/hi.vtt" },

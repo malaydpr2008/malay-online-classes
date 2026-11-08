@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
@@ -73,6 +75,17 @@ export default async function SubjectPage({ params, searchParams }: Props) {
           fixed={["subject"]}
         />
       </div>
+      <JsonLd
+        data={[
+          ld.breadcrumbs(
+            [
+              { name: t("title"), path: "/courses" },
+              { name: subject.name, path: `/subjects/${slug}` },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

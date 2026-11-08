@@ -57,6 +57,7 @@ def playable(
         "thumbnails_url": media_url(asset.thumbnails_path) if is_self and asset.thumbnails_path
         else None,
         "youtube_id": asset.youtube_id if asset.provider == Provider.YOUTUBE else None,
+        "embed_url": f"/embed/video/{asset.embed_token}",
         "captions": captions or [],
         "markers": markers or [],
         "transcript": transcript,

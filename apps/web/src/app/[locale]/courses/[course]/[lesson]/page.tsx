@@ -13,6 +13,7 @@ import { ResourceList } from "@/components/courses/ResourceList";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { LessonIsland } from "@/components/progress/LessonIsland";
@@ -28,7 +29,8 @@ import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
-import { pageMetadata, SITE_URL } from "@/lib/seo";
+import * as ld from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
 
@@ -58,19 +60,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     translations: data.translations,
     fallback: data.lesson.fallback,
   });
-}
-
-function breadcrumbs(data: LessonDetail, locale: Locale, coursesLabel: string): string {
-  const prefix = `${SITE_URL}${locale === "hi" ? "/hi" : ""}`;
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: coursesLabel, item: `${prefix}/courses` },
-      { "@type": "ListItem", position: 2, name: data.course.title, item: `${prefix}${data.course.path}` },
-      { "@type": "ListItem", position: 3, name: data.lesson.title, item: `${prefix}${lessonPath(data)}` },
-    ],
-  }).replace(/</g, "\\u003c");
 }
 
 /**
@@ -362,9 +351,29 @@ export default async function LessonReader({ params }: Props) {
         nextPath={next?.path ?? null}
         labels={labels}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbs(data, locale, tCourse("breadcrumb")) }}
+      <JsonLd
+        data={[
+          ld.breadcrumbs(
+            [
+              { name: tCourse("breadcrumb"), path: "/courses" },
+              { name: data.course.title, path: data.course.path },
+              { name: body.title, path: lessonPath(data) },
+            ],
+            locale,
+          ),
+          body.kind === "video"
+            ? ld.video(
+                video,
+                {
+                  name: body.title,
+                  description: data.seo.description,
+                  uploadDate: body.published_at,
+                  path: lessonPath(data),
+                },
+                locale,
+              )
+            : null,
+        ]}
       />
     </>
   );

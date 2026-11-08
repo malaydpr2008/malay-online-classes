@@ -1,4 +1,6 @@
 import { ShareBar } from "@/components/sharing/ShareBar";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -107,6 +109,17 @@ export default async function PathPage({ params }: Props) {
           </ol>
         </section>
       </div>
+      <JsonLd
+        data={[
+          ld.breadcrumbs(
+            [
+              { name: t("title"), path: "/paths" },
+              { name: path.title, path: path.path },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

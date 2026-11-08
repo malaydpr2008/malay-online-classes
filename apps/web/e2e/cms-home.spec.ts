@@ -16,9 +16,12 @@ test("English home: CMS blocks in order, hero h1, FAQ structured data", async ({
   await expect(page.locator('[data-block="hero"] h1')).toBeVisible();
   await expect(page.getByRole("link", { name: /Browse free courses/ })).toHaveAttribute("href", "/courses");
 
-  const faqData = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
-  expect(faqData["@type"]).toBe("FAQPage");
+  // the FAQ block's FAQPage, plus the organisation and website (slice 008)
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const items = scripts.flatMap((text) => [JSON.parse(text)].flat()) as Record<string, unknown>[];
+  const faqData = items.find((item) => item["@type"] === "FAQPage") as { mainEntity: unknown[] };
   expect(faqData.mainEntity.length).toBeGreaterThanOrEqual(3);
+  expect(items.map((item) => item["@type"])).toEqual(expect.arrayContaining(["EducationalOrganization", "WebSite"]));
 
   // native disclosure: the answer opens without JavaScript
   const first = page.locator('[data-block="faq"] details').first();

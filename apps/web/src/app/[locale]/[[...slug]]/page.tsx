@@ -5,7 +5,9 @@ import { CmsPageView } from "@/components/cms/CmsPageView";
 import { ComingSoon } from "@/components/cms/ComingSoon";
 import { findUpcomingRoute, UPCOMING_ROUTES, type UpcomingRoute } from "@/config/upcoming-routes";
 import type { Locale } from "@/i18n/routing";
-import { getPage, getPagePaths, pathFromSegments } from "@/lib/cms";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getPage, getPagePaths, getSiteChrome, pathFromSegments } from "@/lib/cms";
+import * as ld from "@/lib/jsonld";
 import { resolveRedirect } from "@/lib/courses";
 import { localeAlternates, pageMetadata } from "@/lib/seo";
 
@@ -59,7 +61,32 @@ export default async function CmsRoute({ params }: Props) {
   setRequestLocale(locale);
   const path = pathFromSegments(slug);
   const page = await getPage(path, locale);
-  if (page) return <CmsPageView page={page} locale={locale} />;
+  if (page) {
+    // structured data (slice 008): the organisation and site on home, breadcrumbs elsewhere
+    const home = page.page_type === "home";
+    const chrome = home ? await getSiteChrome(locale) : null;
+    const tNav = await getTranslations({ locale, namespace: "nav" });
+    return (
+      <>
+        <CmsPageView page={page} locale={locale} />
+        <JsonLd
+          data={
+            home
+              ? [ld.organization(chrome?.settings), ld.website(locale)]
+              : [
+                  ld.breadcrumbs(
+                    [
+                      { name: tNav("home"), path: "/" },
+                      { name: page.title, path },
+                    ],
+                    locale,
+                  ),
+                ]
+          }
+        />
+      </>
+    );
+  }
 
   const route = findUpcomingRoute(path);
   if (!route) {

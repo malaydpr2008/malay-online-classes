@@ -79,3 +79,82 @@ test("Hindi pages describe themselves in Hindi", async ({ request }) => {
   const { meta } = await head(request, "/hi/courses/algebra-basics");
   expect(meta("og:title")).toContain("बीजगणित");
 });
+
+// ── US3: search engines ────────────────────────────────────────────────────────────────────
+
+const EXPECTED_TYPES: Record<string, string[]> = {
+  home: ["EducationalOrganization", "WebSite"],
+  "CMS page": ["BreadcrumbList"],
+  course: ["Course", "BreadcrumbList"],
+  masterclass: ["VideoObject", "BreadcrumbList"],
+  "video lesson": ["VideoObject", "BreadcrumbList"],
+  "article lesson": ["BreadcrumbList"],
+  "learning path": ["BreadcrumbList"],
+  subject: ["BreadcrumbList"],
+  Question: ["VideoObject", "BreadcrumbList"],
+};
+
+function jsonLd(html: string): Record<string, unknown>[] {
+  return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((m) => {
+    const data = JSON.parse(m[1]!) as Record<string, unknown> | Record<string, unknown>[];
+    return Array.isArray(data) ? data : [data];
+  });
+}
+
+for (const { name, path } of PAGES.filter((p) => p.name in EXPECTED_TYPES)) {
+  for (const locale of ["en", "hi"] as const) {
+    test(`${name} (${locale}) has valid structured data`, async ({ request }) => {
+      const { html, canonical } = await head(request, localized(path, locale));
+      const items = jsonLd(html);
+      const types = items.map((item) => item["@type"]);
+      for (const type of EXPECTED_TYPES[name]!) expect(types, `${name} ${locale}`).toContain(type);
+      expect(types.filter((type) => type === "FAQPage").length).toBeLessThanOrEqual(1);
+      for (const item of items) expect(item["@context"]).toBe("https://schema.org");
+      const crumbs = items.find((item) => item["@type"] === "BreadcrumbList");
+      if (crumbs) {
+        const list = crumbs.itemListElement as { item: string }[];
+        expect(list.at(-1)!.item).toBe(canonical);
+      }
+      const video = items.find((item) => item["@type"] === "VideoObject");
+      if (video) {
+        expect(video.thumbnailUrl).toBeTruthy();
+        expect(video.uploadDate).toBeTruthy();
+        expect(String(video.embedUrl)).toMatch(/^https?:\/\//);
+        expect(video.inLanguage).toBe(locale);
+      }
+    });
+  }
+}
+
+test("robots.txt names the sitemap and hides private areas", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  test.skip(!body.includes("Sitemap:"), "indexing is off for this build (dev)");
+  expect(body).toMatch(/Allow: \//);
+  for (const path of ["/me/", "/hi/me/", "/auth/", "/api/", "/cms-admin/"]) expect(body).toContain(`Disallow: ${path}`);
+  expect(body).not.toContain("Disallow: /embed");
+  expect(body).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
+});
+
+test("every sitemap URL is a public, indexable page that is canonical to itself", async ({ request, baseURL }) => {
+  test.setTimeout(180_000);
+  const local = (url: string) => new URL(new URL(url).pathname, baseURL).toString();
+  const index = await (await request.get("/sitemap.xml")).text();
+  const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+  expect(files.map((f) => new URL(f).pathname)).toEqual(
+    expect.arrayContaining(["/sitemaps/pages.xml", "/sitemaps/courses.xml", "/sitemaps/lessons.xml"]),
+  );
+  const urls = new Set<string>();
+  for (const file of files) {
+    const xml = await (await request.get(local(file))).text();
+    for (const m of xml.matchAll(/<url><loc>([^<]+)<\/loc>/g)) urls.add(m[1]!.replaceAll("&amp;", "&"));
+  }
+  expect(urls.size).toBeGreaterThan(10);
+  for (const url of urls) {
+    const path = new URL(url).pathname;
+    const { response, meta, canonical } = await head(request, local(url));
+    expect(new URL(canonical!).pathname, path).toBe(path);
+    expect(meta("robots") ?? "", path).not.toContain("noindex");
+    if (response.headers()["x-robots-tag"] === undefined) continue;
+    test.skip(true, "indexing is off for this build (dev)");
+  }
+});

@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+      // Dev and staging builds are never indexed (slice 008, research R9); robots.txt says the same.
+      ...(process.env.SEO_INDEXABLE === "true"
+        ? []
+        : [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
     ];
   },
   // Without a router in front (`next start` for local E2E/Lighthouse and the CI Lighthouse job), course

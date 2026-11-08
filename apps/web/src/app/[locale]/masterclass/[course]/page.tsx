@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
@@ -202,6 +204,27 @@ export default async function MasterclassPage({ params }: Props) {
         autoCompleteAt={lesson.auto_complete_at}
         nextPath={null}
         labels={progress}
+      />
+      <JsonLd
+        data={[
+          ld.video(
+            video,
+            {
+              name: course.title,
+              description: course.short_description,
+              uploadDate: lesson.published_at,
+              path: course.path,
+            },
+            locale,
+          ),
+          ld.breadcrumbs(
+            [
+              { name: tCourse("breadcrumb"), path: "/courses" },
+              { name: course.title, path: course.path },
+            ],
+            locale,
+          ),
+        ]}
       />
     </>
   );
