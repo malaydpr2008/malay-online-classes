@@ -72,3 +72,31 @@ def test_chapter_translated_later_is_prefilled_then(series, chapter):
     ensure_translation(chapter, "hi", title="गति")
     result = run(link)
     assert result.summary["hindi"] == 1 and result.units == 3  # no extra YouTube calls
+
+
+def test_no_translations_at_all_is_noted_once_without_email(
+    series, chapter, monkeypatch, django_capture_on_commit_callbacks
+):
+    from django.core import mail
+
+    from ytsync import sync as engine
+    from ytsync.models import ProblemKind, SyncProblem
+
+    real = engine.video_state
+
+    def no_localizations(video_id, resource):
+        if resource is not None:
+            resource = {k: v for k, v in resource.items() if k != "localizations"}
+        return real(video_id, resource)
+
+    monkeypatch.setattr(engine, "video_state", no_localizations)
+    link = make_link(chapter=chapter)
+    with django_capture_on_commit_callbacks(execute=True):
+        run(link)
+        run(link)
+    notes = SyncProblem.objects.filter(kind=ProblemKind.HINDI_UNREADABLE)
+    assert notes.count() == 1 and notes.get().cleared_at is None
+    assert mail.outbox == []
+    monkeypatch.setattr(engine, "video_state", real)
+    run(link)
+    assert notes.get().cleared_at is not None

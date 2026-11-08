@@ -185,10 +185,24 @@ def apply(link: PlaylistLink, fetched: Fetched) -> Summary:
     from .hindi import prefill
 
     summary.hindi = prefill(link, fetched)
+    _note_hindi(link, fetched)
     if summary.live_changed:
         totals.recompute(link.target_course)
         revalidate.schedule()
     return summary
+
+
+HINDI_NOTE = "YouTube returned no translations (none added on YouTube, or the key can't read them)"
+
+
+def _note_hindi(link: PlaylistLink, fetched: Fetched) -> None:
+    """US5 scenario 4: recorded once as a silent problem, cleared when translations come back."""
+    if not fetched.states:
+        return
+    if any(state.has_localizations for state in fetched.states.values()):
+        problems.clear([ProblemKind.HINDI_UNREADABLE], link=link)
+    else:
+        problems.open_problem(ProblemKind.HINDI_UNREADABLE, link=link, detail=HINDI_NOTE)
 
 
 def _reorder(link: PlaylistLink) -> int:

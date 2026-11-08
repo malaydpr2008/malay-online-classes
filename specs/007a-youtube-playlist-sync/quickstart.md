@@ -4,7 +4,7 @@ Prerequisites: `just dev-up`, `just migrate`, `just seed-cms`, `just seed-course
 
 ## Demo (acceptance criteria)
 
-1. **New video arrives as a draft.** `just yt-sync --fixtures-variant v2` (the playlist gains a 4th video). `/cms-admin/` → YouTube sync → the link shows "1 new". The new lesson is a draft in playlist position; `/courses/physics-on-youtube` still shows 3 lessons. (SC-002)
+1. **New video arrives as a draft.** `just yt-sync --fixtures-variant v2` (the playlist gains a 4th video). `/cms-admin/` → YouTube sync → the link shows "1 new". The new lesson is a draft in playlist position; `/courses/physics-on-youtube` still shows only the 1 published lesson. (SC-002)
 2. **A title edited on YouTube updates the site.** The same `v2` variant changes video 1's title and description. After the sync, `/courses/physics-on-youtube/{lesson-1}` shows the new title and "About this video" text within 10 s; `/hi/...` keeps its Hindi title; page history shows "YouTube sync". (SC-001)
 3. **Daily sync inside the quota.** `just yt-sync` prints units per playlist; the admin shows units today. For volume: `pytest ytsync/tests/test_quota.py -k volume` syncs 10 × 200 recorded videos and asserts ≤ 100 units, then records the number. (SC-003)
 

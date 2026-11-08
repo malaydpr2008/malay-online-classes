@@ -135,3 +135,7 @@ MVP = US1 + US2 (the first two acceptance criteria). US3 makes it safe to leave 
 | SC-005 | T018 |
 | SC-006 | T038 |
 | SC-007 | T037, CI |
+
+## Phase 10: Convergence
+
+- [X] T039 Open a silent `hindi_unreadable` problem (logged once, never emailed) when no video in a run comes back with `localizations`, clear it when some do, and show it on the link page per US5/AC4 (partial)
