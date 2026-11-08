@@ -111,6 +111,27 @@ test.describe("desktop", () => {
     expect(text).toContain(`/hi${COURSE}?`);
   });
 
+  test("a WhatsApp share is counted once, anonymously", async ({ page, context }) => {
+    await page.goto(COURSE);
+    await openShare(page);
+    const recorded = page.waitForRequest((r) => r.url().endsWith("/api/v1/share-events/") && r.method() === "POST");
+    const popup = context.waitForEvent("page");
+    await page.getByRole("link", { name: "WhatsApp" }).click();
+    const request = await recorded;
+    expect(request.postDataJSON()).toMatchObject({ kind: "course", channel: "whatsapp", language: "en" });
+    expect((await request.response())?.status()).toBe(204);
+    await (await popup).close();
+  });
+
+  test("sharing still works when counting fails", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.route("**/api/v1/share-events/", (route) => route.fulfill({ status: 500, body: "down" }));
+    await page.goto(COURSE);
+    await openShare(page);
+    await page.getByRole("button", { name: "Copy link" }).click();
+    await expect(page.getByTestId("share-sheet").getByRole("status")).toHaveText("Link copied");
+  });
+
   test("only content pages have a Share button", async ({ page }) => {
     for (const path of ["/", "/courses", "/legal/privacy"]) {
       await page.goto(path);
@@ -124,6 +145,17 @@ test.describe("desktop", () => {
 });
 
 test.describe("mobile", () => {
+  test("a cancelled device share is not counted", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-webkit");
+    await stubNativeShare(page, "reject");
+    const requests: string[] = [];
+    page.on("request", (r) => r.url().includes("/api/v1/share-events/") && requests.push(r.url()));
+    await page.goto(COURSE);
+    await openShare(page);
+    await page.waitForTimeout(500);
+    expect(requests).toEqual([]);
+  });
+
   test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "mobile-webkit"));
 
   test("Share opens the device's share sheet with a native-tagged link", async ({ page }) => {

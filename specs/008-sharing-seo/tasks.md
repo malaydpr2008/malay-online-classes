@@ -72,10 +72,10 @@
 
 **Goal**: anonymous ShareEvent and a Shares report. **Independent test**: share via WhatsApp and Copy, see both counted.
 
-- [ ] T034 [US4] Use `/new-api-resource sharing ShareEvent` for `ShareEvent` per `data-model.md`: `kind` char(12) choices `course`, `lesson`, `path`, `question`; `key` UUID; `channel` char(10) choices `whatsapp`, `facebook`, `copy`, `native`; `language` char(2) choices `en`, `hi`; `campaign` char(255); `created_at` timestamptz default now, indexed; indexes `(kind, key)`, `(created_at)`; no user/IP/UA/URL fields; create-only `POST /api/v1/share-events/` (AllowAny, throttle `share`, 204; 400 invalid; 404 non-public via `engagement.targets.resolve` or public paths; campaign derived from the content path) with tests in `apps/api/sharing/tests/test_share_events.py` (Visitor, Learner with CSRF, invalid kind/channel/language, non-public 404, 429, model field list has no personal data); `just gen-client`
-- [ ] T035 [US4] Write `apps/api/sharing/tests/test_report.py` and add the Shares report: `apps/api/sharing/reports.py` (Wagtail `ReportView`: per content title, kind, WhatsApp, Facebook, Copy, Native, total; date-range and language filters; CSV export) + `wagtail_hooks.py` (Reports menu item visible only with `sharing.view_shareevent`) + `site_setup.py` (grant `view_shareevent` to Admin, wired into the site setup command); Content Editor 403; staff 2FA policy applies
-- [ ] T036 [US4] Create `apps/web/src/lib/sharing/api.ts` (`recordShare(kind, key, channel, language)` via `browserApi()`, `keepalive`, errors swallowed) and wire `ShareEnhancer` `onShared`: WhatsApp and Facebook link clicks, Copy success, and native share only after `navigator.share()` resolves (no event on cancel); pass `kind`/`key` from each route to `ShareBar`
-- [ ] T037 [US4] Extend `apps/web/e2e/share.spec.ts`: a WhatsApp click sends one share-event request (204); a cancelled native share sends none; a failing endpoint (route-intercept 500) doesn't break sharing
+- [X] T034 [US4] Use `/new-api-resource sharing ShareEvent` for `ShareEvent` per `data-model.md`: `kind` char(12) choices `course`, `lesson`, `path`, `question`; `key` UUID; `channel` char(10) choices `whatsapp`, `facebook`, `copy`, `native`; `language` char(2) choices `en`, `hi`; `campaign` char(255); `created_at` timestamptz default now, indexed; indexes `(kind, key)`, `(created_at)`; no user/IP/UA/URL fields; create-only `POST /api/v1/share-events/` (AllowAny, throttle `share`, 204; 400 invalid; 404 non-public via `engagement.targets.resolve` or public paths; campaign derived from the content path) with tests in `apps/api/sharing/tests/test_share_events.py` (Visitor, Learner with CSRF, invalid kind/channel/language, non-public 404, 429, model field list has no personal data); `just gen-client`
+- [X] T035 [US4] Write `apps/api/sharing/tests/test_report.py` and add the Shares report: `apps/api/sharing/reports.py` (Wagtail `ReportView`: per content title, kind, WhatsApp, Facebook, Copy, Native, total; date-range and language filters; CSV export) + `wagtail_hooks.py` (Reports menu item visible only with `sharing.view_shareevent`) + `site_setup.py` (grant `view_shareevent` to Admin, wired into the site setup command); Content Editor 403; staff 2FA policy applies
+- [X] T036 [US4] Create `apps/web/src/lib/sharing/api.ts` (`recordShare(kind, key, channel, language)` via `browserApi()`, `keepalive`, errors swallowed) and wire `ShareEnhancer` `onShared`: WhatsApp and Facebook link clicks, Copy success, and native share only after `navigator.share()` resolves (no event on cancel); pass `kind`/`key` from each route to `ShareBar`
+- [X] T037 [US4] Extend `apps/web/e2e/share.spec.ts`: a WhatsApp click sends one share-event request (204); a cancelled native share sends none; a failing endpoint (route-intercept 500) doesn't break sharing
 
 **Checkpoint**: run `just verify`, commit `feat: anonymous share events and Shares report (008 US4)`.
 
@@ -83,7 +83,7 @@
 
 **Goal**: UTM parameters never change the page. **Independent test**: open a shared URL with UTM.
 
-- [ ] T038 [US5] Extend `apps/web/e2e/seo.spec.ts`: a course URL with `utm_*` serves the same ISR page (same `x-nextjs-cache` behaviour) with a clean canonical; a filtered catalog URL with UTM added by hand keeps its filters and stays `noindex`
+- [X] T038 [US5] Extend `apps/web/e2e/seo.spec.ts`: a course URL with `utm_*` serves the same ISR page (same `x-nextjs-cache` behaviour) with a clean canonical; a filtered catalog URL with UTM added by hand keeps its filters and stays `noindex`
 
 **Checkpoint**: run `just verify --fast`, commit `test: UTM attribution checks (008 US5)`.
 

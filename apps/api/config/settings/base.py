@@ -243,6 +243,9 @@ SPECTACULAR_SETTINGS = {
         "SuggestionStatusEnum": "qa.models.QuestionSuggestion.Status",
         "DeclineReasonEnum": "qa.models.QuestionSuggestion.DeclineReason",
         "QuestionSortEnum": ["newest", "liked"],
+        "ShareKindEnum": "sharing.models.ShareEvent.Kind",
+        "ShareChannelEnum": "sharing.models.ShareEvent.Channel",
+        "SitemapSectionNameEnum": ["pages", "courses", "lessons", "paths", "subjects", "questions"],
     },
 }
 

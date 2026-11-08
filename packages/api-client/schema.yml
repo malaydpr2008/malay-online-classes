@@ -1966,6 +1966,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/SitemapSectionEntries'
           description: ''
+  /api/v1/share-events/:
+    post:
+      operationId: share_events_create
+      description: Record one share (FR-013 to FR-015). Anyone may call it; nothing
+        about them is stored.
+      tags:
+      - sharing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: No response body
+        '404':
+          description: No response body
+        '429':
+          description: No response body
   /api/v1/subjects/:
     get:
       operationId: subjects_list
@@ -3752,22 +3784,6 @@ components:
       required:
       - merged
       - skipped
-    NameEnum:
-      enum:
-      - pages
-      - courses
-      - lessons
-      - paths
-      - subjects
-      - questions
-      type: string
-      description: |-
-        * `pages` - pages
-        * `courses` - courses
-        * `lessons` - lessons
-        * `paths` - paths
-        * `subjects` - subjects
-        * `questions` - questions
     NullEnum:
       type: 'null'
     PagePath:
@@ -4403,6 +4419,50 @@ components:
       - avatar_url
       - email
       - full_name
+    ShareChannelEnum:
+      enum:
+      - whatsapp
+      - facebook
+      - copy
+      - native
+      type: string
+      description: |-
+        * `whatsapp` - WhatsApp
+        * `facebook` - Facebook
+        * `copy` - Copy link
+        * `native` - Device share sheet
+    ShareEventCreateRequest:
+      type: object
+      description: 'One share (slice 008 US4): what was shared, how, in which language.
+        No personal data.'
+      properties:
+        kind:
+          $ref: '#/components/schemas/ShareKindEnum'
+        key:
+          type: string
+          format: uuid
+          description: The content's `key` (translation_key)
+        channel:
+          $ref: '#/components/schemas/ShareChannelEnum'
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - channel
+      - key
+      - kind
+      - language
+    ShareKindEnum:
+      enum:
+      - course
+      - lesson
+      - path
+      - question
+      type: string
+      description: |-
+        * `course` - Course
+        * `lesson` - Lesson
+        * `path` - Learning path
+        * `question` - Question
     SiteCards:
       type: object
       description: Preview images (1200x630 cards) for home and the listing routes
@@ -4508,7 +4568,7 @@ components:
       type: object
       properties:
         name:
-          $ref: '#/components/schemas/NameEnum'
+          $ref: '#/components/schemas/SitemapSectionNameEnum'
         lastmod:
           type:
           - string
@@ -4530,6 +4590,22 @@ components:
             $ref: '#/components/schemas/SitemapEntry'
       required:
       - entries
+    SitemapSectionNameEnum:
+      enum:
+      - pages
+      - courses
+      - lessons
+      - paths
+      - subjects
+      - questions
+      type: string
+      description: |-
+        * `pages` - pages
+        * `courses` - courses
+        * `lessons` - lessons
+        * `paths` - paths
+        * `subjects` - subjects
+        * `questions` - questions
     SocialLinks:
       type: object
       properties:

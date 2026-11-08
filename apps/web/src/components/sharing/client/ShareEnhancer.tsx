@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { TIME_EVENT, type TimeDetail } from "@/components/video/events";
+import { recordShare } from "@/lib/sharing/api";
 import { fill, type ShareKind } from "@/components/sharing/labels";
 import { facebookHref, formatTime, shareText, shareUrl, type ShareChannel, whatsappHref } from "@/lib/sharing/url";
 
@@ -44,10 +45,9 @@ export function ShareEnhancer({ id, kind, itemKey, locale, title, canonical, cam
     const startAt = () => (startBox?.checked && videoTime >= 1 ? videoTime : undefined);
     const urlFor = (channel: ShareChannel) => shareUrl(canonical, channel, campaign, startAt());
 
-    const record = (channel: ShareChannel) => {
-      // share counting (US4) is wired here; it must never affect the share itself
-      void [kind, itemKey, locale, channel];
-    };
+    // one anonymous event per completed share (US4); it never affects the share itself
+    const record = (channel: ShareChannel) =>
+      recordShare({ kind, key: itemKey, channel, language: locale === "hi" ? "hi" : "en" });
 
     const refresh = () => {
       whatsapp.href = whatsappHref(shareText(labels.text, title, urlFor("whatsapp")));

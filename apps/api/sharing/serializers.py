@@ -2,11 +2,22 @@ from __future__ import annotations
 
 from rest_framework import serializers
 
+from .models import ShareEvent
+
+
+class ShareEventCreateSerializer(serializers.Serializer):
+    """One share (slice 008 US4): what was shared, how, in which language. No personal data."""
+
+    kind = serializers.ChoiceField(choices=ShareEvent.Kind.choices)
+    key = serializers.UUIDField(help_text="The content's `key` (translation_key)")
+    channel = serializers.ChoiceField(choices=ShareEvent.Channel.choices)
+    language = serializers.ChoiceField(choices=ShareEvent.Language.choices)
+
 
 class SitemapSectionSerializer(serializers.Serializer):
     name = serializers.ChoiceField(
         choices=["pages", "courses", "lessons", "paths", "subjects", "questions"]
-    )
+    )  # SitemapSectionNameEnum
     lastmod = serializers.DateTimeField(allow_null=True)
     pages = serializers.IntegerField(help_text="Number of files: /sitemaps/{name}-{n}.xml past 1")
 

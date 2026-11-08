@@ -839,6 +839,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/share-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record one share (FR-013 to FR-015). Anyone may call it; nothing about them is stored. */
+        post: operations["share_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects/": {
         parameters: {
             query?: never;
@@ -1942,16 +1959,6 @@ export interface components {
             merged: number;
             skipped: number;
         };
-        /**
-         * @description * `pages` - pages
-         *     * `courses` - courses
-         *     * `lessons` - lessons
-         *     * `paths` - paths
-         *     * `subjects` - subjects
-         *     * `questions` - questions
-         * @enum {string}
-         */
-        NameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions";
         NullEnum: null;
         PageBodyBlock: {
             id: string;
@@ -2377,6 +2384,33 @@ export interface components {
             email: string;
             full_name: string;
         };
+        /**
+         * @description * `whatsapp` - WhatsApp
+         *     * `facebook` - Facebook
+         *     * `copy` - Copy link
+         *     * `native` - Device share sheet
+         * @enum {string}
+         */
+        ShareChannelEnum: "whatsapp" | "facebook" | "copy" | "native";
+        /** @description One share (slice 008 US4): what was shared, how, in which language. No personal data. */
+        ShareEventCreateRequest: {
+            channel: components["schemas"]["ShareChannelEnum"];
+            /**
+             * Format: uuid
+             * @description The content's `key` (translation_key)
+             */
+            key: string;
+            kind: components["schemas"]["ShareKindEnum"];
+            language: components["schemas"]["LanguageEnum"];
+        };
+        /**
+         * @description * `course` - Course
+         *     * `lesson` - Lesson
+         *     * `path` - Learning path
+         *     * `question` - Question
+         * @enum {string}
+         */
+        ShareKindEnum: "course" | "lesson" | "path" | "question";
         /** @description Preview images (1200x630 cards) for home and the listing routes (slice 008). */
         SiteCards: {
             answers: components["schemas"]["Image"];
@@ -2410,13 +2444,23 @@ export interface components {
         SitemapSection: {
             /** Format: date-time */
             lastmod: string | null;
-            name: components["schemas"]["NameEnum"];
+            name: components["schemas"]["SitemapSectionNameEnum"];
             /** @description Number of files: /sitemaps/{name}-{n}.xml past 1 */
             pages: number;
         };
         SitemapSectionEntries: {
             entries: components["schemas"]["SitemapEntry"][];
         };
+        /**
+         * @description * `pages` - pages
+         *     * `courses` - courses
+         *     * `lessons` - lessons
+         *     * `paths` - paths
+         *     * `subjects` - subjects
+         *     * `questions` - questions
+         * @enum {string}
+         */
+        SitemapSectionNameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions";
         SiteSettings: {
             address: string;
             contact_email: string;
@@ -4666,6 +4710,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SitemapSectionEntries"];
                 };
+            };
+        };
+    };
+    share_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareEventCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShareEventCreateRequest"];
+                "multipart/form-data": components["schemas"]["ShareEventCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
