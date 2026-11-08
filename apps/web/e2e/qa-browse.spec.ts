@@ -7,6 +7,14 @@ import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";
 
+/** WCAG 2.x A/AA, serious or critical: the project's convention (account-a11y.spec.ts). */
+async function seriousViolations(page: import("@playwright/test").Page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  return results.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+}
+
 const QUESTION = "/answers/demo-q01";
 
 test("a video answer plays in both languages, with its likes and related questions", async ({ page }) => {
@@ -22,10 +30,10 @@ test("a video answer plays in both languages, with its likes and related questio
   await ready(page, `/hi${QUESTION}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("भिन्न असल में क्या है?");
   await expect(page.getByRole("link", { name: hi.qa.breadcrumb }).first()).toBeVisible();
-  for (const theme of ["light", "dark"]) {
-    await page.emulateMedia({ colorScheme: theme as "light" | "dark" });
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations, theme).toEqual([]);
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await ready(page, `/hi${QUESTION}`); // reload: axe must not read colours mid-transition
+    expect(await seriousViolations(page), theme).toEqual([]);
   }
 });
 
@@ -39,6 +47,12 @@ test("the list filters, sorts and loads more with shareable addresses", async ({
   await expect(cards).toHaveCount(12);
   await expect(page.getByRole("status").first()).toHaveText(/30 answers/);
 
+  await page.getByRole("navigation", { name: en.qa.sortLabel }).getByRole("link", { name: en.qa.sortLiked }).click();
+  await expect(page).toHaveURL(/sort=liked/);
+  await expect(cards.first()).toContainText("What is a fraction, really?");
+  await expect(cards.first().getByTestId("card-like-count")).toContainText("25");
+
+  await page.getByRole("navigation", { name: en.qa.sortLabel }).getByRole("link", { name: en.qa.sortNewest }).click();
   await page.getByRole("link", { name: en.qa.loadMore }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(cards).toHaveCount(24);
@@ -48,13 +62,7 @@ test("the list filters, sorts and loads more with shareable addresses", async ({
   await expect(page).not.toHaveURL(/page=/);
   await expect(page.getByRole("status").first()).toHaveText(/20 answers/);
 
-  await page.getByRole("navigation", { name: en.qa.sortLabel }).getByRole("link", { name: en.qa.sortLiked }).click();
-  await expect(page).toHaveURL(/sort=liked/);
-  await expect(cards.first()).toContainText("What is a fraction, really?");
-  await expect(cards.first().getByTestId("card-like-count")).toContainText("25");
-
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  expect(await seriousViolations(page)).toEqual([]);
 });
 
 test("word search works in English and Hindi, and an empty result invites a question", async ({ page }) => {

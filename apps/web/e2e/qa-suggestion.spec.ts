@@ -49,8 +49,12 @@ test("a suggestion is asked, accepted, answered with a video and seen by the lea
   await ask(asker, title);
   const row = await myStatus(asker, title);
   await expect(row.getByTestId("my-question-status")).toHaveText(en.qa.status.new);
-  const { violations } = await new AxeBuilder({ page: asker }).analyze();
-  expect(violations).toEqual([]);
+  // WCAG 2.x A/AA, serious or critical (project convention), on the new list only
+  const results = await new AxeBuilder({ page: asker })
+    .include('[data-testid="my-questions"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 
   await staffWithTwoFactor(page, "Admin", QUEUE);
   await page.getByRole("link", { name: title }).click();

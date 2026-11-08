@@ -7,7 +7,7 @@ import en from "../messages/en.json" with { type: "json" };
 
 test.skip(({ browserName }) => browserName === "webkit", "gallery checks run once (desktop Chromium)");
 
-const BLOCK_TYPES = 26; // v1 (17) + slice 003 (8)
+const BLOCK_TYPES = 27; // v1 (17) + slice 003 (8) + slice 007 (block 8)
 const THEMES = 6;
 
 for (const path of ["/dev/blocks", "/hi/dev/blocks"]) {
