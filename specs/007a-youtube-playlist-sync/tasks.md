@@ -84,8 +84,8 @@
 
 **Goal**: the website can take ownership back. **Independent test**: unlink → lessons stay and become editable.
 
-- [ ] T032 [P] [US6] Write `apps/api/ytsync/tests/test_services.py`: unlink deletes items, lessons stay public and editable, later syncs ignore them; deleting a synced lesson → `deleted_on_site`, not recreated; "Bring back" → recreated as a draft at the next sync
-- [ ] T033 [US6] Implement `unlink`, the page-delete signal in `apps/api/ytsync/signals.py`, "Bring back", and the unlink confirm and item actions in the admin
+- [X] T032 [P] [US6] Write `apps/api/ytsync/tests/test_services.py`: unlink deletes items, lessons stay public and editable, later syncs ignore them; deleting a synced lesson → `deleted_on_site`, not recreated; "Bring back" → recreated as a draft at the next sync
+- [X] T033 [US6] Implement `unlink`, the page-delete signal in `apps/api/ytsync/signals.py`, "Bring back", and the unlink confirm and item actions in the admin
 
 **Checkpoint**: `just verify --fast`; commit `feat: unlink playlists and bring back lessons (007a US6)`.
 
