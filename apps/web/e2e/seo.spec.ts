@@ -138,23 +138,60 @@ test("robots.txt names the sitemap and hides private areas", async ({ request })
 test("every sitemap URL is a public, indexable page that is canonical to itself", async ({ request, baseURL }) => {
   test.setTimeout(180_000);
   const local = (url: string) => new URL(new URL(url).pathname, baseURL).toString();
-  const index = await (await request.get("/sitemap.xml")).text();
-  const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+  const listed = async () => {
+    const index = await (await request.get("/sitemap.xml")).text();
+    const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+    const urls = new Set<string>();
+    for (const file of files) {
+      const xml = await (await request.get(local(file))).text();
+      for (const m of xml.matchAll(/<url><loc>([^<]+)<\/loc>/g)) urls.add(m[1]!.replaceAll("&amp;", "&"));
+    }
+    return { files, urls };
+  };
+  const { files, urls } = await listed();
   expect(files.map((f) => new URL(f).pathname)).toEqual(
     expect.arrayContaining(["/sitemaps/pages.xml", "/sitemaps/courses.xml", "/sitemaps/lessons.xml"]),
   );
-  const urls = new Set<string>();
-  for (const file of files) {
-    const xml = await (await request.get(local(file))).text();
-    for (const m of xml.matchAll(/<url><loc>([^<]+)<\/loc>/g)) urls.add(m[1]!.replaceAll("&amp;", "&"));
-  }
   expect(urls.size).toBeGreaterThan(10);
+  const problems: string[] = [];
   for (const url of urls) {
     const path = new URL(url).pathname;
-    const { response, meta, canonical } = await head(request, local(url));
-    expect(new URL(canonical!).pathname, path).toBe(path);
-    expect(meta("robots") ?? "", path).not.toContain("noindex");
-    if (response.headers()["x-robots-tag"] === undefined) continue;
-    test.skip(true, "indexing is off for this build (dev)");
+    const response = await request.get(local(url), { headers: { "user-agent": BOTS[0]! } });
+    test.skip(response.headers()["x-robots-tag"] !== undefined, "indexing is off for this build (dev)");
+    const html = await response.text();
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
+    if (response.status() !== 200 || !canonical || new URL(canonical).pathname !== path || noindex) {
+      problems.push(url);
+    }
   }
+  // other tests rename and unpublish content in parallel: a URL that changed meanwhile must have
+  // left the sitemap too; anything still listed is a real error
+  if (problems.length) {
+    const { urls: now } = await listed();
+    expect(problems.filter((url) => now.has(url))).toEqual([]);
+  }
+});
+
+// ── US5: visits from shared links ──────────────────────────────────────────────────────────
+
+test("UTM parameters serve the same page with a clean canonical", async ({ request }) => {
+  const tagged = "/courses/algebra-basics?utm_source=whatsapp&utm_medium=share&utm_campaign=courses/algebra-basics";
+  const plain = await head(request, "/courses/algebra-basics");
+  const shared = await head(request, tagged);
+  expect(shared.canonical).toBe(plain.canonical);
+  expect(new URL(shared.canonical!).search).toBe("");
+  expect(shared.meta("og:url")).toBe(plain.meta("og:url"));
+  expect(shared.meta("robots") ?? "").not.toContain("noindex");
+});
+
+test("a filtered catalog link with UTM keeps its filters and stays out of the index", async ({ request }) => {
+  const { meta, canonical, html } = await head(
+    request,
+    "/courses?subject=mathematics&utm_source=copy&utm_medium=share&utm_campaign=courses",
+  );
+  expect(meta("robots")).toContain("noindex");
+  expect(new URL(canonical!).pathname).toBe("/courses");
+  expect(html).toContain("Algebra basics");
+  expect(html).not.toContain("Python for beginners");
 });
