@@ -51,10 +51,23 @@ def public_chapters(course: Page) -> list[ChapterPage]:
 
 # A video lesson is public only while its video can be played (004 FR-016, research R12): this also
 # covers workflow approvals and scheduled publishing, which bypass the admin form's publish check.
+# 007a: a YouTube video reported deleted, private, unembeddable or blocked is not playable.
 PLAYABLE_VIDEO = (Q(video__provider="self") & ~Q(video__stream_path="")) | (
-    Q(video__provider="youtube") & ~Q(video__youtube_id="")
+    Q(video__provider="youtube") & ~Q(video__youtube_id="") & Q(video__youtube_available=True)
 )
-VISIBLE_LESSON = ~Q(kind="video") | PLAYABLE_VIDEO
+
+
+def _left_playlist_keys() -> QuerySet[Any]:
+    """Lessons whose video left their linked playlist are hidden, not unpublished (007a R5)."""
+    from ytsync.models import ItemState, SyncedItem
+
+    return SyncedItem.objects.filter(state=ItemState.LEFT, lesson_key__isnull=False).values(
+        "lesson_key"
+    )
+
+
+# The subquery is compiled into each query that uses it (never evaluated once and cached).
+VISIBLE_LESSON = (~Q(kind="video") | PLAYABLE_VIDEO) & ~Q(translation_key__in=_left_playlist_keys())
 
 
 def public_lessons(course: Page, chapters: list[ChapterPage] | None = None) -> list[LessonPage]:

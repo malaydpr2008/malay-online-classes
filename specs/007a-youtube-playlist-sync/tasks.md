@@ -54,10 +54,10 @@
 
 **Goal**: unavailable or removed videos are hidden and alerted once. **Independent test**: variant `v3` → hidden, one email; back → shown, no email.
 
-- [ ] T023 [P] [US3] Write `apps/api/ytsync/tests/test_availability.py`: each R4 rule → `youtube_available=False`, lesson out of `public_lessons` (en and hi), totals recomputed, comes back by itself; left playlist → hidden by `VISIBLE_LESSON` while the video still plays in a block; "Keep on the website" → public again and never touched; back in the playlist → `present`
-- [ ] T024 [P] [US3] Write `apps/api/ytsync/tests/test_problems.py`: open once per `(link, item, kind)`; one email to the linker in their language, Admins when the linker is gone or not staff; no repeat on later syncs; cleared silently
-- [ ] T025 [US3] Extend `VISIBLE_LESSON` in `apps/api/courses/public.py` with `~Q(translation_key__in=<lesson_key of left items>)`; keep existing query-count assertions green
-- [ ] T026 [US3] Implement availability and left/kept transitions in `apps/api/ytsync/sync.py`, `apps/api/ytsync/problems.py` (open/clear) and the `notify_problem` task with bilingual templates `apps/api/ytsync/templates/ytsync/email/problem_{subject,message}.{en,hi}.txt` (kinds per the plan table) through `accounts.tasks.send_email`; "Keep on the website" service and admin action; totals recompute and revalidation for left/kept changes
+- [X] T023 [P] [US3] Write `apps/api/ytsync/tests/test_availability.py`: each R4 rule → `youtube_available=False`, lesson out of `public_lessons` (en and hi), totals recomputed, comes back by itself; left playlist → hidden by `VISIBLE_LESSON` while the video still plays in a block; "Keep on the website" → public again and never touched; back in the playlist → `present`
+- [X] T024 [P] [US3] Write `apps/api/ytsync/tests/test_problems.py`: open once per `(link, item, kind)`; one email to the linker in their language, Admins when the linker is gone or not staff; no repeat on later syncs; cleared silently
+- [X] T025 [US3] Extend `VISIBLE_LESSON` in `apps/api/courses/public.py` with `~Q(translation_key__in=<lesson_key of left items>)`; keep existing query-count assertions green
+- [X] T026 [US3] Implement availability and left/kept transitions in `apps/api/ytsync/sync.py`, `apps/api/ytsync/problems.py` (open/clear) and the `notify_problem` task with bilingual templates `apps/api/ytsync/templates/ytsync/email/problem_{subject,message}.{en,hi}.txt` (kinds per the plan table) through `accounts.tasks.send_email`; "Keep on the website" service and admin action; totals recompute and revalidation for left/kept changes
 
 **Checkpoint**: `just verify --fast`; commit `feat: hide and alert on unavailable or removed videos (007a US3)`.
 
