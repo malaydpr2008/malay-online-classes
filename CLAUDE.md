@@ -176,6 +176,19 @@ over everything else.
 - `just seed-qa` (after `seed-videos`): 30 Questions (`demo-q01` has 25 likes and a Hindi version), suggestions in every
   status by `asker@seed.example.com`. `--questions N` adds volume for timing.
 
+## YouTube sync (slice 007a, `apps/api/ytsync/`, ADR-0013)
+- A `PlaylistLink` joins a YouTube playlist to a series course (new videos go to its landing chapter) or a chapter.
+  `client.py` makes three read-only calls (1 unit each) with `YOUTUBE_API_KEY`; `sync.run()` fetches everything first,
+  then applies it in one transaction. `writer.py` holds the rules for create/adopt, live+draft writes and order.
+- Ownership: YouTube owns the English title, `LessonPage.about_video`, poster, duration and order in a chapter (read-only
+  in the admin while synced); the website owns chapters, Hindi, publishing and slugs. The sync never publishes new
+  lessons and never writes Hindi (except one first Hindi draft from YouTube's own translation, `hindi.py`).
+- Unavailable videos set `VideoAsset.youtube_available=False`; left-the-playlist lessons are excluded by
+  `courses.public.VISIBLE_LESSON`. Both are hidden, not unpublished. Rules for admin actions live in `services.py`.
+- Dev/CI never call YouTube: `YOUTUBE_FIXTURES` replays `ytsync/fixtures/{variant}/` (prod settings force it off).
+  `just seed-ytsync` (after `seed-courses`) · `just yt-sync [--fixtures-variant v2|v3|v4|v5]` · `just yt-check URL`
+  (live key). Tests use `ytsync/tests/factories.py` (`run`, `Generated` for volume) and never real HTTP.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

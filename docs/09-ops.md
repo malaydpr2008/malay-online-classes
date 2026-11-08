@@ -48,6 +48,20 @@ Uptime Kuma (HTTP checks of the home page, API health and tunnel) → Telegram/e
 GlitchTip for errors from web and api. Disk usage alert at 80% (media grows fast).
 A UPS is recommended, plus enabling auto-start of the server after a power cut.
 
+## YouTube playlist sync (slice 007a)
+Read-only YouTube Data API v3 with a server key; no billing and no OAuth.
+1. [Google Cloud console](https://console.cloud.google.com/) → new project (e.g. `malay-online-classes`).
+2. APIs & Services → Library → **YouTube Data API v3** → Enable.
+3. Credentials → Create credentials → **API key** → Restrict key: API restrictions = YouTube Data API v3 only;
+   application restriction = the server's public IP (prod).
+4. Put it in `.env` as `YOUTUBE_API_KEY=` and restart api, worker and beat. Never commit it.
+5. `just yt-check <playlist URL>` prints what the key can read (unlisted? Hindi?) and the units used.
+
+The daily run is at 03:30 IST (beat `ytsync-daily`). Free allowance 10,000 units/day (resets at midnight Pacific);
+a 200-video playlist costs 9 units, and the site stops itself at `YOUTUBE_DAILY_UNIT_CEILING` (2,000). Rejected keys
+and the ceiling email the Admins once; the "YouTube sync" admin page shows units used today. Dev and CI read recorded
+responses (`YOUTUBE_FIXTURES`, refused by prod settings).
+
 ## Deploy (single host)
 `git pull` → `just build-prod` → `just migrate` → `just up-prod` (rolling restart). Version tags
 `vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them.

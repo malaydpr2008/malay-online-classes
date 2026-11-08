@@ -20,3 +20,4 @@ instead of the player. `Player` and its controls now serve only self-hosted vide
 − The two providers look different, and the player's Hindi labels and keyboard map apply only to self-hosted video.
 − Captions uploaded to a YouTube-provider video in our library don't show in the player. Add them on YouTube instead.
 − Still to review: an editor can replace a YouTube video's poster, and the rules say a thumbnail must not be altered.
+  For synced videos this is resolved by [ADR-0013](0013-youtube-playlist-sync.md): the poster is YouTube's thumbnail, read-only.

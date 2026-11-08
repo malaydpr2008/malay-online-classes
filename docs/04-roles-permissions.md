@@ -99,6 +99,12 @@ any signed-in user.
 - Uploads need a signed ticket from `POST /api/v1/videos/upload-tickets/` (staff 2FA policy); tusd's pre-create
   hook rejects anything else. Videos in use cannot be deleted.
 
+## YouTube sync (slice 007a, `specs/007a-youtube-playlist-sync/contracts/site-api.md`)
+- Super Admin, Admin, Content Editor, Reviewer: view, link, "Sync now", unlink, "Keep on the website", "Bring back"
+  (model permissions on `PlaylistLink`, granted by migration). Instructor, Learner, Visitor: nothing.
+- Publishing synced lessons follows the page permissions and review workflow; the sync itself never publishes new
+  content. The API key is never shown, only "set / missing / rejected".
+
 ## Q&A (slice 007, `specs/007-video-qa/contracts/permissions.md`)
 - Question pages inherit the root page permissions: Admin creates and publishes, Content Editor creates and edits
   (publishing goes to review when the workflow is on), Reviewer edits and publishes.

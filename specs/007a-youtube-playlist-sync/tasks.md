@@ -91,8 +91,8 @@
 
 ## Phase 9: Polish & cross-cutting
 
-- [ ] T034 [P] Write `docs/adr/0013-youtube-playlist-sync.md` (ownership table, read-only key, hide-not-unpublish, live/draft write) and update `docs/02-course-structure.md` (synced lessons, About this video), `docs/03-domain-model.md`, `docs/04-roles-permissions.md` (YouTube sync rows), `docs/09-ops.md` (key setup without a card, restriction, quota, beat time); resolve ADR-0012's poster review item
-- [ ] T035 [P] Add a "YouTube sync (slice 007a)" section to `CLAUDE.md` (app map, ownership rule, fixtures, recipes)
+- [X] T034 [P] Write `docs/adr/0013-youtube-playlist-sync.md` (ownership table, read-only key, hide-not-unpublish, live/draft write) and update `docs/02-course-structure.md` (synced lessons, About this video), `docs/03-domain-model.md`, `docs/04-roles-permissions.md` (YouTube sync rows), `docs/09-ops.md` (key setup without a card, restriction, quota, beat time); resolve ADR-0012's poster review item
+- [X] T035 [P] Add a "YouTube sync (slice 007a)" section to `CLAUDE.md` (app map, ownership rule, fixtures, recipes)
 - [ ] T036 Live check with the owner's key (clarification Q4): `just yt-check` on an unlisted playlist with a Hindi-translated video; record C1–C3 results in `research.md`; if unlisted can't be read, adjust the link-form message and spec assumption
 - [ ] T037 Run `/ui-review` on a synced lesson page (en/hi, both themes, mobile Notes tab) and `just lcp-compare`
 - [ ] T038 Run quickstart steps 1–7 in the dev stack and record units per sync, the 200-video sync time and the results in `specs/007a-youtube-playlist-sync/validation.md` (format of `specs/005-learner-progress/validation.md`)

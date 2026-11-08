@@ -38,6 +38,11 @@ Built in slice 004 (`apps/api/videos/`, `specs/004-video-pipeline/data-model.md`
 video, reused by lessons, trailers and Video embed blocks; private original, HLS stream under an unguessable
 path), `LessonPage.video` / `markers`, orderables `LessonCaption`, `LessonTranscript`, and `CoursePage.trailer`.
 
+Built in slice 007a (`apps/api/ytsync/`, `specs/007a-youtube-playlist-sync/data-model.md`): `PlaylistLink` (a
+YouTube playlist → one series course with a landing chapter, or one chapter), `SyncedItem` (playlist entry → video
+and English lesson; state present / left / kept / deleted_on_site), `SyncRun` (units used) and `SyncProblem` (one
+open problem per kind, emailed once). `VideoAsset.youtube_available` and `LessonPage.about_video` were added.
+
 Built in slice 007 (`apps/api/qa/`, `specs/007-video-qa/data-model.md`): `AnswersIndexPage` and `QuestionPage`
 (pages; video, subject and related course or lesson synchronised across languages), orderable `QuestionTag`, and
 `QuestionSuggestion` (status new, accepted, answered, declined or withdrawn; `credit_consent`). Engagement gained the
