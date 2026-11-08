@@ -35,11 +35,13 @@ Served by Caddy from `MEDIA_ROOT/og/` when the file exists; otherwise proxied to
 ## GET `/api/v1/seo/sitemap/`
 
 ```json
-{ "sections": [ { "name": "courses", "lastmod": "2026-11-09T05:12:00Z" } ] }
+{ "sections": [ { "name": "courses", "lastmod": "2026-11-09T05:12:00Z", "pages": 1 } ] }
 ```
 Sections: `pages`, `courses`, `lessons`, `paths`, `subjects`, `questions` (a section with no entries is omitted). Public, cache tag `cms` on the web side.
 
-## GET `/api/v1/seo/sitemap/{section}/`
+## GET `/api/v1/seo/sitemap/{section}/?page=N`
+
+`page` defaults to 1; each page holds at most `SITEMAP_PAGE_SIZE` (40,000) entries; a page past the end is 404.
 
 ```json
 { "entries": [ { "path": "/courses/algebra-basics", "lastmod": "2026-11-09T05:12:00Z", "locales": ["en", "hi"] } ] }

@@ -113,13 +113,13 @@ When a Recipient opens a shared link, the page loads exactly as without tracking
 **Acceptance Scenarios**:
 
 1. **Given** a URL with `utm_*` parameters, **When** it is opened, **Then** the page is the same cached public page and the canonical URL has no parameters.
-2. **Given** a catalog view with filters, **When** it is shared, **Then** the shared link keeps the filters and adds the UTM parameters, and the page stays non-indexed as before.
+2. **Given** a filtered catalog URL to which UTM parameters were added by hand (the catalog has no Share button), **When** it is opened, **Then** the filters still apply and the page stays non-indexed as before.
 
 ### Edge Cases
 
 - A title too long for the image: it wraps to at most three lines and ends with an ellipsis; the image is still 1200×630.
 - A title with mixed English and Devanagari, emoji or maths: text renders without missing-glyph boxes (emoji and maths may be dropped, never boxes).
-- A page with no short description: the preview falls back to the first sentence of the page text or the site description.
+- A page with no short description: the preview falls back to the site description (FR-006).
 - A Hindi URL that falls back to English content: it shares and previews the English content, stays noindex, and is left out of the sitemap.
 - A lesson that is not a video (article): no Video structured data, no "Start at" option.
 - A YouTube-hosted lesson or a lesson hidden by the YouTube sync (unavailable or left the playlist): hidden lessons are not in the sitemap; YouTube lessons still get Video structured data with the YouTube thumbnail.
@@ -130,7 +130,7 @@ When a Recipient opens a shared link, the page loads exactly as without tracking
 - Copy link where clipboard access is refused: the URL is shown in a selectable field instead.
 - Native sharing is cancelled by the user: no share event is recorded.
 - A non-production environment (dev, any staging): robots disallows everything and every page is noindex, so test sites never get indexed. CI turns indexing on so Lighthouse can measure it; CI is never reachable from outside.
-- Very large catalogs: the sitemap splits into several files with an index once it would exceed search-engine limits.
+- Very large catalogs: a sitemap section splits into numbered files (40,000 URLs each) listed in the index.
 
 ## Requirements *(mandatory)*
 
@@ -178,7 +178,7 @@ When a Recipient opens a shared link, the page loads exactly as without tracking
 
 ### Key Entities
 
-- **ShareEvent**: one anonymous share action. Content kind (course, lesson, path, question, page…), content key (the language-independent identifier shared by language versions), channel (whatsapp, facebook, copy, native), language (en, hi), campaign, timestamp. No link to a user.
+- **ShareEvent**: one anonymous share action. Content kind (course, lesson, path, question; a masterclass is a course), content key (the language-independent identifier shared by language versions), channel (whatsapp, facebook, copy, native), language (en, hi), campaign, timestamp. No link to a user.
 - **Preview image**: a generated 1200×630 image per content item and language, derived from title, subject colour, format and brand; not stored as content.
 - **Sitemap entry**: a public URL with last-modified date and its language alternates, derived from published content.
 
