@@ -1,0 +1,21 @@
+{% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% autoescape off %}{% if lang == "hi" %}{% if kind == "unavailable" %}पाठ "{{ lesson }}" ({{ course }}) का वीडियो YouTube पर अब नहीं चल सकता ({% if reason == "private" %}निजी किया गया{% elif reason == "missing" %}हटाया गया या निजी{% elif reason == "not_embeddable" %}एम्बेड बंद है{% elif reason == "blocked" %}भारत में ब्लॉक{% else %}प्रोसेस हो रहा है{% endif %})।
+
+वीडियो वापस आने तक यह पाठ वेबसाइट से छिपा रहेगा। वापस आने पर यह अपने-आप दिखने लगेगा।{% elif kind == "left_playlist" %}पाठ "{{ lesson }}" ({{ course }}) का वीडियो प्लेलिस्ट "{{ playlist }}" से हटा दिया गया है।
+
+यह पाठ वेबसाइट से छिपा दिया गया है। एडमिन में "Keep on the website" चुनें या पाठ को हटा दें।{% elif kind == "playlist_unreadable" %}प्लेलिस्ट "{{ playlist }}" ({{ course }}) पढ़ी नहीं जा सकती। इसे सार्वजनिक या अनलिस्टेड करें।
+
+वेबसाइट पर कुछ नहीं बदला।{% elif kind == "key_rejected" %}YouTube ने API key अस्वीकार कर दी ({{ reason }})। सर्वर पर YOUTUBE_API_KEY जाँचें।
+
+वेबसाइट पर कुछ नहीं बदला।{% elif kind == "ceiling_reached" %}आज की YouTube सीमा पूरी हो गई ({{ reason }})। सिंक कल फिर चलेगा।{% else %}YouTube लगातार तीन बार जवाब नहीं दे रहा ({{ reason }})। अगला सिंक फिर कोशिश करेगा।{% endif %}
+
+एडमिन: {{ admin_url }}{% else %}{% if kind == "unavailable" %}The video of the lesson "{{ lesson }}" ({{ course }}) can no longer play on YouTube ({% if reason == "private" %}made private{% elif reason == "missing" %}deleted or private{% elif reason == "not_embeddable" %}embedding is off{% elif reason == "blocked" %}blocked in India{% else %}still processing{% endif %}).
+
+The lesson is hidden from the website until it's back, and it returns by itself when it is.{% elif kind == "left_playlist" %}The video of the lesson "{{ lesson }}" ({{ course }}) was taken out of the playlist "{{ playlist }}".
+
+The lesson is hidden from the website. In the admin, choose "Keep on the website" or delete the lesson.{% elif kind == "playlist_unreadable" %}The playlist "{{ playlist }}" ({{ course }}) can't be read. Make it public or unlisted.
+
+Nothing changed on the website.{% elif kind == "key_rejected" %}YouTube rejected the API key ({{ reason }}). Check YOUTUBE_API_KEY on the server.
+
+Nothing changed on the website.{% elif kind == "ceiling_reached" %}Today's YouTube limit is reached ({{ reason }}). Syncing resumes tomorrow.{% else %}YouTube hasn't answered three syncs in a row ({{ reason }}). The next sync tries again.{% endif %}
+
+Admin: {{ admin_url }}{% endif %}{% endautoescape %}{% endblock content %}

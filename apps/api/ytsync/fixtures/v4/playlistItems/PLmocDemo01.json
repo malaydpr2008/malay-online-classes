@@ -1,0 +1,35 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "items": [
+    {
+      "id": "item-mocvid00001",
+      "snippet": {
+        "position": 0,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00001"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    },
+    {
+      "id": "item-mocvid00002",
+      "snippet": {
+        "position": 1,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00002"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 2,
+    "resultsPerPage": 50
+  }
+}

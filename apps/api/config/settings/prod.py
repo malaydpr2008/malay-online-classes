@@ -15,6 +15,7 @@ from .hardening import *  # noqa: F403
 
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 MOC_ENFORCE_PROD_CHECKS = True
+YOUTUBE_FIXTURES = False  # recorded YouTube responses never run for real users (007a R2)
 
 # Refuse to start at all with unsafe settings (FR-008); `manage.py check` reports the same errors.
 _errors = production_settings_errors(

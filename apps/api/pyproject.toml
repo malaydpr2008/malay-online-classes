@@ -23,6 +23,7 @@ dependencies = [
     "whitenoise~=6.9",
     "pygments>=2.19",
     "webvtt-py>=0.7.0",
+    "requests>=2.32",  # slice 007a: YouTube Data API (already installed via allauth)
 ]
 
 [dependency-groups]

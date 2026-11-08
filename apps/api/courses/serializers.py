@@ -157,6 +157,10 @@ class LessonBodySerializer(serializers.Serializer):
         allow_null=True, help_text="Percent at which the lesson completes by itself (005 FR-007)"
     )
     duration_minutes = serializers.IntegerField()
+    about_video = serializers.CharField(
+        allow_blank=True,
+        help_text="Plain text (YouTube's description for synced lessons); URLs may be linked",
+    )
     body = LessonBodyField()
     toc = TocEntrySerializer(many=True)
     resources = DocumentRefSerializer(many=True)

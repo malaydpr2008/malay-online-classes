@@ -1,0 +1,61 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "items": [
+    {
+      "id": "item-mocvid00001",
+      "snippet": {
+        "position": 0,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00001"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    },
+    {
+      "id": "item-mocvid00003",
+      "snippet": {
+        "position": 1,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00003"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    },
+    {
+      "id": "item-mocvid00002",
+      "snippet": {
+        "position": 2,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00002"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    },
+    {
+      "id": "item-mocvid00004",
+      "snippet": {
+        "position": 3,
+        "title": "x"
+      },
+      "contentDetails": {
+        "videoId": "mocvid00004"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    }
+  ],
+  "pageInfo": {
+    "totalResults": 4,
+    "resultsPerPage": 50
+  }
+}

@@ -47,6 +47,7 @@ from cms.blocks.faq import FaqItemBlock
 from cms.paths import DEFAULT_LANGUAGE, RESERVED_SLUGS
 from videos import markers as marker_text
 from videos.vtt import VttError, parse_transcript, parse_vtt
+from ytsync.panels import SyncedLessonPanel
 
 from . import reading_time
 
@@ -476,6 +477,13 @@ class LessonPageForm(WagtailAdminPageForm):
                 for choice in self.fields["kind"].choices
                 if choice[0] in allowed or choice[0] == current
             ]
+        from ytsync.services import is_synced  # 007a: YouTube owns these fields while synced
+
+        if self.instance.pk and is_synced(self.instance.pk):
+            for name in ("title", "about_video"):
+                if name in self.fields:
+                    self.fields[name].disabled = True
+                    self.fields[name].help_text = "Managed by YouTube; edit it on YouTube."
 
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
@@ -533,11 +541,18 @@ class LessonPage(CoursePageBase):
         help_text="Resource lessons only; article reading time is calculated automatically",
     )
     allow_comments = models.BooleanField(default=True)
+    about_video = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="About this video",
+        help_text="Plain text shown above the notes; links become clickable",
+    )  # YouTube's description for synced lessons (007a R12)
 
     parent_page_types = ["courses.ChapterPage"]
     subpage_types: list[str] = []
     base_form_class = LessonPageForm
     content_panels = [
+        SyncedLessonPanel(),
         *Page.content_panels,
         FieldPanel("kind"),
         MultiFieldPanel(
@@ -550,6 +565,7 @@ class LessonPage(CoursePageBase):
             ],
             heading="Video",
         ),
+        FieldPanel("about_video"),
         FieldPanel("body"),
         InlinePanel("lesson_resources", label="Downloads"),
         FieldPanel("duration_minutes"),

@@ -1,0 +1,46 @@
+{
+  "kind": "youtube#video",
+  "id": "mocvid00001",
+  "snippet": {
+    "title": "Motion in a straight line",
+    "description": "Distance, displacement and speed.\n\nNotes: https://example.com/motion",
+    "liveBroadcastContent": "none",
+    "thumbnails": {
+      "default": {
+        "url": "https://i.ytimg.com/vi/mocvid00001/default.jpg",
+        "width": 120,
+        "height": 90
+      },
+      "medium": {
+        "url": "https://i.ytimg.com/vi/mocvid00001/mqdefault.jpg",
+        "width": 320,
+        "height": 180
+      },
+      "high": {
+        "url": "https://i.ytimg.com/vi/mocvid00001/hqdefault.jpg",
+        "width": 480,
+        "height": 360
+      },
+      "maxres": {
+        "url": "https://i.ytimg.com/vi/mocvid00001/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "defaultLanguage": "en"
+  },
+  "contentDetails": {
+    "duration": "PT12M30S"
+  },
+  "status": {
+    "privacyStatus": "unlisted",
+    "uploadStatus": "processed",
+    "embeddable": true
+  },
+  "localizations": {
+    "hi": {
+      "title": "सीधी रेखा में गति (नया)",
+      "description": "नया विवरण"
+    }
+  }
+}

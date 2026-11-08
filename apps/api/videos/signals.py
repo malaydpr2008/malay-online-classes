@@ -16,7 +16,10 @@ from cms import revalidate
 
 from .models import VideoAsset
 
-WATCHED = {"provider", "duration_seconds", "stream_path", "poster", "status", "youtube_id"}
+WATCHED = {
+    "provider", "duration_seconds", "stream_path", "poster", "status", "youtube_id",
+    "youtube_available",
+}  # fmt: skip
 
 
 @receiver(post_save, sender=VideoAsset)

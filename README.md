@@ -28,6 +28,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   search, subject and topic filters and related questions; learners suggest questions and follow them in "My
   questions", staff work the queue in `/cms-admin/`, and the learner is emailed when it's answered. Likes and comments
   work on answers, and a Q&A highlights block shows the latest answers on the home page.
+- **Slice 007a (YouTube playlist sync):** a series course or chapter can follow a YouTube playlist. New videos arrive as
+  draft lessons, edits on YouTube (title, description as "About this video", thumbnail, order) reach the site after
+  the daily sync or "Sync now", and videos that disappear are hidden and reported to the editor. Hindi and publishing
+  stay with the website; about 1 % of the free YouTube allowance a day.
 
 ## Getting started
 

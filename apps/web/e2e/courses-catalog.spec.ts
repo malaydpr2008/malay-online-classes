@@ -49,10 +49,11 @@ test("filters go into the URL and the URL reproduces the results", async ({ page
 });
 
 test("OR within a facet, AND across facets", async ({ page }) => {
+  // series include the seeded video course and the YouTube-synced course (seed_ytsync, slice 007a)
   await page.goto("/courses?format=text&format=series");
-  await expect(page.getByRole("heading", { name: "3 courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4 courses" })).toBeVisible();
   await page.goto("/courses?format=series&subject=mathematics");
-  await expect(page.getByRole("heading", { name: "1 course" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2 courses" })).toBeVisible();
   await page.goto("/courses?format=text&subject=computer");
   await expect(page.getByRole("heading", { name: "No courses" })).toBeVisible();
 });
@@ -68,13 +69,14 @@ test("no match: empty state with clear filters", async ({ page }) => {
 test("unknown filter values are ignored", async ({ page }) => {
   const response = await page.goto("/courses?format=video&subject=nope&level=beginner&junk=1");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "3 courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4 courses" })).toBeVisible(); // + seed_ytsync
 });
 
 test("subject pages in English and Hindi", async ({ page }) => {
   await page.goto("/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1, name: "Mathematics" })).toBeVisible();
-  await expect(page.getByTestId("course-card")).toHaveCount(3); // + the seeded video course and masterclass
+  // + the seeded video course, masterclass and YouTube-synced course
+  await expect(page.getByTestId("course-card")).toHaveCount(4);
   await page.goto("/hi/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEVANAGARI);
   expect((await page.goto("/subjects/no-such-subject"))?.status()).toBe(404);

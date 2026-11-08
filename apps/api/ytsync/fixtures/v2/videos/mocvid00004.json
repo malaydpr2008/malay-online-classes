@@ -1,0 +1,40 @@
+{
+  "kind": "youtube#video",
+  "id": "mocvid00004",
+  "snippet": {
+    "title": "Equations of motion",
+    "description": "The three equations, derived.",
+    "liveBroadcastContent": "none",
+    "thumbnails": {
+      "default": {
+        "url": "https://i.ytimg.com/vi/mocvid00004/default.jpg",
+        "width": 120,
+        "height": 90
+      },
+      "medium": {
+        "url": "https://i.ytimg.com/vi/mocvid00004/mqdefault.jpg",
+        "width": 320,
+        "height": 180
+      },
+      "high": {
+        "url": "https://i.ytimg.com/vi/mocvid00004/hqdefault.jpg",
+        "width": 480,
+        "height": 360
+      },
+      "maxres": {
+        "url": "https://i.ytimg.com/vi/mocvid00004/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "defaultLanguage": "en"
+  },
+  "contentDetails": {
+    "duration": "PT18M2S"
+  },
+  "status": {
+    "privacyStatus": "unlisted",
+    "uploadStatus": "processed",
+    "embeddable": true
+  }
+}

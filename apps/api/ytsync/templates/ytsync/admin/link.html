@@ -1,0 +1,23 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<section class="nice-padding">
+  <p>YouTube then owns each video's title, description, thumbnail and order. The website owns chapters, Hindi text and publishing. New videos arrive as drafts.</p>
+  {% if not configured %}
+    <div class="help-block help-warning">No YouTube key set, so playlists can't be linked.</div>
+  {% endif %}
+  <form method="post" novalidate data-testid="ytsync-link-form">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="error-message" role="alert">{{ error }}</p>{% endfor %}
+    {% for field in form %}
+      <div class="w-field__wrapper">
+        <label class="w-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="error-message" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="button"{% if not configured %} disabled{% endif %}>Link and sync</button>
+  </form>
+</section>
+{% endblock %}

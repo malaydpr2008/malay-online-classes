@@ -1,0 +1,12 @@
+{
+  "__status": 403,
+  "error": {
+    "code": 403,
+    "errors": [
+      {
+        "reason": "playlistItemsNotAccessible",
+        "domain": "youtube"
+      }
+    ]
+  }
+}

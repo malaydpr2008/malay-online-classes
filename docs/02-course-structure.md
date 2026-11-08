@@ -81,6 +81,13 @@ above the source), automatic poster and scrub thumbnails. Video lessons hold `ma
 text; without a transcript the captions are shown as one). A video lesson is public only while its video is
 playable. Masterclasses: exactly one chapter with one video lesson, served at `/masterclass/{slug}`.
 
+**YouTube playlist sync (slice 007a, [ADR-0013](adr/0013-youtube-playlist-sync.md)):** a series course or one chapter
+can follow a YouTube playlist. New videos arrive as draft video lessons; YouTube owns the English title, the lesson's
+**About this video** text (`LessonPage.about_video`, plain text with links, shown above the notes), the poster,
+duration and order inside a chapter, and those fields are read-only in the admin while synced. The website owns
+chapters, Hindi, publishing and slugs. Videos that become unavailable on YouTube, or leave the playlist, are hidden
+(not unpublished) and the editor is emailed once. Admin: "YouTube sync" (`/cms-admin/youtube-sync/`).
+
 ### LearningPath
 title, slug, description, cover, ordered courses with optional notes like "Do this after…",
 level, and estimated total hours.

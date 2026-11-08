@@ -1,0 +1,44 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<section class="nice-padding" data-testid="ytsync-index">
+  <p>
+    <strong>YouTube key:</strong> {{ key_status }} ·
+    <strong>Units used today:</strong> {{ units_today }} of {{ ceiling }} (YouTube allows 10,000 a day)
+  </p>
+  {% for problem in global_problems %}
+    <div class="help-block help-critical" role="alert">{{ problem.get_kind_display }}: {{ problem.detail }}</div>
+  {% endfor %}
+  {% if not configured %}
+    <div class="help-block help-warning">Linking and syncing are off until <code>YOUTUBE_API_KEY</code> is set on the server (see docs/09-ops.md).</div>
+  {% endif %}
+  {% if can_add and configured %}
+    <p><a class="button bicolor button--icon" href="{% url 'ytsync:link' %}">Link a playlist</a></p>
+  {% endif %}
+
+  {% if links %}
+  <table class="listing">
+    <thead>
+      <tr><th scope="col">Playlist</th><th scope="col">Linked to</th><th scope="col">Last sync</th><th scope="col">Result</th><th scope="col">Problems</th></tr>
+    </thead>
+    <tbody>
+    {% for link in links %}
+      <tr>
+        <td><a href="{% url 'ytsync:detail' link.pk %}">{{ link }}</a><br><small>{{ link.playlist_id }}</small></td>
+        <td>{{ link.where }}</td>
+        <td>{% if link.last_synced_at %}{{ link.last_synced_at|date:"j M Y, H:i" }}{% else %}Never{% endif %}</td>
+        <td>
+          {{ link.get_last_outcome_display }}
+          {% if link.last_summary %}<br><small>{{ link.last_summary.new }} new · {{ link.last_summary.updated }} updated · {{ link.last_summary.unavailable }} unavailable · {{ link.last_summary.left }} left</small>{% endif %}
+          {% if link.last_error %}<br><small class="error-message">{{ link.last_error }}</small>{% endif %}
+        </td>
+        <td>{{ link.open_problems|length }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No playlists are linked yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1706,6 +1706,8 @@ export interface components {
             version: string;
         };
         LessonBody: {
+            /** @description Plain text (YouTube's description for synced lessons); URLs may be linked */
+            about_video: string;
             allow_comments: boolean;
             /** @description Percent at which the lesson completes by itself (005 FR-007) */
             auto_complete_at: number | null;

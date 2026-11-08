@@ -335,6 +335,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "kind": lesson.kind,
             "auto_complete_at": AUTO_COMPLETE_AT[lesson.kind],
             "duration_minutes": served.duration_minutes,
+            "about_video": served.about_video,
             "body": body,
             "toc": toc,
             "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],

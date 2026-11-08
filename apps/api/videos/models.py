@@ -42,6 +42,8 @@ class VideoAsset(TimeStampedModel):
     title = models.CharField(max_length=200)
     provider = models.CharField(max_length=10, choices=Provider.choices, default=Provider.SELF)
     youtube_id = models.CharField(max_length=11, blank=True, default="")
+    # False while YouTube reports the video deleted, private, unembeddable or blocked (007a R4)
+    youtube_available = models.BooleanField(default=True)
     embed_token = models.CharField(max_length=24, unique=True, default=new_token, editable=False)
 
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.UPLOADED)
@@ -98,7 +100,7 @@ class VideoAsset(TimeStampedModel):
         available: set[str] = set()
         if self.stream_path:  # a finished HLS output exists (kept live while re-processing)
             available.add(Provider.SELF)
-        if self.youtube_id:
+        if self.youtube_id and self.youtube_available:
             available.add(Provider.YOUTUBE)
         return available
 

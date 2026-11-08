@@ -1,0 +1,13 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<section class="nice-padding">
+  <p>Unlink “{{ link }}” from {{ where }}?</p>
+  <p>Its {{ lessons }} lessons stay on the website as they are, become fully editable, and are no longer changed by YouTube. Nothing is deleted or unpublished.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="button no">Unlink</button>
+    <a class="button button-secondary" href="{% url 'ytsync:detail' link.pk %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

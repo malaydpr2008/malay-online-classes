@@ -3386,6 +3386,10 @@ components:
           description: Percent at which the lesson completes by itself (005 FR-007)
         duration_minutes:
           type: integer
+        about_video:
+          type: string
+          description: Plain text (YouTube's description for synced lessons); URLs
+            may be linked
         body:
           type: array
           items:
@@ -3410,6 +3414,7 @@ components:
           - type: 'null'
           description: Video lessons only (slice 004)
       required:
+      - about_video
       - allow_comments
       - auto_complete_at
       - body
