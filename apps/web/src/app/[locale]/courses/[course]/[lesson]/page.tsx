@@ -18,6 +18,7 @@ import { engagementLabels } from "@/components/engagement/server-labels";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { MarkerList } from "@/components/video/MarkerList";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
@@ -285,6 +286,14 @@ export default async function LessonReader({ params }: Props) {
             <CompleteButton lessonKey={body.key} labels={labels} />
             <SaveButton kind="lesson" itemKey={body.key} labels={labels} />
             <LikeButton kind="lesson" itemKey={body.key} labels={engagement} />
+            <ShareBar
+              kind="lesson"
+              itemKey={body.key}
+              title={body.title}
+              path={lessonPath(data)}
+              locale={locale}
+              startAt={body.kind === "video"}
+            />
           </div>
           <nav aria-label={t("pagination")} className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (

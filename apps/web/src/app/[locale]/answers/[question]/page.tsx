@@ -6,6 +6,7 @@ import { CourseCard } from "@/components/courses/CourseCard";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { QuestionCard } from "@/components/qa/QuestionCard";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
@@ -92,8 +93,17 @@ export default async function QuestionPage({ params }: Props) {
                 {t("published", { date })}
                 {data.asked_by && <> · {t("askedBy", { name: data.asked_by })}</>}
               </p>
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-start gap-3">
                 <LikeButton kind="question" itemKey={data.key} labels={engagement} tone="video" />
+                <ShareBar
+                  kind="question"
+                  itemKey={data.key}
+                  title={data.title}
+                  path={data.path}
+                  locale={locale}
+                  startAt
+                  tone="video"
+                />
               </div>
             </div>
           </div>

@@ -15,6 +15,7 @@ import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { ResumeCta } from "@/components/progress/ResumeCta";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { SignInNote } from "@/components/progress/SignInNote";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
@@ -182,6 +183,7 @@ export default async function CourseLanding({ params }: Props) {
               <div className="mt-3 flex flex-wrap items-start gap-3">
                 <SaveButton kind="course" itemKey={course.key} labels={labels} />
                 <LikeButton kind="course" itemKey={course.key} labels={engagement} />
+                <ShareBar kind="course" itemKey={course.key} title={course.title} path={course.path} locale={locale} />
               </div>
               <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mt-3" />
               <CourseProgressLayer courseKey={course.key} readingOrder={readingOrder} />

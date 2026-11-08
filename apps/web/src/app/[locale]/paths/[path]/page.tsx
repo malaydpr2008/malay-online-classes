@@ -1,3 +1,4 @@
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -76,6 +77,9 @@ export default async function PathPage({ params }: Props) {
               <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
             </PathCta>
           )}
+          <div className="mt-4">
+            <ShareBar kind="path" itemKey={path.key} title={path.title} path={path.path} locale={locale} />
+          </div>
         </header>
 
         <section aria-labelledby="path-steps" className="mt-12">

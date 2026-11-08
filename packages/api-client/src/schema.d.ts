@@ -2333,7 +2333,7 @@ export interface components {
             email: string;
             full_name: string;
         };
-        /** @description Preview images (1200×630 cards) for home and the listing routes (slice 008). */
+        /** @description Preview images (1200x630 cards) for home and the listing routes (slice 008). */
         SiteCards: {
             answers: components["schemas"]["Image"];
             courses: components["schemas"]["Image"];

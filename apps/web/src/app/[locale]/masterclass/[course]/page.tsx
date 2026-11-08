@@ -18,6 +18,7 @@ import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
@@ -108,6 +109,15 @@ export default async function MasterclassPage({ params }: Props) {
                 <CompleteButton lessonKey={lesson.key} labels={progress} tone="video" />
                 <SaveButton kind="course" itemKey={course.key} labels={progress} tone="video" />
                 <LikeButton kind="course" itemKey={course.key} labels={engagement} tone="video" />
+                <ShareBar
+                  kind="course"
+                  itemKey={course.key}
+                  title={course.title}
+                  path={course.path}
+                  locale={locale}
+                  startAt
+                  tone="video"
+                />
               </div>
               {video.markers.length > 0 && (
                 <div className="masterclass-rail mt-6">
