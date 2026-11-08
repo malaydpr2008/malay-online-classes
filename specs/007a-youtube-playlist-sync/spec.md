@@ -107,7 +107,7 @@ The sync runs once a day by itself. An Admin can see, per linked playlist, when 
 1. **Given** linked playlists, **Then** the sync runs once a day at a quiet hour (India time) without anyone pressing anything.
 2. **Given** a daily sync of 10 playlists with 200 videos each, **Then** it uses at most 100 units of the 10,000-unit daily allowance (two reads per 50 videos per playlist), and the units used are recorded per run.
 3. **Given** an Editor presses "Sync now" repeatedly, **Then** a playlist syncs at most once a minute, and the site stops all syncing for the day once its own daily ceiling (well below YouTube's limit) is reached, telling the Admin.
-4. **Given** the YouTube key is missing, invalid, or YouTube is down, **Then** the sync records the error, alerts the Admin once, changes nothing on the site, and tries again on the next run.
+4. **Given** the YouTube key is missing, invalid, or YouTube is down, **Then** the sync records the error, changes nothing on the site, and tries again on the next run. A rejected key alerts the Admin at once; YouTube being down alerts the Admin once after 3 failed runs in a row.
 
 ---
 

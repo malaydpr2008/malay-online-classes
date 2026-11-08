@@ -22,6 +22,7 @@ from .hardening import *  # noqa: F403
 
 DEBUG = False
 MOC_ENFORCE_PROD_CHECKS = False
+YOUTUBE_FIXTURES = True  # E2E syncs the recorded playlist; never a real key in CI (007a R2)
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 # Every E2E sign-up comes from one IP, in two browsers. Production keeps base.py's 20/h.

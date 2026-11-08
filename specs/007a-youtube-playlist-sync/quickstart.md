@@ -1,6 +1,6 @@
 # Quickstart: YouTube Playlist Sync (Slice 007a)
 
-Prerequisites: `just dev-up`, `just migrate`, `just seed-cms`, `just seed-courses`, then `just seed-ytsync` (dev and CI only; uses the fixture transport, so no key is needed). It makes the series course `physics-on-youtube` with one chapter linked to fixture playlist `PLmocDemo`, 3 synced lessons (one published, one with Hindi localizations on YouTube) and their library videos.
+Prerequisites: `just dev-up`, `just migrate`, `just seed-cms`, `just seed-courses`, then `just seed-ytsync` (dev and CI only; uses the fixture transport, so no key is needed). It makes the series course `physics-on-youtube` with one chapter linked to fixture playlist `PLmocDemo01`, 3 synced lessons (one published, one with Hindi localizations on YouTube) and their library videos.
 
 ## Demo (acceptance criteria)
 

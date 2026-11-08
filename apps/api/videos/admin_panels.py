@@ -12,6 +12,8 @@ from wagtail.admin.panels import FieldPanel, Panel
 from .models import Provider
 from .youtube import YOUTUBE_ID, youtube_id
 
+SYNCED_HELP = "Managed by YouTube (playlist sync); edit it on YouTube."
+
 
 class VideoAssetForm(WagtailAdminModelForm):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -27,6 +29,12 @@ class VideoAssetForm(WagtailAdminModelForm):
             )  # fmt: skip
             if self.instance.youtube_id:
                 self.initial["youtube_id"] = f"https://youtu.be/{self.instance.youtube_id}"
+        if "poster" in self.fields and self.instance.pk:
+            from ytsync.services import video_is_synced
+
+            if video_is_synced(self.instance.pk):  # YouTube's thumbnail, unaltered (ADR-0012)
+                self.fields["poster"].disabled = True
+                self.fields["poster"].help_text = SYNCED_HELP
 
     def clean_youtube_id(self) -> str:
         link = (self.cleaned_data.get("youtube_id") or "").strip()

@@ -1,0 +1,62 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<section class="nice-padding" data-testid="ytsync-detail">
+  <p>
+    Linked to {{ where }} ·
+    <a href="https://www.youtube.com/playlist?list={{ link.playlist_id }}" rel="noopener noreferrer" target="_blank">Open on YouTube</a> ·
+    Last sync: {% if link.last_synced_at %}{{ link.last_synced_at|date:"j M Y, H:i" }} ({{ link.get_last_outcome_display }}){% else %}never{% endif %}
+  </p>
+  {% if link.last_error %}<div class="help-block help-critical" role="alert">{{ link.last_error }}</div>{% endif %}
+  {% for problem in link_problems %}<div class="help-block help-warning">{{ problem.get_kind_display }}{% if problem.detail %}: {{ problem.detail }}{% endif %}</div>{% endfor %}
+
+  <div style="display:flex; gap:1rem; margin-bottom:1.5rem">
+    {% if can_change %}
+      <form method="post" action="{% url 'ytsync:sync' link.pk %}">{% csrf_token %}<button class="button" type="submit">Sync now</button></form>
+    {% endif %}
+    {% if can_delete %}<a class="button button-secondary no" href="{% url 'ytsync:unlink' link.pk %}">Unlink</a>{% endif %}
+  </div>
+
+  <h2>Videos</h2>
+  <table class="listing">
+    <thead><tr><th scope="col">#</th><th scope="col">Lesson</th><th scope="col">State</th><th scope="col">Problems</th><th scope="col"><span class="visuallyhidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.position|add:1 }}</td>
+        <td>
+          {% if item.lesson %}<a href="{% url 'wagtailadmin_pages:edit' item.lesson.pk %}">{{ item.lesson.title }}</a>{% if not item.lesson.live %} <span class="w-status">draft</span>{% endif %}{% else %}{{ item.snapshot.title|default:item.youtube_id }}{% endif %}
+          <br><small>{{ item.youtube_id }}</small>
+        </td>
+        <td>{{ item.get_state_display }}{% if not item.video.youtube_available %} · <strong>Unavailable</strong>{% endif %}</td>
+        <td>{% for problem in item.open_problems %}{{ problem.get_kind_display }}{% if problem.detail %} ({{ problem.detail }}){% endif %}<br>{% endfor %}</td>
+        <td>
+          {% if can_change and item.state == states.LEFT %}
+            <form method="post" action="{% url 'ytsync:keep' item.pk %}">{% csrf_token %}<button class="button button-small" type="submit">Keep on the website</button></form>
+          {% elif can_change and item.state == states.DELETED_ON_SITE %}
+            <form method="post" action="{% url 'ytsync:bring_back' item.pk %}">{% csrf_token %}<button class="button button-small button-secondary" type="submit">Bring back</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No videos synced yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Recent syncs</h2>
+  <table class="listing">
+    <thead><tr><th scope="col">Started</th><th scope="col">Trigger</th><th scope="col">Result</th><th scope="col">Units</th></tr></thead>
+    <tbody>
+    {% for run in runs %}
+      <tr>
+        <td>{{ run.started_at|date:"j M Y, H:i:s" }}</td>
+        <td>{{ run.get_trigger_display }}{% if run.triggered_by %} by {{ run.triggered_by.email }}{% endif %}</td>
+        <td>{{ run.get_outcome_display }}{% if run.summary %} · {{ run.summary.new }} new, {{ run.summary.updated }} updated, {{ run.summary.moved }} moved{% endif %}{% if run.error %}<br><small>{{ run.error }}</small>{% endif %}</td>
+        <td>{{ run.units }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -14,6 +14,6 @@ Error mapping (`ytsync.client.YouTubeError.kind`):
 | 400 `keyInvalid`, 403 `forbidden` on key, 403 `accessNotConfigured` | `key_rejected` | stop all syncing for the run; Admin alert |
 | 403 `quotaExceeded` / `dailyLimitExceeded` | `quota` | stop for the day; problem `ceiling_reached` |
 | 403 `playlistItemsNotAccessible`, 404 `playlistNotFound`, playlists → 0 items | `unreadable` | this playlist only; problem `playlist_unreadable` |
-| 5xx / timeout after retries | `unavailable` | this playlist `error`; retried next run; no alert until 3 runs in a row |
+| 5xx / timeout after retries | `outage` | this playlist `error`; retried next run; no alert until 3 runs in a row |
 
 Fixture transport (dev/CI, `YOUTUBE_FIXTURES_DIR`): `{dir}/{method}/{id-or-playlist}[.page{n}].json`, the same bodies as the live API. Variants for tests are chosen with `YOUTUBE_FIXTURES_VARIANT` (e.g. `v2` = titles edited).

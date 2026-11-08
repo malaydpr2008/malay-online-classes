@@ -79,6 +79,18 @@ seed-engagement *args: _require-up
 seed-qa *args: _require-up
 	{{dc}} exec api python manage.py seed_qa {{args}}
 
+# Demo course synced from a recorded YouTube playlist (slice 007a; dev/CI only; after seed-courses)
+seed-ytsync: _require-up
+	{{dc}} exec api python manage.py seed_ytsync
+
+# Sync linked YouTube playlists now; dev/CI can replay a recorded variant: just yt-sync --fixtures-variant v2
+yt-sync *args: _require-up
+	{{dc}} exec api python manage.py ytsync {{args}}
+
+# Live check of a playlist with the real YOUTUBE_API_KEY (unlisted? Hindi? units) — research C1–C3
+yt-check url: _require-up
+	{{dc}} exec api python manage.py ytsync_check "{{url}}"
+
 # Demo videos (generated clip processed to Ready, a YouTube video, a video course, a masterclass)
 seed-videos: _require-up
 	{{dc}} exec worker-video python manage.py seed_videos

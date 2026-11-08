@@ -10,6 +10,7 @@ import json
 import logging
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from datetime import timedelta
 from pathlib import Path
@@ -18,7 +19,9 @@ from celery import shared_task
 from django.conf import settings
 from django.utils import timezone
 
-from .models import Provider, Status, VideoAsset
+from .models import Status, VideoAsset
+
+YOUTUBE_IMAGE_HOSTS = {"i.ytimg.com", "i9.ytimg.com"}
 
 logger = logging.getLogger(__name__)
 
@@ -75,17 +78,27 @@ def purge_stale_uploads() -> int:
 
 
 @shared_task(name="videos.fetch_youtube_poster")
-def fetch_youtube_poster(asset_id: int) -> None:
-    """Use YouTube's thumbnail as the poster of a YouTube asset (US3-1), unless one is set."""
+def fetch_youtube_poster(asset_id: int, url: str = "") -> None:
+    """Use YouTube's thumbnail as the poster of a YouTube asset (US3-1), unless one is set.
+
+    With `url` (the playlist sync, 007a R10) the thumbnail replaces an earlier automatic poster;
+    a custom poster is never replaced, and only YouTube's image host is fetched.
+    """
     from .services import save_poster
 
-    video = VideoAsset.objects.filter(pk=asset_id, provider=Provider.YOUTUBE).first()
-    if video is None or video.poster_id or not settings.VIDEO_FETCH_YOUTUBE_POSTERS:
+    video = VideoAsset.objects.filter(pk=asset_id).exclude(youtube_id="").first()
+    if video is None or not settings.VIDEO_FETCH_YOUTUBE_POSTERS:
         return
-    for name in ("maxresdefault", "hqdefault"):
-        url = f"https://i.ytimg.com/vi/{video.youtube_id}/{name}.jpg"
+    if video.poster_is_custom or (video.poster_id and not url):
+        return
+    if url and urllib.parse.urlparse(url).hostname not in YOUTUBE_IMAGE_HOSTS:
+        return
+    defaults = [
+        f"https://i.ytimg.com/vi/{video.youtube_id}/{n}.jpg" for n in ("maxresdefault", "hqdefault")
+    ]
+    for candidate in [url] if url else defaults:  # https on YouTube's image hosts only
         try:
-            with urllib.request.urlopen(url, timeout=10) as response:
+            with urllib.request.urlopen(candidate, timeout=10) as response:  # noqa: S310
                 data = response.read()
         except OSError:
             continue

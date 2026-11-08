@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "learning",  # slice 005: learner progress and bookmarks
     "engagement",  # slice 006: likes, comments, moderation
     "qa",  # slice 007: video Q&A and question suggestions
+    "ytsync",  # slice 007a: YouTube playlist sync
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -265,6 +266,10 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(hour=2, minute=30),  # daily, UTC
     },
     "videos-recover-stale": {"task": "videos.recover_stale", "schedule": 300.0},
+    "ytsync-daily": {
+        "task": "ytsync.sync_all",
+        "schedule": crontab(hour=22, minute=0),  # daily, 03:30 IST (research R14)
+    },
     "videos-purge-stale-uploads": {
         "task": "videos.purge_stale_uploads",
         "schedule": crontab(minute=40),  # hourly
@@ -288,6 +293,11 @@ VIDEO_STALE_SECONDS = 600
 VIDEO_FFMPEG_THREADS = env.int("VIDEO_FFMPEG_THREADS", default=6)
 VIDEO_FETCH_YOUTUBE_POSTERS = env.bool("VIDEO_FETCH_YOUTUBE_POSTERS", default=True)
 SEED_YOUTUBE_ID = env("SEED_YOUTUBE_ID", default="aqz-KE-bpKQ")
+# Slice 007a: YouTube playlist sync (read-only Data API v3 with a server key; research R2, R3)
+YOUTUBE_API_KEY = env("YOUTUBE_API_KEY", default="")
+YOUTUBE_DAILY_UNIT_CEILING = env.int("YOUTUBE_DAILY_UNIT_CEILING", default=2000)
+# Recorded responses instead of YouTube (dev, CI and seeds); prod.py forces it off.
+YOUTUBE_FIXTURES = env.bool("YOUTUBE_FIXTURES", default=False)
 DEV_ADMIN_EMAIL = env("DEV_ADMIN_EMAIL", default="")
 DEV_ADMIN_PASSWORD = env("DEV_ADMIN_PASSWORD", default="")
 

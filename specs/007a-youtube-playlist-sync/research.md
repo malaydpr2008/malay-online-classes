@@ -56,7 +56,7 @@ Decisions for [plan.md](plan.md). Format as in `specs/000-foundation/research.md
 - **Alternatives:** always save and publish the latest revision (publishes the editor's draft: forbidden by US2 scenario 2).
 
 ### R7 · Lesson order inside a chapter
-- **Decision:** after creates, for each chapter holding synced lessons of the link, compute the target sequence. Synced lessons go in playlist order; each non-synced lesson stays anchored right after the synced (or non-synced) sibling that was before it, and leading non-synced lessons stay first. Move only the pages whose position differs (`page.move(target, "right"|"first-child")`), inside the run's transaction. An unchanged order makes zero moves (SC-005).
+- **Decision (as built):** after creates, for each chapter holding synced lessons of the link, synced lessons take the slots synced lessons hold now, in playlist order; lessons the sync doesn't own keep their exact positions (a new lesson is appended, so its slot is the last). Move only the pages whose position differs (`page.move(target, "right"|"first-child")`), inside the run's transaction. An unchanged order makes zero moves (SC-005).
 - **Rationale:** tree order is the lesson order (`order_by("path")`). Moving the minimum keeps revisions and the audit log quiet.
 
 ### R8 · Transactions and concurrency
@@ -68,10 +68,10 @@ Decisions for [plan.md](plan.md). Format as in `specs/000-foundation/research.md
 
 ### R10 · Creating a lesson and its video
 - **Decision:** reuse `VideoAsset` by `youtube_id` (any provider; add the YouTube id if missing) or create one with `provider=youtube, status=ready, duration_seconds` from ISO-8601 `contentDetails.duration` (a small parser, tested). The poster is downloaded from the best thumbnail (`maxres` → `standard` → `high`) by the existing `fetch_youtube_poster` pattern, extended to take a URL; `poster_is_custom` stays False and the poster field is read-only while synced (FR-009, ADR-0012). Lessons are created with `chapter.add_child(LessonPage(live=False, kind=video, …))`, then `save_revision()`, and are never published. The slug is `slugify(title)`, made unique with `-2`, `-3`… using `lesson_slug_error`, falling back to the video id for non-Latin titles.
-- **Adoption (US1 scenario 4):** a lesson under the link's course whose video has the same `youtube_id` is linked instead of created.
+- **Adoption (US1 scenario 4):** a lesson under the link's course whose video has the same `youtube_id`, and that no other link's item already owns, is linked instead of created. If another link owns it, a separate lesson is created in this link's chapter (edge case "same video in two playlists").
 
 ### R11 · Hindi prefill
-- **Decision:** only when the English lesson has **no** `hi` page and its chapter has one. Use wagtail-localize: `TranslationSource.get_or_create_from_instance(lesson)` → `Translation(target_locale=hi)` → `StringTranslation` rows for the `title` and `about_video` segments with YouTube's Hindi text → `translation.save_target(publish=False)`. The Hindi draft shows in the normal translation editor, and `SyncedItem.hi_prefilled = True` stops any later use. If the chapter has no Hindi version, skip and retry on the next sync (the condition is checked each run, which costs no units).
+- **Decision:** only when the English lesson has **no** `hi` page and its chapter has one. Use wagtail-localize: `TranslationSource.get_or_create_from_instance(lesson)` → `Translation(target_locale=hi)` → `StringTranslation` rows for the `title` and `about_video` segments with YouTube's Hindi text → `translation.save_target(publish=False)`. The Hindi draft shows in the normal translation editor, and `SyncedItem.hi_prefilled = True` stops any later use. **Verified (T017):** wagtail-localize never marks translations out of date by itself: an editor presses "Sync translated pages" on the English page (`TranslationSource.update_from_db`), for a sync edit exactly as for a manual edit. FR-021 therefore needs no extra code; the sync only guarantees it never writes Hindi. If the chapter has no Hindi version, skip and retry on the next sync (the condition is checked each run, which costs no units).
 - **Alternatives:** `copy_for_translation` + direct field edit. It bypasses wagtail-localize's segment records, so the editor would show untranslated strings.
 
 ### R12 · About this video

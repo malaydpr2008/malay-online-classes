@@ -8,6 +8,7 @@ import { TocHighlighter } from "@/components/courses/client/TocHighlighter";
 import { Curriculum } from "@/components/courses/Curriculum";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
+import { AboutVideo } from "@/components/courses/AboutVideo";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
@@ -207,6 +208,7 @@ export default async function LessonReader({ params }: Props) {
                   <MarkerList markers={markers} heading={t("chapters")} />
                 </div>
               )}
+              <AboutVideo text={body.about_video} heading={t("aboutVideo")} />
               <BlockStream blocks={body.body} locale={locale} nested />
             </section>
             {transcript && videoLabels && (
