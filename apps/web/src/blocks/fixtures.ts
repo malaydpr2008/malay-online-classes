@@ -355,6 +355,18 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         cards: [0, 1, 2, 3].map((i) => sampleCourse(t, i)),
       }),
     })),
+    qa_highlights: [3, 4].map((count) => ({
+      label: `${count} answers`,
+      block: block("qa_highlights", {
+        heading: t.title,
+        source: "latest",
+        questions: [],
+        limit: count,
+        see_all: true,
+        see_all_href: "/answers",
+        cards: Array.from({ length: count }, (_, i) => sampleQuestion(t, i)),
+      }),
+    })),
     path_showcase: (["cards", "stepper"] as const).map((variant) => ({
       label: variant,
       block: block("path_showcase", {
@@ -394,6 +406,22 @@ function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
     path: "/courses",
     fallback: false,
     like_count: null,
+  };
+}
+
+function sampleQuestion(t: Text, i: number): Schemas["QuestionCard"] {
+  return {
+    key: `00000000-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`,
+    slug: `sample-question-${i}`,
+    title: `${t.feature[i % 3]}?`,
+    subject: { slug: "mathematics", name: t.eyebrow, colour: "navy", icon: "calculator" },
+    tags: [],
+    thumbnail: i % 2 ? null : { ...image(((i % 3) + 1) as 1 | 2 | 3, ""), width: 1600, height: 900 },
+    duration_seconds: 185 + i * 40,
+    published_at: "2026-11-01T10:00:00Z",
+    like_count: i === 0 ? 31 : null,
+    path: "/answers",
+    fallback: false,
   };
 }
 

@@ -165,7 +165,8 @@
       "profile": "प्रोफ़ाइल",
       "security": "साइन-इन और सुरक्षा",
       "privacy": "गोपनीयता",
-      "learning": "मेरी पढ़ाई"
+      "learning": "मेरी पढ़ाई",
+      "questions": "मेरे सवाल"
     },
     "loading": "आपका खाता लोड हो रहा है…",
     "profile": {
@@ -332,6 +333,9 @@
     },
     "paths": {
       "step": "चरण {number}"
+    },
+    "qa": {
+      "seeAll": "सभी उत्तर"
     }
   },
   "devBlocks": {
@@ -610,5 +614,78 @@
     "charsLeft": "{count} अक्षर बाकी",
     "actionFailed": "यह नहीं हो सका। कृपया फिर कोशिश करें।",
     "yourComment": "आपकी टिप्पणी"
+  },
+  "qa": {
+    "title": "उत्तर",
+    "intro": "शिक्षार्थियों के सवालों के छोटे वीडियो उत्तर।",
+    "searchLabel": "उत्तर खोजें",
+    "searchPlaceholder": "सवाल खोजें…",
+    "searchSubmit": "खोजें",
+    "clearSearch": "खोज हटाएँ",
+    "allSubjects": "सभी विषय",
+    "subjectFilter": "विषय",
+    "tagFilter": "टॉपिक",
+    "allTopics": "सभी टॉपिक",
+    "sortLabel": "क्रम",
+    "sortNewest": "नवीनतम",
+    "sortLiked": "सबसे ज़्यादा पसंद किए गए",
+    "results": "{count} उत्तर",
+    "resultsFor": "“{query}” के लिए {count} उत्तर",
+    "loadMore": "और दिखाएँ",
+    "emptyList": "अभी कोई उत्तर नहीं। जल्द ही फिर देखें।",
+    "emptyResults": "कोई उत्तर नहीं मिला। आपका सवाल नहीं मिला?",
+    "ask": "सवाल पूछें",
+    "askIntro": "आपका उत्तर नहीं मिला? हमसे पूछें, हम छोटे वीडियो में उत्तर दे सकते हैं।",
+    "published": "{date} को उत्तर दिया गया",
+    "askedBy": "{name} ने पूछा",
+    "theQuestion": "सवाल",
+    "writtenAnswer": "लिखित उत्तर",
+    "relatedContent": "इसमें और जानें",
+    "related": "संबंधित सवाल",
+    "breadcrumb": "उत्तर",
+    "videoLength": "वीडियो की अवधि {duration}",
+    "formTitle": "सवाल पूछें",
+    "formIntro": "सबसे उपयोगी सवालों का उत्तर हम छोटे वीडियो में देते हैं।",
+    "fieldTitle": "आपका सवाल",
+    "fieldTitleHint": "एक साफ़ सवाल, 10 से 150 अक्षर।",
+    "fieldDetails": "और जानकारी (वैकल्पिक)",
+    "fieldDetailsHint": "आपने क्या कोशिश की? यह किस कक्षा या परीक्षा के लिए है?",
+    "fieldSubject": "विषय (वैकल्पिक)",
+    "noSubject": "पता नहीं",
+    "creditConsent": "उत्तर मिलने पर मेरा नाम ({name}) दिखाएँ",
+    "creditConsentHint": "जब तक आप टिक न करें, नाम नहीं दिखेगा। इसे बाद में \"मेरे सवाल\" में बदल सकते हैं।",
+    "submit": "भेजें",
+    "sending": "भेजा जा रहा है…",
+    "submitted": "धन्यवाद! आप अपना सवाल \"मेरे सवाल\" में देख सकते हैं।",
+    "askAnother": "एक और सवाल पूछें",
+    "signInToAsk": "सवाल पूछने के लिए साइन इन करें",
+    "dailyLimit": "आप एक दिन में 3 सवाल भेज सकते हैं। कृपया कल फिर कोशिश करें।",
+    "charsLeft": "{count} अक्षर बाकी",
+    "tooShort": "कृपया कम से कम 10 अक्षर लिखें।",
+    "myQuestions": "मेरे सवाल",
+    "myQuestionsIntro": "आपके भेजे सवाल, और उनका क्या हुआ।",
+    "status": {
+      "new": "भेजा गया",
+      "accepted": "योजना में",
+      "answered": "उत्तर दिया गया",
+      "declined": "उत्तर नहीं दिया गया",
+      "withdrawn": "वापस लिया गया"
+    },
+    "reason": {
+      "duplicate": "पहले से उत्तर दिया गया",
+      "out_of_scope": "हमारे विषयों से बाहर",
+      "unclear": "पर्याप्त स्पष्ट नहीं",
+      "other": "अन्य"
+    },
+    "noteFromUs": "हमारी ओर से: {note}",
+    "seeAnswer": "उत्तर देखें",
+    "seeExisting": "मौजूदा उत्तर देखें",
+    "withdraw": "वापस लें",
+    "confirmWithdraw": "यह सवाल वापस लें?",
+    "showMyName": "उत्तर मिलने पर मेरा नाम दिखाएँ",
+    "noSuggestions": "आपने अभी तक कुछ नहीं पूछा है।",
+    "submitFailed": "भेजा नहीं जा सका। आपका लिखा यहीं है।",
+    "actionFailed": "यह नहीं हो सका। कृपया फिर कोशिश करें।",
+    "sentOn": "{date} को भेजा"
   }
 }

@@ -165,7 +165,8 @@
       "profile": "Profile",
       "security": "Sign-in & security",
       "privacy": "Privacy",
-      "learning": "My learning"
+      "learning": "My learning",
+      "questions": "My questions"
     },
     "loading": "Loading your account…",
     "profile": {
@@ -332,6 +333,9 @@
     },
     "paths": {
       "step": "Step {number}"
+    },
+    "qa": {
+      "seeAll": "All answers"
     }
   },
   "devBlocks": {
@@ -610,5 +614,78 @@
     "charsLeft": "{count} characters left",
     "actionFailed": "That didn't work. Please try again.",
     "yourComment": "Your comment"
+  },
+  "qa": {
+    "title": "Answers",
+    "intro": "Short video answers to learners' questions.",
+    "searchLabel": "Search answers",
+    "searchPlaceholder": "Search questions…",
+    "searchSubmit": "Search",
+    "clearSearch": "Clear search",
+    "allSubjects": "All subjects",
+    "subjectFilter": "Subject",
+    "tagFilter": "Topic",
+    "allTopics": "All topics",
+    "sortLabel": "Sort",
+    "sortNewest": "Newest",
+    "sortLiked": "Most liked",
+    "results": "{count, plural, one {# answer} other {# answers}}",
+    "resultsFor": "{count, plural, one {# answer} other {# answers}} for “{query}”",
+    "loadMore": "Load more",
+    "emptyList": "No answers yet. Check back soon.",
+    "emptyResults": "No answers match. Can't find yours?",
+    "ask": "Ask a question",
+    "askIntro": "Didn't find your answer? Ask us, and we may answer it with a short video.",
+    "published": "Answered {date}",
+    "askedBy": "Asked by {name}",
+    "theQuestion": "The question",
+    "writtenAnswer": "Written answer",
+    "relatedContent": "Learn more in",
+    "related": "Related questions",
+    "breadcrumb": "Answers",
+    "videoLength": "Video length {duration}",
+    "formTitle": "Ask a question",
+    "formIntro": "We answer the most useful questions with a short video.",
+    "fieldTitle": "Your question",
+    "fieldTitleHint": "One clear question, 10 to 150 characters.",
+    "fieldDetails": "More details (optional)",
+    "fieldDetailsHint": "What have you tried? Which class or exam is it for?",
+    "fieldSubject": "Subject (optional)",
+    "noSubject": "Not sure",
+    "creditConsent": "Show my name ({name}) if this is answered",
+    "creditConsentHint": "Off unless you tick it. You can change it later in My questions.",
+    "submit": "Send",
+    "sending": "Sending…",
+    "submitted": "Thanks! You can follow your question in My questions.",
+    "askAnother": "Ask another question",
+    "signInToAsk": "Sign in to ask a question",
+    "dailyLimit": "You can send 3 questions a day. Please try again tomorrow.",
+    "charsLeft": "{count} characters left",
+    "tooShort": "Please write at least 10 characters.",
+    "myQuestions": "My questions",
+    "myQuestionsIntro": "Questions you've sent us, and what happened to them.",
+    "status": {
+      "new": "Sent",
+      "accepted": "Planned",
+      "answered": "Answered",
+      "declined": "Not answered",
+      "withdrawn": "Withdrawn"
+    },
+    "reason": {
+      "duplicate": "Already answered",
+      "out_of_scope": "Outside what we teach",
+      "unclear": "Not clear enough",
+      "other": "Other"
+    },
+    "noteFromUs": "Note from us: {note}",
+    "seeAnswer": "Watch the answer",
+    "seeExisting": "See the existing answer",
+    "withdraw": "Withdraw",
+    "confirmWithdraw": "Withdraw this question?",
+    "showMyName": "Show my name if answered",
+    "noSuggestions": "You haven't asked anything yet.",
+    "submitFailed": "Couldn't send. Your text is still here.",
+    "actionFailed": "That didn't work. Please try again.",
+    "sentOn": "Sent {date}"
   }
 }

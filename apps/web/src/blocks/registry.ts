@@ -16,6 +16,7 @@ import { HeadingIntro } from "./HeadingIntro";
 import { Hero, heroFrameClass } from "./Hero";
 import { ImageTextSplit } from "./ImageTextSplit";
 import { MathFormula } from "./MathFormula";
+import { QaHighlights } from "./QaHighlights";
 import { Quote } from "./Quote";
 import { RichTextBlock } from "./RichTextBlock";
 import { StatsCounter } from "./StatsCounter";
@@ -58,6 +59,8 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   downloads: Downloads,
   course_carousel: CourseCarousel,
   path_showcase: PathShowcase,
+  // slice 007
+  qa_highlights: QaHighlights,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */
