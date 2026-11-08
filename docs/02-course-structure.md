@@ -166,6 +166,16 @@ page's HTML or indexed by search engines.
   answered / declined). While typing, "similar answered questions" are suggested to reduce
   duplicates.
 
+**As built (slice 007, `specs/007-video-qa/`):** a Question is a Wagtail page under the Answers section and can't be
+published without a video that is ready to play; the written answer uses the lesson block set. `/answers` has word search
+(English and Hindi, title before text), subject and topic chips, "Most liked" and "Load more"; related questions are
+chosen by shared topics, then subject. Meaning-based search, typo tolerance and "similar questions while typing" are
+slice 010. Learners send at most 3 suggestions a day from `/answers/ask` and follow them in `/me/questions`; staff work
+"Suggested questions" in `/cms-admin/` (accept, decline with a reason and note, reopen, "Create Question"), and
+publishing a Question made from a suggestion marks it answered and emails the learner once. The asker is named
+("Priya S.") only if they ticked "Show my name", which they can untick later. Questions share the slice 006 likes and
+discussion; they have no instructor, so no instructor email or badge.
+
 ## 8. Authoring workflow (admin)
 1. Create Course (format, subject, cover, short description, outcomes).
 2. Add Chapters, then add Lessons inline. Video lessons pick from or upload to the media library
