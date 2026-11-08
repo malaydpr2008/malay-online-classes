@@ -22,6 +22,7 @@ from .heading import HeadingBlock
 from .hero import HeroBlock
 from .image_text import ImageTextBlock
 from .math import MathBlock
+from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
 from .stats import StatsBlock
@@ -60,6 +61,7 @@ class PageBodyBlock(blocks.StreamBlock):
     downloads = DownloadsBlock()
     course_carousel = CourseCarouselBlock()
     path_showcase = PathShowcaseBlock()
+    qa_highlights = QaHighlightsBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):

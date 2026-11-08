@@ -30,6 +30,7 @@ def test_seeded_home_blocks_match_their_schema():
         "stats": "StatsBlock",
         "continue_learning": "ContinueLearningBlock",
         "feature_grid": "FeatureGridBlock",
+        "qa_highlights": "QaHighlightsBlock",
         "cta_banner": "CtaBannerBlock",
         "faq": "FaqBlock",
     }

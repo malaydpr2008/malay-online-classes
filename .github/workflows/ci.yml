@@ -228,6 +228,9 @@ jobs:
           # slice 004: video lesson and masterclass (poster is the LCP element), reported, not gated
           - { name: video-lesson, path: /courses/shapes-on-video/shapes-video, advisory: true, videos: true }
           - { name: masterclass, path: /masterclass/thinking-with-shapes, advisory: true, videos: true }
+          # slice 007: the answers list is gated like the catalog; a Question page is reported
+          - { name: answers, path: /answers, videos: true }
+          - { name: question, path: /answers/demo-q01, advisory: true, videos: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -275,7 +278,7 @@ jobs:
           uv run python manage.py seed_cms
           uv run python manage.py seed_courses
           uv run python manage.py seed_engagement
-          if [ "${{ matrix.videos == true }}" = "true" ]; then uv run python manage.py seed_videos; fi
+          if [ "${{ matrix.videos == true }}" = "true" ]; then uv run python manage.py seed_videos && uv run python manage.py seed_qa; fi
           nohup uv run python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/api.log 2>&1 &
           # course covers: no Caddy here, so a static server stands in for /media/ (MEDIA_ORIGIN below)
           mkdir -p /tmp/mediaroot && ln -sfn "$PWD/media" /tmp/mediaroot/media

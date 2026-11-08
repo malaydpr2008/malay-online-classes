@@ -28,6 +28,7 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
         "stats",
         "continue_learning",
         "feature_grid",
+        "qa_highlights",
         "cta_banner",
         "faq",
     ]

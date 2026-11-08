@@ -65,11 +65,18 @@ def engagement_export(user: User) -> dict[str, Any]:
     return export_section(user)
 
 
+def questions_export(user: User) -> list[dict[str, Any]]:
+    """Suggested questions (007 FR-020). Lazy for the same reason as learning_export."""
+    from qa.privacy import export_section
+
+    return export_section(user)
+
+
 def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 3,
+        "format_version": 4,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,
@@ -121,6 +128,7 @@ def export_payload(user: User) -> dict[str, Any]:
         ],
         "learning": learning_export(user),
         "engagement": engagement_export(user),
+        "questions": questions_export(user),
     }
 
 

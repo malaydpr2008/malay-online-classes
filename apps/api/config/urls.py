@@ -12,6 +12,7 @@ api_v1 = [
     path("", include("courses.urls")),
     path("", include("videos.urls")),
     path("", include("engagement.urls")),
+    path("", include("qa.urls")),
 ]
 
 urlpatterns = [

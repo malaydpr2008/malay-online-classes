@@ -12,6 +12,7 @@ from django.dispatch import receiver
 from accounts.models import User
 from cms.models import SiteSettings
 from courses.models import CoursePage, LessonPage
+from qa.models import QuestionPage
 
 from .likes import clear_threshold
 from .models import Comment, Like
@@ -19,6 +20,7 @@ from .models import Comment, Like
 
 @receiver(post_delete, sender=CoursePage)
 @receiver(post_delete, sender=LessonPage)
+@receiver(post_delete, sender=QuestionPage)
 def delete_engagement(sender: Any, instance: Any, **_: Any) -> None:
     content_type = ContentType.objects.get_for_model(sender)
     Like.objects.filter(content_type=content_type, object_id=instance.pk).delete()

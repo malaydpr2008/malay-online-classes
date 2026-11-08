@@ -688,6 +688,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/question-suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_question_suggestions_list"];
+        put?: never;
+        post: operations["me_question_suggestions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/question-suggestions/{suggestion_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["me_question_suggestions_update"];
+        trace?: never;
+    };
+    "/api/v1/me/question-suggestions/{suggestion_id}/withdraw/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["me_question_suggestions_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/session/": {
         parameters: {
             query?: never;
@@ -702,6 +750,38 @@ export interface paths {
          *     browser console error; this one is the header's cheap, always-200 check. Never cached.
          */
         get: operations["me_session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["questions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/questions/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["questions_detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1394,6 +1474,14 @@ export interface components {
          * @enum {string}
          */
         DataExportStatusEnum: "pending" | "ready" | "failed";
+        /**
+         * @description * `duplicate` - Already answered
+         *     * `out_of_scope` - Outside what we teach
+         *     * `unclear` - Not clear enough
+         *     * `other` - Other
+         * @enum {string}
+         */
+        DeclineReasonEnum: "duplicate" | "out_of_scope" | "unclear" | "other";
         DeletionScheduled: {
             /** Format: date-time */
             deletion_scheduled_for: string;
@@ -1815,6 +1903,7 @@ export interface components {
             merged: number;
             skipped: number;
         };
+        NullEnum: null;
         PageBodyBlock: {
             id: string;
             /** @enum {string} */
@@ -1945,6 +2034,11 @@ export interface components {
             /** @enum {string} */
             type: "path_showcase";
             value: components["schemas"]["PathShowcaseBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "qa_highlights";
+            value: components["schemas"]["QaHighlightsBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -1967,6 +2061,9 @@ export interface components {
             full_name?: string;
             phone?: string;
             preferred_language?: components["schemas"]["LanguageEnum"];
+        };
+        PatchedSuggestionUpdateRequest: {
+            credit_consent?: boolean;
         };
         PathCard: {
             course_count: number;
@@ -2032,6 +2129,94 @@ export interface components {
          * @enum {string}
          */
         PurposeEnum: "account";
+        QaError: {
+            code: string;
+            detail: string;
+        };
+        QaFacetOption: {
+            count: number;
+            label: string;
+            /** @description Slug */
+            value: string;
+        };
+        QaFacets: {
+            subjects: components["schemas"]["QaFacetOption"][];
+            tags: components["schemas"]["QaFacetOption"][];
+        };
+        QaHighlightsBlock: {
+            cards: components["schemas"]["QuestionCard"][];
+            heading: string;
+            limit: number;
+            options: components["schemas"]["CommonOptions"];
+            /** @description Slugs */
+            questions: string[];
+            see_all: boolean;
+            see_all_href: string | null;
+            /** @enum {string} */
+            source: "latest" | "manual";
+        };
+        QuestionCard: {
+            /** Format: double */
+            duration_seconds: number | null;
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
+            /** @description Locale-free path, e.g. /answers/what-is-a-fraction */
+            path: string;
+            /** Format: date-time */
+            published_at: string;
+            slug: string;
+            subject: components["schemas"]["SubjectRef"];
+            tags: components["schemas"]["TagRef"][];
+            /** @description The video's poster */
+            thumbnail: components["schemas"]["Image"] | null;
+            title: string;
+        };
+        QuestionDetail: {
+            allow_comments: boolean;
+            /** @description Written answer (lesson block set); may be empty */
+            answer: components["schemas"]["LessonBodyBlock"][];
+            /** @description 'Priya S.', only with the learner's consent (007 R8) */
+            asked_by: string | null;
+            content_locale: components["schemas"]["LanguageEnum"];
+            /** Format: double */
+            duration_seconds: number | null;
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
+            /** @description Locale-free path, e.g. /answers/what-is-a-fraction */
+            path: string;
+            /** Format: date-time */
+            published_at: string;
+            question: string;
+            related: components["schemas"]["QuestionCard"][];
+            related_content: components["schemas"]["RelatedContent"] | null;
+            seo: components["schemas"]["CourseSeo"];
+            slug: string;
+            subject: components["schemas"]["SubjectRef"];
+            tags: components["schemas"]["TagRef"][];
+            /** @description The video's poster */
+            thumbnail: components["schemas"]["Image"] | null;
+            title: string;
+            translations: components["schemas"]["TranslationLink"][];
+            video: components["schemas"]["Playable"];
+        };
+        QuestionList: {
+            count: number;
+            facets: components["schemas"]["QaFacets"];
+            next_page: number | null;
+            results: components["schemas"]["QuestionCard"][];
+        };
         QuoteBlock: {
             author: string;
             avatar: components["schemas"]["Image"] | null;
@@ -2045,6 +2230,11 @@ export interface components {
             permanent: boolean;
             /** @description Locale-free current path */
             to: string;
+        };
+        RelatedContent: {
+            course: components["schemas"]["CourseCard"];
+            kind: components["schemas"]["SavedItemTypeEnum"];
+            lesson: components["schemas"]["LessonRef"] | null;
         };
         ReplyPage: {
             next: string | null;
@@ -2191,6 +2381,11 @@ export interface components {
             short_description: string;
             slug: string;
         };
+        SubjectChoice: {
+            label: string;
+            /** @description Subject slug */
+            value: string;
+        };
         SubjectDetail: {
             colour: string;
             course_count: number;
@@ -2214,6 +2409,53 @@ export interface components {
             subject: components["schemas"]["SubjectRef"];
             total: number;
         };
+        Suggestion: {
+            /** Format: date-time */
+            created_at: string;
+            credit_consent: boolean;
+            decline_reason: components["schemas"]["DeclineReasonEnum"] | components["schemas"]["NullEnum"];
+            details: string;
+            id: number;
+            /** @description The answer, or an existing answer named when declining */
+            question: components["schemas"]["SuggestionQuestion"] | null;
+            staff_note: string | null;
+            status: components["schemas"]["SuggestionStatusEnum"];
+            subject: components["schemas"]["SubjectRef"] | null;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        SuggestionCreateRequest: {
+            /** @default false */
+            credit_consent: boolean;
+            details?: string;
+            /** @description Subject slug */
+            subject?: string;
+            title: string;
+        };
+        SuggestionPage: {
+            /** @description Cursor for the next page */
+            next: string | null;
+            results: components["schemas"]["Suggestion"][];
+            /** @description Choices for the form's subject */
+            subjects: components["schemas"]["SubjectChoice"][];
+            /** @description How a credit would show the viewer, e.g. 'Priya S.' */
+            your_name: string | null;
+        };
+        SuggestionQuestion: {
+            path: string;
+            slug: string;
+            title: string;
+        };
+        /**
+         * @description * `new` - New
+         *     * `accepted` - Accepted
+         *     * `answered` - Answered
+         *     * `declined` - Declined
+         *     * `withdrawn` - Withdrawn
+         * @enum {string}
+         */
+        SuggestionStatusEnum: "new" | "accepted" | "answered" | "declined" | "withdrawn";
         Tab: {
             blocks: ({
                 id: string;
@@ -4014,6 +4256,170 @@ export interface operations {
             };
         };
     };
+    me_question_suggestions_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionPage"];
+                };
+            };
+        };
+    };
+    me_question_suggestions_create: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SuggestionCreateRequest"];
+                "multipart/form-data": components["schemas"]["SuggestionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description A repeat within 10 minutes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaError"];
+                };
+            };
+        };
+    };
+    me_question_suggestions_update: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                suggestion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSuggestionUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSuggestionUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSuggestionUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaError"];
+                };
+            };
+        };
+    };
+    me_question_suggestions_withdraw: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                suggestion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaError"];
+                };
+            };
+        };
+    };
     me_session: {
         parameters: {
             query?: never;
@@ -4030,6 +4436,80 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Session"];
                 };
+            };
+        };
+    };
+    questions_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                /** @description 1-based; 12 per page */
+                page?: number;
+                /** @description Words to search for */
+                q?: string;
+                /**
+                 * @description * `newest` - newest
+                 *     * `liked` - liked
+                 */
+                sort?: "newest" | "liked";
+                /** @description Subject slug */
+                subject?: string;
+                /** @description Tag slug */
+                tag?: string;
+                /** @description Return pages 1 to `page` (max 10) */
+                through_page?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionList"];
+                };
+            };
+        };
+    };
+    questions_detail: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
