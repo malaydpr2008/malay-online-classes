@@ -40,20 +40,20 @@ jobs:
           POSTGRES_USER: moc
           POSTGRES_PASSWORD: moc
           POSTGRES_DB: malay_online_classes_db
-        ports: ["5432:5432"]
+        ports: ["15432:5432"]
         options: >-
           --health-cmd "pg_isready -U moc" --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ["16379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
       DJANGO_ALLOWED_HOSTS: localhost
-      DATABASE_URL: postgres://moc:moc@localhost:5432/malay_online_classes_db
-      CACHE_URL: redis://localhost:6379/3
-      CELERY_BROKER_URL: redis://localhost:6379/4
+      DATABASE_URL: postgres://moc:moc@localhost:15432/malay_online_classes_db
+      CACHE_URL: redis://localhost:16379/3
+      CELERY_BROKER_URL: redis://localhost:16379/4
     defaults:
       run:
         working-directory: apps/api
@@ -238,20 +238,20 @@ jobs:
           POSTGRES_USER: moc
           POSTGRES_PASSWORD: moc
           POSTGRES_DB: malay_online_classes_db
-        ports: ["5432:5432"]
+        ports: ["15432:5432"]
         options: >-
           --health-cmd "pg_isready -U moc" --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ["16379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
-      DATABASE_URL: postgres://moc:moc@localhost:5432/malay_online_classes_db
-      CACHE_URL: redis://localhost:6379/3
-      CELERY_BROKER_URL: redis://localhost:6379/4
+      DATABASE_URL: postgres://moc:moc@localhost:15432/malay_online_classes_db
+      CACHE_URL: redis://localhost:16379/3
+      CELERY_BROKER_URL: redis://localhost:16379/4
       API_INTERNAL_URL: http://127.0.0.1:8000
       VIDEO_ORIGINALS_ROOT: /tmp/video-originals
       VIDEO_FETCH_YOUTUBE_POSTERS: "false"
