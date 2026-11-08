@@ -81,4 +81,16 @@ only server markup below the player.
 
 ## CI
 
-Pending: PR opened with the `full-ci` label; results go here.
+PR #29, run [42494295829](https://github.com/malaydpr2008/malay-online-classes/actions/runs/42494295829) on
+`3545112` (`full-ci` label, self-hosted `dev-pc` runner): **all green**. The earlier run 42494284543 on the same
+commit was cancelled by the labelled run (concurrency group), not failed.
+
+| Job | Result | Time |
+|---|---|---|
+| API · lint, types, migrations, tests, schema | pass | 16m02s |
+| Web · lint, format, types, unit tests, i18n, build | pass | 1m38s |
+| Contract · generated client is up to date | pass | 1m20s |
+| E2E · Playwright 1/2 · 2/2 | pass | 15m33s · 7m43s |
+| Lighthouse · en, hi, catalog-en, catalog-hi, course-landing, video-lesson, masterclass, answers, question | pass (simulated gate + real-throttling LCP gate) | 4m11s–4m53s each |
+
+Wall time ≈ 1 h 23 min (jobs run one at a time on the single runner).
