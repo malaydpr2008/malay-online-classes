@@ -125,3 +125,15 @@ def test_hindi_page_plays_the_english_video(pages, anon):
     page.save_revision().publish()
     hi = anon.get(f"/api/v1/questions/{page.slug}/?locale=hi").json()
     assert "videos/other" in hi["video"]["hls_url"]
+
+
+def test_renamed_question_redirects_from_its_old_address(pages, anon):
+    page = question()
+    page.slug = "what-is-a-fraction-explained"
+    page.save_revision().publish()
+    found = anon.get("/api/v1/redirects/resolve/", {"path": "/answers/what-is-a-fraction"})
+    assert found.status_code == 200
+    assert found.json()["to"] == "/answers/what-is-a-fraction-explained"
+    page.unpublish()
+    gone = anon.get("/api/v1/redirects/resolve/", {"path": "/answers/what-is-a-fraction"})
+    assert gone.status_code == 404
