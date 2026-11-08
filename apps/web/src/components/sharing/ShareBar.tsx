@@ -116,7 +116,7 @@ export async function ShareBar({ kind, itemKey, title, path, locale, startAt = f
             readOnly
             value={copyUrl}
             data-share-url
-            className="mt-1 block w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text"
+            className="mt-1 block min-h-11 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text"
           />
         </label>
         <p role="status" aria-live="polite" data-share-status className="mt-2 min-h-5 text-sm font-semibold" />

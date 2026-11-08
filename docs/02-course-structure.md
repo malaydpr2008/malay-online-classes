@@ -192,7 +192,9 @@ discussion; they have no instructor, so no instructor email or badge.
 4. Preview in the Next.js view (draft mode) → Submit for review (optional) → Publish or
    Schedule.
 5. On publish: durations are computed, the search index and embeddings are updated, ISR pages
-   revalidate, the OG image regenerates and the sitemap is pinged.
+   revalidate, the OG image regenerates and the sitemap is pinged. (As built in slice 008: the card
+   URL carries a content version, so a change gives a new image; the sitemap is always current and
+   named in robots.txt. Search engines retired sitemap pings.)
 
 ## 9. URL scheme (stable, shareable, bilingual)
 ```

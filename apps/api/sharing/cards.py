@@ -28,7 +28,7 @@ from qa.models import QuestionPage
 from qa.public import public_questions
 
 # Bump when the drawing changes: every card gets a new URL and is re-rendered.
-TEMPLATE_VERSION = "1"
+TEMPLATE_VERSION = "2"
 WIDTH, HEIGHT = 1200, 630
 
 COURSE, MASTERCLASS, LESSON, PATH, SUBJECT, QUESTION, PAGE, SITE = (

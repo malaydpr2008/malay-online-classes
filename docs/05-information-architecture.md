@@ -68,6 +68,11 @@ carousels use CSS scroll-snap rather than a JS library, and below-the-fold secti
 - Share sheet: WhatsApp (`https://wa.me/?text=`), Facebook (`sharer.php`), Copy link, and the
   native Web Share API on mobile.
 - The share text template is localized: "{title} — free course by Malay Online Classes {url}".
-- Every shared URL gets `utm_source=whatsapp|facebook&utm_medium=share&utm_campaign={content}`.
-- OG images (1200×630) are generated per course, lesson, question and page via `next/og`, with
-  the brand frame, title, format badge and subject colour.
+- Every shared URL gets `utm_source=whatsapp|facebook|copy|native&utm_medium=share&utm_campaign={content}`
+  (`{content}` = the locale-less path).
+- OG images (1200×630) are generated per course, lesson, question and page with the brand frame,
+  title, format badge and subject colour. As built in slice 008 (research R1): the API draws them with
+  Pillow + Raqm, because `next/og` cannot shape Devanagari; an uploaded CMS social image wins.
+- The Share button is on course, masterclass, lesson, path and Question pages only. WhatsApp and
+  Facebook are plain links (no JavaScript); a small route-local island adds the device share sheet,
+  Copy link, "Start at mm:ss" and anonymous share counting (Shares report in the CMS admin).

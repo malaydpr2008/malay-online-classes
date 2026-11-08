@@ -177,6 +177,9 @@ def render(card: Card) -> bytes:
     right = PICTURE_BOX[0] - 48 if picture else WIDTH - MARGIN
     if picture:
         canvas.paste(picture, PICTURE_BOX[:2], picture)
+        # a thin frame keeps dark covers (navy on navy) visible
+        frame = (PICTURE_BOX[0] - 3, PICTURE_BOX[1] - 3, PICTURE_BOX[2] + 3, PICTURE_BOX[3] + 3)
+        draw.rounded_rectangle(frame, radius=27, outline=MUTED, width=3)
 
     # badge chip ("Course · Free")
     top = 92

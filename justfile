@@ -99,9 +99,13 @@ seed-videos: _require-up
 video-status: _require-up
 	{{dc}} exec api python manage.py video_status
 
+# External share/SEO checks (slice 008): CI stack behind a temporary public tunnel; `just share-tunnel down` ends it
+share-tunnel action="up":
+	bash scripts/share-tunnel.sh {{action}}
+
 # Render sample preview cards (en + hi) into media/og-check/ and print timings (slice 008)
 og-check *args: _require-up
-	{{dc}} exec api python manage.py og_check --out /srv/media/og-check {{args}}
+	{{dc}} exec api sh -c "cd /srv/media && python /app/manage.py og_check --out og-check {{args}}"
 
 # Generate the ffmpeg test clips into .test-clips/ (pytest makes its own; for manual checks)
 test-clips *args:

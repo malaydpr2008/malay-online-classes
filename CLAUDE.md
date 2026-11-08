@@ -189,6 +189,24 @@ over everything else.
   `just seed-ytsync` (after `seed-courses`) · `just yt-sync [--fixtures-variant v2|v3|v4|v5]` · `just yt-check URL`
   (live key). Tests use `ytsync/tests/factories.py` (`run`, `Generated` for volume) and never real HTTP.
 
+## Sharing & SEO (slice 008, `apps/api/sharing/`)
+- **Preview cards are drawn by the API** (`sharing/cards.py` inputs + version, `render.py` Pillow + Raqm), not
+  `next/og`: satori can't shape Devanagari (research R1). Every payload's `seo.image` comes from the API (a card,
+  or a CMS page's uploaded social image); the web never picks images. Card URLs `/og/{kind}/{key}/{locale}-{version}.jpg`
+  change with the content; Caddy serves `media/og/` and only misses reach the API. Raqm needs `libraqm0`
+  (API image, CI apt); `REQUIRE_RAQM` makes it an error in prod/CI. Hindi golden image: `og_check --golden`.
+- Every public route's `generateMetadata` uses `pageMetadata()` from `@/lib/seo` (Next replaces `openGraph`,
+  it doesn't merge). Pass the API's `translations` and `fallback`: hreflang only where both languages exist.
+- Structured data: builders in `@/lib/jsonld`, rendered with `<JsonLd>` (server only). One FAQPage per page
+  (`withoutFaqSchema`). Playables expose `embed_url` (VideoObject `embedUrl`).
+- `SEO_INDEXABLE` (build time) is `true` only for production, the CI image/Lighthouse job and the tunnel; off means
+  robots `Disallow: /` and `X-Robots-Tag: noindex`. Sitemaps: `/sitemap.xml` → `/sitemaps/{section}.xml`, entries
+  from `/api/v1/seo/sitemap/` (the public rules live in `sharing/sitemap.py`).
+- `ShareBar` (server) + `components/sharing/client/ShareEnhancer` (island) only on course, masterclass, lesson,
+  path and Question pages (ESLint + `sharing-guards.test.ts`). `ShareEvent` is anonymous; never add user, IP or URL.
+- `just og-check` (sample cards + timings) · `just share-tunnel` / `just share-tunnel down` (public URL for the
+  Facebook / WhatsApp / Rich Results checks; closes when you say so).
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

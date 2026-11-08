@@ -24,6 +24,13 @@ private `video_originals` volume (never mounted in Caddy); streams in `media/vid
 `app` user) to share the `uploads` volume; unfinished uploads are purged after 24 h. Caddy serves segments
 `immutable` and playlists for 5 minutes.
 
+**Sharing & SEO (slice 008):** the production web image is built with `SEO_INDEXABLE=true` (every other
+build sends `X-Robots-Tag: noindex` and a blocking robots.txt). The production Caddyfile (slice 014) needs
+the same `/og/*` route as `infra/docker/caddy/Caddyfile.dev`: serve `media/og/...` when the file exists,
+otherwise proxy to the API, which draws the card once (libraqm0 is in the API image). Old card versions
+are deleted when a new one is drawn. After go-live, submit `/sitemap.xml` once in Google Search Console and
+Bing Webmaster Tools, and re-run the Facebook Sharing Debugger and Rich Results checks on the real domain.
+
 ## Networking
 `cloudflared` → `caddy:80` on the internal network. The server runs the same **central database hub** stack as the dev PC
 (`postgres` with pgvector and `redis` with a password, on the external network `shared_data_net`), so the app's compose files

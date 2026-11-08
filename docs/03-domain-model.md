@@ -110,7 +110,8 @@ self-reported, because UPI has no callback without a gateway. The admin can mark
 ## Cross-cutting
 - `AuditLog`: Wagtail's log for content, plus `django-auditlog` for institute and accounts.
 - `Notification(user, kind, payload, read_at)`, `EmailLog`.
-- `ShareEvent(content, channel, utm, at)`, `RedirectRule`.
+- `ShareEvent(kind, key, channel, language, campaign, created_at)`: anonymous and append-only (no user,
+  IP or URL; slice 008), `RedirectRule`.
 - Every model has `created_at`, `updated_at`, `created_by`. Soft delete (`is_archived`) for
   institute records. Money is stored in **paise** (integer), never as a float.
 
