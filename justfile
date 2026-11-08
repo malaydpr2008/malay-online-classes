@@ -75,6 +75,10 @@ seed-courses: _require-up
 seed-engagement *args: _require-up
 	{{dc}} exec api python manage.py seed_engagement {{args}}
 
+# Demo answers: Questions (en + hi), 25 likes, suggestions in every status (slice 007; dev/CI only)
+seed-qa *args: _require-up
+	{{dc}} exec api python manage.py seed_qa {{args}}
+
 # Demo videos (generated clip processed to Ready, a YouTube video, a video course, a masterclass)
 seed-videos: _require-up
 	{{dc}} exec worker-video python manage.py seed_videos

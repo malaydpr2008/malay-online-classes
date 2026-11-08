@@ -99,6 +99,14 @@ any signed-in user.
 - Uploads need a signed ticket from `POST /api/v1/videos/upload-tickets/` (staff 2FA policy); tusd's pre-create
   hook rejects anything else. Videos in use cannot be deleted.
 
+## Q&A (slice 007, `specs/007-video-qa/contracts/permissions.md`)
+- Question pages inherit the root page permissions: Admin creates and publishes, Content Editor creates and edits
+  (publishing goes to review when the workflow is on), Reviewer edits and publishes.
+- Permission `qa.review_suggestion`: Super Admin, Admin, Content Editor, Reviewer. They use "Suggested questions" in
+  `/cms-admin/`. Every decision goes through the decision page and is audit-logged without the learner's text.
+- Learners see and change only their own suggestions (another id answers 404). Comments on Questions are moderated
+  like all comments; Questions have no instructor.
+
 ## Comments (slice 006, `specs/006-engagement/contracts/permissions.md`)
 - Permission `engagement.moderate_comment`: Super Admin, Admin, Reviewer. They use the queue at `/cms-admin/` ("Comments
   to review") and the on-site controls. Content Editors don't moderate.

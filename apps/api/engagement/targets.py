@@ -1,5 +1,5 @@
 """What can be liked and discussed (research R3). Clients say `(kind, key)`; rows point at the
-English source page. Slice 007 adds `question` here, with no change to existing records (FR-031)."""
+English source page. Slice 007 added `question` (007 research R11); existing rows are unchanged."""
 
 from __future__ import annotations
 
@@ -12,10 +12,13 @@ from django.contrib.contenttypes.models import ContentType
 from courses.models import CoursePage, LessonPage, course_of
 from courses.paths import course_path, is_masterclass, lesson_path
 from courses.public import public_courses, public_lessons_by_key
+from qa.models import QuestionPage
+from qa.public import public_questions, question_path
 
 COURSE = "course"
 LESSON = "lesson"
-KINDS = (COURSE, LESSON)
+QUESTION = "question"
+KINDS = (COURSE, LESSON, QUESTION)
 
 
 @dataclass(frozen=True)
@@ -38,10 +41,15 @@ class Target:
 
     @property
     def course(self) -> Any:
+        """The course whose instructors moderate and get emails; Questions have none."""
+        if self.kind == QUESTION:
+            return None
         return self.page if self.kind == COURSE else course_of(self.page)
 
     @property
     def path(self) -> str:
+        if self.kind == QUESTION:
+            return question_path(self.page)
         return course_path(self.page) if self.kind == COURSE else lesson_path(self.page)
 
 
@@ -63,6 +71,9 @@ def resolve(kind: str, key: UUID) -> Target | None:
         if course is None or is_masterclass(course):
             return None
         return Target(LESSON, lesson, _content_type(LessonPage))
+    if kind == QUESTION:
+        question = public_questions().filter(translation_key=key).first()
+        return Target(QUESTION, question, _content_type(QuestionPage)) if question else None
     return None
 
 
@@ -73,6 +84,8 @@ def of_comment(comment: Any) -> Target | None:
         kind = COURSE
     elif model is LessonPage:
         kind = LESSON
+    elif model is QuestionPage:
+        kind = QUESTION
     else:
         return None
     page = model.objects.filter(pk=comment.object_id).first()

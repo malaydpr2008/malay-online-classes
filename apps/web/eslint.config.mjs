@@ -37,7 +37,14 @@ const config = [
           paths: [{ name: "katex", message: "Use renderMath / renderInlineMath from @/lib/math (server-only)." }],
           patterns: [
             {
-              group: ["@/components/progress/*", "@/lib/progress/*", "@/components/engagement/*", "@/lib/engagement/*"],
+              group: [
+                "@/components/progress/*",
+                "@/lib/progress/*",
+                "@/components/engagement/*",
+                "@/lib/engagement/*",
+                "@/components/qa/client/*",
+                "@/lib/qa/*",
+              ],
               message: "Route-local only: a client component here lands in the home bundle (005 research R1).",
             },
           ],

@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "videos",  # slice 004: video library, upload pipeline, playables
     "learning",  # slice 005: learner progress and bookmarks
     "engagement",  # slice 006: likes, comments, moderation
+    "qa",  # slice 007: video Q&A and question suggestions
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -184,6 +185,7 @@ REST_FRAMEWORK = {
         "comment_write": "5/min",
         "comment_report": "10/hour",
         "like_write": "60/min",
+        "suggestion_write": "3/day",
     },
 }
 
@@ -231,6 +233,9 @@ SPECTACULAR_SETTINGS = {
         ],
         "SavedItemTypeEnum": ["course", "lesson"],
         "TranscriptKindEnum": ["timed", "plain"],
+        "SuggestionStatusEnum": "qa.models.QuestionSuggestion.Status",
+        "DeclineReasonEnum": "qa.models.QuestionSuggestion.DeclineReason",
+        "QuestionSortEnum": ["newest", "liked"],
     },
 }
 

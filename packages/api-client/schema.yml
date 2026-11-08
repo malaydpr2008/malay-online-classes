@@ -1599,6 +1599,183 @@ paths:
               schema:
                 $ref: '#/components/schemas/MergeResult'
           description: ''
+  /api/v1/me/question-suggestions/:
+    get:
+      operationId: me_question_suggestions_list
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - qa
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuggestionPage'
+          description: ''
+    post:
+      operationId: me_question_suggestions_create
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - qa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuggestionCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SuggestionCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SuggestionCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestion'
+          description: A repeat within 10 minutes
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaError'
+          description: ''
+  /api/v1/me/question-suggestions/{suggestion_id}/:
+    patch:
+      operationId: me_question_suggestions_update
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: suggestion_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - qa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSuggestionUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSuggestionUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSuggestionUpdateRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestion'
+          description: ''
+        '404':
+          description: not_found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaError'
+          description: ''
+  /api/v1/me/question-suggestions/{suggestion_id}/withdraw/:
+    post:
+      operationId: me_question_suggestions_withdraw
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: suggestion_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - qa
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestion'
+          description: ''
+        '404':
+          description: not_found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaError'
+          description: ''
   /api/v1/me/session/:
     get:
       operationId: me_session
@@ -1620,6 +1797,108 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/questions/:
+    get:
+      operationId: questions_list
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+        description: 1-based; 12 per page
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: Words to search for
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - newest
+          - liked
+          type: string
+          minLength: 1
+        description: |-
+          * `newest` - newest
+          * `liked` - liked
+      - in: query
+        name: subject
+        schema:
+          type: string
+          minLength: 1
+        description: Subject slug
+      - in: query
+        name: tag
+        schema:
+          type: string
+          minLength: 1
+        description: Tag slug
+      - in: query
+        name: through_page
+        schema:
+          type: boolean
+        description: Return pages 1 to `page` (max 10)
+      tags:
+      - qa
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionList'
+          description: ''
+  /api/v1/questions/{slug}/:
+    get:
+      operationId: questions_detail
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - qa
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionDetail'
+          description: ''
+        '404':
+          description: not_found
   /api/v1/redirects/resolve/:
     get:
       operationId: redirects_resolve
@@ -2739,6 +3018,18 @@ components:
         * `pending` - Pending
         * `ready` - Ready
         * `failed` - Failed
+    DeclineReasonEnum:
+      enum:
+      - duplicate
+      - out_of_scope
+      - unclear
+      - other
+      type: string
+      description: |-
+        * `duplicate` - Already answered
+        * `out_of_scope` - Outside what we teach
+        * `unclear` - Not clear enough
+        * `other` - Other
     DeletionScheduled:
       type: object
       properties:
@@ -3409,6 +3700,8 @@ components:
       required:
       - merged
       - skipped
+    NullEnum:
+      type: 'null'
     PagePath:
       type: object
       properties:
@@ -3461,6 +3754,11 @@ components:
             maxLength: 0
         preferred_language:
           $ref: '#/components/schemas/LanguageEnum'
+    PatchedSuggestionUpdateRequest:
+      type: object
+      properties:
+        credit_consent:
+          type: boolean
     PathCard:
       type: object
       properties:
@@ -3597,6 +3895,212 @@ components:
       - account
       type: string
       description: '* `account` - Account (terms & privacy)'
+    QaError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    QaFacetOption:
+      type: object
+      properties:
+        value:
+          type: string
+          description: Slug
+        label:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - label
+      - value
+    QaFacets:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/QaFacetOption'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/QaFacetOption'
+      required:
+      - subjects
+      - tags
+    QuestionCard:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
+        slug:
+          type: string
+        title:
+          type: string
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagRef'
+        thumbnail:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+          description: The video's poster
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        published_at:
+          type: string
+          format: date-time
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
+        path:
+          type: string
+          description: Locale-free path, e.g. /answers/what-is-a-fraction
+        fallback:
+          type: boolean
+      required:
+      - duration_seconds
+      - fallback
+      - key
+      - like_count
+      - path
+      - published_at
+      - slug
+      - subject
+      - tags
+      - thumbnail
+      - title
+    QuestionDetail:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
+        slug:
+          type: string
+        title:
+          type: string
+        subject:
+          $ref: '#/components/schemas/SubjectRef'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagRef'
+        thumbnail:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+          - type: 'null'
+          description: The video's poster
+        duration_seconds:
+          type:
+          - number
+          - 'null'
+          format: double
+        published_at:
+          type: string
+          format: date-time
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
+        path:
+          type: string
+          description: Locale-free path, e.g. /answers/what-is-a-fraction
+        fallback:
+          type: boolean
+        content_locale:
+          $ref: '#/components/schemas/LanguageEnum'
+        question:
+          type: string
+        video:
+          $ref: '#/components/schemas/Playable'
+        answer:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonBodyBlock'
+          description: Written answer (lesson block set); may be empty
+        related_content:
+          oneOf:
+          - $ref: '#/components/schemas/RelatedContent'
+          - type: 'null'
+        related:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionCard'
+        asked_by:
+          type:
+          - string
+          - 'null'
+          description: '''Priya S.'', only with the learner''s consent (007 R8)'
+        allow_comments:
+          type: boolean
+        seo:
+          $ref: '#/components/schemas/CourseSeo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+      required:
+      - allow_comments
+      - answer
+      - asked_by
+      - content_locale
+      - duration_seconds
+      - fallback
+      - key
+      - like_count
+      - path
+      - published_at
+      - question
+      - related
+      - related_content
+      - seo
+      - slug
+      - subject
+      - tags
+      - thumbnail
+      - title
+      - translations
+      - video
+    QuestionList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionCard'
+        facets:
+          $ref: '#/components/schemas/QaFacets'
+      required:
+      - count
+      - facets
+      - next_page
+      - results
     Redirect:
       type: object
       properties:
@@ -3608,6 +4112,21 @@ components:
       required:
       - permanent
       - to
+    RelatedContent:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SavedItemTypeEnum'
+        course:
+          $ref: '#/components/schemas/CourseCard'
+        lesson:
+          oneOf:
+          - $ref: '#/components/schemas/LessonRef'
+          - type: 'null'
+      required:
+      - course
+      - kind
+      - lesson
     ReplyPage:
       type: object
       properties:
@@ -3917,6 +4436,17 @@ components:
       - name
       - short_description
       - slug
+    SubjectChoice:
+      type: object
+      properties:
+        value:
+          type: string
+          description: Subject slug
+        label:
+          type: string
+      required:
+      - label
+      - value
     SubjectDetail:
       type: object
       properties:
@@ -3986,6 +4516,126 @@ components:
       - courses
       - subject
       - total
+    Suggestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        details:
+          type: string
+        subject:
+          oneOf:
+          - $ref: '#/components/schemas/SubjectRef'
+          - type: 'null'
+        status:
+          $ref: '#/components/schemas/SuggestionStatusEnum'
+        decline_reason:
+          oneOf:
+          - $ref: '#/components/schemas/DeclineReasonEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        staff_note:
+          type:
+          - string
+          - 'null'
+        question:
+          oneOf:
+          - $ref: '#/components/schemas/SuggestionQuestion'
+          - type: 'null'
+          description: The answer, or an existing answer named when declining
+        credit_consent:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - credit_consent
+      - decline_reason
+      - details
+      - id
+      - question
+      - staff_note
+      - status
+      - subject
+      - title
+      - updated_at
+    SuggestionCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 10
+          maxLength: 150
+        details:
+          type: string
+          maxLength: 1500
+        subject:
+          type: string
+          description: Subject slug
+        credit_consent:
+          type: boolean
+          default: false
+      required:
+      - title
+    SuggestionPage:
+      type: object
+      properties:
+        next:
+          type:
+          - string
+          - 'null'
+          description: Cursor for the next page
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectChoice'
+          description: Choices for the form's subject
+        your_name:
+          type:
+          - string
+          - 'null'
+          description: How a credit would show the viewer, e.g. 'Priya S.'
+      required:
+      - next
+      - results
+      - subjects
+      - your_name
+    SuggestionQuestion:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+      required:
+      - path
+      - slug
+      - title
+    SuggestionStatusEnum:
+      enum:
+      - new
+      - accepted
+      - answered
+      - declined
+      - withdrawn
+      type: string
+      description: |-
+        * `new` - New
+        * `accepted` - Accepted
+        * `answered` - Answered
+        * `declined` - Declined
+        * `withdrawn` - Withdrawn
     TagRef:
       type: object
       properties:
@@ -5722,6 +6372,20 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - qa_highlights
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QaHighlightsBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -5752,6 +6416,44 @@ components:
       - variant
       - paths
       - options
+    QaHighlightsBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - latest
+          - manual
+        questions:
+          type: array
+          items:
+            type: string
+          description: Slugs
+        limit:
+          type: integer
+        see_all:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionCard'
+        see_all_href:
+          type:
+          - string
+          - 'null'
+      required:
+      - heading
+      - source
+      - questions
+      - limit
+      - see_all
+      - options
+      - cards
+      - see_all_href
     QuoteBlock:
       type: object
       properties:

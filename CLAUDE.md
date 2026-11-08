@@ -167,6 +167,15 @@ over everything else.
   adds a long discussion, `--link-instructor EMAIL` links the seeded instructor. E2E presses Like on a lesson, never on
   those two courses, because tests run in parallel.
 
+## Q&A (slice 007, `apps/api/qa/`)
+- A Question is a page under the Answers section; `qa.public.public_questions()` is the only public read (live, English
+  source, playable video). Suggestions change only through `qa.services` (locked read, then save, so auditlog records it).
+- Engagement treats Questions as kind `question` (`engagement/targets.py`); `Target.course` is None for them.
+- Route-local UI: `components/qa/client/*` and `lib/qa/*` (ESLint, plus a unit test that only `/answers/ask` and
+  `/me/questions` import them). Cards and block 8 are server markup.
+- `just seed-qa` (after `seed-videos`): 30 Questions (`demo-q01` has 25 likes and a Hindi version), suggestions in every
+  status by `asker@seed.example.com`. `--questions N` adds volume for timing.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
@@ -180,5 +189,5 @@ over everything else.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-restart` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
-`just seed` · `just seed-cms` · `just seed-courses` · `just seed-engagement` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
+`just seed` · `just seed-cms` · `just seed-courses` · `just seed-engagement` · `just seed-qa` · `just cms-revalidate` · `just shell` · `just gen-client` · `just test` · `just lint` · `just fmt` · `just i18n-check` ·
 `just e2e` · `just e2e-ci` · `just lighthouse` · `just mail` · `just totp <secret>` · `just slice <NNN>` · `just db-bootstrap`

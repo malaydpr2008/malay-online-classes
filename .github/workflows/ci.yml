@@ -40,20 +40,20 @@ jobs:
           POSTGRES_USER: moc
           POSTGRES_PASSWORD: moc
           POSTGRES_DB: malay_online_classes_db
-        ports: ["5432:5432"]
+        ports: ["15432:5432"]
         options: >-
           --health-cmd "pg_isready -U moc" --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ["16379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
       DJANGO_ALLOWED_HOSTS: localhost
-      DATABASE_URL: postgres://moc:moc@localhost:5432/malay_online_classes_db
-      CACHE_URL: redis://localhost:6379/3
-      CELERY_BROKER_URL: redis://localhost:6379/4
+      DATABASE_URL: postgres://moc:moc@localhost:15432/malay_online_classes_db
+      CACHE_URL: redis://localhost:16379/3
+      CELERY_BROKER_URL: redis://localhost:16379/4
     defaults:
       run:
         working-directory: apps/api
@@ -228,6 +228,9 @@ jobs:
           # slice 004: video lesson and masterclass (poster is the LCP element), reported, not gated
           - { name: video-lesson, path: /courses/shapes-on-video/shapes-video, advisory: true, videos: true }
           - { name: masterclass, path: /masterclass/thinking-with-shapes, advisory: true, videos: true }
+          # slice 007: the answers list is gated like the catalog; a Question page is reported
+          - { name: answers, path: /answers, videos: true }
+          - { name: question, path: /answers/demo-q01, advisory: true, videos: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -235,20 +238,20 @@ jobs:
           POSTGRES_USER: moc
           POSTGRES_PASSWORD: moc
           POSTGRES_DB: malay_online_classes_db
-        ports: ["5432:5432"]
+        ports: ["15432:5432"]
         options: >-
           --health-cmd "pg_isready -U moc" --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ["16379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
-      DATABASE_URL: postgres://moc:moc@localhost:5432/malay_online_classes_db
-      CACHE_URL: redis://localhost:6379/3
-      CELERY_BROKER_URL: redis://localhost:6379/4
+      DATABASE_URL: postgres://moc:moc@localhost:15432/malay_online_classes_db
+      CACHE_URL: redis://localhost:16379/3
+      CELERY_BROKER_URL: redis://localhost:16379/4
       API_INTERNAL_URL: http://127.0.0.1:8000
       VIDEO_ORIGINALS_ROOT: /tmp/video-originals
       VIDEO_FETCH_YOUTUBE_POSTERS: "false"
@@ -275,7 +278,7 @@ jobs:
           uv run python manage.py seed_cms
           uv run python manage.py seed_courses
           uv run python manage.py seed_engagement
-          if [ "${{ matrix.videos == true }}" = "true" ]; then uv run python manage.py seed_videos; fi
+          if [ "${{ matrix.videos == true }}" = "true" ]; then uv run python manage.py seed_videos && uv run python manage.py seed_qa; fi
           nohup uv run python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/api.log 2>&1 &
           # course covers: no Caddy here, so a static server stands in for /media/ (MEDIA_ORIGIN below)
           mkdir -p /tmp/mediaroot && ln -sfn "$PWD/media" /tmp/mediaroot/media
@@ -292,8 +295,14 @@ jobs:
           url="http://127.0.0.1:3100${{ matrix.path }}"
           # advisory legs report without blocking the merge (FR-031: course landing LCP target 2.5 s)
           gate() { if [ "${{ matrix.advisory == true }}" = "true" ]; then "$@" || echo "::warning::advisory leg ${{ matrix.name }} missed a target"; else "$@"; fi; }
-          gate pnpm exec lhci autorun --collect.url="$url"
-          gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
+          # One warm server for both batches. lhci's own startServerCommand starts a new process per
+          # batch, and the first render on a cold process put the catalog's image preload after the
+          # head (first of three loads ~2,000 ms vs ~1,180 ms): a state real visitors almost never see.
+          nohup pnpm start --port 3100 > /tmp/web.log 2>&1 &
+          curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null "$url"
+          for _ in 1 2 3; do curl --fail --silent --output /dev/null "$url"; done
+          gate pnpm exec lhci autorun --collect.url="$url" --collect.startServerCommand=""
+          gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url" --collect.startServerCommand=""
       - name: API log on failure
         if: failure()
         run: tail -100 /tmp/api.log

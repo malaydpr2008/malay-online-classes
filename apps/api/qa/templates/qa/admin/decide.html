@@ -1,0 +1,57 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<section class="w-mb-8" data-testid="suggestion">
+  <h2 class="w-h3">{{ suggestion.title }}</h2>
+  {% if suggestion.details %}<p style="white-space: pre-line">{{ suggestion.details }}</p>{% endif %}
+  <dl>
+    <dt>Status</dt><dd data-testid="status">{{ suggestion.get_status_display }}</dd>
+    <dt>Asked by</dt><dd>{{ asker }}{% if suggestion.credit_consent %} (agrees to be named){% endif %}</dd>
+    <dt>Subject</dt><dd>{{ suggestion.subject|default:"—" }}</dd>
+    <dt>Language</dt><dd>{{ suggestion.get_language_display }}</dd>
+    <dt>Sent</dt><dd>{{ suggestion.created_at }}</dd>
+    {% if suggestion.flagged_words %}<dt>Listed words</dt><dd>{{ suggestion.flagged_words|join:", " }}</dd>{% endif %}
+    {% if suggestion.decided_by %}<dt>Last decision</dt><dd>{{ suggestion.decided_by }} · {{ suggestion.decided_at }}</dd>{% endif %}
+    {% if suggestion.decline_reason %}<dt>Reason</dt><dd>{{ suggestion.get_decline_reason_display }}{% if suggestion.staff_note %} — {{ suggestion.staff_note }}{% endif %}</dd>{% endif %}
+    {% if suggestion.question %}<dt>Question</dt><dd><a href="{% url 'wagtailadmin_pages:edit' suggestion.question.pk %}">{{ suggestion.question.title }}</a></dd>{% endif %}
+  </dl>
+  {% for page in drafts %}
+    <p>Question made from this: <a href="{% url 'wagtailadmin_pages:edit' page.pk %}">{{ page.title }}</a>{% if not page.live %} (draft){% endif %}</p>
+  {% endfor %}
+</section>
+
+<div class="w-flex w-gap-4 w-mb-8">
+  {% if can_create %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create">
+    <button type="submit" class="button" data-testid="create">{% if drafts %}Open the Question{% else %}Create Question{% endif %}</button>
+  </form>
+  {% endif %}
+  {% if can_accept %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="accept">
+    <button type="submit" class="button button-secondary" data-testid="accept">Accept</button>
+  </form>
+  {% endif %}
+  {% if can_reopen %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+    <button type="submit" class="button button-secondary" data-testid="reopen">Reopen</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if can_decline %}
+<form method="post" novalidate data-testid="decline-form">
+  {% csrf_token %}<input type="hidden" name="action" value="decline">
+  <h2 class="w-h3">Decline</h2>
+  {% for field in decline_form %}
+    <div class="w-field__wrapper">
+      <label class="w-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+      {% for error in field.errors %}<p class="error-message">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="button serious" data-testid="decline">Decline</button>
+</form>
+{% endif %}
+<p class="w-mt-8"><a href="{{ list_url }}">Back to suggested questions</a></p>
+{% endblock %}

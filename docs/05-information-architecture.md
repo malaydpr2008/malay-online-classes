@@ -10,6 +10,7 @@
 /paths, /paths/{p}        Learning paths
 /subjects/{s}             Subject landing (catalog pre-filtered + CMS intro)
 /answers, /answers/{q}    Video Q&A
+/answers/ask              Suggest a question (signed in)
 /institute                Offline programs (CMS + program cards) + enquiry form
 /institute/programs/{p}   Program detail: batches, fees, timings, enquire / WhatsApp
 /donate                   Goals & donation (CMS: UPI card, impact stats)
@@ -18,6 +19,7 @@
 /auth/login|signup|verify|reset
 /me                       Profile & settings (language, password, connected accounts, data export/delete)
 /me/learning              My Learning
+/me/questions             My questions (suggestions and their status)
 /portal                   Student portal (offline students)
 /staff                    Staff area (front desk, fees, attendance, reports)
 /cms-admin                Wagtail admin

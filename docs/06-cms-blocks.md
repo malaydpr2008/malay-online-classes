@@ -4,6 +4,11 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 007)
+Block 8 (Q&A highlights) is built: "latest" or chosen Questions, 3–6 cards resolved by the API, page streams only (not
+lessons), a server component with no client code. The default home composition has it after the feature grid; it
+renders nothing until a Question is published.
+
 ## Status (slice 004)
 Block 14 (Video embed) gained a "From the video library" source next to YouTube links; library videos play our
 player inside `/embed/video/{token}` after a press (`specs/004-video-pipeline/contracts/blocks.md`). Hero

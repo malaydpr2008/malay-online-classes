@@ -23,6 +23,8 @@ from wagtail.snippets.views.snippets import SnippetViewSet
 from accounts.models import User
 from courses.models import CoursePage
 from courses.paths import course_path, lesson_path
+from qa.models import QuestionPage
+from qa.public import question_path
 
 from . import selectors, services, targets
 from .models import Comment, CommentForReview
@@ -102,10 +104,15 @@ def _content(comment: CommentForReview) -> str:
     if page is None:
         return "—"
     specific = page.specific
-    is_course = isinstance(specific, CoursePage)
-    path = course_path(specific) if is_course else lesson_path(specific)
+    if isinstance(specific, QuestionPage):
+        path, kind = question_path(specific), "Question: "
+    elif isinstance(specific, CoursePage):
+        path, kind = course_path(specific), ""
+    else:
+        path, kind = lesson_path(specific), ""
     return format_html(
-        '<a href="{}" target="_blank" rel="noopener">{}</a>',
+        '{}<a href="{}" target="_blank" rel="noopener">{}</a>',
+        kind,
         f"{settings.SITE_URL}{path}",
         specific.title,
     )

@@ -1,7 +1,6 @@
 // Sections linked from the shell that are not built yet. They render the "coming soon" page.
 // Remove an entry when its slice ships (contracts/web-routes.md).
 export const UPCOMING_ROUTES = [
-  { path: "/answers", label: { namespace: "nav", key: "answers" } },
   { path: "/institute", label: { namespace: "nav", key: "institute" } },
   { path: "/donate", label: { namespace: "nav", key: "donate" } },
 ] as const;

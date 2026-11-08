@@ -39,7 +39,7 @@ def test_export_contains_comments_likes_and_reports(page, ref, learner, other):
     Like.objects.create(user=learner, **ref)
     Report.objects.create(comment=theirs, reporter=learner, reason="spam", note="Junk")
     payload = export_payload(learner)
-    assert payload["format_version"] == 3
+    assert payload["format_version"] == 4
     section = payload["engagement"]
     assert section["comments"][0]["text"] == "My words"
     assert section["comments"][0]["on"] == page.title

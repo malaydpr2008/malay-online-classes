@@ -80,6 +80,18 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(spacing="lg"),
             },
         },
+        # docs/05 § Home, row 6: renders nothing until Questions are published (slice 007)
+        {
+            "type": "qa_highlights",
+            "value": {
+                "heading": t["answers_heading"],
+                "source": "latest",
+                "questions": [],
+                "limit": 4,
+                "see_all": True,
+                "options": options(spacing="md"),
+            },
+        },
         {
             "type": "cta_banner",
             "value": {
@@ -139,6 +151,7 @@ HOME: dict[str, dict[str, Any]] = {
             "Our institute runs offline classes with experienced teachers. "
             "Visit us or send an enquiry."
         ),
+        "answers_heading": "Latest video answers",
         "faq_heading": "Frequently asked questions",
         "faq": [
             ("Are the courses really free?",
@@ -185,6 +198,7 @@ HOME: dict[str, dict[str, Any]] = {
             "हमारा संस्थान अनुभवी शिक्षकों के साथ ऑफ़लाइन कक्षाएँ चलाता है। "
             "हमसे मिलने आइए या पूछताछ भेजिए।"
         ),
+        "answers_heading": "नए वीडियो उत्तर",
         "faq_heading": "अक्सर पूछे जाने वाले सवाल",
         "faq": [
             ("क्या कोर्स सच में मुफ़्त हैं?",

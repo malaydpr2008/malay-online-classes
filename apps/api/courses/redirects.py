@@ -41,6 +41,10 @@ def path_from_url_path(page: Page, url_path: str) -> str | None:
         if isinstance(page, LessonPage) and len(parts) >= 4:
             return f"/courses/{parts[1]}/{parts[3]}"
         return None  # chapters have no page of their own
+    from qa.models import QuestionPage  # slice 007; qa builds on courses, so imported late
+
+    if isinstance(page, QuestionPage):
+        return f"/answers/{parts[1]}" if len(parts) >= 2 and parts[0] == "answers" else None
     from cms.models import BasePage
 
     if isinstance(page, BasePage):
@@ -161,4 +165,9 @@ def resolve(path: str) -> str | None:
         public = course and public_courses().filter(pk=course.pk).exists()
         if not public or page.pk not in {lesson.pk for lesson in public_lessons(course)}:
             return None
+    from qa.models import QuestionPage
+    from qa.public import is_public
+
+    if isinstance(page, QuestionPage) and not is_public(page):
+        return None
     return target
