@@ -24,6 +24,10 @@ classes. Self-hosted with Docker.
   queue with an English and Hindi word list, and instructor tools and email.
 
 Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
+- **Slice 007 (Video Q&A):** answered questions with a video answer at `/answers`, in English and Hindi, with word
+  search, subject and topic filters and related questions; learners suggest questions and follow them in "My
+  questions", staff work the queue in `/cms-admin/`, and the learner is emailed when it's answered. Likes and comments
+  work on answers, and a Q&A highlights block shows the latest answers on the home page.
 
 ## Getting started
 

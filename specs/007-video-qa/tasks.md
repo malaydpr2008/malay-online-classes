@@ -83,9 +83,9 @@
 - [X] T040 [P] Add `/answers` and one seeded Question page to `scripts/lcp-compare.sh` and the Lighthouse CI URL list
 - [X] T041 [P] Vitest guard: `SuggestionForm` and `MySuggestions` are imported only by their routes
 - [X] T042 Update docs: `docs/02-course-structure.md` § 7 "As built", `docs/03-domain-model.md`, `docs/04-roles-permissions.md` (Q&A section), `docs/05-information-architecture.md` (`/answers/ask`, `/me/questions`), `docs/06-cms-blocks.md` (status: block 8), `CLAUDE.md` if a new recipe
-- [ ] T043 `/ui-review /answers`, a Question page, `/answers/ask`, `/me/questions` in both languages and themes; fix findings
-- [ ] T044 Measure list and search at 2,000 Questions (`just seed-qa --questions 2000`, SC-004), JS sizes of the new routes, the time for an Editor to create a Question with an existing video (SC-001) and for a Learner to submit a suggestion on a throttled phone profile (SC-005); record in `specs/007-video-qa/validation.md`
-- [ ] T045 Run the quickstart demo in the dev stack, then `/slice-wrapup`
+- [X] T043 `/ui-review /answers`, a Question page, `/answers/ask`, `/me/questions` in both languages and themes; fix findings
+- [X] T044 Measure list and search at 2,000 Questions (`just seed-qa --questions 2000`, SC-004), JS sizes of the new routes, the time for an Editor to create a Question with an existing video (SC-001) and for a Learner to submit a suggestion on a throttled phone profile (SC-005); record in `specs/007-video-qa/validation.md`
+- [X] T045 Run the quickstart demo in the dev stack, then `/slice-wrapup`
 
 ## Dependencies
 
