@@ -195,3 +195,14 @@ test("a filtered catalog link with UTM keeps its filters and stays out of the in
   expect(html).toContain("Algebra basics");
   expect(html).not.toContain("Python for beginners");
 });
+
+test("a card is drawn once, then served as a static file", async ({ request }) => {
+  const { meta } = await head(request, "/courses/python-for-beginners");
+  const path = new URL(meta("og:image")!).pathname;
+  expect((await request.get(path)).status()).toBe(200); // drawn by the API on first use (or already)
+  const again = await request.get(path);
+  expect(again.status()).toBe(200);
+  expect(again.headers()["server"]).toBe("Caddy");
+  expect(again.headers()["etag"]).toBeTruthy();
+  expect(again.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+});

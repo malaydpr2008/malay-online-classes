@@ -34,17 +34,20 @@
 
 	# Preview cards (slice 008, R2): a card already rendered is a static file on the media volume;
 	# a miss goes to the API, which renders it once and writes it there.
-	@og_cached {
-		path /og/*
-		file /srv/media{path}
-	}
-	handle @og_cached {
-		root * /srv/media
-		header Cache-Control "public, max-age=31536000, immutable"
-		file_server
-	}
+	# (one path block: Caddy ranks path matchers above named ones, so the file check lives inside)
 	handle /og/* {
-		reverse_proxy api:8000
+		@og_cached file {
+			root /srv/media
+			try_files {path}
+		}
+		handle @og_cached {
+			root * /srv/media
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			reverse_proxy api:8000
+		}
 	}
 
 	handle /uploads* {

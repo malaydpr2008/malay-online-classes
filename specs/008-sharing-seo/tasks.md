@@ -111,3 +111,8 @@
 ## Implementation strategy
 
 MVP = Setup + Foundational + US1: every page already previews correctly on WhatsApp and Facebook. Then US2 (the Share button), US3 (search engines and the Lighthouse SEO gate), US4 (tracking and report), US5 (attribution checks). One commit per story; `just verify` after each story with E2E.
+
+## Phase 9: Convergence
+
+- [X] T044 Fix the `/og/*` route in `infra/docker/caddy/Caddyfile.dev` so a card already on the media volume is served by Caddy (one `handle /og/*` block with a nested `file` matcher rooted at `/srv/media`; a named `@og_cached` handle never matched because Caddy ranks path matchers first, and the `file` matcher needs an explicit root) per plan: research R2 (partial)
+- [X] T045 Add an E2E check that the second request for a card is answered by Caddy from the media volume (ETag, `server: Caddy`), in `apps/web/e2e/seo.spec.ts`, per plan: research R2 / SC-006 (missing)
