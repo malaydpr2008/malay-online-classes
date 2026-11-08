@@ -50,7 +50,8 @@ class Generated:
         self, playlist: str = "PLgenerated01", count: int = 200, prefix: str = "g"
     ) -> None:
         self.playlist = playlist
-        self.ids = [f"{prefix}{n:010d}"[:11] for n in range(count)]
+        width = 11 - len(prefix)  # YouTube ids are 11 characters
+        self.ids = [f"{prefix}{n:0{width}d}" for n in range(count)]
 
     def client(self) -> YouTubeClient:
         return YouTubeClient(self)

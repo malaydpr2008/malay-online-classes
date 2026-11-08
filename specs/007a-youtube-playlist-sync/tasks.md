@@ -65,9 +65,9 @@
 
 **Goal**: the daily sync is cheap, bounded and reported. **Independent test**: 10 × 200 recorded videos ≤ 100 units; ceiling and bad key handled.
 
-- [ ] T027 [P] [US4] Write `apps/api/ytsync/tests/test_quota.py`: 200-video playlist = 9 units; volume 10 × 200 ≤ 100 units (print the number for `validation.md`); Pacific-day sum; ceiling stops new runs and opens one `ceiling_reached`; `quotaExceeded` from YouTube does the same; `key_rejected` stops the run, alerts Admins once, changes nothing; 5xx after retries → `error`, retried next run, alert only after 3 runs in a row; a 600-video playlist pages fully (13 units); the lock skips a concurrent run; a failure mid-apply rolls the playlist back (FR-019)
-- [ ] T028 [US4] Implement the ceiling, the key and ceiling problems, and run pruning (90 days) in `apps/api/ytsync/tasks.py`; units today and key status on the admin list; "No YouTube key set" disables linking and syncing (FR-018)
-- [ ] T029 [US4] Add `apps/api/ytsync/management/commands/ytsync_check.py` and `just yt-check URL` (live: readability, item count, privacy statuses, `localizations` present?, units used; refuses to run on fixtures)
+- [X] T027 [P] [US4] Write `apps/api/ytsync/tests/test_quota.py`: 200-video playlist = 9 units; volume 10 × 200 ≤ 100 units (print the number for `validation.md`); Pacific-day sum; ceiling stops new runs and opens one `ceiling_reached`; `quotaExceeded` from YouTube does the same; `key_rejected` stops the run, alerts Admins once, changes nothing; 5xx after retries → `error`, retried next run, alert only after 3 runs in a row; a 600-video playlist pages fully (13 units); the lock skips a concurrent run; a failure mid-apply rolls the playlist back (FR-019)
+- [X] T028 [US4] Implement the ceiling, the key and ceiling problems, and run pruning (90 days) in `apps/api/ytsync/tasks.py`; units today and key status on the admin list; "No YouTube key set" disables linking and syncing (FR-018)
+- [X] T029 [US4] Add `apps/api/ytsync/management/commands/ytsync_check.py` and `just yt-check URL` (live: readability, item count, privacy statuses, `localizations` present?, units used; refuses to run on fixtures)
 
 **Checkpoint**: `just verify --fast`; commit `feat: quota ceiling, key checks and sync reporting (007a US4)`.
 
