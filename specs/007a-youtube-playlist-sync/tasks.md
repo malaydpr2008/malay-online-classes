@@ -75,8 +75,8 @@
 
 **Goal**: Hindi is never overwritten; prefilled once. **Independent test**: the fixture video with `localizations.hi` → a Hindi draft; variant `v5` → site Hindi unchanged.
 
-- [ ] T030 [P] [US5] Write `apps/api/ytsync/tests/test_hindi.py`: prefill creates an unpublished hi draft through wagtail-localize with YouTube's Hindi title and About text; `hi_prefilled` set; never again once a Hindi version exists; chapter without hi → retried next sync; `localizations` refused or empty → `hindi_unreadable` logged once, no email
-- [ ] T031 [US5] Implement `apps/api/ytsync/hindi.py` (R11) and call it at the end of `sync.apply`
+- [X] T030 [P] [US5] Write `apps/api/ytsync/tests/test_hindi.py`: prefill creates an unpublished hi draft through wagtail-localize with YouTube's Hindi title and About text; `hi_prefilled` set; never again once a Hindi version exists; chapter without hi → retried next sync; `localizations` refused or empty → `hindi_unreadable` logged once, no email
+- [X] T031 [US5] Implement `apps/api/ytsync/hindi.py` (R11) and call it at the end of `sync.apply`
 
 **Checkpoint**: `just verify --fast`; commit `feat: prefill Hindi drafts from YouTube translations (007a US5)`.
 
