@@ -18,7 +18,7 @@ function linkify(line: string, key: string) {
           href={href}
           rel="nofollow ugc noopener noreferrer"
           target="_blank"
-          className="font-semibold break-all text-text underline decoration-accent decoration-2 underline-offset-4"
+          className="font-semibold break-words text-text underline decoration-accent decoration-2 underline-offset-4"
         >
           {href}
         </a>
