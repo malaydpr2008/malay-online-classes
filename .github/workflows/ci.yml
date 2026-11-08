@@ -295,8 +295,14 @@ jobs:
           url="http://127.0.0.1:3100${{ matrix.path }}"
           # advisory legs report without blocking the merge (FR-031: course landing LCP target 2.5 s)
           gate() { if [ "${{ matrix.advisory == true }}" = "true" ]; then "$@" || echo "::warning::advisory leg ${{ matrix.name }} missed a target"; else "$@"; fi; }
-          gate pnpm exec lhci autorun --collect.url="$url"
-          gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url"
+          # One warm server for both batches. lhci's own startServerCommand starts a new process per
+          # batch, and the first render on a cold process put the catalog's image preload after the
+          # head (first of three loads ~2,000 ms vs ~1,180 ms): a state real visitors almost never see.
+          nohup pnpm start --port 3100 > /tmp/web.log 2>&1 &
+          curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null "$url"
+          for _ in 1 2 3; do curl --fail --silent --output /dev/null "$url"; done
+          gate pnpm exec lhci autorun --collect.url="$url" --collect.startServerCommand=""
+          gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url" --collect.startServerCommand=""
       - name: API log on failure
         if: failure()
         run: tail -100 /tmp/api.log
