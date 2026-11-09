@@ -75,6 +75,10 @@ seed-courses: _require-up
 seed-engagement *args: _require-up
 	{{dc}} exec api python manage.py seed_engagement {{args}}
 
+# Test UPI ID test@upi + the Donate page (slice 009; dev/CI only). --no-vpa clears it, --prefill allows amounts
+seed-donations *args: _require-up
+	{{dc}} exec api python manage.py seed_donations {{args}}
+
 # Demo answers: Questions (en + hi), 25 likes, suggestions in every status (slice 007; dev/CI only)
 seed-qa *args: _require-up
 	{{dc}} exec api python manage.py seed_qa {{args}}

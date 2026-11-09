@@ -154,8 +154,8 @@ test.describe("layout & accessibility", () => {
 
 test.describe("routes", () => {
   test("upcoming sections show a coming-soon page with status 200", async ({ page }) => {
-    // /courses is live since slice 003, /answers since slice 007
-    for (const path of ["/institute", "/donate", "/hi/donate"]) {
+    // /courses is live since slice 003, /answers since slice 007, /donate since slice 009
+    for (const path of ["/institute", "/hi/institute"]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
       await expect(page.getByTestId("coming-soon")).toBeVisible();

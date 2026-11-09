@@ -36,6 +36,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   on courses, lessons, paths and answers (WhatsApp, Facebook, copy link, the phone's share sheet, "start at" for videos)
   with anonymous share counts for Admins, plus robots.txt, sitemaps, hreflang, canonical URLs and structured data
   (Course, Video, FAQ, Breadcrumb, Organization).
+- **Slice 009 (Donations + Goals/About):** a Donate page with a UPI card (pay button that opens UPI apps on Android, one
+  button per app on iPhone, a QR for computers, copyable UPI ID, suggested amounts), goal progress and a timeline; an
+  optional anonymous "I donated" form; a supporters wall that shows only donors an Admin approved (never amounts); an
+  About page with the teachers; gentle donation prompts on home and course pages.
 
 ## Getting started
 

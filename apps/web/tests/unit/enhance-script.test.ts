@@ -97,3 +97,64 @@ describe("enhancements", () => {
     expect(localStorage.getItem("moc-announcement:k")).toBe("1");
   });
 });
+
+describe("upi (slice 009)", () => {
+  const card = `
+    <div data-enhance="upi">
+      <div data-upi-generic><a href="upi://pay?pa=a@b">Pay</a></div>
+      <ul data-upi-ios hidden><li><a href="gpay://upi/pay?pa=a@b">Google Pay</a></li></ul>
+      <a data-keep-utm href="/donate/tell-us">I donated</a>
+    </div>`;
+  const userAgent = (value: string, platform = "Linux armv8l", touchPoints = 5) => {
+    const set = (name: string, v: unknown) => Object.defineProperty(navigator, name, { value: v, configurable: true });
+    set("userAgent", value);
+    set("platform", platform);
+    set("maxTouchPoints", touchPoints);
+  };
+  const lists = () => ({
+    generic: document.querySelector<HTMLElement>("[data-upi-generic]")!,
+    ios: document.querySelector<HTMLElement>("[data-upi-ios]")!,
+  });
+
+  afterEach(() => {
+    history.replaceState(null, "", "/");
+    for (const name of ["userAgent", "platform", "maxTouchPoints"]) Reflect.deleteProperty(navigator, name);
+  });
+
+  it("shows the per-app list on an iPhone", () => {
+    userAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", "iPhone");
+    document.body.innerHTML = card;
+    run();
+    expect(lists().generic.hidden).toBe(true);
+    expect(lists().ios.hidden).toBe(false);
+  });
+
+  it("treats iPadOS (desktop user agent with touch) as iOS", () => {
+    userAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15", "MacIntel", 5);
+    document.body.innerHTML = card;
+    run();
+    expect(lists().ios.hidden).toBe(false);
+  });
+
+  it("leaves Android and desktops on the generic button", () => {
+    userAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile");
+    document.body.innerHTML = card;
+    run();
+    expect(lists().generic.hidden).toBe(false);
+    expect(lists().ios.hidden).toBe(true);
+    userAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0);
+    document.body.innerHTML = card;
+    run();
+    expect(lists().ios.hidden).toBe(true);
+  });
+
+  it("keeps only the page's utm_* values on the I-donated link", () => {
+    userAgent("Mozilla/5.0 (Linux; Android 14)");
+    history.replaceState(null, "", "/donate?utm_source=whatsapp&utm_campaign=donate&ref=x&utm_term=y");
+    document.body.innerHTML = card;
+    run();
+    expect(document.querySelector("a[data-keep-utm]")!.getAttribute("href")).toBe(
+      "/donate/tell-us?utm_source=whatsapp&utm_campaign=donate",
+    );
+  });
+});

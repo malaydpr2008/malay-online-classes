@@ -24,22 +24,24 @@ from .blocks import PageBodyBlock
 from .blocks.common import LinkBlock, link_payload
 from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
 
+# Reserved slugs that one page type may take: its web route renders that page (009 research R1).
+RESERVED_SLUG_OWNERS = {"donate": "donations.DonatePage"}
 
-def reserved_slug_error(slug: str, parent: Page | None) -> str | None:
+
+def reserved_slug_error(slug: str, parent: Page | None, page: Page | None = None) -> str | None:
     """FR-013: top-level slugs (children of a HomePage) must not shadow app routes."""
-    if (
-        parent is not None
-        and isinstance(parent.specific, HomePage)
-        and slug.lower() in RESERVED_SLUGS
-    ):
-        return f"“{slug}” is reserved for a section of the website. Choose another slug."
-    return None
+    slug = slug.lower()
+    if parent is None or not isinstance(parent.specific, HomePage) or slug not in RESERVED_SLUGS:
+        return None
+    if page is not None and RESERVED_SLUG_OWNERS.get(slug) == page._meta.label:
+        return None
+    return f"“{slug}” is reserved for a section of the website. Choose another slug."
 
 
 class CmsPageForm(WagtailAdminPageForm):
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
-        error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page)
+        error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page, self.instance)
         if error:
             self.add_error("slug", error)
         return cleaned
@@ -79,7 +81,7 @@ class BasePage(HeadlessPreviewMixin, Page):
     def clean(self) -> None:
         super().clean()
         parent = self.get_parent() if self.pk and self.depth else None
-        error = reserved_slug_error(self.slug or "", parent)
+        error = reserved_slug_error(self.slug or "", parent, self)
         if error:
             raise ValidationError({"slug": error})
 
@@ -91,6 +93,7 @@ class HomePage(BasePage):
         "cms.LegalPage",
         "courses.CoursesIndexPage",
         "qa.AnswersIndexPage",
+        "donations.DonatePage",
     ]
     max_count = len(LANGUAGES)  # one per language
 
@@ -259,6 +262,11 @@ class Announcement(TranslatableMixin, models.Model):
 # ── Settings (not translated) ──────────────────────────────────────────────────────────────
 
 upi_validator = RegexValidator(r"^[\w.\-]{2,256}@[a-zA-Z]{2,64}$", "Enter a UPI ID like name@bank.")
+# Some UPI apps reject a payment note with other characters (009 data-model).
+upi_note_validator = RegexValidator(
+    r"^[A-Za-z0-9 .,\-]*$", "Use only English letters, digits, spaces and . , -"
+)
+UPI_NOTE_DEFAULT = "Donation to Malay Online Classes"
 whatsapp_validator = RegexValidator(
     r"^\d{8,15}$", "Digits only, with country code (e.g. 919876543210)."
 )
@@ -274,6 +282,27 @@ class SiteSettings(BaseGenericSetting):
     youtube_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     upi_vpa = models.CharField("UPI ID", max_length=320, blank=True, validators=[upi_validator])
+    upi_payee_name = models.CharField(
+        "UPI payee name",
+        max_length=60,
+        blank=True,
+        help_text="Shown in the UPI app as who is being paid. Empty: “Malay Online Classes”.",
+    )
+    upi_note = models.CharField(
+        "UPI payment note",
+        max_length=50,
+        blank=True,
+        default=UPI_NOTE_DEFAULT,
+        validators=[upi_note_validator],
+    )
+    upi_prefill_amounts = models.BooleanField(
+        "Prefill amounts in payment links",
+        default=False,
+        help_text=(
+            "Only for a business (merchant) UPI ID. Many UPI apps block links with an amount to a "
+            "personal UPI ID; when off, suggested amounts are shown as hints."
+        ),
+    )
     like_threshold = models.PositiveSmallIntegerField(
         default=25,
         validators=[MinValueValidator(1)],
@@ -308,7 +337,15 @@ class SiteSettings(BaseGenericSetting):
             [FieldPanel("facebook_url"), FieldPanel("youtube_url"), FieldPanel("instagram_url")],
             heading="Social",
         ),
-        FieldPanel("upi_vpa"),
+        MultiFieldPanel(
+            [
+                FieldPanel("upi_vpa"),
+                FieldPanel("upi_payee_name"),
+                FieldPanel("upi_note"),
+                FieldPanel("upi_prefill_amounts"),
+            ],
+            heading="Donations (UPI)",
+        ),
         MultiFieldPanel(
             [
                 FieldPanel("like_threshold"),

@@ -239,8 +239,14 @@ def resolve_card(kind: str, key: str, locale: str) -> Card | None:
 
 def _page_card(key: UUID, locale: str) -> Card | None:
     from cms.models import LegalPage, StandardPage
+    from donations.models import DonatePage
 
-    pages = Page.objects.live().public().type(StandardPage, LegalPage).filter(translation_key=key)
+    pages = (
+        Page.objects.live()
+        .public()
+        .type(StandardPage, LegalPage, DonatePage)
+        .filter(translation_key=key)
+    )
     found = pages.filter(locale__language_code=locale).first() or pages.first()
     page = found.specific if found else None
     if page is None or page.noindex:

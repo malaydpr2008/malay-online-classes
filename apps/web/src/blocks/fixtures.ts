@@ -367,6 +367,75 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         cards: Array.from({ length: count }, (_, i) => sampleQuestion(t, i)),
       }),
     })),
+    upi_donation: [
+      { label: "full", block: block("upi_donation", upiCard(t, "full", false)) },
+      { label: "full, amounts prefilled", block: block("upi_donation", upiCard(t, "full", true)) },
+      { label: "compact", block: block("upi_donation", upiCard(t, "compact", false)) },
+      {
+        label: "compact, no UPI ID",
+        block: block("upi_donation", { ...upiCard(t, "compact", false), upi: null }),
+      },
+    ],
+    goal_progress: [
+      {
+        label: "one goal",
+        block: block("goal_progress", { heading: t.title, goals: [sampleGoal(t, 0, 50000, 12500)] }),
+      },
+      {
+        label: "two goals, one reached",
+        block: block("goal_progress", {
+          heading: t.title,
+          goals: [sampleGoal(t, 0, 50000, 12500), sampleGoal(t, 1, 20000, 24000)],
+        }),
+      },
+    ],
+    instructor_spotlight: [
+      {
+        label: "single",
+        block: block("instructor_spotlight", {
+          variant: "single",
+          heading: t.title,
+          source: "all",
+          instructors: [samplePerson(t, 0)],
+        }),
+      },
+      {
+        label: "grid",
+        block: block("instructor_spotlight", {
+          variant: "grid",
+          heading: t.title,
+          source: "all",
+          instructors: [0, 1, 2].map((i) => samplePerson(t, i)),
+        }),
+      },
+    ],
+    logo_strip: [
+      {
+        label: "logos, one linked",
+        block: block("logo_strip", {
+          heading: t.title,
+          logos: [1, 2, 3].map((n) => ({
+            image: image(n as 1 | 2 | 3, `${t.feature[n - 1]}`),
+            alt: `${t.feature[n - 1]}`,
+            url: n === 1 ? "https://example.com" : "",
+          })),
+        }),
+      },
+    ],
+    supporters_wall: [
+      {
+        label: "three supporters",
+        block: block("supporters_wall", {
+          heading: t.title,
+          limit: 24,
+          entries: [0, 1, 2].map((i) => ({
+            name: `${t.person} ${i + 1}`,
+            message: i === 1 ? "" : t.quote,
+            month: `2026-${String(9 + i).padStart(2, "0")}`,
+          })),
+        }),
+      },
+    ],
     path_showcase: (["cards", "stepper"] as const).map((variant) => ({
       label: variant,
       block: block("path_showcase", {
@@ -386,6 +455,49 @@ const TABLE = [
 ];
 
 type Text = (typeof TEXT)[keyof typeof TEXT];
+
+function sampleGoal(t: Text, i: number, target: number, current: number) {
+  return {
+    title: t.feature[i % 3]!,
+    description: t.subtitle,
+    target_paise: target * 100,
+    current_paise: current * 100,
+    percent: Math.floor((current * 100) / target),
+    reached: current >= target,
+  };
+}
+
+function samplePerson(t: Text, i: number) {
+  return { name: `${t.person} ${i + 1}`, title: t.role, bio: t.paragraph, photo: i === 2 ? null : image(1, "") };
+}
+
+// Dev-only sample UPI ID: the gallery never shows a real one.
+const SAMPLE_UPI_QUERY = "pa=sample@upi&pn=Malay%20Online%20Classes&cu=INR&tn=Donation%20to%20Malay%20Online%20Classes";
+
+function upiCard(t: Text, variant: "full" | "compact", prefill: boolean): Omit<BlockValue<"upi_donation">, "options"> {
+  const link = `upi://pay?${SAMPLE_UPI_QUERY}`;
+  return {
+    variant,
+    heading: t.title,
+    appeal: t.paragraph,
+    upi: {
+      vpa: "sample@upi",
+      payee_name: "Malay Online Classes",
+      link,
+      qr_text: link,
+      prefill_amounts: prefill,
+      apps: [
+        { id: "gpay", link: `gpay://upi/pay?${SAMPLE_UPI_QUERY}` },
+        { id: "phonepe", link: `phonepe://pay?${SAMPLE_UPI_QUERY}` },
+        { id: "paytm", link: `paytmmp://pay?${SAMPLE_UPI_QUERY}` },
+        { id: "other", link },
+      ],
+    },
+    amounts: [100, 500, 1000].map((rupees) => ({ rupees, link: prefill ? `${link}&am=${rupees}.00` : null })),
+    donate_href: "/donate",
+    tell_us_href: "/donate/tell-us",
+  };
+}
 
 function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
   return {

@@ -9,7 +9,7 @@ import type { CmsPage } from "@/lib/cms";
  * version line). A Hindi request served in English (`fallback`) gets a Hindi notice and `lang="en"`
  * on the content, so assistive tech and search engines read it as English (FR-023).
  */
-export function CmsPageView({ page, locale }: { page: CmsPage; locale: Locale }) {
+export function CmsPageView({ page, locale, preview = false }: { page: CmsPage; locale: Locale; preview?: boolean }) {
   const t = useTranslations("cms");
   const format = useFormatter();
   const opensWithHero = page.body[0]?.type === "hero";
@@ -40,7 +40,7 @@ export function CmsPageView({ page, locale }: { page: CmsPage; locale: Locale })
             )}
           </header>
         )}
-        <BlockStream blocks={page.body} locale={locale} />
+        <BlockStream blocks={page.body} locale={locale} preview={preview} />
       </div>
     </>
   );

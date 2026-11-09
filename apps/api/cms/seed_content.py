@@ -103,6 +103,8 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(spacing="md"),
             },
         },
+        # docs/05 § Home, row 9: compact donation card (no QR, no script; slice 009)
+        upi_card(t, "compact"),
         {
             "type": "faq",
             "value": {
@@ -137,6 +139,8 @@ HOME: dict[str, dict[str, Any]] = {
             (0, "", "ads or paywalls"),
             (24, "/7", "learn at any time"),
         ],
+        "upi_heading": "Support free learning",
+        "upi_appeal": "Every course here is free. A small UPI donation keeps it that way.",
         "why_heading": "Why learn with us",
         "why": [
             ("heart-handshake", "Always free",
@@ -184,6 +188,8 @@ HOME: dict[str, dict[str, Any]] = {
             (0, "", "विज्ञापन या पेवॉल"),
             (24, "/7", "जब चाहें तब पढ़ें"),
         ],
+        "upi_heading": "मुफ़्त पढ़ाई में सहयोग करें",
+        "upi_appeal": "यहाँ हर कोर्स मुफ़्त है। UPI से छोटा-सा दान इसे मुफ़्त बनाए रखता है।",
         "why_heading": "हमारे साथ क्यों सीखें",
         "why": [
             ("heart-handshake", "हमेशा मुफ़्त",
@@ -283,12 +289,12 @@ FOOTER: dict[str, dict[str, Any]] = {
     "en": {
         "about": "Free, well-structured courses in English and Hindi — plus offline classes at our institute.",
         "copyright": "© {year} Malay Online Classes. All rights reserved.",
-        "columns": [("Explore", NAVIGATION["en"]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy")])],
+        "columns": [("Explore", [*NAVIGATION["en"], ("About us", "/about")]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy")])],
     },
     "hi": {
         "about": "हिन्दी और अंग्रेज़ी में मुफ़्त, सुव्यवस्थित कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
         "copyright": "© {year} मलय ऑनलाइन क्लासेस। सर्वाधिकार सुरक्षित।",
-        "columns": [("देखें", NAVIGATION["hi"]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy")])],
+        "columns": [("देखें", [*NAVIGATION["hi"], ("हमारे बारे में", "/about")]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy")])],
     },
 }  # fmt: skip
 
@@ -305,3 +311,226 @@ def footer_columns(language: str) -> list[Raw]:
         }
         for title, links in FOOTER[language]["columns"]
     ]
+
+
+# ── Our goals & donate (slice 009, research R1) ──────────────────────────────────────────────
+
+
+def upi_card(t: dict[str, Any], variant: str = "full") -> Raw:
+    return {
+        "type": "upi_donation",
+        "value": {
+            "variant": variant,
+            "heading": t["upi_heading"],
+            "appeal": t["upi_appeal"],
+            "amounts": [100, 500, 1000] if variant == "full" else [],
+            "options": options(spacing="md"),
+        },
+    }
+
+
+def donate_body(t: dict[str, Any]) -> list[Raw]:
+    return [
+        {
+            "type": "rich_text",
+            "value": {
+                "body": f"<p>{t['intro']}</p>",
+                "options": options(width="narrow", spacing="sm"),
+            },
+        },
+        {
+            "type": "goal_progress",
+            "value": {
+                "heading": t["goals_heading"],
+                "goals": [
+                    {"title": title, "description": body, "target": target, "current": 0}
+                    for title, body, target in t["goals"]
+                ],
+                "options": options(spacing="md"),
+            },
+        },
+        upi_card(t),
+        {
+            "type": "timeline",
+            "value": {
+                "variant": "vertical",
+                "heading": t["timeline_heading"],
+                "items": [
+                    {"title": title, "date_label": "", "body": body, "status": status}
+                    for title, body, status in t["timeline"]
+                ],
+                "options": options(width="narrow", spacing="lg"),
+            },
+        },
+        # renders nothing until an Admin approves a donor for the wall
+        {
+            "type": "supporters_wall",
+            "value": {"heading": t["wall_heading"], "limit": 24, "options": options(spacing="md")},
+        },
+        {
+            "type": "faq",
+            "value": {
+                "heading": t["faq_heading"],
+                "items": [{"question": q, "answer": f"<p>{a}</p>"} for q, a in t["faq"]],
+                "faq_schema": True,
+                "options": options(width="narrow", spacing="lg"),
+            },
+        },
+    ]
+
+
+DONATE: dict[str, dict[str, Any]] = {
+    "en": {
+        "intro": (
+            "Every course on this site is free, and it will stay free. Teaching, recording and "
+            "running the site still cost money. If the lessons help you, a small UPI donation "
+            "helps us make the next ones."
+        ),
+        "upi_heading": "Donate by UPI",
+        "upi_appeal": "Any amount helps. Pay from any UPI app: no account, no card, no fees.",
+        # honest placeholders: the Editor sets real targets; nothing is claimed as raised
+        "goals_heading": "What your support pays for",
+        "goals": [
+            (
+                "Keep every course free this year",
+                "Hosting, video storage and the tools we teach with.",
+                50000,
+            ),
+        ],
+        "timeline_heading": "Where we are",
+        "timeline": [
+            ("Free online courses", "Video and text courses in English and Hindi.", "done"),
+            ("Video answers", "Short videos that answer learners' questions.", "done"),
+            ("Donations by UPI", "A simple way to support free learning.", "in_progress"),
+            ("Mobile app", "The same courses in an app for Android and iPhone.", "planned"),
+        ],
+        "wall_heading": "Thank you, supporters",
+        "faq_heading": "Questions about donating",
+        "faq": [
+            (
+                "Is my donation tax-deductible?",
+                "No. We don't issue tax (80G) receipts at the moment.",
+            ),
+            (
+                "Do I have to tell you that I donated?",
+                "No. Telling us is optional; it only helps us say thank you.",
+            ),
+            (
+                "Do I need an account?",
+                "No. Donating and learning both work without an account.",
+            ),
+        ],
+    },
+    "hi": {
+        "intro": (
+            "इस साइट का हर कोर्स मुफ़्त है और मुफ़्त ही रहेगा। फिर भी पढ़ाने, रिकॉर्ड करने और साइट "
+            "चलाने में ख़र्च होता है। अगर पाठ आपके काम आते हैं, तो UPI से छोटा-सा दान अगले पाठ "
+            "बनाने में हमारी मदद करता है।"
+        ),
+        "upi_heading": "UPI से दान करें",
+        "upi_appeal": "कोई भी राशि मदद करती है। किसी भी UPI ऐप से भुगतान करें: न खाता, न कार्ड, न शुल्क।",
+        "goals_heading": "आपका सहयोग किस काम आता है",
+        "goals": [
+            (
+                "इस साल भी हर कोर्स मुफ़्त रखना",
+                "होस्टिंग, वीडियो स्टोरेज और पढ़ाने के उपकरण।",
+                50000,
+            ),
+        ],
+        "timeline_heading": "हम कहाँ तक पहुँचे",
+        "timeline": [
+            ("मुफ़्त ऑनलाइन कोर्स", "हिंदी और अंग्रेज़ी में वीडियो और टेक्स्ट कोर्स।", "done"),
+            ("वीडियो जवाब", "विद्यार्थियों के सवालों के छोटे वीडियो जवाब।", "done"),
+            ("UPI से दान", "मुफ़्त पढ़ाई में सहयोग का आसान तरीका।", "in_progress"),
+            ("मोबाइल ऐप", "Android और iPhone के लिए ऐप में वही कोर्स।", "planned"),
+        ],
+        "wall_heading": "धन्यवाद, सहयोगियों",
+        "faq_heading": "दान से जुड़े सवाल",
+        "faq": [
+            (
+                "क्या मेरे दान पर टैक्स छूट मिलेगी?",
+                "नहीं। अभी हम टैक्स (80G) रसीद नहीं देते।",
+            ),
+            (
+                "क्या मुझे दान के बारे में बताना ज़रूरी है?",
+                "नहीं। बताना वैकल्पिक है; इससे हमें बस धन्यवाद कहने में मदद मिलती है।",
+            ),
+            (
+                "क्या खाता ज़रूरी है?",
+                "नहीं। दान और पढ़ाई, दोनों बिना खाते के होते हैं।",
+            ),
+        ],
+    },
+}
+
+
+# ── About (slice 009) ───────────────────────────────────────────────────────────────────────
+
+
+def about_body(t: dict[str, Any]) -> list[Raw]:
+    """Intro, the teachers (all instructors), a call to action. The logo strip (#30) is left for
+    Editors to add with real partners: the seed never invents organisations."""
+    return [
+        {
+            "type": "rich_text",
+            "value": {
+                "body": "".join(f"<p>{paragraph}</p>" for paragraph in t["intro"]),
+                "options": options(width="narrow", spacing="sm"),
+            },
+        },
+        {
+            "type": "instructor_spotlight",
+            "value": {
+                "variant": "grid",
+                "heading": t["teachers_heading"],
+                "source": "all",
+                "instructors": [],
+                "options": options(spacing="lg"),
+            },
+        },
+        {
+            "type": "cta_banner",
+            "value": {
+                "variant": "simple",
+                "title": t["cta_title"],
+                "body": t["cta_body"],
+                "buttons": [
+                    cta(t["cta_courses"], "/courses"),
+                    cta(t["cta_donate"], "/donate", "secondary"),
+                ],
+                "image": NO_IMAGE,
+                "options": options(spacing="md"),
+            },
+        },
+    ]
+
+
+ABOUT: dict[str, dict[str, Any]] = {
+    "en": {
+        "title": "About us",
+        "intro": [
+            "Malay Online Classes makes clear, well-structured courses that anyone can use for free, "
+            "in English and Hindi.",
+            "We also teach in person at our institute. What we learn in the classroom shapes the "
+            "courses you see here.",
+        ],
+        "teachers_heading": "Our teachers",
+        "cta_title": "Start learning today",
+        "cta_body": "Every course is free. No sign-up needed to start.",
+        "cta_courses": "Browse free courses",
+        "cta_donate": "Support us",
+    },
+    "hi": {
+        "title": "हमारे बारे में",
+        "intro": [
+            "मलय ऑनलाइन क्लासेस साफ़ और सुव्यवस्थित कोर्स बनाता है, जिन्हें कोई भी हिंदी और "
+            "अंग्रेज़ी में मुफ़्त पढ़ सकता है।",
+            "हम अपने संस्थान में आमने-सामने भी पढ़ाते हैं। कक्षा में जो सीखते हैं, वही यहाँ के कोर्स को बेहतर बनाता है।",
+        ],
+        "teachers_heading": "हमारे शिक्षक",
+        "cta_title": "आज ही पढ़ना शुरू करें",
+        "cta_body": "हर कोर्स मुफ़्त है। शुरू करने के लिए खाता ज़रूरी नहीं।",
+        "cta_courses": "मुफ़्त कोर्स देखें",
+        "cta_donate": "हमें सहयोग दें",
+    },
+}

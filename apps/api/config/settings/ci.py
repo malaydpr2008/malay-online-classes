@@ -5,6 +5,8 @@ social provider and the Mailpit mail catcher. CI serves plain http://127.0.0.1, 
 be `Secure` there.
 """
 
+from typing import cast
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
@@ -15,6 +17,7 @@ from .base import (
     EMAIL_BACKEND,
     ENABLE_DUMMY_SOCIAL,
     MFA_ENCRYPTION_KEY,
+    REST_FRAMEWORK,
     SECRET_KEY,
 )
 from .guards import production_settings_errors
@@ -27,6 +30,15 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 # Every E2E sign-up comes from one IP, in two browsers. Production keeps base.py's 20/h.
 ACCOUNT_RATE_LIMITS = {**ACCOUNT_RATE_LIMITS, "signup": "500/h/ip"}
+# Every E2E donation report comes from one IP too (slice 009). Production keeps base.py's 5/hour;
+# the "try again later" path is tested with a stubbed 429.
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    "DEFAULT_THROTTLE_RATES": {
+        **cast(dict[str, str], REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]),
+        "donation": "500/hour",
+    },
+}
 
 _errors = production_settings_errors(
     debug=DEBUG,

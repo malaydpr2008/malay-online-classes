@@ -14,10 +14,12 @@ export function BlockStream({
   blocks,
   locale,
   nested = false,
+  preview = false,
 }: {
   blocks: AnyBlock[];
   locale: Locale;
   nested?: boolean;
+  preview?: boolean;
 }) {
   const known = blocks.filter((block) => {
     if (block.type in BLOCKS) return true;
@@ -38,7 +40,7 @@ export function BlockStream({
         nested={nested}
         className={frameClass?.(block.value) ?? ""}
       >
-        <Component value={block.value} id={block.id} index={index} locale={locale} nested={nested} />
+        <Component value={block.value} id={block.id} index={index} locale={locale} nested={nested} preview={preview} />
       </BlockFrame>
     );
   });

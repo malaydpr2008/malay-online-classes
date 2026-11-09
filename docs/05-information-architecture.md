@@ -14,6 +14,7 @@
 /institute                Offline programs (CMS + program cards) + enquiry form
 /institute/programs/{p}   Program detail: batches, fees, timings, enquire / WhatsApp
 /donate                   Goals & donation (CMS: UPI card, impact stats)
+/donate/tell-us           "I donated" form (optional, anonymous; slice 009)
 /about, /contact, /{any}  CMS standard pages
 /legal/privacy|terms|refund|cookies
 /auth/login|signup|verify|reset

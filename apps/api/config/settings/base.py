@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "qa",  # slice 007: video Q&A and question suggestions
     "ytsync",  # slice 007a: YouTube playlist sync
     "sharing",  # slice 008: preview cards, share events, sitemap data
+    "donations",  # slice 009: UPI donations, donation reports, supporters wall
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -193,6 +194,7 @@ REST_FRAMEWORK = {
         "like_write": "60/min",
         "suggestion_write": "3/day",
         "share": "30/min",
+        "donation": "5/hour",
     },
 }
 

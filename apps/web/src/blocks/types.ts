@@ -12,4 +12,6 @@ export type BlockProps<T extends BlockType> = {
   locale: Locale;
   /** Rendered inside a Columns block. */
   nested?: boolean;
+  /** Rendered by the CMS preview route: blocks may show Editor-only notices (slice 009). */
+  preview?: boolean;
 };

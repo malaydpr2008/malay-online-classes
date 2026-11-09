@@ -207,6 +207,21 @@ over everything else.
 - `just og-check` (sample cards + timings) · `just share-tunnel` / `just share-tunnel down` (public URL for the
   Facebook / WhatsApp / Rich Results checks; closes when you say so).
 
+## Donations (slice 009, `apps/api/donations/`)
+- Every UPI link (generic `upi://pay`, iOS per-app links, amount links) comes from `donations.upi` and Site settings
+  (UPI ID, payee, note, "Prefill amounts", off by default: personal UPI IDs often block prefilled amounts). The web
+  never builds one. The QR is drawn on the web server (`@/lib/qr`, `uqr`) and never carries an amount.
+- Block #24 is server HTML: pay buttons on touch devices (`touch:` variant), QR on the others; the shell script's `upi`
+  handler swaps in the iOS app buttons and copies `utm_*` onto the "I donated" link (a plain `<a>`, not `Link`).
+- `/donate` is its own route over the single `DonatePage` (slug `donate`, reserved for that type). The "I donated" form
+  lives only on `/donate/tell-us` (`components/donations/client`, guard test); reports are anonymous (no account,
+  contact data or IP) and limited to 5/hour (raised only in dev/CI settings for E2E).
+- The supporters wall (block #35) shows a report only when the donor opted in, gave a name and an Admin approved it in
+  `/cms-admin/` → Donations; never an amount. Review rules live in `donations.services` (audit-logged).
+- Seeds never invent: goals start at ₹0 raised, About has no partner logos. `just seed-donations` (dev/CI: test UPI ID
+  `test@upi` + sample reports; `--no-vpa`, `--prefill`). Real-phone UPI checks happen at wrap-up via `just share-tunnel`.
+- Browser writes need a router in front: local `just e2e` (`next start`) can't reach `/api`; use the CI-like stack.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

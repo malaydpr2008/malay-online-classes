@@ -678,6 +678,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/CatalogRows'
           description: ''
+  /api/v1/donations/intents/:
+    post:
+      operationId: donation_intents_create
+      description: '“I donated”: anyone may report; nothing about them is stored (FR-015,
+        FR-016).'
+      tags:
+      - donations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationIntentCreated'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationIntentError'
+          description: ''
+        '429':
+          description: No response body
   /api/v1/engagement/{kind}/{key}/:
     get:
       operationId: engagement_summary
@@ -2483,6 +2520,14 @@ components:
       - seo
       - title
       - translations
+    CodeEnum:
+      enum:
+      - invalid
+      - rejected
+      type: string
+      description: |-
+        * `invalid` - invalid
+        * `rejected` - rejected
     Comment:
       type: object
       properties:
@@ -3127,6 +3172,65 @@ components:
       - size_bytes
       - title
       - url
+    DonationIntentCreateRequest:
+      type: object
+      description: Everything is optional (FR-015). `website` is a bot trap the web
+        keeps empty.
+      properties:
+        amount:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          description: Rupees, more than 0, at most 10,00,000, up to 2 decimals
+        name:
+          type: string
+          default: ''
+          maxLength: 60
+        message:
+          type: string
+          default: ''
+          maxLength: 280
+        show_on_wall:
+          type: boolean
+          default: false
+        utm_source:
+          type: string
+          default: ''
+          maxLength: 100
+        utm_medium:
+          type: string
+          default: ''
+          maxLength: 100
+        utm_campaign:
+          type: string
+          default: ''
+          maxLength: 100
+        website:
+          type: string
+          default: ''
+          description: Leave empty
+    DonationIntentCreated:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    DonationIntentError:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - code
     EngagementError:
       type: object
       properties:
@@ -3270,6 +3374,18 @@ components:
       - cache
       - database
       - worker
+    IdEnum:
+      enum:
+      - gpay
+      - phonepe
+      - paytm
+      - other
+      type: string
+      description: |-
+        * `gpay` - gpay
+        * `phonepe` - phonepe
+        * `paytm` - paytm
+        * `other` - other
     Instructor:
       type: object
       properties:
@@ -3812,11 +3928,13 @@ components:
       - home
       - standard
       - legal
+      - donate
       type: string
       description: |-
         * `home` - home
         * `standard` - standard
         * `legal` - legal
+        * `donate` - donate
     PatchedCommentEditRequest:
       type: object
       properties:
@@ -4521,11 +4639,17 @@ components:
           $ref: '#/components/schemas/SocialLinks'
         upi_vpa:
           type: string
+        upi:
+          oneOf:
+          - $ref: '#/components/schemas/UpiPayload'
+          - type: 'null'
+          description: Null when no UPI ID is set (slice 009)
       required:
       - address
       - contact_email
       - phone
       - social
+      - upi
       - upi_vpa
       - whatsapp
     SitemapEntry:
@@ -4996,6 +5120,45 @@ components:
       required:
       - locale
       - path
+    UpiApp:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/IdEnum'
+        link:
+          type: string
+      required:
+      - id
+      - link
+    UpiPayload:
+      type: object
+      description: How to pay by UPI, built by `donations.upi` (the web never builds
+        a UPI link).
+      properties:
+        vpa:
+          type: string
+        payee_name:
+          type: string
+        link:
+          type: string
+          description: upi://pay?… without an amount
+        qr_text:
+          type: string
+          description: What the QR encodes; never carries an amount
+        prefill_amounts:
+          type: boolean
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpiApp'
+          description: 'iOS: one link per app, then `other`'
+      required:
+      - apps
+      - link
+      - payee_name
+      - prefill_amounts
+      - qr_text
+      - vpa
     UploadTicket:
       type: object
       properties:
@@ -5929,6 +6092,41 @@ components:
       required:
       - image
       - caption
+    GoalProgressBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        goals:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              target_paise:
+                type: integer
+              current_paise:
+                type: integer
+              percent:
+                type: integer
+              reached:
+                type: boolean
+            required:
+            - title
+            - description
+            - target_paise
+            - current_paise
+            - percent
+            - reached
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - goals
+      - options
     HeadingBlock:
       type: object
       properties:
@@ -6055,6 +6253,49 @@ components:
       - title
       - body
       - cta
+      - options
+    InstructorSpotlightBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - single
+          - grid
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - chosen
+          - all
+        instructors:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              title:
+                type: string
+              bio:
+                type: string
+              photo:
+                oneOf:
+                - $ref: '#/components/schemas/Image'
+                - type: 'null'
+            required:
+            - name
+            - title
+            - bio
+            - photo
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - heading
+      - source
+      - instructors
       - options
     LessonBodyBlock:
       oneOf:
@@ -6225,6 +6466,32 @@ components:
       - label
       - href
       - external
+    LogoStripBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        logos:
+          type: array
+          items:
+            type: object
+            properties:
+              image:
+                $ref: '#/components/schemas/Image'
+              alt:
+                type: string
+              url:
+                type: string
+            required:
+            - image
+            - alt
+            - url
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - logos
+      - options
     MathBlock:
       type: object
       properties:
@@ -6618,6 +6885,76 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - upi_donation
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/UpiDonationBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - goal_progress
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/GoalProgressBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - instructor_spotlight
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/InstructorSpotlightBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - logo_strip
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/LogoStripBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - supporters_wall
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/SupportersWallBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -6757,6 +7094,36 @@ components:
       - heading
       - items
       - options
+    SupportersWallBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        limit:
+          type: integer
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              message:
+                type: string
+              month:
+                type: string
+                description: YYYY-MM (when it was approved, IST)
+            required:
+            - name
+            - message
+            - month
+      required:
+      - heading
+      - limit
+      - options
+      - entries
     Tab:
       type: object
       properties:
@@ -7039,6 +7406,53 @@ components:
       - date_label
       - body
       - status
+    UpiDonationBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - full
+          - compact
+        heading:
+          type: string
+        appeal:
+          type: string
+        amounts:
+          type: array
+          items:
+            type: object
+            properties:
+              rupees:
+                type: integer
+              link:
+                type:
+                - string
+                - 'null'
+            required:
+            - rupees
+            - link
+          description: Suggested amounts; `link` only when the Admin allows prefilled
+            amounts
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        upi:
+          oneOf:
+          - $ref: '#/components/schemas/UpiPayload'
+          - type: 'null'
+        donate_href:
+          type: string
+        tell_us_href:
+          type: string
+      required:
+      - variant
+      - heading
+      - appeal
+      - amounts
+      - options
+      - upi
+      - donate_href
+      - tell_us_href
     VideoBlock:
       type: object
       properties:

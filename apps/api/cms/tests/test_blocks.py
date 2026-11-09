@@ -31,6 +31,7 @@ def test_seeded_home_blocks_match_their_schema():
         "continue_learning": "ContinueLearningBlock",
         "feature_grid": "FeatureGridBlock",
         "qa_highlights": "QaHighlightsBlock",
+        "upi_donation": "UpiDonationBlock",
         "cta_banner": "CtaBannerBlock",
         "faq": "FaqBlock",
     }

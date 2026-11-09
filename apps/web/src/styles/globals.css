@@ -3,6 +3,50 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Touch devices (phones, tablets) vs mouse devices, decided by CSS before first paint with no JS
+   (009 research R4). The UPI card shows pay buttons on touch devices and the QR on the others. */
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
+@custom-variant no-touch (@media not ((hover: none) and (pointer: coarse)));
+
+/* UPI card QR (block #24, 009 research R4): one <details>. Touch devices get "Show QR code"; mouse
+   devices see the QR open (no toggle) where the browser can style ::details-content, else the toggle. */
+@media not ((hover: none) and (pointer: coarse)) {
+  @supports selector(::details-content) {
+    .upi-qr::details-content {
+      content-visibility: visible;
+    }
+    .upi-qr > summary {
+      display: none;
+    }
+    .upi-qr > figure {
+      margin-top: 0;
+    }
+  }
+}
+
+/* Logo / partner strip (block #30): greyscale until hover or keyboard focus; always colour on touch
+   screens; no animation for reduced motion (009 research R12). */
+@utility logo-mono {
+  filter: grayscale(1);
+  opacity: 0.75;
+  transition:
+    filter 200ms ease,
+    opacity 200ms ease;
+  &:hover,
+  &:focus-visible,
+  :focus-visible > & {
+    filter: none;
+    opacity: 1;
+  }
+  @media (hover: none) {
+    filter: none;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-bg);

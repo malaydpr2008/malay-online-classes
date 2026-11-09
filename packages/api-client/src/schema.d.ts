@@ -252,6 +252,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/donations/intents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description “I donated”: anyone may report; nothing about them is stored (FR-015, FR-016). */
+        post: operations["donation_intents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/engagement/{kind}/{key}/": {
         parameters: {
             query?: never;
@@ -1126,6 +1143,12 @@ export interface components {
             }[][];
             options: components["schemas"]["CommonOptions"];
         };
+        /**
+         * @description * `invalid` - invalid
+         *     * `rejected` - rejected
+         * @enum {string}
+         */
+        CodeEnum: "invalid" | "rejected";
         Column: {
             blocks: ({
                 id: string;
@@ -1547,6 +1570,40 @@ export interface components {
             /** @description Download URL (public content only) */
             url: string;
         };
+        DonationIntentCreated: {
+            ok: boolean;
+        };
+        /** @description Everything is optional (FR-015). `website` is a bot trap the web keeps empty. */
+        DonationIntentCreateRequest: {
+            /**
+             * Format: decimal
+             * @description Rupees, more than 0, at most 10,00,000, up to 2 decimals
+             */
+            amount?: string | null;
+            /** @default  */
+            message: string;
+            /** @default  */
+            name: string;
+            /** @default false */
+            show_on_wall: boolean;
+            /** @default  */
+            utm_campaign: string;
+            /** @default  */
+            utm_medium: string;
+            /** @default  */
+            utm_source: string;
+            /**
+             * @description Leave empty
+             * @default
+             */
+            website: string;
+        };
+        DonationIntentError: {
+            code: components["schemas"]["CodeEnum"];
+            fields?: {
+                [key: string]: string[];
+            };
+        };
         DownloadsBlock: {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
@@ -1642,6 +1699,18 @@ export interface components {
             caption: string;
             image: components["schemas"]["Image"];
         };
+        GoalProgressBlock: {
+            goals: {
+                current_paise: number;
+                description: string;
+                percent: number;
+                reached: boolean;
+                target_paise: number;
+                title: string;
+            }[];
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+        };
         HeadingBlock: {
             /** @enum {string} */
             align: "start" | "center";
@@ -1668,6 +1737,14 @@ export interface components {
             /** @enum {string} */
             variant: "centered" | "split-image" | "gradient-mesh";
         };
+        /**
+         * @description * `gpay` - gpay
+         *     * `phonepe` - phonepe
+         *     * `paytm` - paytm
+         *     * `other` - other
+         * @enum {string}
+         */
+        IdEnum: "gpay" | "phonepe" | "paytm" | "other";
         Image: {
             /** @description Empty for decorative images */
             alt: string;
@@ -1695,6 +1772,20 @@ export interface components {
             name: string;
             photo: components["schemas"]["Image"] | null;
             title: string;
+        };
+        InstructorSpotlightBlock: {
+            heading: string;
+            instructors: {
+                bio: string;
+                name: string;
+                photo: components["schemas"]["Image"] | null;
+                title: string;
+            }[];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            source: "chosen" | "all";
+            /** @enum {string} */
+            variant: "single" | "grid";
         };
         /**
          * @description * `en` - English
@@ -1908,6 +1999,15 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        LogoStripBlock: {
+            heading: string;
+            logos: {
+                alt: string;
+                image: components["schemas"]["Image"];
+                url: string;
+            }[];
+            options: components["schemas"]["CommonOptions"];
+        };
         Marker: {
             label: string;
             /** @description Seconds from the start */
@@ -2095,6 +2195,31 @@ export interface components {
             /** @enum {string} */
             type: "qa_highlights";
             value: components["schemas"]["QaHighlightsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "upi_donation";
+            value: components["schemas"]["UpiDonationBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "goal_progress";
+            value: components["schemas"]["GoalProgressBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "instructor_spotlight";
+            value: components["schemas"]["InstructorSpotlightBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "logo_strip";
+            value: components["schemas"]["LogoStripBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "supporters_wall";
+            value: components["schemas"]["SupportersWallBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2107,9 +2232,10 @@ export interface components {
          * @description * `home` - home
          *     * `standard` - standard
          *     * `legal` - legal
+         *     * `donate` - donate
          * @enum {string}
          */
-        PageTypeEnum: "home" | "standard" | "legal";
+        PageTypeEnum: "home" | "standard" | "legal" | "donate";
         PatchedCommentEditRequest: {
             text?: string;
         };
@@ -2466,6 +2592,8 @@ export interface components {
             contact_email: string;
             phone: string;
             social: components["schemas"]["SocialLinks"];
+            /** @description Null when no UPI ID is set (slice 009) */
+            upi: components["schemas"]["UpiPayload"] | null;
             upi_vpa: string;
             whatsapp: string;
         };
@@ -2585,6 +2713,17 @@ export interface components {
          * @enum {string}
          */
         SuggestionStatusEnum: "new" | "accepted" | "answered" | "declined" | "withdrawn";
+        SupportersWallBlock: {
+            entries: {
+                message: string;
+                /** @description YYYY-MM (when it was approved, IST) */
+                month: string;
+                name: string;
+            }[];
+            heading: string;
+            limit: number;
+            options: components["schemas"]["CommonOptions"];
+        };
         Tab: {
             blocks: ({
                 id: string;
@@ -2724,6 +2863,37 @@ export interface components {
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
             path: string;
+        };
+        UpiApp: {
+            id: components["schemas"]["IdEnum"];
+            link: string;
+        };
+        UpiDonationBlock: {
+            /** @description Suggested amounts; `link` only when the Admin allows prefilled amounts */
+            amounts: {
+                link: string | null;
+                rupees: number;
+            }[];
+            appeal: string;
+            donate_href: string;
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+            tell_us_href: string;
+            upi: components["schemas"]["UpiPayload"] | null;
+            /** @enum {string} */
+            variant: "full" | "compact";
+        };
+        /** @description How to pay by UPI, built by `donations.upi` (the web never builds a UPI link). */
+        UpiPayload: {
+            /** @description iOS: one link per app, then `other` */
+            apps: components["schemas"]["UpiApp"][];
+            /** @description upi://pay?… without an amount */
+            link: string;
+            payee_name: string;
+            prefill_amounts: boolean;
+            /** @description What the QR encodes; never carries an amount */
+            qr_text: string;
+            vpa: string;
         };
         UploadTicket: {
             chunk_size: number;
@@ -3484,6 +3654,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogRows"];
                 };
+            };
+        };
+    };
+    donation_intents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DonationIntentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DonationIntentCreateRequest"];
+                "multipart/form-data": components["schemas"]["DonationIntentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationIntentCreated"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationIntentError"];
+                };
+            };
+            /** @description No response body */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

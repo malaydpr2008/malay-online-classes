@@ -89,3 +89,20 @@ def test_newest_active_announcement_wins_and_window_is_respected():
     assert data["message"] == "new"
     assert data["link"] == {"label": "Apply", "href": "/institute", "external": False}
     assert data["level"] == "info" and data["dismissible"] is True and data["id"]
+
+
+def test_upi_payload_is_null_without_a_upi_id():
+    assert site()["settings"]["upi"] is None
+
+
+def test_upi_payload_comes_from_site_settings():
+    settings = SiteSettings.load()
+    settings.upi_vpa = "malay@okaxis"
+    settings.upi_payee_name = "Malay Classes"
+    settings.save()
+    upi = site("hi")["settings"]["upi"]
+    assert upi["vpa"] == "malay@okaxis"
+    assert upi["link"].startswith("upi://pay?pa=malay@okaxis&pn=Malay%20Classes&cu=INR")
+    assert upi["qr_text"] == upi["link"]
+    assert [app["id"] for app in upi["apps"]] == ["gpay", "phonepe", "paytm", "other"]
+    assert upi["prefill_amounts"] is False

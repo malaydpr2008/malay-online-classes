@@ -4,8 +4,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// qa_highlights renders because the CI stack seeds Questions (`seed_qa`)
-const HOME_BLOCKS = ["hero", "stats", "continue_learning", "feature_grid", "qa_highlights", "cta_banner", "faq"];
+// qa_highlights renders because the CI stack seeds Questions (`seed_qa`); upi_donation is the compact
+// donation card (slice 009; the CI stack seeds a test UPI ID)
+const HOME_BLOCKS = [
+  "hero",
+  "stats",
+  "continue_learning",
+  "feature_grid",
+  "qa_highlights",
+  "cta_banner",
+  "upi_donation",
+  "faq",
+];
 const DEVANAGARI = /[ऀ-ॿ]/;
 
 test("English home: CMS blocks in order, hero h1, FAQ structured data", async ({ page }) => {
@@ -34,7 +44,7 @@ test("Hindi home: every block in Hindi, Hindi document language and Devanagari f
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   const h1 = page.locator('[data-block="hero"] h1');
   await expect(h1).toHaveText(DEVANAGARI);
-  for (const type of ["stats", "feature_grid", "cta_banner", "faq"]) {
+  for (const type of ["stats", "feature_grid", "cta_banner", "upi_donation", "faq"]) {
     await expect(page.locator(`[data-block="${type}"] h2, [data-block="${type}"] dt`).first()).toHaveText(DEVANAGARI);
   }
   const fontFamily = await h1.evaluate((el) => getComputedStyle(el).fontFamily);
