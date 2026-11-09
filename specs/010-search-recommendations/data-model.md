@@ -28,7 +28,8 @@ No personal data is stored. Nothing here is edited in an admin.
 | word | varchar(64) | lower-cased, unaccented lexeme as it appears in text |
 | locale | varchar(5) | |
 
-- PK `(word, locale)`. GIN `gin_trgm_ops` index on `word`. Upserted on indexing (`ON CONFLICT DO NOTHING`), pruned nightly of words no
+- Unique `(word, locale)` (an id PK). GIN `gin_trgm_ops` index on `word`, plus a `varchar_pattern_ops` index for
+  same-first-letter candidates (swapped letters). Upserted on indexing (`ON CONFLICT DO NOTHING`), pruned nightly of words no
   `SearchDocument` contains.
 
 ## SearchEmbedding (`search_embedding`) — meaning index (R4, R5); the `EMBEDDING` table of `docs/03-domain-model.md`
@@ -59,8 +60,10 @@ No personal data is stored. Nothing here is edited in an admin.
 | `EMBEDDER` | `onnx` (`fake` in tests) | R13 |
 | `MODEL_DIR` | `/opt/models/e5-small` | |
 | `QUERY_EMBED_BUDGET_MS` | 150 | beyond it the search is lexical only (FR-004) |
-| `TYPO_MIN_SIMILARITY` | 0.45 | R3 |
-| `SEMANTIC_MIN` · `RELATED_MIN` · `LESSON_QA_MIN` · `SIMILAR_MIN` | 0.82 · 0.82 · 0.85 · 0.86 | cosine similarity cut-offs (e5 scores cluster high: unrelated pairs reach ~0.80, spike) |
+| `TYPO_MIN_SIMILARITY` | 0.2 | trigram pre-filter; the edit distance decides (R3) |
+| `SEMANTIC_MIN` · `SEMANTIC_MARGIN` | 0.83 · 0.03 | meaning matches only when the best reaches 0.83, then within 0.03 of it |
+| `RELATED_MIN` · `LESSON_QA_MIN` · `SIMILAR_MIN` | 0.82 · 0.87 · 0.86 | cosine cut-offs, measured (validation.md) |
+| `ON_COMMIT` | true (false in tests) | index after commit; tests run at once |
 | `PREVIEW_PER_KIND` · `PAGE_SIZE` | 5 · 20 | |
 | `MAX_QUERY_CHARS` | 200 | |
 

@@ -30,7 +30,8 @@ Every public path also exists under `/hi/...`.
 
 ## Global navigation
 - **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Institute ·
-  Donate · search icon (command palette, `/` shortcut) · language toggle EN/हिं · theme toggle ·
+  Donate · search icon (command palette, `/` shortcut; as built in slice 010: a link to `/search` that opens as a
+  dialog over the page, full screen on phones; `/search` is also a no-JS results page, `noindex`) · language toggle EN/हिं · theme toggle ·
   Sign in or avatar menu.
 - **Mobile:** a bottom tab bar (Home, Courses, Answers, My Learning, Menu). This mirrors the
   future RN app, so users meet the same mental model.

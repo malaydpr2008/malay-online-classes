@@ -236,6 +236,9 @@ jobs:
           # slice 007: the answers list is gated like the catalog; a Question page is reported
           - { name: answers, path: /answers, videos: true }
           - { name: question, path: /answers/demo-q01, advisory: true, videos: true }
+          # slice 010: search results (noindex by design, so the SEO category can't pass: reported)
+          - { name: search, path: "/search?q=algebra", advisory: true }
+          - { name: catalog-search, path: "/courses?q=python", advisory: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17

@@ -95,7 +95,8 @@ level, and estimated total hours.
 ## 4. Pages and UX
 
 ### Catalog (`/courses`): one page for all types
-- Search bar (FTS + typo tolerance) with instant results.
+- Search bar (FTS + typo tolerance) with instant results. (As built in slice 010: a `q` field above the results; typing
+  swaps the results in place, the words stay in the address, relevance is the default order with a query.)
 - Facets: Subject · Format (Series / Masterclass / Text) · Level · Language · Duration buckets
   (< 1 h, 1–5 h, 5 h +).
 - Sort: Recommended (featured, then popular) · Newest · Most watched · Shortest.
@@ -177,7 +178,10 @@ page's HTML or indexed by search engines.
 published without a video that is ready to play; the written answer uses the lesson block set. `/answers` has word search
 (English and Hindi, title before text), subject and topic chips, "Most liked" and "Load more"; related questions are
 chosen by shared topics, then subject. Meaning-based search, typo tolerance and "similar questions while typing" are
-slice 010. Learners send at most 3 suggestions a day from `/answers/ask` and follow them in `/me/questions`; staff work
+slice 010. **As built (slice 010, ADR-0014):** `/answers` uses the site search (typos, Hindi, meaning); related
+questions keep the topic rule first and are filled by the most similar Questions; `/answers/ask` suggests up to 5
+already-answered Questions after three words. Lessons list up to 3 "Answers about this topic"; course pages fill
+"Related courses" after the Editor's choices. Learners send at most 3 suggestions a day from `/answers/ask` and follow them in `/me/questions`; staff work
 "Suggested questions" in `/cms-admin/` (accept, decline with a reason and note, reopen, "Create Question"), and
 publishing a Question made from a suggestion marks it answered and emails the learner once. The asker is named
 ("Priya S.") only if they ticked "Show my name", which they can untick later. Questions share the slice 006 likes and

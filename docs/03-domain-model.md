@@ -27,6 +27,9 @@ erDiagram
 - `COMMENT`, `LIKE`, `BOOKMARK` and `REPORT` target any content through
   `(content_type, object_id)`.
 - `EMBEDDING(content_type, object_id, lang, vector(384), updated_at)` is a single table for semantic search.
+  As built in slice 010 (`apps/api/search/`, `specs/010-search-recommendations/data-model.md`): `SearchEmbedding` is
+  addressed by `(kind, key, locale)` (the content's `translation_key`, like engagement targets), next to
+  `SearchDocument` (weighted word index) and `SearchTerm` (typo lexicon). All three are derived and rebuildable.
 
 Built in slice 003 (`apps/api/courses/`, `specs/003-course-catalog/data-model.md`): `CoursesIndexPage`,
 `CoursePage`, `ChapterPage`, `LessonPage` (pages); `Subject`, `Tag`, `Instructor`, `LearningPath` + `PathItem`

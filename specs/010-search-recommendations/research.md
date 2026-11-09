@@ -17,6 +17,11 @@ Each decision lists what was chosen, why, and what was rejected. R-numbers are r
 - **Fallback (R1b):** the video embed's precedent (slice 004): the shell script opens a full-screen `<iframe>` of an own document
   `/embed/search?locale=` (outside `[locale]`, skipped by the proxy) and listens for `postMessage` close/open-result events.
   It costs a whole document per first open, and its focus handling is weaker, so it is the fallback, not the choice.
+- **As built (T016, validation.md § Spike d):** the slot lives in a route group `app/[locale]/(site)/` whose trivial
+  layout renders `{children}{modal}` (all page routes moved there; URLs unchanged). In the locale layout, every first
+  open re-sent the whole document layout (172 KB RSC). The slot's catch-all page is `@modal/[[...slug]]` (it must use
+  the same parameter name as the CMS route) and renders nothing, so choosing a result closes the dialog. Search code must
+  not import a lucide icon the shell's client components use (a shared icon cost +65 B on every page; guard test).
 - **Rejected:** a client component in the header (any client code in the shell lands on every page; the CI home budget has ~40 B
   headroom). A plain-DOM palette inside the shell script (it would grow every page's HTML by several KB and duplicate
   the React results page; constitution exception (a) is for small enhancements).
@@ -46,7 +51,10 @@ Each decision lists what was chosen, why, and what was rejected. R-numbers are r
 - **Rationale:** FR-002, FR-003, US2 #1. Correcting words against the lexicon gives typo tolerance in body text too, not
   just titles, and keeps the GIN tsvector index in use.
 - **Risk to verify (spike task):** `pg_trgm` splits words with the database's character classification. Devanagari vowel signs
-  (category Mc/Mn) may break trigrams under some collations. Test on the hub DB and a fresh PG17 (`compose.ci.yml`). If
+  (category Mc/Mn) may break trigrams under some collations. *(Spike: no problem on PG17 with `en_US.utf8`.)*
+- **As built (T026):** trigram similarity alone misses swapped letters ("pyhton"/"python" 0.27). Candidates are trigram
+  look-alikes (pre-filter 0.2) plus same-first-letter words of similar length (prefix index); a Damerau edit distance
+  of 1 (≤ 5 letters), 2 (≤ 9) or 3 decides. Hindi function words (का, की, में…) are dropped from queries. Test on the hub DB and a fresh PG17 (`compose.ci.yml`). If
   Hindi trigrams are unreliable, Hindi typo tolerance relies on meaning matching (R4); this is recorded in `validation.md`, and
   the Hindi-typo queries in the judged set show the effect.
 - **Rejected:** `similarity()` over whole titles (misses body typos, slow without the `%` operator's threshold), `fuzzystrmatch`
@@ -85,6 +93,8 @@ Each decision lists what was chosen, why, and what was rejected. R-numbers are r
   Grouped preview: top 5 per kind; paged list: fused order within one kind. Catalog and `/answers` use the same function
   restricted to their kind and their filters; an explicit sort replaces relevance order (FR-015).
 - **Rationale:** FR-003, US2 #3. RRF needs no score calibration between `ts_rank` and cosine and is the standard hybrid method.
+- **As built (T026):** e5 scores cluster high (nonsense 0.816, true Hindi→English matches 0.86–0.87), so meaning
+  matches count only when the best reaches `SEMANTIC_MIN` 0.83, and then those within `SEMANTIC_MARGIN` 0.03 of it.
 - **Rejected:** a learned weighted sum (needs calibration data we don't have); semantic-only (bad for exact names like "c++").
 
 ## R7 · The public rule at read time

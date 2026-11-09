@@ -9,8 +9,8 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 TREE="$(dirname "$REPO")/lcp-compare-base"
 # The course and lesson are where slice 006's like button and discussion sit (006 research R17).
 # /answers and a Question page are slice 007's (on a base without them they show "coming soon" or 404).
-# /donate is slice 009's (a coming-soon page on older bases).
-PAGES="/ /hi /courses /hi/courses /courses/algebra-basics /courses/algebra-basics/what-is-a-variable /answers /answers/demo-q01 /donate"
+# /donate is slice 009's (a coming-soon page on older bases). The two searches are slice 010's.
+PAGES="/ /hi /courses /hi/courses /courses/algebra-basics /courses/algebra-basics/what-is-a-variable /answers /answers/demo-q01 /donate /search?q=algebra /courses?q=python"
 COMPOSE="docker compose -p moc-ci -f $REPO/infra/docker/compose.ci.yml"
 export CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090
 export API_INTERNAL_URL=http://127.0.0.1:8090 MEDIA_ORIGIN=http://127.0.0.1:8090 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100

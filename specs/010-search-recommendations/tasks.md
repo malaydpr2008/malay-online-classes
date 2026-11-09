@@ -46,9 +46,9 @@
 
 **Goal**: relevance and speed proven. **Independent test**: `just search-eval` and `just search-load` meet SC-001/SC-002.
 
-- [ ] T022 [P] [US2] Write `apps/api/search/eval/queries.yaml` (≥ 40 judged queries over the seeded library in categories `english`, `hindi`, `typo`, `question`, plus report-only `hinglish`; each with the expected `kind` + slug); extend `seed_courses`/`seed_qa` content only where a category lacks targets (seeds stay idempotent)
-- [ ] T023 [US2] Add `apps/api/search/management/commands/search_eval.py` + `just search-eval`: runs the set through `engine.search` with the real model, prints top-5 hit rate per category and misses (`--verbose`), exits non-zero when a gated category is < 90 %
-- [ ] T024 [P] [US2] Add `apps/api/search/management/commands/seed_search_volume.py` (500 courses, 5,000 lessons, 1,000 Questions × en/hi; random normalised vectors; refused unless `DEBUG` or `SEARCH_ALLOW_VOLUME`) and `scripts/search-load.py` + `just search-load` (realistic query mix incl. typos and Hindi, p50/p95 at 1 and 10 concurrent clients, with and without semantic)
+- [X] T022 [P] [US2] Write `apps/api/search/eval/queries.yaml` (≥ 40 judged queries over the seeded library in categories `english`, `hindi`, `typo`, `question`, plus report-only `hinglish`; each with the expected `kind` + slug); extend `seed_courses`/`seed_qa` content only where a category lacks targets (seeds stay idempotent)
+- [X] T023 [US2] Add `apps/api/search/management/commands/search_eval.py` + `just search-eval`: runs the set through `engine.search` with the real model, prints top-5 hit rate per category and misses (`--verbose`), exits non-zero when a gated category is < 90 %
+- [X] T024 [P] [US2] Add `apps/api/search/management/commands/seed_search_volume.py` (500 courses, 5,000 lessons, 1,000 Questions × en/hi; random normalised vectors; refused unless `DEBUG` or `SEARCH_ALLOW_VOLUME`) and `scripts/search-load.py` + `just search-load` (realistic query mix incl. typos and Hindi, p50/p95 at 1 and 10 concurrent clients, with and without semantic)
 - [X] T025 [US2] Add `apps/api/config/gunicorn.py` (`post_worker_init` warms the embedder) and use it in the Dockerfile `CMD` and `compose.ci.yml`
 - [ ] T026 [US2] Tune `SEARCH` thresholds and weights against `search_eval`, then run `just search-load`; record the final values, per-category scores (Hinglish reported) and p50/p95 in `validation.md`. Any p95 ≥ 300 ms or a gated category < 90 % blocks the story
 
@@ -62,7 +62,7 @@
 - [X] T028 [P] [US3] Switch `q` in `apps/api/qa/selectors.py` (`list_payload`) from `search_ranks` to the engine, keeping chips, "Most liked" and paging; update `apps/api/qa/tests/test_list.py`; remove `search_ranks`/`_tsquery` if unused
 - [X] T029 [US3] Add the `q` field (label, placeholder, `type="search"`) to `apps/web/src/components/courses/CatalogBrowser.tsx` and a "Best match" sort option shown only with `q`; pass `q` through the catalog page's API call and `hasCatalogFilters`
 - [X] T030 [US3] Extend the shell script's `catalog` handler in `apps/web/src/components/shell/enhance-script.ts`: debounced `input` on `[name=q]` (350 ms, ≥ 2 chars or empty) fetches the form's URL, swaps `#catalog-results` from the response HTML, `history.replaceState`, keeps focus and caret, ignores stale responses; enable it on the `/answers` filter form (`apps/web/src/components/qa/QuestionFilters.tsx`); unit test for the swap
-- [ ] T031 [US3] Write `apps/web/e2e/catalog-search.spec.ts`: typing `pythn` narrows the grid with focus kept, address updated, reload and a new context show the same view, subject filter + sort combine, `/answers` Hindi query, Enter works, axe
+- [X] T031 [US3] Write `apps/web/e2e/catalog-search.spec.ts`: typing `pythn` narrows the grid with focus kept, address updated, reload and a new context show the same view, subject filter + sort combine, `/answers` Hindi query, Enter works, axe
 
 **Checkpoint**: Commit `feat: catalog and answers search (010 US3)`.
 
@@ -71,8 +71,8 @@
 **Goal**: automatic freshness. **Independent test**: publish → found; unpublish → gone; worker down → catches up.
 
 - [X] T032 [US6] Implement `apps/api/search/signals.py`: on `page_published`, `page_unpublished`, `post_delete`, `page_moved` for `CoursePage`, `ChapterPage` (its lessons), `LessonPage`, `QuestionPage`, and saves of `LearningPath`, `Subject`, `Tag`, call `index_item`/`remove_item` in `transaction.on_commit` (snippet changes re-index affected items through a task); hook `ytsync` visibility changes (`youtube_available`, left playlist) in `apps/api/ytsync/writer.py` via the same function; extend `test_indexing.py` for every trigger incl. Hindi translation publish
-- [ ] T033 [US6] Implement `apps/api/search/tasks.py`: the Celery task `embed_pending` (calls `indexing.embed_pending` on the default queue), enqueued on index changes, plus beat entries every 2 minutes and nightly `prune` in `apps/api/config/settings/base.py`; `apps/api/search/tests/test_tasks.py` (batching, failure counting, model change → all pending, a sweep picks up rows missed while the worker was down)
-- [ ] T034 [US6] Write the API-level test `apps/api/search/tests/test_freshness.py` (no admin UI in E2E): publish a lesson → found by word at once; run `embed_pending` → found by meaning; unpublish → gone
+- [X] T033 [US6] Implement `apps/api/search/tasks.py`: the Celery task `embed_pending` (calls `indexing.embed_pending` on the default queue), enqueued on index changes, plus beat entries every 2 minutes and nightly `prune` in `apps/api/config/settings/base.py`; `apps/api/search/tests/test_tasks.py` (batching, failure counting, model change → all pending, a sweep picks up rows missed while the worker was down)
+- [X] T034 [US6] Write the API-level test `apps/api/search/tests/test_freshness.py` (no admin UI in E2E): publish a lesson → found by word at once; run `embed_pending` → found by meaning; unpublish → gone
 
 **Checkpoint**: Commit `feat: index on publish and background embeddings (010 US6)`.
 
@@ -80,10 +80,10 @@
 
 **Goal**: fewer duplicate suggestions. **Independent test**: a paraphrase of `demo-q01` is suggested; an unrelated question is not.
 
-- [ ] T035 [US4] Write `apps/api/qa/tests/test_similar.py` and add `POST /api/v1/questions/similar/` in `apps/api/qa/{serializers,views,urls}.py` per the contract: `text` ≤ 1,000 chars and ≥ 3 words, `SIMILAR_MIN`, ≤ 5 QuestionCards, public only, throttle `search_similar`, the text never logged (caplog) or cached; `just gen-client`
-- [ ] T036 [US4] Add a similar-question set (≥ 10 paraphrases en/hi, ≥ 10 unrelated) to `apps/api/search/eval/queries.yaml` and report it in `search_eval` (SC-007: ≥ 80 % found, ≥ 90 % unrelated silent)
-- [ ] T037 [US4] Add similar questions to the `/answers/ask` form in `apps/web/src/components/qa/client/` (after 3 words, 600 ms debounce, aborts stale requests, list under the field with `qa.similarTitle`, links `target="_blank" rel="noopener"`, `aria-live="polite"`, nothing shown when empty; sending unchanged)
-- [ ] T038 [US4] Write `apps/web/e2e/qa-similar.spec.ts`: signed-in Learner types a paraphrase → suggestion appears and opens in a new tab, unrelated text → none, sending still works, axe
+- [X] T035 [US4] Write `apps/api/qa/tests/test_similar.py` and add `POST /api/v1/questions/similar/` in `apps/api/qa/{serializers,views,urls}.py` per the contract: `text` ≤ 1,000 chars and ≥ 3 words, `SIMILAR_MIN`, ≤ 5 QuestionCards, public only, throttle `search_similar`, the text never logged (caplog) or cached; `just gen-client`
+- [X] T036 [US4] Add a similar-question set (≥ 10 paraphrases en/hi, ≥ 10 unrelated) to `apps/api/search/eval/queries.yaml` and report it in `search_eval` (SC-007: ≥ 80 % found, ≥ 90 % unrelated silent)
+- [X] T037 [US4] Add similar questions to the `/answers/ask` form in `apps/web/src/components/qa/client/` (after 3 words, 600 ms debounce, aborts stale requests, list under the field with `qa.similarTitle`, links `target="_blank" rel="noopener"`, `aria-live="polite"`, nothing shown when empty; sending unchanged)
+- [X] T038 [US4] Write `apps/web/e2e/qa-similar.spec.ts`: signed-in Learner types a paraphrase → suggestion appears and opens in a new tab, unrelated text → none, sending still works, axe
 
 **Checkpoint**: Commit `feat: similar questions while asking (010 US4)`.
 
@@ -91,19 +91,19 @@
 
 **Goal**: similarity-filled related lists. **Independent test**: course with one manual related course shows 4; lesson shows matching answers.
 
-- [ ] T039 [US5] Write `apps/api/search/tests/test_related.py` and implement `apps/api/search/related.py`: `related_courses(course, language)` (manual `RelatedCourse` first in order, then `nearest_to_item` ≥ `RELATED_MIN`, up to 4, never self or duplicates, public only), `related_questions(question, language, topic_first)` (slice 007's rule first, then similar), `lesson_questions(lesson, language)` (≤ 3, ≥ `LESSON_QA_MIN`)
-- [ ] T040 [US5] Use them in `apps/api/courses/api.py` (course and masterclass `related`; new lesson `related_questions` field) and `apps/api/qa/selectors.py` (`related`); payload tests in `apps/api/courses/tests/` and `apps/api/qa/tests/`; `just gen-client`
-- [ ] T041 [US5] Render "Answers about this topic" on the lesson page (server component listing up to 3 Question links with `qa.lessonAnswers`, nothing when empty) next to the existing lesson sections in `apps/web/src/app/[locale]/courses/[course]/[lesson]/`; the course and Question pages need no change beyond the data
-- [ ] T042 [US5] Extend an existing course/lesson E2E (or add `apps/web/e2e/related.spec.ts`): related courses count and manual-first order, lesson answers list present for a seeded lesson
+- [X] T039 [US5] Write `apps/api/search/tests/test_related.py` and implement `apps/api/search/related.py`: `related_courses(course, language)` (manual `RelatedCourse` first in order, then `nearest_to_item` ≥ `RELATED_MIN`, up to 4, never self or duplicates, public only), `related_questions(question, language, topic_first)` (slice 007's rule first, then similar), `lesson_questions(lesson, language)` (≤ 3, ≥ `LESSON_QA_MIN`)
+- [X] T040 [US5] Use them in `apps/api/courses/api.py` (course and masterclass `related`; new lesson `related_questions` field) and `apps/api/qa/selectors.py` (`related`); payload tests in `apps/api/courses/tests/` and `apps/api/qa/tests/`; `just gen-client`
+- [X] T041 [US5] Render "Answers about this topic" on the lesson page (server component listing up to 3 Question links with `qa.lessonAnswers`, nothing when empty) next to the existing lesson sections in `apps/web/src/app/[locale]/courses/[course]/[lesson]/`; the course and Question pages need no change beyond the data
+- [X] T042 [US5] Extend an existing course/lesson E2E (or add `apps/web/e2e/related.spec.ts`): related courses count and manual-first order, lesson answers list present for a seeded lesson
 
 **Checkpoint**: Commit `feat: similarity-filled related content (010 US5)`.
 
 ## Phase 9: Polish & cross-cutting
 
-- [ ] T043 [P] Add `/search?q=algebra` to Lighthouse CI (`apps/web/lighthouserc.json`) and `just lcp-compare` (plus `/courses?q=python`); record the shell script size before/after in `validation.md`
-- [ ] T044 [P] Update docs: `docs/03-domain-model.md` (EMBEDDING as built, addressed by kind/key/locale), `docs/02-course-structure.md` §§ 4, 7, 8 "As built (slice 010)", `docs/05-information-architecture.md` (search control and `/search`), `docs/09-ops.md` (model download, RAM, `search-index` commands), ADR `docs/adr/0014-hybrid-search-in-postgres.md` (R2–R6)
-- [ ] T045 [P] Add a "Search (slice 010)" section to `CLAUDE.md` (the `search` app, `engine.search` as the only search entry, public rule at read time, fake embedder in tests, `just search-model/search-index/search-eval/search-load`, the `@modal` slot rule)
-- [ ] T046 Open a PR in `malaydpr2008/home-cloud` that edits only our rows of `docs/07-coordination.md` and appends to its Log: no new service; API image downloads a pinned ~120 MB model from huggingface.co at build; `api` + `worker` use about 2 GB more RAM (spike: +400 MB per process); two new beat entries; `just gate` runs `just search-model`
+- [X] T043 [P] Add `/search?q=algebra` to Lighthouse CI (`apps/web/lighthouserc.json`) and `just lcp-compare` (plus `/courses?q=python`); record the shell script size before/after in `validation.md`
+- [X] T044 [P] Update docs: `docs/03-domain-model.md` (EMBEDDING as built, addressed by kind/key/locale), `docs/02-course-structure.md` §§ 4, 7, 8 "As built (slice 010)", `docs/05-information-architecture.md` (search control and `/search`), `docs/09-ops.md` (model download, RAM, `search-index` commands), ADR `docs/adr/0014-hybrid-search-in-postgres.md` (R2–R6)
+- [X] T045 [P] Add a "Search (slice 010)" section to `CLAUDE.md` (the `search` app, `engine.search` as the only search entry, public rule at read time, fake embedder in tests, `just search-model/search-index/search-eval/search-load`, the `@modal` slot rule)
+- [X] T046 Open a PR in `malaydpr2008/home-cloud` that edits only our rows of `docs/07-coordination.md` and appends to its Log: no new service; API image downloads a pinned ~120 MB model from huggingface.co at build; `api` + `worker` use about 2 GB more RAM (spike: +400 MB per process); two new beat entries; `just gate` runs `just search-model`
 - [ ] T047 Run `/ui-review /search` and the dialog over home and a lesson (en/hi, light/dark, mobile); fix findings
 - [ ] T048 Run `/slice-wrapup` (converge, `just verify`, `validation.md`, roadmap ✅, PR with `full-ci`, merge on green)
 
