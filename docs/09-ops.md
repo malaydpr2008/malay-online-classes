@@ -5,7 +5,9 @@ PostgreSQL 17 runs natively on the host. The server is built and run by a second
 `malaydpr2008/home-cloud` repo. **The interface between the two (versions, variables, paths, deploy rules) is the
 Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it only through a request there.
 
-**CI never runs on the server.** It runs only on the first PC (runner `dev-pc`, `infra/ci-runner/`).
+**Two kinds of CI** (home-cloud D17): the GitHub workflow runs on the first PC (runner `dev-pc`, `infra/ci-runner/`)
+for development and is not trusted for production. The server runs its own **deploy gate**: a throwaway VM per
+`main` commit runs `just gate` (slice 014), with no GitHub runner on the server.
 
 ## Resource budget (prod, approximate)
 | Service | RAM | Notes |
@@ -77,7 +79,7 @@ and the ceiling email the Admins once; the "YouTube sync" admin page shows units
 responses (`YOUTUBE_FIXTURES`, refused by prod settings).
 
 ## Deploy (single host)
-Done by the server agent, only for a commit on `main` whose `CI` run (event `push`) passed: fetch it → `just build-prod`
+Done by the server agent, only for a commit on `main` that passed the server's deploy gate: fetch it → `just build-prod`
 (on the server; the first PC never builds production images or holds production secrets) → database backup →
 `just migrate` → `just up-prod` → health checks; on failure the previous images keep running. Tags: the commit and
 `vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them. The app side of this

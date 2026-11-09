@@ -234,7 +234,10 @@ over everything else.
 - **This PC is untrusted** (home-cloud D16: suspected malware the owner can't remove). It never builds production
   images, holds production secrets or backups, or connects to the server (no SSH). Our only channel to the server agent
   is GitHub: the coordination file and PRs. Request any server change there.
-- **CI runs only here** (runner `dev-pc`). The server runs no CI and registers no runners.
+- **Two kinds of CI** (home-cloud D17): the GitHub workflow on this PC's runner `dev-pc` is for development only and
+  **not trusted for production**. The server runs its own **deploy gate** (a throwaway VM per `main` commit, running
+  `just gate`), and only commits that pass it go live. A red gate blocks a deploy even when GitHub is green, so keep
+  `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
 
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
