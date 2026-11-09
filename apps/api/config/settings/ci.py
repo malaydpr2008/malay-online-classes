@@ -5,6 +5,8 @@ social provider and the Mailpit mail catcher. CI serves plain http://127.0.0.1, 
 be `Secure` there.
 """
 
+from typing import cast
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
@@ -32,7 +34,10 @@ ACCOUNT_RATE_LIMITS = {**ACCOUNT_RATE_LIMITS, "signup": "500/h/ip"}
 # the "try again later" path is tested with a stubbed 429.
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,
-    "DEFAULT_THROTTLE_RATES": {**REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"], "donation": "500/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        **cast(dict[str, str], REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]),
+        "donation": "500/hour",
+    },
 }
 
 _errors = production_settings_errors(

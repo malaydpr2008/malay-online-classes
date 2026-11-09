@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -11,10 +11,17 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import services
-from .serializers import (
-    DonationIntentCreatedSerializer,
-    DonationIntentCreateSerializer,
-    DonationIntentErrorSerializer,
+from .serializers import DonationIntentCreatedSerializer, DonationIntentCreateSerializer
+
+# `fields` can't be a field of a Serializer class (it is the serializer's own attribute)
+ERROR_SCHEMA = inline_serializer(
+    name="DonationIntentError",
+    fields={
+        "code": serializers.ChoiceField(choices=["invalid", "rejected"]),
+        "fields": serializers.DictField(
+            child=serializers.ListField(child=serializers.CharField()), required=False
+        ),
+    },
 )
 
 
@@ -31,7 +38,7 @@ class DonationIntentView(APIView):
         request=DonationIntentCreateSerializer,
         responses={
             201: DonationIntentCreatedSerializer,
-            400: DonationIntentErrorSerializer,
+            400: ERROR_SCHEMA,
             429: None,
         },
     )

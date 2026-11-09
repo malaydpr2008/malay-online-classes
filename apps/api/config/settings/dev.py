@@ -1,3 +1,5 @@
+from typing import cast
+
 from .base import *  # noqa: F403
 from .base import REST_FRAMEWORK, env
 
@@ -8,5 +10,8 @@ YOUTUBE_FIXTURES = env.bool("YOUTUBE_FIXTURES", default=not env("YOUTUBE_API_KEY
 # Local E2E against the dev API posts many donation reports from one IP (slice 009).
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,
-    "DEFAULT_THROTTLE_RATES": {**REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"], "donation": "500/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        **cast(dict[str, str], REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]),
+        "donation": "500/hour",
+    },
 }

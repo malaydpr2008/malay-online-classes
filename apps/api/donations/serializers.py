@@ -65,13 +65,6 @@ class DonationIntentCreatedSerializer(serializers.Serializer):
     ok = serializers.BooleanField()
 
 
-class DonationIntentErrorSerializer(serializers.Serializer):
-    code = serializers.ChoiceField(choices=["invalid", "rejected"])
-    fields = serializers.DictField(
-        child=serializers.ListField(child=serializers.CharField()), required=False
-    )
-
-
 class UpiAppSerializer(serializers.Serializer):
     id = serializers.ChoiceField(choices=["gpay", "phonepe", "paytm", "other"])
     link = serializers.CharField()
