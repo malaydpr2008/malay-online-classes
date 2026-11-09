@@ -24,7 +24,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⬜ |
 | 012 | Institute II: fees, payments, receipts | 011 | ⬜ |
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⬜ |
-| 014 | Production ops | 000 (any time after 004) | ⬜ |
+| 014 | Production ops (**next**, owner 2026-11-09) | 000 (any time after 004) | ⬜ |
 | 015 | Analytics & admin dashboard | 008, 012 | ⬜ |
 
 ---
@@ -141,6 +141,9 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
   student sees it in the portal.
 
 ### 014 · Production ops
+- **Next, before 010** (owner, 2026-11-09: deploy the website first). This repo builds the **app side** only; the server
+  side (host, PostgreSQL 17, backups, tunnel setup, deploys, alerts) is the `home-cloud` repo's work. Both follow the
+  Contract in the `home-cloud` repo, `docs/07-coordination.md` (request R5 lists this slice's deliverables).
 - **Scope:** `compose.prod.yml`, cloudflared, Caddy prod config with security headers and CSP,
   gunicorn/uvicorn tuning, restic backups (DB + media) with a schedule and restore script,
   GlitchTip, Uptime Kuma, log rotation, a runbook.
