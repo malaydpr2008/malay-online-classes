@@ -14,6 +14,8 @@ const PRIVATE = [
   "/_allauth",
   "/dev",
 ];
+/** Disallowed with any query too: site search results (slice 010, FR-012). */
+const NO_RESULTS_PAGES = ["/search"];
 
 /**
  * robots.txt (slice 008, research R9). Indexing is off unless SEO_INDEXABLE=true at build time
@@ -23,7 +25,14 @@ const PRIVATE = [
 export default function robots(): MetadataRoute.Robots {
   if (!INDEXABLE) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: PRIVATE.flatMap((path) => [`${path}/`, `/hi${path}/`]) },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        ...PRIVATE.flatMap((path) => [`${path}/`, `/hi${path}/`]),
+        ...NO_RESULTS_PAGES.flatMap((path) => [path, `/hi${path}`]),
+      ],
+    },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

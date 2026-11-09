@@ -1963,6 +1963,106 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/search/:
+    get:
+      operationId: search_preview
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        description: Cut to 200 characters
+        required: true
+      tags:
+      - search
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPreview'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchError'
+          description: query_too_short
+  /api/v1/search/{kind}/:
+    get:
+      operationId: search_kind
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - course
+          - lesson
+          - path
+          - question
+        required: true
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        description: Cut to 200 characters
+        required: true
+      tags:
+      - search
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchError'
+          description: query_too_short
+        '404':
+          description: No response body
   /api/v1/seo/sitemap/:
     get:
       operationId: seo_sitemap
@@ -2520,14 +2620,6 @@ components:
       - seo
       - title
       - translations
-    CodeEnum:
-      enum:
-      - invalid
-      - rejected
-      type: string
-      description: |-
-        * `invalid` - invalid
-        * `rejected` - rejected
     Comment:
       type: object
       properties:
@@ -2700,6 +2792,18 @@ components:
       - purpose
       - source
       - terms_version
+    ContentKindEnum:
+      enum:
+      - course
+      - lesson
+      - question
+      - path
+      type: string
+      description: |-
+        * `course` - Course
+        * `lesson` - Lesson
+        * `question` - Question
+        * `path` - Learning path
     ContentLanguageEnum:
       enum:
       - en
@@ -3222,7 +3326,7 @@ components:
       type: object
       properties:
         code:
-          $ref: '#/components/schemas/CodeEnum'
+          $ref: '#/components/schemas/DonationIntentErrorCodeEnum'
         fields:
           type: object
           additionalProperties:
@@ -3231,6 +3335,14 @@ components:
               type: string
       required:
       - code
+    DonationIntentErrorCodeEnum:
+      enum:
+      - invalid
+      - rejected
+      type: string
+      description: |-
+        * `invalid` - invalid
+        * `rejected` - rejected
     EngagementError:
       type: object
       properties:
@@ -4467,6 +4579,120 @@ components:
           type: boolean
       required:
       - saved
+    SearchError:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/SearchErrorCodeEnum'
+      required:
+      - code
+    SearchErrorCodeEnum:
+      enum:
+      - query_too_short
+      type: string
+      description: '* `query_too_short` - query_too_short'
+    SearchGroup:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        total:
+          type: integer
+          description: Matches found (at most 50)
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+      required:
+      - kind
+      - results
+      - total
+    SearchPage:
+      type: object
+      properties:
+        query:
+          type: string
+        semantic:
+          type: boolean
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        count:
+          type: integer
+        next:
+          type:
+          - integer
+          - 'null'
+          description: Next page number
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+      required:
+      - count
+      - kind
+      - next
+      - query
+      - results
+      - semantic
+    SearchPreview:
+      type: object
+      properties:
+        query:
+          type: string
+        semantic:
+          type: boolean
+          description: 'False: meaning matching was skipped (FR-004)'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchGroup'
+      required:
+      - groups
+      - query
+      - semantic
+    SearchResult:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        key:
+          type: string
+          format: uuid
+          description: Stable across renames and language versions
+        title:
+          type: string
+        context:
+          type: string
+          description: 'Lesson: course title; Question/course: subject; path: summary'
+        path:
+          type: string
+          description: Locale-free path, e.g. /courses/algebra/intro
+        thumbnail:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        fallback:
+          type: boolean
+          description: Only the English version exists
+        lesson_count:
+          type:
+          - integer
+          - 'null'
+          description: 'Courses; paths: courses'
+        minutes:
+          type:
+          - integer
+          - 'null'
+      required:
+      - context
+      - fallback
+      - key
+      - kind
+      - lesson_count
+      - minutes
+      - path
+      - thumbnail
+      - title
     Seo:
       type: object
       properties:
@@ -4555,7 +4781,7 @@ components:
         No personal data.'
       properties:
         kind:
-          $ref: '#/components/schemas/ShareKindEnum'
+          $ref: '#/components/schemas/ContentKindEnum'
         key:
           type: string
           format: uuid
@@ -4569,18 +4795,6 @@ components:
       - key
       - kind
       - language
-    ShareKindEnum:
-      enum:
-      - course
-      - lesson
-      - path
-      - question
-      type: string
-      description: |-
-        * `course` - Course
-        * `lesson` - Lesson
-        * `path` - Learning path
-        * `question` - Question
     SiteCards:
       type: object
       description: Preview images (1200x630 cards) for home and the listing routes

@@ -20,7 +20,8 @@
     "answers": "Answers",
     "institute": "Institute",
     "donate": "Donate",
-    "myLearning": "My Learning"
+    "myLearning": "My Learning",
+    "search": "Search"
   },
   "theme": {
     "label": "Theme",
@@ -475,7 +476,8 @@
       "recommended": "Recommended",
       "newest": "Newest",
       "shortest": "Shortest",
-      "most_watched": "Most watched"
+      "most_watched": "Most watched",
+      "relevance": "Best match"
     },
     "facet": {
       "subject": "Subject",
@@ -499,7 +501,9 @@
     "seeAll": "All {subject} courses",
     "allSubjects": "Browse by subject",
     "resultsHeading": "Results",
-    "allPaths": "All learning paths"
+    "allPaths": "All learning paths",
+    "searchLabel": "Search courses",
+    "searchPlaceholder": "Search courses…"
   },
   "video": {
     "player": "Video player: {title}",
@@ -713,7 +717,9 @@
     "noSuggestions": "You haven't asked anything yet.",
     "submitFailed": "Couldn't send. Your text is still here.",
     "actionFailed": "That didn't work. Please try again.",
-    "sentOn": "Sent {date}"
+    "sentOn": "Sent {date}",
+    "similarTitle": "Already answered — does one of these help?",
+    "lessonAnswers": "Answers about this topic"
   },
   "seo": {
     "siteDescription": "Free courses and video answers in English and Hindi."
@@ -755,5 +761,42 @@
       "back": "Back to the donate page",
       "amountInvalid": "Enter an amount from ₹1 to ₹10,00,000, with at most 2 decimals, or leave it empty."
     }
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search courses, lessons and answers",
+    "placeholder": "Search…",
+    "submit": "Search",
+    "shortcutHint": "Press / to search",
+    "close": "Close search",
+    "dialogLabel": "Search the site",
+    "groupCourses": "Courses",
+    "groupLessons": "Lessons",
+    "groupAnswers": "Answers",
+    "groupPaths": "Learning paths",
+    "seeAll": "See all results",
+    "seeAllKind": "See all {count}",
+    "resultsNone": "No results",
+    "resultsOne": "1 result",
+    "resultsMany": "{count} results",
+    "empty": "Nothing matches “{query}”.",
+    "emptyHint": "Try other words, or browse:",
+    "browseCourses": "All courses",
+    "browseAnswers": "All answers",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "tooShort": "Type at least 2 letters.",
+    "error": "Search isn't available right now. Please try again.",
+    "lessonIn": "Lesson in {course}",
+    "lessons": "{count} lessons",
+    "courses": "{count} courses",
+    "kindFilter": "Show",
+    "kindAll": "Everything",
+    "englishOnly": "In English",
+    "previous": "Previous",
+    "next": "Next",
+    "metaTitle": "Search",
+    "resultsFor": "Results for “{query}”",
+    "intro": "Find courses, lessons and answers in English and Hindi."
   }
 }

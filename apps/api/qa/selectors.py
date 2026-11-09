@@ -6,12 +6,10 @@ the requested language, falling back to English, as the courses API does.
 
 from __future__ import annotations
 
-import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 from django.contrib.contenttypes.models import ContentType
-from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db.models import (
     Case,
     Count,
@@ -26,13 +24,13 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 
 from cms.blocks.common import image_payload
-from cms.paths import DEFAULT_LANGUAGE
 from courses.api import stream_api, subject_ref, translations
 from courses.models import CoursePage, LessonPage, Subject, Tag
 from courses.public import localized_pages, localized_snippets, public_subjects
 from engagement.likes import public_counts
 from engagement.models import Like
 from engagement.names import short_name
+from search.engine import search
 from sharing import cards as share_cards
 from videos.playable import playable
 
@@ -71,54 +69,6 @@ def parse(params: Any) -> ListQuery:
         page=page,
         through_page=str(params.get("through_page") or "").lower() in ("1", "true"),
     )
-
-
-# ── Search (R4) ─────────────────────────────────────────────────────────────────────────────
-
-
-def _terms(text: str) -> list[str]:
-    """Words of letters, marks and digits: the parts PostgreSQL's `simple` parser keeps."""
-    words, current = [], []
-    for char in unicodedata.normalize("NFC", text.casefold()):
-        if unicodedata.category(char)[0] in "LMN":
-            current.append(char)
-        elif current:
-            words.append("".join(current))
-            current = []
-    if current:
-        words.append("".join(current))
-    return words[:10]
-
-
-def _tsquery(text: str) -> str | None:
-    """All words must match; the last one may be unfinished (prefix), as people type."""
-    words = _terms(text)
-    if not words:
-        return None
-    return " & ".join([*words[:-1], f"{words[-1]}:*"])
-
-
-def search_ranks(text: str, language: str) -> dict[Any, float]:
-    """translation_key → best rank over the English page and its translation in `language`."""
-    raw = _tsquery(text)
-    if raw is None:
-        return {}
-    query = SearchQuery(raw, search_type="raw", config="simple")
-    vector = SearchVector("title", weight="A", config="simple") + SearchVector(
-        "question", weight="B", config="simple"
-    )
-    keys = public_questions().values("translation_key")
-    rows = (
-        QuestionPage.objects.live()
-        .filter(translation_key__in=keys, locale__language_code__in={DEFAULT_LANGUAGE, language})
-        .annotate(rank=SearchRank(vector, query))
-        .filter(rank__gt=0)
-        .values_list("translation_key", "rank")
-    )
-    ranks: dict[Any, float] = {}
-    for key, rank in rows:
-        ranks[key] = max(rank, ranks.get(key, 0.0))
-    return ranks
 
 
 # ── Cards ───────────────────────────────────────────────────────────────────────────────────
@@ -239,17 +189,15 @@ def list_payload(params: Any, language: str) -> dict[str, Any]:
     # "Load more" without JavaScript: pages 1 to `page` at once (max 10 pages), as the catalog
     start = 0 if query.through_page and query.page <= THROUGH_MAX else end - PAGE_SIZE
     if query.q:
-        ranks = search_ranks(query.q, language)
-        # sort on three columns, then load only the cards shown (a common word matches hundreds)
-        rows = list(
-            questions.filter(translation_key__in=list(ranks)).values_list(
-                "pk", "translation_key", "first_published_at"
-            )
-        )
-        rows.sort(key=lambda r: (-ranks[r[1]], -r[2].timestamp(), -r[0]))
-        ids = [r[0] for r in rows[start:end]]
-        found = {p.pk: p for p in card_queryset(QuestionPage.objects.filter(pk__in=ids))}
-        total, chosen = len(rows), [found[pk] for pk in ids]
+        # slice 010: the site's search (typos, Hindi, meaning) within the chosen chips, best first
+        allowed = list(questions.values_list("translation_key", flat=True))
+        keys = search(query.q, kinds=["question"], restrict={"question": allowed}).keys("question")
+        shown = keys[start:end]
+        found = {
+            p.translation_key: p
+            for p in card_queryset(public_questions().filter(translation_key__in=shown))
+        }
+        total, chosen = len(keys), [found[key] for key in shown if key in found]
     else:
         if query.sort == "liked":
             ordered = _with_likes(questions).order_by("-likes", "-first_published_at", "-pk")

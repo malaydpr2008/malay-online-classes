@@ -410,7 +410,7 @@ def catalog_payload(params: Any, language: str) -> dict[str, Any]:
         "next_page": next_page,
         "results": course_cards(courses, language),
         "facets": catalog.facet_counts(query, language),
-        "applied": {**query.applied, "sort": query.sort},
+        "applied": {**query.applied, "sort": query.sort, "q": query.q},
     }
 
 

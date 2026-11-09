@@ -13,6 +13,7 @@ api_v1 = [
     path("", include("videos.urls")),
     path("", include("engagement.urls")),
     path("", include("qa.urls")),
+    path("", include("search.urls")),
     path("", include("sharing.urls")),
     path("donations/", include("donations.urls")),
 ]

@@ -824,6 +824,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_kind"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seo/sitemap/": {
         parameters: {
             query?: never;
@@ -1143,12 +1175,6 @@ export interface components {
             }[][];
             options: components["schemas"]["CommonOptions"];
         };
-        /**
-         * @description * `invalid` - invalid
-         *     * `rejected` - rejected
-         * @enum {string}
-         */
-        CodeEnum: "invalid" | "rejected";
         Column: {
             blocks: ({
                 id: string;
@@ -1285,6 +1311,14 @@ export interface components {
             readonly source: components["schemas"]["SourceEnum"];
             readonly terms_version: string;
         };
+        /**
+         * @description * `course` - Course
+         *     * `lesson` - Lesson
+         *     * `question` - Question
+         *     * `path` - Learning path
+         * @enum {string}
+         */
+        ContentKindEnum: "course" | "lesson" | "question" | "path";
         /**
          * @description * `en` - English
          *     * `hi` - Hindi
@@ -1599,11 +1633,17 @@ export interface components {
             website: string;
         };
         DonationIntentError: {
-            code: components["schemas"]["CodeEnum"];
+            code: components["schemas"]["DonationIntentErrorCodeEnum"];
             fields?: {
                 [key: string]: string[];
             };
         };
+        /**
+         * @description * `invalid` - invalid
+         *     * `rejected` - rejected
+         * @enum {string}
+         */
+        DonationIntentErrorCodeEnum: "invalid" | "rejected";
         DownloadsBlock: {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
@@ -2481,6 +2521,54 @@ export interface components {
         SavedState: {
             saved: boolean;
         };
+        SearchError: {
+            code: components["schemas"]["SearchErrorCodeEnum"];
+        };
+        /**
+         * @description * `query_too_short` - query_too_short
+         * @enum {string}
+         */
+        SearchErrorCodeEnum: "query_too_short";
+        SearchGroup: {
+            kind: components["schemas"]["ContentKindEnum"];
+            results: components["schemas"]["SearchResult"][];
+            /** @description Matches found (at most 50) */
+            total: number;
+        };
+        SearchPage: {
+            count: number;
+            kind: components["schemas"]["ContentKindEnum"];
+            /** @description Next page number */
+            next: number | null;
+            query: string;
+            results: components["schemas"]["SearchResult"][];
+            semantic: boolean;
+        };
+        SearchPreview: {
+            groups: components["schemas"]["SearchGroup"][];
+            query: string;
+            /** @description False: meaning matching was skipped (FR-004) */
+            semantic: boolean;
+        };
+        SearchResult: {
+            /** @description Lesson: course title; Question/course: subject; path: summary */
+            context: string;
+            /** @description Only the English version exists */
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
+            kind: components["schemas"]["ContentKindEnum"];
+            /** @description Courses; paths: courses */
+            lesson_count: number | null;
+            minutes: number | null;
+            /** @description Locale-free path, e.g. /courses/algebra/intro */
+            path: string;
+            thumbnail: components["schemas"]["Image"] | null;
+            title: string;
+        };
         Seo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -2526,17 +2614,9 @@ export interface components {
              * @description The content's `key` (translation_key)
              */
             key: string;
-            kind: components["schemas"]["ShareKindEnum"];
+            kind: components["schemas"]["ContentKindEnum"];
             language: components["schemas"]["LanguageEnum"];
         };
-        /**
-         * @description * `course` - Course
-         *     * `lesson` - Lesson
-         *     * `path` - Learning path
-         *     * `question` - Question
-         * @enum {string}
-         */
-        ShareKindEnum: "course" | "lesson" | "path" | "question";
         /** @description Preview images (1200x630 cards) for home and the listing routes (slice 008). */
         SiteCards: {
             answers: components["schemas"]["Image"];
@@ -4873,6 +4953,88 @@ export interface operations {
                 };
             };
             /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_preview: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                /** @description Cut to 200 characters */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPreview"];
+                };
+            };
+            /** @description query_too_short */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchError"];
+                };
+            };
+        };
+    };
+    search_kind: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+                /** @description Cut to 200 characters */
+                q: string;
+            };
+            header?: never;
+            path: {
+                kind: "course" | "lesson" | "path" | "question";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPage"];
+                };
+            };
+            /** @description query_too_short */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchError"];
+                };
+            };
+            /** @description No response body */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -224,7 +224,11 @@ class AppliedSerializer(serializers.Serializer):
     level = serializers.ListField(child=serializers.CharField())
     language = serializers.ListField(child=serializers.CharField())
     duration = serializers.ListField(child=serializers.CharField())
-    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest", "most_watched"])
+    sort = serializers.ChoiceField(
+        choices=["relevance", "recommended", "newest", "shortest", "most_watched"],
+        help_text="`relevance` only with `q` (slice 010)",
+    )
+    q = serializers.CharField(allow_blank=True, help_text="The search words, trimmed (slice 010)")
 
 
 class CatalogSerializer(serializers.Serializer):

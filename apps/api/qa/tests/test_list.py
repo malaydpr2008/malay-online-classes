@@ -11,7 +11,6 @@ from django.utils import timezone
 
 from courses.tests.factories import subject
 from engagement.models import Like
-from qa import selectors
 from qa.models import QuestionPage
 
 from .factories import question, translate_question
@@ -118,7 +117,9 @@ def test_bounded_queries(pages, anon):
     assert len(many) == len(few)
 
 
-def test_terms_keep_hindi_words_whole():
-    assert selectors._terms("गणित में भिन्न!") == ["गणित", "में", "भिन्न"]
-    assert selectors._tsquery("add frac") == "add & frac:*"
-    assert selectors._tsquery("  ") is None
+def test_search_tolerates_typos_within_chips(pages, anon):
+    science = subject("Science", "science")
+    question("How do fractions work in daily life?", "fractions")
+    question("Fractions in chemistry ratios", "chem-fractions", subject=science)
+    assert slugs(anon.get(URL, {"q": "fractoins"})) != []  # slice 010: one swapped pair
+    assert slugs(anon.get(URL, {"q": "fractions", "subject": "science"})) == ["chem-fractions"]

@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "ytsync",  # slice 007a: YouTube playlist sync
     "sharing",  # slice 008: preview cards, share events, sitemap data
     "donations",  # slice 009: UPI donations, donation reports, supporters wall
+    "search",  # slice 010: hybrid search index, embeddings, related content
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -195,6 +196,8 @@ REST_FRAMEWORK = {
         "suggestion_write": "3/day",
         "share": "30/min",
         "donation": "5/hour",
+        "search": "120/min",
+        "search_similar": "30/min",
     },
 }
 
@@ -243,9 +246,11 @@ SPECTACULAR_SETTINGS = {
         "SavedItemTypeEnum": ["course", "lesson"],
         "TranscriptKindEnum": ["timed", "plain"],
         "SuggestionStatusEnum": "qa.models.QuestionSuggestion.Status",
+        "SearchErrorCodeEnum": ["query_too_short"],
         "DeclineReasonEnum": "qa.models.QuestionSuggestion.DeclineReason",
         "QuestionSortEnum": ["newest", "liked"],
-        "ShareKindEnum": "sharing.models.ShareEvent.Kind",
+        # course · lesson · question · path: shared by sharing and search (slice 010)
+        "ContentKindEnum": "search.models.Kind",
         "ShareChannelEnum": "sharing.models.ShareEvent.Channel",
         "SitemapSectionNameEnum": ["pages", "courses", "lessons", "paths", "subjects", "questions"],
     },
@@ -285,9 +290,31 @@ CELERY_BEAT_SCHEDULE = {
         "task": "videos.purge_stale_uploads",
         "schedule": crontab(minute=40),  # hourly
     },
+    # search (slice 010, R8): embeddings missed while the worker was down; unused lexicon words
+    "search-embed-pending": {"task": "search.embed_pending", "schedule": 120.0},
+    "search-prune": {"task": "search.prune", "schedule": crontab(hour=3, minute=40)},  # UTC
 }
 # Transcoding runs on its own queue and worker (worker-video, concurrency 1; 004 research R4)
 CELERY_TASK_ROUTES = {"videos.process": {"queue": "video"}}
+
+# Search (slice 010, specs/010-search-recommendations/data-model.md § Settings; see search_eval)
+SEARCH = {
+    "EMBEDDER": env("SEARCH_EMBEDDER", default="onnx"),  # onnx | fake (tests) | off
+    "MODEL_DIR": env("SEARCH_MODEL_DIR", default="/opt/models/e5-small"),
+    "MODEL_ID": "intfloat/multilingual-e5-small@int8",
+    "QUERY_EMBED_BUDGET_MS": 150,
+    "TYPO_MIN_SIMILARITY": 0.2,  # trigram pre-filter; the edit distance decides
+    "SEMANTIC_MIN": 0.82,
+    "RELATED_MIN": 0.82,
+    "LESSON_QA_MIN": 0.85,
+    "SIMILAR_MIN": 0.86,
+    "PREVIEW_PER_KIND": 5,
+    "PAGE_SIZE": 20,
+    "CANDIDATES": 50,
+    "MAX_QUERY_CHARS": 200,
+    "ON_COMMIT": True,  # index after commit; tests (whose transactions never commit) run at once
+}
+SEARCH_ALLOW_VOLUME = env.bool("SEARCH_ALLOW_VOLUME", default=False)
 
 # Uploads (tusd) and dev seeding
 TUSD_HOOK_SECRET = env("TUSD_HOOK_SECRET", default="")

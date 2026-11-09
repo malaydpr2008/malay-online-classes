@@ -66,6 +66,8 @@ jobs:
       - run: uv sync --frozen --group dev
       - name: ffmpeg + libraqm0 (video pipeline tests process generated clips, slice 004; Hindi cards, slice 008)
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg libraqm0
+      - name: Search model (slice 010; pinned, sha256-checked, kept in the runner's cache between runs)
+        run: sh search/fetch_model.sh "$HOME/.cache/moc-models/e5-small"
       - name: Ruff (lint + format)
         run: uv run ruff check . && uv run ruff format --check .
       - name: Mypy
@@ -73,9 +75,10 @@ jobs:
       - name: Missing migrations
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Tests
-        run: uv run pytest
+        run: SEARCH_MODEL_DIR="$HOME/.cache/moc-models/e5-small" uv run pytest
         env:
           REQUIRE_RAQM: "true" # the Hindi card test must run, not skip (008 R1)
+          REQUIRE_SEARCH_MODEL: "true" # the real-model search test must run, not skip (010 R13)
       - name: OpenAPI schema is valid
         run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
 

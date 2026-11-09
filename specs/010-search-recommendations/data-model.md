@@ -60,7 +60,7 @@ No personal data is stored. Nothing here is edited in an admin.
 | `MODEL_DIR` | `/opt/models/e5-small` | |
 | `QUERY_EMBED_BUDGET_MS` | 150 | beyond it the search is lexical only (FR-004) |
 | `TYPO_MIN_SIMILARITY` | 0.45 | R3 |
-| `SEMANTIC_MIN` · `RELATED_MIN` · `LESSON_QA_MIN` · `SIMILAR_MIN` | 0.80 · 0.82 · 0.85 · 0.86 | cosine similarity cut-offs (e5 scores cluster high) |
+| `SEMANTIC_MIN` · `RELATED_MIN` · `LESSON_QA_MIN` · `SIMILAR_MIN` | 0.82 · 0.82 · 0.85 · 0.86 | cosine similarity cut-offs (e5 scores cluster high: unrelated pairs reach ~0.80, spike) |
 | `PREVIEW_PER_KIND` · `PAGE_SIZE` | 5 · 20 | |
 | `MAX_QUERY_CHARS` | 200 | |
 

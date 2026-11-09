@@ -45,3 +45,6 @@ test-results/
 # just verify logs
 .verify/
 .test-clips/
+
+# Search model files (slice 010, `just search-model`)
+.cache/

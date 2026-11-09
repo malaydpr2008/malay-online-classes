@@ -111,6 +111,22 @@ share-tunnel action="up":
 og-check *args: _require-up
 	{{dc}} exec api sh -c "cd /srv/media && python /app/manage.py og_check --out og-check {{args}}"
 
+# Search (slice 010): download the pinned embedding model (checksum-verified) into .cache/models/e5-small
+search-model *args:
+	sh apps/api/search/fetch_model.sh {{args}}
+
+# Search index: --rebuild, --embed, --status, --prune, --kind K
+search-index *args: _require-up
+	{{dc}} exec api python manage.py search_index {{args}}
+
+# Search speed (SC-002): p50/p95 at 1 and N clients against a stack with seed_search_volume data
+search-load *args:
+	python scripts/search-load.py {{args}}
+
+# Relevance check against the judged query set (top-5 hit rate per category)
+search-eval *args: _require-up
+	{{dc}} exec api python manage.py search_eval {{args}}
+
 # Generate the ffmpeg test clips into .test-clips/ (pytest makes its own; for manual checks)
 test-clips *args:
 	bash scripts/make-test-clips.sh {{args}}

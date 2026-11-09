@@ -52,7 +52,7 @@ pages ISR; no new production service (home-cloud contract)
 | IV. Bilingual, structured | Hindi rows and queries are first-class (per-language configs, cross-language meaning match); all new strings en + hi; no new blocks | ✅ |
 | V. Premium, accessible, fast | Dialog follows the WAI-ARIA combobox pattern, axe on every new view; JS on page load unchanged (R1); catalog has no new chunk (R9); budgets below | ✅ |
 | VI. Secure, private | No query stored (R12); similar-questions text is POSTed and never logged; results only pass the public rule (R7); throttles; `/search` noindex | ✅ |
-| VII. Self-hosted | **No new service.** The model runs in existing `api` and `worker` processes: about +1.1–1.3 GB RSS in production, justified in R4 and announced to the server agent (task T046) together with the build-time model download | ✅ (justified) |
+| VII. Self-hosted | **No new service.** The model runs in existing `api` and `worker` processes: about +2 GB RSS in production (spike: +400 MB per process), justified in R4 and announced to the server agent (task T046) together with the build-time model download | ✅ (justified) |
 | VIII. Simplicity | Postgres for everything (no search engine service); RRF instead of tuned weights; derived tables rebuildable by one command | ✅ (see Complexity Tracking) |
 | IX. Automate | `just search-model`, `search-index`, `search-eval`, `search-load`; `/new-api-resource search …` for the endpoints | ✅ |
 
@@ -183,7 +183,7 @@ detail. Client regenerated (`just gen-client`) with no diff in CI.
 
 | Addition | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| ONNX model in `api` and `worker` processes (+3 deps, ~1.2 GB RSS total) | Meaning match and Hindi↔English (US2, US4, US5) are in the roadmap's scope | Hosted embedding API sends content out (FR-026); PyTorch costs 2× RAM and GBs of wheels; a separate service adds a container to request and run |
+| ONNX model in `api` and `worker` processes (+3 deps, ~2 GB RSS total) | Meaning match and Hindi↔English (US2, US4, US5) are in the roadmap's scope | Hosted embedding API sends content out (FR-026); PyTorch costs 2× RAM and GBs of wheels; a separate service adds a container to request and run |
 | Intercepting + parallel route (`@modal`) | The only way to get a dialog over any page with zero JS on page load (R1) | A shell client component breaks the home budget; a plain-DOM palette bloats every page's HTML |
 | Catalog handler HTML swap (shell script) | "Instant results" on the catalog without a client island (R9) | A client island adds a route chunk to `/courses` and duplicates the server grid |
 | Typo lexicon table | Typo tolerance in body text with index support (R3) | Title-only trigram misses most typos; Levenshtein has no index |
@@ -192,7 +192,7 @@ detail. Client regenerated (`just gen-client`) with no diff in CI.
 
 No new service. To announce in `docs/07-coordination.md` (Log + our Contract rows) by PR in `home-cloud`: the API image now downloads a
 pinned model (~120 MB) from huggingface.co at build time (the deploy gate needs that host reachable), and `api` + `worker` use about
-1.2 GB more RAM. The beat schedule gains two entries. No new variables are required (`SEARCH_*` have defaults).
+2 GB more RAM. The beat schedule gains two entries. No new variables are required (`SEARCH_*` have defaults).
 
 ## CI cost
 

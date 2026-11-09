@@ -16,6 +16,8 @@
  * - `continue-learning`  a signed-in Learner's row: filled from `[data-continue-prototype]`, then shown.
  * - `upi`      UPI donation card (009 research R3): on iOS, swaps `[data-upi-generic]` for the per-app list
  *              `[data-upi-ios]`; copies the page's `utm_*` onto `a[data-keep-utm]`. No API calls.
+ * - `search`   the header's search link (010 research R1): `/` outside text fields, or Ctrl/⌘+K, clicks it, so
+ *              the keyboard opens the same dialog (a client navigation to /search). Bound once per page load.
  * Gallery lightbox `[data-step]` buttons (delegated) close the open image before opening the next one.
  * It also asks once per page load who is signed in: `window.mocSession` (005 research R2). When that is a
  * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
@@ -267,6 +269,26 @@ const SOURCE = function enhance() {
     return true;
   };
 
+  let searchKeys = false;
+  const search = (): boolean => {
+    if (searchKeys) return true;
+    searchKeys = true;
+    doc.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      const typing = target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])");
+      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !typing;
+      const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+      if (!slash && !shortcut) return;
+      if (doc.querySelector("dialog[open][data-search-dialog]")) return;
+      const link = doc.querySelector<HTMLElement>("[data-search-trigger]");
+      if (!link) return;
+      event.preventDefault();
+      link.click();
+    });
+    return true;
+  };
+
   doc.addEventListener("click", (event) => {
     const button = (event.target as Element | null)?.closest?.("[data-step]");
     const current = button?.closest<HTMLElement>("[popover]");
@@ -360,6 +382,7 @@ const SOURCE = function enhance() {
     dismiss,
     upi,
     video,
+    search,
   };
 
   const run = () => {

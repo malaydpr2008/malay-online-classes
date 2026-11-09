@@ -1,6 +1,11 @@
 # syntax=docker/dockerfile:1
 # Malay Online Classes API — targets: dev (hot reload) and prod (gunicorn). Build context: apps/api
 
+# ---- search model (slice 010, research R4): pinned multilingual-e5-small int8 ONNX, sha256-checked ----
+FROM python:3.13-slim AS model
+COPY search/fetch_model.sh /tmp/fetch_model.sh
+RUN --mount=type=cache,target=/cache sh /tmp/fetch_model.sh /cache/e5-small     && mkdir -p /opt/models/e5-small && cp /cache/e5-small/* /opt/models/e5-small/
+
 FROM python:3.13-slim AS base
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /usr/local/bin/
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -17,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libraqm0 && rm 
 RUN groupadd --system --gid 999 app && useradd --system --uid 999 --gid app --create-home app \
     && mkdir -p /srv/media /srv/uploads /srv/exports /srv/video-originals \
     && chown app:app /srv/media /srv/uploads /srv/exports /srv/video-originals
+COPY --from=model /opt/models /opt/models
 WORKDIR /app
 
 # ---- dev: deps only in the image; source is bind-mounted at /app ----
@@ -38,7 +44,7 @@ RUN DJANGO_SETTINGS_MODULE=config.settings.base DJANGO_SECRET_KEY=collectstatic-
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 USER app
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+CMD ["gunicorn", "config.wsgi:application", "--config", "python:config.gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
 
 # ---- video workers (slice 004, research R4): ffmpeg only where transcoding runs ----
 FROM dev AS video-dev

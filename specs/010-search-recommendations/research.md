@@ -63,9 +63,9 @@ Each decision lists what was chosen, why, and what was rejected. R-numbers are r
   - **Query embeddings** are computed in the API process on demand, cached in Redis by normalised query (24 h), with a hard budget
     of 150 ms: on timeout or error the search is lexical only (FR-004). The model loads once per process (lazy, plus a warm-up in
     gunicorn's `post_worker_init`).
-- **Cost (constitution VII):** about 120 MB on disk; about 200–250 MB RSS per process that has loaded it (3 gunicorn workers +
-  2 Celery children in production ≈ 1.1–1.3 GB of the 32 GB). Query embedding of a short query: about 5–15 ms on the
-  i7-4770K (measured in the spike and recorded). **No new service**, so the home-cloud service list is unchanged; the RAM
+- **Cost (constitution VII), measured in the spike (`validation.md`):** about 135 MB on disk; about +400 MB RSS per process that
+  has loaded it with onnxruntime's memory arena off (3 gunicorn workers + 2 Celery children in production ≈ 2 GB of the 32 GB).
+  Query embedding of a short query: p95 2.5 ms on the dev PC. **No new service**, so the home-cloud service list is unchanged; the RAM
   increase and the build-time model download are announced in the coordination file (task in Polish).
 - **Rejected:** PyTorch + sentence-transformers (about 2 GB of wheels, 500+ MB RSS per process); `fastembed` (does not ship this model);
   a dedicated embedding service (a new container to request and run, no benefit at this scale); an external embedding API

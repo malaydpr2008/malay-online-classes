@@ -26,11 +26,11 @@ describe("share code stays on content routes", () => {
 
   it("only the course, masterclass, lesson, path and Question pages render ShareBar", () => {
     expect(importersOf(/from "@\/components\/sharing\/ShareBar"/)).toEqual([
-      "src/app/[locale]/answers/[question]/page.tsx",
-      "src/app/[locale]/courses/[course]/[lesson]/page.tsx",
-      "src/app/[locale]/courses/[course]/page.tsx",
-      "src/app/[locale]/masterclass/[course]/page.tsx",
-      "src/app/[locale]/paths/[path]/page.tsx",
+      "src/app/[locale]/(site)/answers/[question]/page.tsx",
+      "src/app/[locale]/(site)/courses/[course]/[lesson]/page.tsx",
+      "src/app/[locale]/(site)/courses/[course]/page.tsx",
+      "src/app/[locale]/(site)/masterclass/[course]/page.tsx",
+      "src/app/[locale]/(site)/paths/[path]/page.tsx",
     ]);
   });
 });

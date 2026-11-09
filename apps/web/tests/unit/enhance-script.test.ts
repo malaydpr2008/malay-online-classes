@@ -158,3 +158,22 @@ describe("upi (slice 009)", () => {
     );
   });
 });
+
+describe("search shortcut (slice 010)", () => {
+  it("clicks the header search link on / and Ctrl+K, never while typing or with the dialog open", () => {
+    document.body.innerHTML = `<a href="/search" data-search-trigger data-enhance="search">Search</a><input id="f" />`;
+    const link = document.querySelector<HTMLAnchorElement>("a")!;
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    run();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(1);
+    document.getElementById("f")!.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(1);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(2);
+    document.body.insertAdjacentHTML("beforeend", "<dialog open data-search-dialog></dialog>");
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(2);
+  });
+});

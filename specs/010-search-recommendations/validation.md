@@ -1,0 +1,55 @@
+# Validation: Search & Recommendations (Slice 010)
+
+## Spike (T006, 2026-11-09, dev PC)
+
+### (a) Postgres: Hindi words, trigrams, extensions
+
+Hub (`postgres`) and `compose.ci.yml` Postgres give identical results: PostgreSQL 17.11, collation and ctype
+`en_US.utf8`, `pg_trgm` 1.6, `unaccent` 1.1, `vector` 0.8.7.
+
+| Check | Result |
+|---|---|
+| `to_tsvector('simple', 'त्रिकोणमिति के नियम और समीकरण')` | `'त्रिकोणमिति':1 'के':2 'नियम':3 'और':4 'समीकरण':5` (whole words, vowel signs kept) |
+| `show_trgm('त्रिकोणमिति')` | 12 trigrams (word not split) |
+| `similarity('त्रिकोणमिति', 'त्रिकोणमित')` (Hindi typo) | 0.77 |
+| `similarity('algebra', 'algbra')` | 0.50 |
+| `to_tsvector('english', 'Python loops and functions')` | `'python' 'loop' 'function'` (stemmed) |
+
+R3's risk does not materialise: Hindi typo tolerance works through the lexicon too. Short English words score near the
+0.45 threshold (`pythn`/`python` ≈ 0.44), so the threshold is tuned in T026. Production's host PG17 must also use a UTF-8
+ctype (noted in the coordination entry, T046).
+
+### (b) Model cost (int8 ONNX, onnxruntime CPU, 2 intra-op threads)
+
+| Measure | Value |
+|---|---|
+| Load | 0.75 s |
+| Query embedding (100 short queries, warm) | p50 2.1 ms, p95 2.5 ms, max 3.0 ms |
+| 32 passages of ~130 tokens | 0.70 s with the memory arena, 1.18 s without |
+| Process RSS added | +400 MB loaded; peak +536 MB with the CPU memory arena, +407 MB without |
+
+Decision: the memory arena and memory patterns are off (`embedder.OnnxBackend`); background batches are slower but each
+process stays near +400 MB. R4's estimate (200–250 MB per process) was low: production (3 gunicorn workers + 2 worker
+children) adds about **2 GB**, not 1.2 GB. Research R4 and the plan are corrected.
+
+### (c) Cross-language similarity (query → passage cosine)
+
+| Query | Related English passage | Unrelated passage |
+|---|---|---|
+| त्रिकोणमिति | 0.844 | 0.766 |
+| पायथन में लूप कैसे लिखें | 0.880 | 0.789 |
+| बीजगणित की मूल बातें | 0.855 | 0.771 |
+| बिजली का नियम | 0.855 | 0.775 |
+| bijli ka niyam (Hinglish) | 0.824 | 0.809 |
+
+e5 scores cluster high: unrelated pairs reach ~0.79–0.81, so `SEMANTIC_MIN` must sit above 0.80 (starting at 0.82) and is
+tuned in T026. Hinglish separates weakly, as the clarification expected.
+
+### (d) R1: the `@modal` slot adds no JavaScript (T016)
+
+Production build on the dev PC (`next build`, Windows chunking), against the CI stack's API. `scripts/script-sets.mjs`
+listed the script URLs of `/`, `/hi`, `/courses`, a course, a lesson, `/answers`, `/donate` and `/about`, before and after
+adding `app/[locale]/@modal/default.tsx`, a placeholder `@modal/(.)search/page.tsx`, `search/page.tsx` and the `modal` slot
+in the locale layout: **all eight pages load byte-identical script sets** (same content-hashed files; home 189,350 B gzip
+on Windows both times). Interception beside `[[...slug]]`, under `/hi` and focus return are proven by
+`e2e/search-palette.spec.ts` (T021). R1 stands; the iframe fallback (R1b) is not needed.

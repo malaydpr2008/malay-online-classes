@@ -24,6 +24,9 @@ dependencies = [
     "pygments>=2.19",
     "webvtt-py>=0.7.0",
     "requests>=2.32",  # slice 007a: YouTube Data API (already installed via allauth)
+    "pgvector>=0.4",
+    "onnxruntime>=1.20",
+    "tokenizers>=0.21",
 ]
 
 [dependency-groups]
@@ -53,6 +56,7 @@ DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
 # --ds wins over a DJANGO_SETTINGS_MODULE exported from .env (e.g. by `just`)
 addopts = "-q --reuse-db --ds=config.settings.test"
+markers = ["model: uses the real search embedding model (slice 010; skipped when it is not downloaded)"]
 
 [tool.ruff]
 line-length = 100
@@ -95,7 +99,7 @@ disallow_untyped_defs = false
 
 [[tool.mypy.overrides]]
 module = [
-    "environ.*", "celery.*", "drf_spectacular.*", "allauth.*", "auditlog.*",
+    "onnxruntime.*", "environ.*", "celery.*", "drf_spectacular.*", "allauth.*", "auditlog.*",
     "wagtail.*", "wagtail_localize.*", "wagtail_headless_preview.*", "modelcluster.*",
     "taggit.*", "treebeard.*", "modelsearch.*",
 ]

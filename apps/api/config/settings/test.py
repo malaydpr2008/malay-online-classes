@@ -27,3 +27,5 @@ INSTALLED_APPS = [*_BASE_APPS, _DUMMY] if _DUMMY not in _BASE_APPS else list(_BA
 VIDEO_FETCH_YOUTUBE_POSTERS = False  # no network from tests
 UPLOADS_ROOT = "/tmp/moc-test-uploads"  # noqa: S108
 VIDEO_ORIGINALS_ROOT = "/tmp/moc-test-originals"  # noqa: S108
+# Search (slice 010): deterministic fake vectors; `model`-marked tests switch to the real model
+SEARCH = {**SEARCH, "EMBEDDER": "fake", "ON_COMMIT": False}
