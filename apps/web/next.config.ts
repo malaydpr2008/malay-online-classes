@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins,
+  // Indexing is a build-time decision (slice 008, R9): inlined so robots.txt, rendered at runtime in the
+  // standalone server, agrees with the X-Robots-Tag header below (the runtime image has no build args).
+  env: { SEO_INDEXABLE: process.env.SEO_INDEXABLE === "true" ? "true" : "false" },
   // workspace package shipped as TypeScript source
   transpilePackages: ["@moc/api-client"],
   turbopack: { resolveAlias: { "@moc/dev-status": devStatusModule } },

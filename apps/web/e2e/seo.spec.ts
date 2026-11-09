@@ -128,7 +128,8 @@ for (const { name, path } of PAGES.filter((p) => p.name in EXPECTED_TYPES)) {
 
 test("robots.txt names the sitemap and hides private areas", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
-  test.skip(!body.includes("Sitemap:"), "indexing is off for this build (dev)");
+  // CI and production builds are indexable; only a dev server may skip (E2E_BASE_URL on :8080)
+  test.skip(!body.includes("Sitemap:") && !process.env.CI, "indexing is off for this build (dev)");
   expect(body).toMatch(/Allow: \//);
   for (const path of ["/me/", "/hi/me/", "/auth/", "/api/", "/cms-admin/"]) expect(body).toContain(`Disallow: ${path}`);
   expect(body).not.toContain("Disallow: /embed");
@@ -157,7 +158,10 @@ test("every sitemap URL is a public, indexable page that is canonical to itself"
   for (const url of urls) {
     const path = new URL(url).pathname;
     const response = await request.get(local(url), { headers: { "user-agent": BOTS[0]! } });
-    test.skip(response.headers()["x-robots-tag"] !== undefined, "indexing is off for this build (dev)");
+    test.skip(
+      response.headers()["x-robots-tag"] !== undefined && !process.env.CI,
+      "indexing is off for this build (dev)",
+    );
     const html = await response.text();
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);

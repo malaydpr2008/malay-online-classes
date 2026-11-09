@@ -28,7 +28,7 @@ fi
 echo "tunnel: $url"
 
 # The web image bakes the site URL and the indexing switch in at build time.
-CI_SITE_URL="$url" CI_SEO_INDEXABLE=true CI_EXTRA_HOSTS=",.trycloudflare.com" CI_HTTP_PORT="${CI_HTTP_PORT:-8090}" \
+CI_SITE_URL="$url" CI_SEO_INDEXABLE=true CI_EXTRA_HOSTS=",.trycloudflare.com" CI_HTTP_PORT="${CI_HTTP_PORT:-8090}" CI_MAILPIT_PORT="${CI_MAILPIT_PORT:-8026}" \
   dc up -d --build --wait
 
 cat <<EOF
