@@ -101,7 +101,9 @@ def test_related_by_tags_then_subject(pages, anon):
     same_subject = make(4, tags=())
     make(5, tags=(), subject=science)  # nothing in common
     related = anon.get(f"{URL}{page.slug}/").json()["related"]
-    assert [card["slug"] for card in related] == [both.slug, one.slug, same_subject.slug]
+    # the topic rule first, in order; slice 010 fills the last place with the most similar Question
+    assert [card["slug"] for card in related][:3] == [both.slug, one.slug, same_subject.slug]
+    assert page.slug not in [card["slug"] for card in related] and len(related) <= 4
 
 
 def test_bounded_queries(pages, anon):

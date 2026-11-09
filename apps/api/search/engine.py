@@ -42,6 +42,19 @@ def fuse(*lists: list[UUID]) -> list[UUID]:
     return sorted(scores, key=lambda key: (-scores[key], str(key)))
 
 
+SEMANTIC_FLOOR = 0.75  # candidates fetched; `confident` decides
+
+
+def confident(found: dict[str, list[tuple[UUID, float]]]) -> dict[str, list[tuple[UUID, float]]]:
+    """Meaning matches worth showing: none unless the best one reaches SEMANTIC_MIN, then only those
+    within SEMANTIC_MARGIN of it (absolute scores alone can't tell nonsense from a match)."""
+    best = max((sim for rows in found.values() for _, sim in rows), default=0.0)
+    if best < float(settings.SEARCH["SEMANTIC_MIN"]):
+        return {kind: [] for kind in found}
+    cut = best - float(settings.SEARCH["SEMANTIC_MARGIN"])
+    return {kind: [(key, sim) for key, sim in rows if sim >= cut] for kind, rows in found.items()}
+
+
 def search(
     text: str,
     *,
@@ -62,12 +75,10 @@ def search(
     vector = embedder.embed_query(query) if use_semantic and not parsed.empty else None
     meanings: dict[str, list[tuple[UUID, float]]] = {kind: [] for kind in kinds}
     if vector is not None:
-        meanings = semantic.nearest_to_vector(
-            vector,
-            kinds,
-            min_similarity=float(settings.SEARCH["SEMANTIC_MIN"]),
-            limit=limit,
-            restrict=restrict,
+        meanings = confident(
+            semantic.nearest_to_vector(
+                vector, kinds, min_similarity=SEMANTIC_FLOOR, limit=limit, restrict=restrict
+            )
         )
     outcome = Outcome(query=query, semantic=vector is not None)
     for kind in kinds:

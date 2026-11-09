@@ -77,3 +77,40 @@ each time, click after the page's own prefetches finished; CI-like stack on the 
 | Slot in the `(site)` group | 1054 / 805 / 747 ms (median **805**) | 437 / 398 / 452 ms (median **437**) |
 
 Both targets hold on the median (< 1 s; < 0.5 s plus the 150 ms typing pause).
+
+## US2 · relevance on the judged set (T023, T026)
+
+`manage.py search_eval` with the real model on the CI stack's seeded library (`seed_courses` + `seed_qa`), 2026-11-09.
+
+| Category | First run | Final | Gate |
+|---|---|---|---|
+| english (11) | 11/11 | **100 %** | ≥ 90 % |
+| hindi (12) | 8/12 (67 %) | **100 %** | ≥ 90 % |
+| typo (11) | 10/11 | **100 %** | ≥ 90 % |
+| question (10) | 9/10 | **90 %** | ≥ 90 % |
+| hinglish (6, report only) | 4/6 | 67 % | — |
+| similar: paraphrase suggested (11) | 10/11 | **91 %** | ≥ 80 % (SC-007) |
+| similar: unrelated silent (10) | 10/10 | **100 %** | ≥ 90 % (SC-007) |
+
+What changed between the runs:
+- **Typos with swapped letters** ("pyhton": trigram similarity 0.27 to "python") were missed by trigram matching alone.
+  Corrections now take trigram look-alikes (threshold 0.2) plus same-first-letter words of similar length, and keep those
+  within a Damerau edit distance of 1 (≤ 5 letters), 2 (≤ 9) or 3. A prefix index on the lexicon serves the second lookup.
+- **Hindi function words** (का, की, में…) made every Hindi row a word match. A short stop list removes them from a
+  query unless nothing else is left.
+- **Meaning cut-off.** e5 scores cluster high: nonsense ("qqxqqzz") reaches 0.816 against our library, true Hindi→English
+  matches 0.86–0.87. A fixed `SEMANTIC_MIN` of 0.82 let noise in, and failed nothing reliably. Now meaning matches count
+  only when the best one reaches **0.83**, and then only those within **0.03** of it (`engine.confident`).
+- The judged set accepts any of seed_qa's three copies of a topic (demo-q08/q18/q28 are all the triangle question).
+
+Misses left: "how do plants make their food" (the model ranks photosynthesis below 0.83), two Hinglish queries, and one
+paraphrase ("Why does anything raised to the power of zero give one?").
+
+Final settings: `TYPO_MIN_SIMILARITY` 0.2 (pre-filter), `SEMANTIC_MIN` 0.83, `SEMANTIC_MARGIN` 0.03, `SIMILAR_MIN` 0.86,
+`RELATED_MIN` 0.82, `LESSON_QA_MIN` 0.87.
+
+## US5 · lesson → Question similarity (T039)
+
+Real model, seeded library: "What is a variable?" → "What does a variable mean in algebra?" 0.888 (right); "Like terms"
+→ the same Question 0.859 (loose); "One-step equations" → "power zero" 0.854 (wrong); loops and hello-world lessons ≤ 0.83.
+`LESSON_QA_MIN` = 0.87 keeps the right one and drops the others.

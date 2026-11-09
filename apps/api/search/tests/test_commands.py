@@ -17,11 +17,11 @@ def run(*args):
 
 def test_status_rebuild_embed():
     library()
-    SearchDocument.objects.all().delete()
     SearchEmbedding.objects.all().delete()
     assert "lesson" in run("--status")
-    assert "rebuilt: 7 indexed" in run("--rebuild")
     assert "embedded: 7" in run("--embed")
+    SearchDocument.objects.all().delete()
+    assert "rebuilt: 7 indexed" in run("--rebuild")
     status = run()
     assert "lesson" in status and "pending" in status
 

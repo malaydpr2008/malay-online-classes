@@ -12,7 +12,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import UserRateThrottle
+from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from accounts.models import User
@@ -31,6 +31,8 @@ from .serializers import (
     QuestionDetailSerializer,
     QuestionListQuerySerializer,
     QuestionListSerializer,
+    SimilarQuestionsSerializer,
+    SimilarRequestSerializer,
     SuggestionCreateSerializer,
     SuggestionListQuerySerializer,
     SuggestionPageSerializer,
@@ -61,6 +63,30 @@ class QuestionListView(PublicCmsView):
         with translation.override(language):
             payload = selectors.list_payload(request.query_params, language)
         return cached(Response(QuestionListSerializer(payload).data))
+
+
+class SimilarQuestionsView(PublicCmsView):
+    """Answered Questions like the one being typed on /answers/ask (slice 010 US4, FR-017, FR-018).
+    A POST so the draft never appears in a URL or access log; it is not stored, logged or cached."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "search_similar"
+
+    @extend_schema(
+        operation_id="questions_similar",
+        tags=["qa"],
+        request=SimilarRequestSerializer,
+        responses={200: SimilarQuestionsSerializer, 400: OpenApiResponse(description="too_short")},
+    )
+    def post(self, request: Request) -> Response:
+        body = SimilarRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        language = body.validated_data["locale"]
+        with translation.override(language):
+            payload = selectors.similar_payload(body.validated_data["text"], language)
+        response = Response(SimilarQuestionsSerializer(payload).data)
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class QuestionDetailView(PublicCmsView):

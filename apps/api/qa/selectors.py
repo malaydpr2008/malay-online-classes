@@ -30,6 +30,7 @@ from courses.public import localized_pages, localized_snippets, public_subjects
 from engagement.likes import public_counts
 from engagement.models import Like
 from engagement.names import short_name
+from search import related as related_search
 from search.engine import search
 from sharing import cards as share_cards
 from videos.playable import playable
@@ -40,6 +41,7 @@ from .public import public_questions, question_path
 PAGE_SIZE = 12
 THROUGH_MAX = 10
 RELATED_LIMIT = 4
+SIMILAR_MIN_WORDS = 3  # slice 010 US4: suggestions while asking start at three words
 Q_MAX = 100
 THUMB_WIDTHS = (320, 480, 800)
 SORTS = ("newest", "liked")
@@ -213,11 +215,22 @@ def list_payload(params: Any, language: str) -> dict[str, Any]:
     }
 
 
+def similar_payload(text: str, language: str) -> dict[str, Any]:
+    """Answered Questions close in meaning to a draft (slice 010, FR-017). The text is not kept."""
+    keys = related_search.similar_questions(text)
+    found = {
+        q.translation_key: q
+        for q in card_queryset(public_questions().filter(translation_key__in=keys))
+    }
+    return {"results": question_cards([found[k] for k in keys if k in found], language)}
+
+
 # ── Detail ──────────────────────────────────────────────────────────────────────────────────
 
 
 def related(question: QuestionPage, language: str) -> list[dict[str, Any]]:
-    """Most shared tags, then same subject, then newest; never itself (R5). One query."""
+    """Most shared tags, then same subject, then newest; never itself (R5). Slice 010 (FR-020): the
+    places left are filled with the most similar public Questions."""
     tag_ids = list(QuestionTag.objects.filter(page=question).values_list("tag_id", flat=True))
     shared = (
         QuestionTag.objects.filter(page_id=OuterRef("pk"), tag_id__in=tag_ids)
@@ -240,7 +253,13 @@ def related(question: QuestionPage, language: str) -> list[dict[str, Any]]:
         .filter(Q(shared_n__gt=0) | Q(same_subject=1))
         .order_by("-shared_n", "-same_subject", "-first_published_at", "-pk")
     )
-    return question_cards(list(card_queryset(rows)[:RELATED_LIMIT]), language)
+    by_rule = list(rows.values_list("translation_key", flat=True)[:RELATED_LIMIT])
+    keys = related_search.fill(by_rule, "question", question.translation_key, RELATED_LIMIT)
+    found = {
+        q.translation_key: q
+        for q in card_queryset(public_questions().filter(translation_key__in=keys))
+    }
+    return question_cards([found[key] for key in keys if key in found], language)
 
 
 def _related_content(question: QuestionPage, language: str) -> dict[str, Any] | None:

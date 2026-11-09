@@ -21,12 +21,21 @@ def test_rebuild_indexes_public_items_with_embeddings(lib):
     assert SearchTerm.objects.filter(word="quadratic").exists()
 
 
-def test_text_change_makes_embedding_pending_only_when_text_changes(lib):
+@pytest.fixture
+def quiet(monkeypatch):
+    """No automatic embedding after indexing (edits skip publish signals): pending stays visible."""
+    monkeypatch.setattr(indexing, "on_pending", None)
+
+
+def retitle(page, title):
+    type(page).objects.filter(pk=page.pk).update(title=title)  # no publish: no signal
+
+
+def test_text_change_makes_embedding_pending_only_when_text_changes(lib, quiet):
     loops = lib["loops"]
     indexing.index_item("lesson", loops.translation_key)
     assert indexing.status()["lesson"]["pending"] == 0
-    loops.title = "Loops and iteration in Python"
-    loops.save_revision().publish()
+    retitle(loops, "Loops and iteration in Python")
     indexing.index_item("lesson", loops.translation_key)
     assert indexing.status()["lesson"]["pending"] == 1
     assert indexing.embed_pending() == 1
@@ -48,18 +57,21 @@ def test_unpublished_item_leaves_index(lib):
     assert not SearchEmbedding.objects.filter(key=lib["loops"].translation_key).exists()
 
 
-def test_rebuild_removes_items_no_longer_public(lib):
-    lib["velocity"].unpublish()
+def test_unpublishing_removes_at_once_and_rebuild_drops_stale_rows(lib):
+    key = lib["velocity"].translation_key
+    stale = list(SearchDocument.objects.filter(key=key))
+    lib["velocity"].unpublish()  # the signal removes it
+    assert not SearchDocument.objects.filter(key=key).exists()
+    SearchDocument.objects.bulk_create(stale)  # as a missed signal would leave it
     result = indexing.rebuild("question")
     assert result.removed == 1
-    assert not SearchDocument.objects.filter(key=lib["velocity"].translation_key).exists()
+    assert not SearchDocument.objects.filter(key=key).exists()
 
 
-def test_failed_embeddings_are_counted_and_given_up_after_three(lib, monkeypatch):
+def test_failed_embeddings_are_counted_and_given_up_after_three(lib, monkeypatch, quiet):
     from search import embedder
 
-    lib["loops"].title = "Loops, again"
-    lib["loops"].save_revision().publish()
+    retitle(lib["loops"], "Loops, again")
     indexing.index_item("lesson", lib["loops"].translation_key)
 
     def boom(texts):

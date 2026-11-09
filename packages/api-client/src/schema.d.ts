@@ -807,6 +807,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/questions/similar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Answered Questions like the one being typed on /answers/ask (slice 010 US4, FR-017, FR-018).
+         *     A POST so the draft never appears in a URL or access log; it is not stored, logged or cached.
+         */
+        post: operations["questions_similar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/redirects/resolve/": {
         parameters: {
             query?: never;
@@ -1917,6 +1937,8 @@ export interface components {
              * @description First publication of the served page (VideoObject uploadDate)
              */
             published_at: string | null;
+            /** @description Up to 3; empty when none is close enough (slice 010) */
+            related_questions: components["schemas"]["LessonQuestion"][];
             resources: components["schemas"]["DocumentRef"][];
             slug: string;
             title: string;
@@ -2011,6 +2033,17 @@ export interface components {
          * @enum {string}
          */
         LessonKindEnum: "article" | "resource" | "video";
+        /** @description A Question about the lesson's topic (slice 010, FR-021): a link, not a card. */
+        LessonQuestion: {
+            /** @description Subject name */
+            context: string;
+            fallback: boolean;
+            /** Format: uuid */
+            key: string;
+            /** @description Locale-free path, e.g. /answers/what-is-x */
+            path: string;
+            title: string;
+        };
         LessonRef: {
             duration_minutes: number;
             /**
@@ -2627,6 +2660,16 @@ export interface components {
             key: string;
             kind: components["schemas"]["ContentKindEnum"];
             language: components["schemas"]["LanguageEnum"];
+        };
+        SimilarQuestions: {
+            results: components["schemas"]["QuestionCard"][];
+        };
+        /** @description A draft question (slice 010 US4). Never stored, logged or cached (FR-018). */
+        SimilarRequestRequest: {
+            /** @default en */
+            locale: components["schemas"]["LanguageEnum"];
+            /** @description Title and details as typed; 3+ words */
+            text: string;
         };
         /** @description Preview images (1200x630 cards) for home and the listing routes (slice 008). */
         SiteCards: {
@@ -4940,6 +4983,38 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    questions_similar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimilarRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SimilarRequestRequest"];
+                "multipart/form-data": components["schemas"]["SimilarRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarQuestions"];
+                };
+            };
+            /** @description too_short */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

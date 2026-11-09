@@ -1943,6 +1943,37 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/questions/similar/:
+    post:
+      operationId: questions_similar
+      description: |-
+        Answered Questions like the one being typed on /answers/ask (slice 010 US4, FR-017, FR-018).
+        A POST so the draft never appears in a URL or access log; it is not stored, logged or cached.
+      tags:
+      - qa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimilarRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SimilarRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SimilarRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimilarQuestions'
+          description: ''
+        '400':
+          description: too_short
   /api/v1/redirects/resolve/:
     get:
       operationId: redirects_resolve
@@ -3739,6 +3770,11 @@ components:
           - $ref: '#/components/schemas/Playable'
           - type: 'null'
           description: Video lessons only (slice 004)
+        related_questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonQuestion'
+          description: Up to 3; empty when none is close enough (slice 010)
       required:
       - about_video
       - allow_comments
@@ -3750,6 +3786,7 @@ components:
       - key
       - kind
       - published_at
+      - related_questions
       - resources
       - slug
       - title
@@ -3831,6 +3868,30 @@ components:
         * `article` - Article
         * `resource` - Resource
         * `video` - Video
+    LessonQuestion:
+      type: object
+      description: 'A Question about the lesson''s topic (slice 010, FR-021): a link,
+        not a card.'
+      properties:
+        key:
+          type: string
+          format: uuid
+        title:
+          type: string
+        path:
+          type: string
+          description: Locale-free path, e.g. /answers/what-is-x
+        context:
+          type: string
+          description: Subject name
+        fallback:
+          type: boolean
+      required:
+      - context
+      - fallback
+      - key
+      - path
+      - title
     LessonRef:
       type: object
       properties:
@@ -4815,6 +4876,31 @@ components:
       - key
       - kind
       - language
+    SimilarQuestions:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionCard'
+      required:
+      - results
+    SimilarRequestRequest:
+      type: object
+      description: A draft question (slice 010 US4). Never stored, logged or cached
+        (FR-018).
+      properties:
+        text:
+          type: string
+          minLength: 1
+          description: Title and details as typed; 3+ words
+          maxLength: 1000
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+      required:
+      - text
     SiteCards:
       type: object
       description: Preview images (1200x630 cards) for home and the listing routes

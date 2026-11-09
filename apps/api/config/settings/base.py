@@ -304,9 +304,12 @@ SEARCH = {
     "MODEL_ID": "intfloat/multilingual-e5-small@int8",
     "QUERY_EMBED_BUDGET_MS": 150,
     "TYPO_MIN_SIMILARITY": 0.2,  # trigram pre-filter; the edit distance decides
-    "SEMANTIC_MIN": 0.82,
+    # meaning matches only when the best reaches SEMANTIC_MIN, then those within SEMANTIC_MARGIN of
+    # it (e5 scores cluster high: nonsense reaches ~0.82, true matches ~0.86; validation.md § US2)
+    "SEMANTIC_MIN": 0.83,
+    "SEMANTIC_MARGIN": 0.03,
     "RELATED_MIN": 0.82,
-    "LESSON_QA_MIN": 0.85,
+    "LESSON_QA_MIN": 0.87,  # measured: a right match 0.888, a wrong one 0.854 (validation.md § US5)
     "SIMILAR_MIN": 0.86,
     "PREVIEW_PER_KIND": 5,
     "PAGE_SIZE": 20,

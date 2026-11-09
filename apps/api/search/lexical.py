@@ -24,6 +24,48 @@ MIN_TYPO_LENGTH = 4
 CORRECTIONS_PER_WORD = 2
 CORRECTION_WEIGHT = 0.7
 RANK_WEIGHTS = "{0.1, 0.2, 0.4, 1.0}"  # D, C, B, A
+# Hindi function words: Postgres has no Hindi stop list, and "का" alone would match half the
+# library. Dropped from a query unless nothing else is left (`english` drops the English ones).
+HINDI_STOP = frozenset(
+    {
+        "का",
+        "की",
+        "के",
+        "को",
+        "में",
+        "से",
+        "पर",
+        "है",
+        "हैं",
+        "था",
+        "थी",
+        "थे",
+        "और",
+        "या",
+        "भी",
+        "ही",
+        "तो",
+        "ने",
+        "कि",
+        "एक",
+        "यह",
+        "वह",
+        "इस",
+        "उस",
+        "क्या",
+        "कैसे",
+        "क्यों",
+        "कौन",
+        "कब",
+        "लिए",
+        "साथ",
+        "बिना",
+        "होता",
+        "होती",
+        "होते",
+        "हो",
+    }
+)
 
 
 @dataclass
@@ -113,7 +155,8 @@ def corrections(word: str) -> list[str]:
 def parse(text: str) -> ParsedQuery:
     """Words of the query (at most 10) and look-alike lexicon words for the unknown ones."""
     found = [w for w in tokens(normalise(text)) if w][:MAX_WORDS]
-    query = ParsedQuery(words=list(dict.fromkeys(found)))
+    meaningful = [w for w in found if w not in HINDI_STOP]
+    query = ParsedQuery(words=list(dict.fromkeys(meaningful or found)))
     candidates = [w for w in query.words if len(w) >= MIN_TYPO_LENGTH and not w.isdigit()]
     if not candidates:
         return query

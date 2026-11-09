@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { SimilarQuestions } from "./SimilarQuestions";
 import { listSuggestions, type SubjectChoice, submitSuggestion } from "@/lib/qa/api";
 
 const TITLE_MIN = 10;
@@ -169,6 +170,7 @@ export function SuggestionForm() {
         <p id={`${id}-title-count`} className="mt-1 text-xs text-muted" aria-live={titleLeft <= 20 ? "polite" : "off"}>
           {t("charsLeft", { count: titleLeft })}
         </p>
+        <SimilarQuestions text={`${draft.title} ${draft.details}`} locale={locale} title={t("similarTitle")} />
       </div>
       <div>
         <label htmlFor={`${id}-details`} className="block font-semibold text-text">

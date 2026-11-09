@@ -1,88 +1,89 @@
 # Judged queries for `manage.py search_eval` (slice 010, SC-001, SC-007, research R13).
 # Library: seed_courses + seed_qa (dev and CI). A query passes when any `expect` path is among the top 5
-# results of its kinds (all kinds unless `kinds` is set). Gated categories need ≥ 90 % (SC-001);
+# results of its kinds. seed_qa cycles 10 topics over 30 Questions (demo-q08, q18 and q28 are all the
+# triangle question), so every copy of the expected topic counts. Gated categories need ≥ 90 % (SC-001);
 # `hinglish` is reported only (clarification 1). `similar` drives SC-007: `expect: []` means "nothing
 # should be suggested" (no similar answered Question above SIMILAR_MIN).
 
 english:
-  - {q: algebra, expect: [/courses/algebra-basics]}
-  - {q: python, expect: [/courses/python-for-beginners]}
-  - {q: loops, expect: [/courses/python-for-beginners/loops]}
-  - {q: like terms, expect: [/courses/algebra-basics/like-terms]}
-  - {q: brackets, expect: [/courses/algebra-basics/brackets]}
-  - {q: photosynthesis, expect: [/answers/demo-q07]}
-  - {q: speed and velocity, expect: [/answers/demo-q04]}
-  - {q: negative numbers, expect: [/answers/demo-q06]}
-  - {q: area of a triangle, expect: [/answers/demo-q08]}
-  - {q: first steps, expect: [/paths/first-steps]}
-  - {q: two step equations, expect: [/courses/algebra-basics/two-step-equations]}
+  - {q: "algebra", expect: [/courses/algebra-basics]}
+  - {q: "python", expect: [/courses/python-for-beginners]}
+  - {q: "loops", expect: [/courses/python-for-beginners/loops]}
+  - {q: "like terms", expect: [/courses/algebra-basics/like-terms]}
+  - {q: "brackets", expect: [/courses/algebra-basics/brackets]}
+  - {q: "photosynthesis", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "speed and velocity", expect: [/answers/demo-q04, /answers/demo-q14, /answers/demo-q24]}
+  - {q: "negative numbers", expect: [/answers/demo-q06, /answers/demo-q16, /answers/demo-q26]}
+  - {q: "area of a triangle", expect: [/answers/demo-q08, /answers/demo-q18, /answers/demo-q28]}
+  - {q: "first steps", expect: [/paths/first-steps]}
+  - {q: "two step equations", expect: [/courses/algebra-basics/two-step-equations]}
 
 hindi:
-  - {q: बीजगणित, expect: [/courses/algebra-basics]}
-  - {q: पायथन, expect: [/courses/python-for-beginners]}
-  - {q: भिन्न, expect: [/answers/demo-q01, /answers/demo-q02]}
-  - {q: चाल और वेग, expect: [/answers/demo-q04]}
-  - {q: प्रकाश संश्लेषण, expect: [/answers/demo-q07]}
-  - {q: त्रिभुज का क्षेत्रफल, expect: [/answers/demo-q08]}
-  - {q: शून्य घात, expect: [/answers/demo-q03]}
-  - {q: ऋणात्मक संख्या, expect: [/answers/demo-q06]}
-  - {q: बोर्ड परीक्षा, expect: [/answers/demo-q05]}
-  - {q: लूप, expect: [/courses/python-for-beginners/loops]}
-  - {q: समान पद, expect: [/courses/algebra-basics/like-terms]}
-  - {q: पहले क़दम, expect: [/paths/first-steps]}
+  - {q: "बीजगणित", expect: [/courses/algebra-basics]}
+  - {q: "पायथन", expect: [/courses/python-for-beginners]}
+  - {q: "भिन्न", expect: [/answers/demo-q01, /answers/demo-q11, /answers/demo-q21, /answers/demo-q02, /answers/demo-q12, /answers/demo-q22]}
+  - {q: "चाल और वेग", expect: [/answers/demo-q04, /answers/demo-q14, /answers/demo-q24]}
+  - {q: "प्रकाश संश्लेषण", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "त्रिभुज का क्षेत्रफल", expect: [/answers/demo-q08, /answers/demo-q18, /answers/demo-q28]}
+  - {q: "शून्य घात", expect: [/answers/demo-q03, /answers/demo-q13, /answers/demo-q23]}
+  - {q: "ऋणात्मक संख्या", expect: [/answers/demo-q06, /answers/demo-q16, /answers/demo-q26]}
+  - {q: "बोर्ड परीक्षा", expect: [/answers/demo-q05, /answers/demo-q15, /answers/demo-q25]}
+  - {q: "लूप", expect: [/courses/python-for-beginners/loops]}
+  - {q: "समान पद", expect: [/courses/algebra-basics/like-terms]}
+  - {q: "पहले क़दम", expect: [/paths/first-steps]}
 
 typo:
-  - {q: algbra, expect: [/courses/algebra-basics]}
-  - {q: pyhton, expect: [/courses/python-for-beginners]}
-  - {q: variabel, expect: [/courses/algebra-basics/what-is-a-variable, /courses/python-for-beginners/variables, /answers/demo-q09]}
-  - {q: fractoin, expect: [/answers/demo-q01, /answers/demo-q02]}
-  - {q: photosynthsis, expect: [/answers/demo-q07]}
-  - {q: velocty, expect: [/answers/demo-q04]}
-  - {q: brakets, expect: [/courses/algebra-basics/brackets]}
-  - {q: equatoins, expect: [/courses/algebra-basics/one-step-equations, /courses/algebra-basics/two-step-equations]}
-  - {q: triangel area, expect: [/answers/demo-q08]}
-  - {q: negetive numbers, expect: [/answers/demo-q06]}
-  - {q: त्रिभज, expect: [/answers/demo-q08]}
+  - {q: "algbra", expect: [/courses/algebra-basics]}
+  - {q: "pyhton", expect: [/courses/python-for-beginners]}
+  - {q: "variabel", expect: [/courses/algebra-basics/what-is-a-variable, /courses/python-for-beginners/variables, /answers/demo-q09, /answers/demo-q19, /answers/demo-q29]}
+  - {q: "fractoin", expect: [/answers/demo-q01, /answers/demo-q11, /answers/demo-q21, /answers/demo-q02, /answers/demo-q12, /answers/demo-q22]}
+  - {q: "photosynthsis", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "velocty", expect: [/answers/demo-q04, /answers/demo-q14, /answers/demo-q24]}
+  - {q: "brakets", expect: [/courses/algebra-basics/brackets]}
+  - {q: "equatoins", expect: [/courses/algebra-basics/one-step-equations, /courses/algebra-basics/two-step-equations]}
+  - {q: "triangel area", expect: [/answers/demo-q08, /answers/demo-q18, /answers/demo-q28]}
+  - {q: "negetive numbers", expect: [/answers/demo-q06, /answers/demo-q16, /answers/demo-q26]}
+  - {q: "त्रिभज", expect: [/answers/demo-q08, /answers/demo-q18, /answers/demo-q28]}
 
 question:
-  - {q: how do I solve x + 4 = 9, expect: [/courses/algebra-basics/one-step-equations, /courses/algebra-basics/two-step-equations]}
-  - {q: what does 3x + 5x equal, expect: [/courses/algebra-basics/like-terms]}
-  - {q: how do plants make their food, expect: [/answers/demo-q07]}
-  - {q: why is 2 to the power 0 equal to 1, expect: [/answers/demo-q03]}
-  - {q: how can I repeat code many times in python, expect: [/courses/python-for-beginners/loops]}
-  - {q: how do I store a value under a name, expect: [/courses/python-for-beginners/variables, /courses/algebra-basics/what-is-a-variable]}
-  - {q: how should I prepare for my exams in a month, expect: [/answers/demo-q05]}
-  - {q: how do I write if and else in python, expect: [/courses/python-for-beginners/if-statements]}
-  - {q: is 0 even or odd, expect: [/answers/demo-q10]}
-  - {q: what does the letter x stand for in maths, expect: [/courses/algebra-basics/what-is-a-variable, /answers/demo-q09]}
+  - {q: "how do I solve x + 4 = 9", expect: [/courses/algebra-basics/one-step-equations, /courses/algebra-basics/two-step-equations]}
+  - {q: "what does 3x + 5x equal", expect: [/courses/algebra-basics/like-terms]}
+  - {q: "how do plants make their food", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "why is 2 to the power 0 equal to 1", expect: [/answers/demo-q03, /answers/demo-q13, /answers/demo-q23]}
+  - {q: "how can I repeat code many times in python", expect: [/courses/python-for-beginners/loops]}
+  - {q: "how do I store a value under a name", expect: [/courses/python-for-beginners/variables, /courses/algebra-basics/what-is-a-variable]}
+  - {q: "how should I prepare for my exams in a month", expect: [/answers/demo-q05, /answers/demo-q15, /answers/demo-q25]}
+  - {q: "how do I write if and else in python", expect: [/courses/python-for-beginners/if-statements]}
+  - {q: "is 0 even or odd", expect: [/answers/demo-q10, /answers/demo-q20, /answers/demo-q30]}
+  - {q: "what does the letter x stand for in maths", expect: [/courses/algebra-basics/what-is-a-variable, /answers/demo-q09, /answers/demo-q19, /answers/demo-q29]}
 
 hinglish:
-  - {q: bhinn kya hai, expect: [/answers/demo-q01, /answers/demo-q02]}
-  - {q: python mein loop, expect: [/courses/python-for-beginners/loops]}
-  - {q: algebra ki basics, expect: [/courses/algebra-basics]}
-  - {q: photosynthesis kya hai, expect: [/answers/demo-q07]}
-  - {q: board exam ki taiyari, expect: [/answers/demo-q05]}
-  - {q: shunya sam sankhya hai kya, expect: [/answers/demo-q10]}
+  - {q: "bhinn kya hai", expect: [/answers/demo-q01, /answers/demo-q11, /answers/demo-q21, /answers/demo-q02, /answers/demo-q12, /answers/demo-q22]}
+  - {q: "python mein loop", expect: [/courses/python-for-beginners/loops]}
+  - {q: "algebra ki basics", expect: [/courses/algebra-basics]}
+  - {q: "photosynthesis kya hai", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "board exam ki taiyari", expect: [/answers/demo-q05, /answers/demo-q15, /answers/demo-q25]}
+  - {q: "shunya sam sankhya hai kya", expect: [/answers/demo-q10, /answers/demo-q20, /answers/demo-q30]}
 
 similar:
-  - {q: How is velocity different from speed?, expect: [/answers/demo-q04]}
-  - {q: Can you explain what fractions are?, expect: [/answers/demo-q01]}
-  - {q: Why does anything raised to the power of zero give one?, expect: [/answers/demo-q03]}
-  - {q: Best way to prepare for board exams in 30 days, expect: [/answers/demo-q05]}
-  - {q: Why do we use numbers below zero?, expect: [/answers/demo-q06]}
-  - {q: Explain photosynthesis simply please, expect: [/answers/demo-q07]}
-  - {q: How to calculate a triangle's area if the height is not given?, expect: [/answers/demo-q08]}
-  - {q: In algebra what is a variable?, expect: [/answers/demo-q09]}
-  - {q: Is the number zero even?, expect: [/answers/demo-q10]}
-  - {q: वेग और चाल में फर्क क्या है?, expect: [/answers/demo-q04]}
-  - {q: भिन्न क्या होती है समझाइए, expect: [/answers/demo-q01]}
-  - {q: How do I bake a chocolate cake at home?, expect: []}
-  - {q: Which football club won the most trophies?, expect: []}
-  - {q: How do I change a flat bicycle tyre?, expect: []}
-  - {q: What is the capital city of Australia?, expect: []}
-  - {q: How many legs does a spider have?, expect: []}
-  - {q: How do I install Windows on my laptop?, expect: []}
-  - {q: Best songs to listen to while running, expect: []}
-  - {q: How do I knit a scarf for winter?, expect: []}
-  - {q: What time does the sun set in December?, expect: []}
-  - {q: How can I grow tomatoes on a balcony?, expect: []}
+  - {q: "How is velocity different from speed?", expect: [/answers/demo-q04, /answers/demo-q14, /answers/demo-q24]}
+  - {q: "Can you explain what fractions are?", expect: [/answers/demo-q01, /answers/demo-q11, /answers/demo-q21]}
+  - {q: "Why does anything raised to the power of zero give one?", expect: [/answers/demo-q03, /answers/demo-q13, /answers/demo-q23]}
+  - {q: "Best way to prepare for board exams in 30 days", expect: [/answers/demo-q05, /answers/demo-q15, /answers/demo-q25]}
+  - {q: "Why do we use numbers below zero?", expect: [/answers/demo-q06, /answers/demo-q16, /answers/demo-q26]}
+  - {q: "Explain photosynthesis simply please", expect: [/answers/demo-q07, /answers/demo-q17, /answers/demo-q27]}
+  - {q: "How to calculate a triangle's area if the height is not given?", expect: [/answers/demo-q08, /answers/demo-q18, /answers/demo-q28]}
+  - {q: "In algebra what is a variable?", expect: [/answers/demo-q09, /answers/demo-q19, /answers/demo-q29]}
+  - {q: "Is the number zero even?", expect: [/answers/demo-q10, /answers/demo-q20, /answers/demo-q30]}
+  - {q: "वेग और चाल में फर्क क्या है?", expect: [/answers/demo-q04, /answers/demo-q14, /answers/demo-q24]}
+  - {q: "भिन्न क्या होती है समझाइए", expect: [/answers/demo-q01, /answers/demo-q11, /answers/demo-q21]}
+  - {q: "How do I bake a chocolate cake at home?", expect: []}
+  - {q: "Which football club won the most trophies?", expect: []}
+  - {q: "How do I change a flat bicycle tyre?", expect: []}
+  - {q: "What is the capital city of Australia?", expect: []}
+  - {q: "How many legs does a spider have?", expect: []}
+  - {q: "How do I install Windows on my laptop?", expect: []}
+  - {q: "Best songs to listen to while running", expect: []}
+  - {q: "How do I knit a scarf for winter?", expect: []}
+  - {q: "What time does the sun set in December?", expect: []}
+  - {q: "How can I grow tomatoes on a balcony?", expect: []}
