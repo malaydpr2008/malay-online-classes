@@ -230,7 +230,10 @@ over everything else.
   before any production or ops work, and answer requests addressed to the app (`→ App`). Edit only our own rows and
   append to its Log, by PR in that repo. Never change the server's own docs.
 - Production uses the host's PostgreSQL 17 through `DATABASE_URL`, not the database hub; `redis` lives in
-  `compose.prod.yml`. The first PC never builds production images or holds production secrets.
+  `compose.prod.yml`.
+- **This PC is untrusted** (home-cloud D16: suspected malware the owner can't remove). It never builds production
+  images, holds production secrets or backups, or connects to the server (no SSH). Our only channel to the server agent
+  is GitHub: the coordination file and PRs. Request any server change there.
 - **CI runs only here** (runner `dev-pc`). The server runs no CI and registers no runners.
 
 ## Environment gotchas (Windows dev PC)

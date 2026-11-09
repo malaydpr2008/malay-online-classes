@@ -52,8 +52,8 @@ bypass the cache for `/api/*`. **Self-hosted video must not be public through th
 ## Backups (3-2-1)
 Run by the server (home-cloud S08, S09). No paid storage and no card.
 - Continuous: pgBackRest. Nightly 02:30: `pg_dump -Fc malay_online_classes_db` and the media folders → restic on the HDD.
-- Copies: encrypted, append-only restic on the first PC (once it is clean), plus an off-site copy (free cloud folder
-  for the database, a USB drive kept elsewhere for media).
+- Copies: encrypted restic on a USB drive, plus an off-site copy once there are real users. **Never on the dev PC**,
+  which is untrusted (home-cloud D16).
 - Retention: 7 daily, 4 weekly, 6 monthly.
 - **Monthly restore drill** into `moc_restore_test`; the app supplies the row-count check script (slice 014).
 
