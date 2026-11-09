@@ -79,7 +79,7 @@ against the seeded library and check that the expected item is in the top result
 
 **Acceptance Scenarios**:
 
-1. **Given** a query with one or two wrong letters in a word of 5 or more letters, **When** searched, **Then** items containing
+1. **Given** a query with one or two wrong letters in a word of 4 or more letters, **When** searched, **Then** items containing
    the correctly spelled word are found.
 2. **Given** a Hindi (Devanagari) query, **When** searched, **Then** items with that Hindi text are found by word match, and
    items about the same topic that exist only in English are found by meaning match.
@@ -223,7 +223,7 @@ video unavailable and search again; run the full rebuild on an empty index.
 - **FR-010**: The panel MUST be fully keyboard and screen-reader operable (combobox/listbox pattern, focus trapped while open, focus returned on close) and meet WCAG 2.2 AA.
 - **FR-011**: The panel's code MUST load only when a visitor first opens search (or shows intent, e.g. hovering or focusing the control); pages MUST NOT ship it in their first load.
 - **FR-012**: A full results page MUST exist with a shareable address, a plain form that works without JavaScript, all item types with type filters, and paging. It MUST be excluded from search engine indexing.
-- **FR-013**: Recent searches MUST be stored only on the visitor's device (at most 5) and be clearable; nothing about a visitor's searches is stored on the server against them.
+- **FR-013**: Recent searches MUST be stored only on the visitor's device (at most 5) and be clearable; nothing about a visitor's searches is stored on the server against them (apart from short-lived rate-limit counters).
 
 **Catalog and answers**
 - **FR-014**: `/courses` MUST have a search bar whose query combines with all existing filters and sorts, is kept in the address, and renders on the server for a shared address.

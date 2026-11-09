@@ -38,7 +38,7 @@ concurrent clients (SC-002); query embedding ≤ 150 ms budget, else lexical onl
 pages ISR; no new production service (home-cloud contract)
 
 **Scale/Scope**: 6 user stories, 30 FRs, 1 new app, 3 tables, 2 new endpoints + 3 extended payloads + 2 extended list params,
-4 management commands, 2 web routes (+1 intercepted), 1 shell-script handler (+ catalog handler extension)
+3 management commands, 2 web routes (+1 intercepted), 1 shell-script handler (+ catalog handler extension)
 
 ## Constitution Check
 
@@ -196,5 +196,5 @@ pinned model (~120 MB) from huggingface.co at build time (the deploy gate needs 
 
 ## CI cost
 
-No new workflows. The API job gains a cached `just search-model` step. Three new E2E spec files run in the slice's single `full-ci` run on
+No new workflows. The API job gains a cached `just search-model` step. Three or four new E2E spec files run in the slice's single `full-ci` run on
 `dev-pc`. If CI can't run, the backup gate applies (constitution 1.2.0).
