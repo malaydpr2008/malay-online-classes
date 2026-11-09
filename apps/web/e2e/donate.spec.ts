@@ -98,3 +98,59 @@ test.describe("iPhone", () => {
     await expect(card.getByRole("link", { name: "Pay with UPI app" })).toBeHidden();
   });
 });
+
+test.describe("I donated (US3)", () => {
+  test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop-chromium"));
+
+  test("from the card to the form, with the visit's UTM; a full report says thanks", async ({ page }) => {
+    await page.goto("/donate?utm_source=whatsapp&utm_medium=share&utm_campaign=donate");
+    await page.getByRole("link", { name: "I donated — tell us" }).click();
+    await expect(page).toHaveURL(/\/donate\/tell-us\?utm_source=whatsapp&utm_medium=share&utm_campaign=donate$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us about your donation");
+    const sent = page.waitForRequest((request) => request.url().endsWith("/api/v1/donations/intents/"));
+    await page.getByLabel("Amount (₹)").fill("500");
+    await page.getByLabel("Name", { exact: true }).fill("E2E donor");
+    await page.getByLabel("Message", { exact: true }).fill("Keep going!");
+    await page.getByLabel("Show my name and message on the supporters wall").check();
+    await page.getByRole("button", { name: "Send" }).click();
+    const body = (await sent).postDataJSON() as Record<string, unknown>;
+    expect(body).toMatchObject({
+      amount: "500",
+      name: "E2E donor",
+      show_on_wall: true,
+      utm_source: "whatsapp",
+      utm_campaign: "donate",
+      website: "",
+    });
+    await expect(page.getByTestId("tell-us-thanks")).toContainText("Thank you for supporting free learning!");
+  });
+
+  test("an empty report is fine", async ({ page }) => {
+    await page.goto("/donate/tell-us");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByTestId("tell-us-thanks")).toBeVisible();
+  });
+
+  test("a bad amount is explained next to the field; axe clean", async ({ page }) => {
+    await page.goto("/donate/tell-us");
+    await page.getByLabel("Amount (₹)").fill("0");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText("Enter an amount from ₹1 to ₹10,00,000")).toBeVisible();
+    await expect(page.getByLabel("Amount (₹)")).toHaveAttribute("aria-invalid", "true");
+    const results = await new AxeBuilder({ page }).include("main").analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("when the limit is reached the Donor is asked to try later", async ({ page }) => {
+    await page.route("**/api/v1/donations/intents/", (route) => route.fulfill({ status: 429, body: "" }));
+    await page.goto("/donate/tell-us");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByTestId("tell-us-form").getByRole("alert")).toHaveText("Please try again later.");
+  });
+
+  test("Hindi form", async ({ page }) => {
+    await page.goto("/hi/donate/tell-us");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("अपने दान के बारे में बताएँ");
+    await expect(page.getByRole("button", { name: "भेजें" })).toBeVisible();
+  });
+});

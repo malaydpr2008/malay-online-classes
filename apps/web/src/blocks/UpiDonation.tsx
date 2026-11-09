@@ -147,7 +147,7 @@ function Amounts({ amounts }: { amounts: BlockProps<"upi_donation">["value"]["am
  * links, QR and copy are plain HTML; the shell script only swaps the iOS buttons and keeps UTM on the
  * "I donated" link. `upi` is null when no UPI ID is set in Site settings.
  */
-export function UpiDonation({ value, preview }: BlockProps<"upi_donation">) {
+export function UpiDonation({ value, preview, locale }: BlockProps<"upi_donation">) {
   const t = useTranslations("blocks.upi");
   const { upi } = value;
 
@@ -199,15 +199,16 @@ export function UpiDonation({ value, preview }: BlockProps<"upi_donation">) {
         <UpiId upi={upi} />
         <p className="hidden text-sm text-muted touch:block">{t("noApp")}</p>
         <p>
-          <Link
-            href={value.tell_us_href}
-            prefetch={false}
+          {/* a plain link: the shell script adds the visit's utm_* to its href, which a client-side
+              <Link> would ignore (it navigates to its own href prop) */}
+          <a
+            href={`${locale === "hi" ? "/hi" : ""}${value.tell_us_href}`}
             data-keep-utm=""
             suppressHydrationWarning
             className="font-semibold text-text underline underline-offset-4"
           >
             {t("tellUs")}
-          </Link>
+          </a>
         </p>
       </div>
       <Qr upi={upi} />

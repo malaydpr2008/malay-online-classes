@@ -678,6 +678,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/CatalogRows'
           description: ''
+  /api/v1/donations/intents/:
+    post:
+      operationId: donation_intents_create
+      description: '“I donated”: anyone may report; nothing about them is stored (FR-015,
+        FR-016).'
+      tags:
+      - donations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DonationIntentCreateRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationIntentCreated'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationIntentError'
+          description: ''
+        '429':
+          description: No response body
   /api/v1/engagement/{kind}/{key}/:
     get:
       operationId: engagement_summary
@@ -2483,6 +2520,14 @@ components:
       - seo
       - title
       - translations
+    CodeEnum:
+      enum:
+      - invalid
+      - rejected
+      type: string
+      description: |-
+        * `invalid` - invalid
+        * `rejected` - rejected
     Comment:
       type: object
       properties:
@@ -3127,6 +3172,65 @@ components:
       - size_bytes
       - title
       - url
+    DonationIntentCreateRequest:
+      type: object
+      description: Everything is optional (FR-015). `website` is a bot trap the web
+        keeps empty.
+      properties:
+        amount:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          description: Rupees, more than 0, at most 10,00,000, up to 2 decimals
+        name:
+          type: string
+          default: ''
+          maxLength: 60
+        message:
+          type: string
+          default: ''
+          maxLength: 280
+        show_on_wall:
+          type: boolean
+          default: false
+        utm_source:
+          type: string
+          default: ''
+          maxLength: 100
+        utm_medium:
+          type: string
+          default: ''
+          maxLength: 100
+        utm_campaign:
+          type: string
+          default: ''
+          maxLength: 100
+        website:
+          type: string
+          default: ''
+          description: Leave empty
+    DonationIntentCreated:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    DonationIntentError:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - code
     EngagementError:
       type: object
       properties:

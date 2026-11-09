@@ -252,6 +252,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/donations/intents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description “I donated”: anyone may report; nothing about them is stored (FR-015, FR-016). */
+        post: operations["donation_intents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/engagement/{kind}/{key}/": {
         parameters: {
             query?: never;
@@ -1126,6 +1143,12 @@ export interface components {
             }[][];
             options: components["schemas"]["CommonOptions"];
         };
+        /**
+         * @description * `invalid` - invalid
+         *     * `rejected` - rejected
+         * @enum {string}
+         */
+        CodeEnum: "invalid" | "rejected";
         Column: {
             blocks: ({
                 id: string;
@@ -1546,6 +1569,40 @@ export interface components {
             title: string;
             /** @description Download URL (public content only) */
             url: string;
+        };
+        DonationIntentCreated: {
+            ok: boolean;
+        };
+        /** @description Everything is optional (FR-015). `website` is a bot trap the web keeps empty. */
+        DonationIntentCreateRequest: {
+            /**
+             * Format: decimal
+             * @description Rupees, more than 0, at most 10,00,000, up to 2 decimals
+             */
+            amount?: string | null;
+            /** @default  */
+            message: string;
+            /** @default  */
+            name: string;
+            /** @default false */
+            show_on_wall: boolean;
+            /** @default  */
+            utm_campaign: string;
+            /** @default  */
+            utm_medium: string;
+            /** @default  */
+            utm_source: string;
+            /**
+             * @description Leave empty
+             * @default
+             */
+            website: string;
+        };
+        DonationIntentError: {
+            code: components["schemas"]["CodeEnum"];
+            fields?: {
+                [key: string]: string[];
+            };
         };
         DownloadsBlock: {
             heading: string;
@@ -3581,6 +3638,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogRows"];
                 };
+            };
+        };
+    };
+    donation_intents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DonationIntentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DonationIntentCreateRequest"];
+                "multipart/form-data": components["schemas"]["DonationIntentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationIntentCreated"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonationIntentError"];
+                };
+            };
+            /** @description No response body */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

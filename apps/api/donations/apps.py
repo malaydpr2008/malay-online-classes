@@ -7,4 +7,11 @@ class DonationsConfig(AppConfig):
     verbose_name = "Donations"
 
     def ready(self) -> None:
-        pass
+        from auditlog.registry import auditlog
+
+        from .models import DonationIntent
+
+        # No donor text in the log (it may be removed later); only the review decisions
+        auditlog.register(
+            DonationIntent, include_fields=["amount_paise", "verified_at", "wall_approved_at"]
+        )
