@@ -46,7 +46,7 @@ export function SearchDialog({ locale }: { locale: Locale }) {
       ref={dialog}
       data-search-dialog=""
       aria-label={t("dialogLabel")}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-text backdrop:bg-black/50 md:mx-auto md:mt-[10vh] md:h-auto md:max-h-[75vh] md:w-full md:max-w-2xl md:rounded-xl md:border md:border-border md:shadow-xl"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-text backdrop:bg-black/40 md:mx-auto md:mt-[10vh] md:h-auto md:max-h-[75vh] md:w-full md:max-w-2xl md:rounded-xl md:border md:border-border md:shadow-xl"
     >
       <div className="flex h-full flex-col gap-2 overflow-y-auto p-4 md:max-h-[75vh]">
         <div className="flex items-start gap-2">

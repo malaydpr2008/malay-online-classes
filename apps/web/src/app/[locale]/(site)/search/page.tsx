@@ -107,7 +107,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                   href={href(q, option)}
                   prefetch={false}
                   aria-current={current ? "page" : undefined}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${
                     current ? "border-text bg-text text-bg" : "border-border text-text hover:bg-surface-2"
                   }`}
                 >
@@ -169,14 +169,22 @@ export default async function SearchPage({ params, searchParams }: Props) {
               <ResultList results={paged.results} />
               <nav className="mt-4 flex justify-between text-sm">
                 {page > 1 ? (
-                  <Link href={href(q, kind, page - 1)} prefetch={false} className="underline underline-offset-4">
+                  <Link
+                    href={href(q, kind, page - 1)}
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
                     {t("previous")}
                   </Link>
                 ) : (
                   <span />
                 )}
                 {paged.next && (
-                  <Link href={href(q, kind, paged.next)} prefetch={false} className="underline underline-offset-4">
+                  <Link
+                    href={href(q, kind, paged.next)}
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
                     {t("next")}
                   </Link>
                 )}

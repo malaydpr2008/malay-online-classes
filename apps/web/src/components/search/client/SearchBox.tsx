@@ -189,7 +189,7 @@ export function SearchBox({
           }}
           onBlur={() => mode === "page" && setOpen(false)}
           onKeyDown={onKeyDown}
-          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none"
+          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
@@ -220,7 +220,7 @@ export function SearchBox({
                   setRecent([]);
                   document.getElementById(inputId)?.focus();
                 }}
-                className="rounded px-2 py-1 text-xs text-muted underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center rounded px-3 text-xs text-muted underline-offset-4 hover:underline"
               >
                 {t("clearRecent")}
               </button>

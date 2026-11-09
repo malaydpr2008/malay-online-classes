@@ -29,7 +29,7 @@ export function ResultBody({ result }: { result: SearchResult }) {
         )}
       </span>
       <span className="min-w-0">
-        <span className="block truncate font-medium text-text">{result.title}</span>
+        <span className="line-clamp-2 font-medium text-text">{result.title}</span>
         {context && <span className="block truncate text-sm text-muted">{context}</span>}
       </span>
       {result.fallback && (
