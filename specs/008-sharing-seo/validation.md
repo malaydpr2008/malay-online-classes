@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Roadmap: previews validate in the Facebook Sharing Debugger and WhatsApp / SC-001 | Every public page type, en + hi: title, description, 1200×630 image, no errors | Over the **public tunnel URL** with the `facebookexternalhit/1.1` and `WhatsApp/2.23` user agents (`seo.spec.ts`, 22 page/language cases): `og:title`, `og:description`, `og:url` = canonical, absolute HTTPS `og:image` answering 200 `image/jpeg` with `og:image:width/height` 1200/630 and alt, `twitter:card`, all inside `<head>`. Hindi pages carry Hindi titles and Hindi cards. **The Facebook Sharing Debugger and a WhatsApp chat need the owner's accounts: owed (§ Owed)** | ✅ automated · ⏳ manual |
 | Roadmap: the Rich Results test passes / SC-002 | Course (+FAQ), Video, Breadcrumb detected, 0 errors | `jsonld.test.ts` (10) and `seo.spec.ts` over the public URL: Course + Breadcrumb on the course, VideoObject (thumbnail, upload date, ISO duration, embed URL, key moments) + Breadcrumb on video lesson, masterclass and Question, EducationalOrganization + WebSite on home, at most one FAQPage per page, every breadcrumb ending at the page's canonical URL. **Google's Rich Results test itself is owed (§ Owed)** | ✅ automated · ⏳ manual |
-| SC-003 Lighthouse SEO ≥ 90 | Hard gate in CI | `categories:seo` is now `error` in `lighthouserc.json`; robots.txt allows crawling in CI builds (the slice 000 cause of 66). Decided by CI (§ CI) | ⏳ CI |
+| SC-003 Lighthouse SEO ≥ 90 | Hard gate in CI | `categories:seo` is now `error` in `lighthouserc.json`; robots.txt allows crawling in CI builds (the slice 000 cause of 66). All 9 Lighthouse pages passed the gate on PR #30 (§ CI) | ✅ |
 | SC-004 Share to WhatsApp in ≤ 2 taps | 2 | Share → WhatsApp (desktop popover); phones: Share → the device sheet. `share.spec.ts` | ✅ |
 | SC-005 Budgets: home JS unchanged; course/lesson ≤ 5 % slower | Home ≤ 153,600 B | Home and catalog scripts **byte-identical to `main`** (same content-hashed files); LCP differences within run-to-run noise (§ Performance). The share island loads only on the five content routes | ✅ (CI decides) |
 | SC-006 Card ready < 1 s, cached afterwards | < 1 s | First render **14–81 ms**, 18–42 KB (`just og-check`, 12 cards en + hi); later requests are a static file from Caddy (`seo.spec.ts`: `server: Caddy`, ETag, immutable) | ✅ |
@@ -88,4 +88,13 @@ pages that render a Share button.
 
 ## CI
 
-To be filled from the PR run.
+PR #30, run 42541506129 (`full-ci`, self-hosted `dev-pc`), head `6d183fd`: **all green**, 75 min wall clock
+(jobs queue one at a time). An earlier run on the same commit was cancelled by the label's run (concurrency group).
+
+| Job | Time |
+|---|---|
+| API · lint, types, migrations, tests, schema (`REQUIRE_RAQM=true`, golden image ran) | 16m39s |
+| Web · lint, format, types, unit tests, i18n, build | 1m36s |
+| Contract · generated client is up to date | 1m19s |
+| E2E · Playwright 1/2 · 2/2 | 9m45s · 6m16s |
+| Lighthouse × 9 (en, hi, catalog-en/hi, course-landing, video-lesson, masterclass, answers, question): SEO `error` gate, JS budget, real-throttling LCP | 4m08s – 4m38s each |
