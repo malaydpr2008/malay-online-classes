@@ -88,7 +88,7 @@ each block in every theme and both languages in the block gallery.
    name, title and bio; set to "grid", **Then** the chosen instructors (or all, in their sort order) show as cards. In
    Hindi, the Hindi instructor translation is used where it exists.
 5. **Given** a partner strip with logos, **When** it renders, **Then** logos appear greyscale and turn to colour on hover
-   or keyboard focus (always in colour for users who prefer reduced motion or on touch screens is acceptable), every logo
+   or keyboard focus (always in colour on touch screens; no animation for users who prefer reduced motion), every logo
    has alt text, and a logo with a link opens the partner's site in a new tab.
 6. **Given** a fresh site, **When** the seed runs, **Then** "About" (`/about`) and "Our goals & donate" (`/donate`) pages
    exist with a starting composition the Editor can edit or copy, and the header and footer link to them.

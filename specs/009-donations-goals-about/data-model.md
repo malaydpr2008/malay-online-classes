@@ -10,6 +10,7 @@
 | `upi_prefill_amounts` | Boolean, default False | clarification 1 |
 
 Panel "Donations (UPI)" groups the four fields. Editable by Super Admin and Admin only (existing settings permission).
+Changes to the four fields are recorded by `django-auditlog` (actor, old and new value).
 Saving schedules web revalidation (existing `CHROME_MODELS` signal).
 
 ## DonatePage (new, `donations.DonatePage`)
