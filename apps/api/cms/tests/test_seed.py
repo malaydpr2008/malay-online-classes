@@ -30,8 +30,10 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
         "feature_grid",
         "qa_highlights",
         "cta_banner",
+        "upi_donation",
         "faq",
     ]
+    assert en["body"][-2]["value"]["variant"] == "compact"
     assert en["seo"]["title"].startswith("Free video and text courses")
     hi = resolve("/", "hi")
     assert hi["fallback"] is False

@@ -16,6 +16,7 @@ import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { ResumeCta } from "@/components/progress/ResumeCta";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { SupportCard } from "@/components/donations/SupportCard";
 import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { SignInNote } from "@/components/progress/SignInNote";
@@ -285,6 +286,7 @@ export default async function CourseLanding({ params }: Props) {
               </div>
             </Section>
           )}
+          <SupportCard />
         </div>
 
         <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">

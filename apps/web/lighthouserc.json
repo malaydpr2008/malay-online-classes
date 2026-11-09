@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://127.0.0.1:3100/", "http://127.0.0.1:3100/hi"],
+      "url": ["http://127.0.0.1:3100/", "http://127.0.0.1:3100/hi", "http://127.0.0.1:3100/donate"],
       "startServerCommand": "pnpm start --port 3100",
       "startServerReadyPattern": "Ready",
       "numberOfRuns": 3,

@@ -107,6 +107,12 @@ See `07-institute.md` for statuses and rules.
 `DonationIntent(amount?, name?, message?, show_on_wall, created_at, utm)` is optional and
 self-reported, because UPI has no callback without a gateway. The admin can mark one as verified.
 
+Built in slice 009 (`apps/api/donations/`, `specs/009-donations-goals-about/data-model.md`): `DonationIntent` stores
+`amount_paise`, name, message, `show_on_wall`, UTM source/medium/campaign, `flagged`, `verified_at/by` and
+`wall_approved_at/by`, and deliberately nothing about the person (no account, email, phone or IP; no `created_by`).
+`DonatePage` is the one "Our goals & donate" page (slug `donate`, its own web route). `SiteSettings` gains
+`upi_payee_name`, `upi_note` and `upi_prefill_amounts`; changes to the UPI fields are audit-logged.
+
 ## Cross-cutting
 - `AuditLog`: Wagtail's log for content, plus `django-auditlog` for institute and accounts.
 - `Notification(user, kind, payload, read_at)`, `EmailLog`.

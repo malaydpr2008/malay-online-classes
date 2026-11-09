@@ -33,6 +33,7 @@ any signed-in user.
 | Q&A questions | CRUDP | CRUDP | CRU | RUP | — | — | — | — | — | suggest |
 | Comments moderation | CRUD | CRUD | — | RUD | RU own courses | — | — | — | — | own C/U/D |
 | Site settings | RU | RU | — | — | — | — | — | — | — | — |
+| Donation reports (slice 009) | RUD | RUD | — | — | — | — | — | — | — | submit |
 | Users & roles | CRUD | CRU (not SA) | — | — | — | — | — | — | — | own profile |
 | Enquiries | CRUD | CRUD | — | — | — | CRU | R | — | — | submit |
 | Students/admissions | CRUD | CRUD | — | — | — | CRU | R | R own batches | R self | — |

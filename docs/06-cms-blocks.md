@@ -4,6 +4,12 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 009)
+Built: 24 UPI donation card (`full` | `compact`), 25 Impact / goal progress, 9 Instructor spotlight (`single` | `grid`),
+30 Logo / partner strip and new block 35 Supporters wall (`specs/009-donations-goals-about/contracts/blocks.md`). The UPI
+link, iOS app links, amount links and goal percentages come from the API; the QR is drawn on the web server (`uqr`); the
+shell script's `upi` handler swaps in the iOS app buttons. Block 11 (Timeline / Goals) was already complete. Pages only.
+
 ## Status (slice 007)
 Block 8 (Q&A highlights) is built: "latest" or chosen Questions, 3–6 cards resolved by the API, page streams only (not
 lessons), a server component with no client code. The default home composition has it after the feature grid; it
@@ -75,6 +81,7 @@ and **require alt text**.
 | 32 | **Divider / spacer** | line · dots · wave · space | Layout |
 | 33 | **Columns** | 2/3 columns of nested simple blocks | Layout |
 | 34 | **Continue learning** | optional heading; empty for Visitors, filled in the browser for Learners with a course in progress (slice 005) | Home |
+| 35 | **Supporters wall** | donors who asked to be shown and an Admin approved: name, message, month (never an amount) | Donate page |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.

@@ -169,3 +169,47 @@ test.describe("supporters wall (US4)", () => {
     expect(await wall.textContent()).not.toContain("₹");
   });
 });
+
+test.describe("gentle prompts (US5)", () => {
+  test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop-chromium"));
+
+  test("home: the compact card before the FAQ, no QR and no donation script", async ({ page }) => {
+    const scripts: string[] = [];
+    page.on("request", (request) => request.resourceType() === "script" && scripts.push(request.url()));
+    await page.goto("/");
+    const card = page.getByTestId("upi-compact");
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("link", { name: "Ways to give" })).toHaveAttribute("href", "/donate");
+    await expect(card.getByRole("img")).toHaveCount(0);
+    await expect(card.getByText("₹500")).toHaveCount(0);
+    // the FAQ comes right after it
+    const order = await page
+      .locator("section[data-block]")
+      .evaluateAll((sections) => sections.map((section) => section.getAttribute("data-block")));
+    expect(order.slice(-2)).toEqual(["upi_donation", "faq"]);
+    expect(scripts.filter((url) => /donat/i.test(url))).toEqual([]);
+  });
+
+  test("home on a phone: the compact card offers the UPI app", async ({ browser }) => {
+    const context = await browser.newContext({ ...ANDROID });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByTestId("upi-compact").getByRole("link", { name: "Pay with UPI app" })).toHaveAttribute(
+      "href",
+      LINK,
+    );
+    await context.close();
+  });
+
+  test("a course page invites support, in both languages", async ({ page }) => {
+    await page.goto("/courses/algebra-basics");
+    const card = page.getByTestId("support-card");
+    await expect(card.getByRole("heading", { name: "Support free learning" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Donate" })).toHaveAttribute("href", "/donate");
+    await page.goto("/hi/courses/algebra-basics");
+    await expect(page.getByTestId("support-card").getByRole("link", { name: "दान करें" })).toHaveAttribute(
+      "href",
+      "/hi/donate",
+    );
+  });
+});

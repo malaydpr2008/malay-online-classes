@@ -45,7 +45,7 @@
 - [X] T018 [P] [US2] Use `/new-cms-block LogoStrip` for block #30 in `apps/api/cms/blocks/logo_strip.py` (`heading`, `logos` 2–24 of `{image (required), alt Char ≤ 120 required, url URL optional default ""}`, rendition `max-160x64` WebP); web `apps/web/src/blocks/LogoStrip.tsx` with `logo-mono`, explicit width/height, `loading="lazy"`, links `target="_blank" rel="noopener"` with visually hidden `blocks.logos.opensNewTab`; tests: alt required, counts, rendition shape
 - [X] T019 [US2] Check block #11 Timeline (`apps/api/cms/blocks/timeline.py`, `apps/web/src/blocks/Timeline.tsx`) against spec US2 scenario 3 (status icon + text in both variants and languages); fix only gaps found and note the result in `research.md` if anything changed
 - [X] T020 [US2] Add the About and Donate compositions (en + hi) to `apps/api/cms/seed_content.py` and seed them from `apps/api/cms/management/commands/seed_cms.py`: About `StandardPage` `/about` (heading, rich text, instructor spotlight "all" grid, CTA to `/courses`; no logo strip: the seed never invents partners, Editors add it with real logos); Donate via `ensure_donate_page()` (heading, goal progress 1 goal ₹50,000 with ₹0 raised (honest placeholder: the seed claims nothing), UPI card full with amounts 100/500/1000, timeline done/in progress/planned, FAQ; the supporters wall is added by T028); add "About" (`/about`) to the footer's first column; keep "Donate" in the nav; idempotent; tests in `apps/api/cms/tests/test_seed.py`
-- [ ] T021 [US2] Write `apps/web/tests/e2e/about.spec.ts` and extend `donate.spec.ts`: seeded `/about`, `/hi/about`, `/donate` render each block, goal text "₹0 of ₹50,000" and bar value, timeline status text, logo links open new tabs, axe clean; extend the `/dev/blocks` gallery E2E to include blocks 9, 24, 25, 30, 35
+- [X] T021 [US2] Write `apps/web/tests/e2e/about.spec.ts` and extend `donate.spec.ts`: seeded `/about`, `/hi/about`, `/donate` render each block, goal text "₹0 of ₹50,000" and bar value, timeline status text, logo links open new tabs, axe clean; extend the `/dev/blocks` gallery E2E to include blocks 9, 24, 25, 30, 35
 
 **Checkpoint**: `just verify`. Commit `feat: goals, instructor spotlight and logo strip blocks with About and Donate pages (009 US2)`.
 
@@ -77,16 +77,16 @@
 
 **Goal**: compact card on home, support card on courses. **Independent test**: home and a course page on phone and desktop; budgets.
 
-- [ ] T032 [US5] Add a compact `UpiDonationBlock` before the FAQ in the default home composition in `apps/api/cms/seed_content.py` (en + hi appeal); test in `apps/api/cms/tests/test_seed.py` (order)
-- [ ] T033 [P] [US5] Create `apps/web/src/components/donations/SupportCard.tsx` (server: `donate.support.*`, link to `/donate` with `prefetch={false}`) and render it after the course content in `apps/web/src/app/[locale]/courses/[course]/page.tsx`
-- [ ] T034 [US5] Extend `apps/web/tests/e2e/donate.spec.ts`: home (after `seed-cms --force` in the E2E seed) shows the compact card without QR and requests no script whose URL contains `donations` (the budget itself is Lighthouse's job); course page card links to `/donate` and `/hi/donate`; no-VPA compact card has no pay link
+- [X] T032 [US5] Add a compact `UpiDonationBlock` before the FAQ in the default home composition in `apps/api/cms/seed_content.py` (en + hi appeal); test in `apps/api/cms/tests/test_seed.py` (order)
+- [X] T033 [P] [US5] Create `apps/web/src/components/donations/SupportCard.tsx` (server: `donate.support.*`, link to `/donate` with `prefetch={false}`) and render it after the course content in `apps/web/src/app/[locale]/courses/[course]/page.tsx`
+- [X] T034 [US5] Extend `apps/web/tests/e2e/donate.spec.ts`: home (after `seed-cms --force` in the E2E seed) shows the compact card without QR and requests no script whose URL contains `donations` (the budget itself is Lighthouse's job); course page card links to `/donate` and `/hi/donate`; no-VPA compact card has no pay link
 
 **Checkpoint**: `just verify`. Commit `feat: home and course donation prompts (009 US5)`.
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T035 [P] Add `http://127.0.0.1:3100/donate` to `collect.url` in `apps/web/lighthouserc.json`
-- [ ] T036 [P] Docs: `docs/06-cms-blocks.md` (add #35 Supporters wall to the catalogue, "Status (slice 009)"), `docs/03-domain-model.md` § Donations (fields as built, DonatePage), `docs/05-information-architecture.md` (`/donate/tell-us`), `CLAUDE.md` § Donations (slice 009) with the rules: UPI links only from `donations.upi`, QR on the server, island only on `/donate/tell-us`, wall needs Admin approval, `just seed-donations`
+- [X] T035 [P] Add `http://127.0.0.1:3100/donate` to `collect.url` in `apps/web/lighthouserc.json`
+- [X] T036 [P] Docs: `docs/06-cms-blocks.md` (add #35 Supporters wall to the catalogue, "Status (slice 009)"), `docs/03-domain-model.md` § Donations (fields as built, DonatePage), `docs/05-information-architecture.md` (`/donate/tell-us`), `CLAUDE.md` § Donations (slice 009) with the rules: UPI links only from `donations.upi`, QR on the server, island only on `/donate/tell-us`, wall needs Admin approval, `just seed-donations`
 - [ ] T037 Run `just verify` and `just lcp-compare` (home and `/donate`); record JS sizes (home, `/donate/tell-us` island gzip) and the report submission time (SC-005: median of 20 `POST /api/v1/donations/intents/` from the host, target < 1 s) for `validation.md`
 - [ ] T038 Real-device acceptance at wrap-up (research R14): production build, real VPA in Site settings, `just share-tunnel`; owner checks Android (generic button, amounts with prefill on and off) and iPhone (each app button, Other) to the payment screen, and scans the laptop QR with ≥ 3 apps in light and dark theme; record in `specs/009-donations-goals-about/validation.md`; `just share-tunnel down`; restore settings
 

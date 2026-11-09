@@ -103,6 +103,8 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(spacing="md"),
             },
         },
+        # docs/05 § Home, row 9: compact donation card (no QR, no script; slice 009)
+        upi_card(t, "compact"),
         {
             "type": "faq",
             "value": {
@@ -137,6 +139,8 @@ HOME: dict[str, dict[str, Any]] = {
             (0, "", "ads or paywalls"),
             (24, "/7", "learn at any time"),
         ],
+        "upi_heading": "Support free learning",
+        "upi_appeal": "Every course here is free. A small UPI donation keeps it that way.",
         "why_heading": "Why learn with us",
         "why": [
             ("heart-handshake", "Always free",
@@ -184,6 +188,8 @@ HOME: dict[str, dict[str, Any]] = {
             (0, "", "विज्ञापन या पेवॉल"),
             (24, "/7", "जब चाहें तब पढ़ें"),
         ],
+        "upi_heading": "मुफ़्त पढ़ाई में सहयोग करें",
+        "upi_appeal": "यहाँ हर कोर्स मुफ़्त है। UPI से छोटा-सा दान इसे मुफ़्त बनाए रखता है।",
         "why_heading": "हमारे साथ क्यों सीखें",
         "why": [
             ("heart-handshake", "हमेशा मुफ़्त",
