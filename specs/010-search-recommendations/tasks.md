@@ -105,7 +105,7 @@
 - [X] T045 [P] Add a "Search (slice 010)" section to `CLAUDE.md` (the `search` app, `engine.search` as the only search entry, public rule at read time, fake embedder in tests, `just search-model/search-index/search-eval/search-load`, the `@modal` slot rule)
 - [X] T046 Open a PR in `malaydpr2008/home-cloud` that edits only our rows of `docs/07-coordination.md` and appends to its Log: no new service; API image downloads a pinned ~120 MB model from huggingface.co at build; `api` + `worker` use about 2 GB more RAM (spike: +400 MB per process); two new beat entries; `just gate` runs `just search-model`
 - [X] T047 Run `/ui-review /search` and the dialog over home and a lesson (en/hi, light/dark, mobile); fix findings
-- [ ] T048 Run `/slice-wrapup` (converge, `just verify`, `validation.md`, roadmap ✅, PR with `full-ci`, merge on green)
+- [X] T048 Run `/slice-wrapup` (converge, `just verify`, `validation.md`, roadmap ✅, PR with `full-ci`, merge on green)
 
 ## Dependencies
 

@@ -1,4 +1,64 @@
-# Validation: Search & Recommendations (Slice 010)
+# Validation Record: Search & Recommendations (Slice 010)
+
+## Summary: success criteria (2026-11-10)
+
+| Criterion | Target | Measured | Status |
+|---|---|---|---|
+| Roadmap: typo and Hindi queries return relevant results / SC-001 | ≥ 90 % top-5 per gated category | judged set (`search_eval`, real model, CI stack seed): English 100 %, Hindi 100 %, typo 100 %, question-style 90 %; Hinglish (report only) 67 % | ✅ |
+| Roadmap: < 300 ms p95 / SC-002 | p95 < 300 ms at 1 and 10 clients, 500/5,000/1,000 × 2 languages | 13,084 index rows: p95 **121 ms** (1 client), **239 ms** (10 clients) | ✅ |
+| SC-003 word results without meaning matching | same limit | `SEARCH_EMBEDDER=off`: p95 78 ms / 238 ms; `semantic: false` in every answer | ✅ |
+| SC-004 Budgets: home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1 | CI gates | Home, `/hi`, catalog, course, lesson, answers, donate, about: **byte-identical script sets to `main`** (spike § d); `/search` and `/courses?q=` added to Lighthouse CI (advisory: noindex by design) | ✅ (CI decides) |
+| SC-005 First open < 1 s, results < 0.5 s on a throttled phone | median of 3 | open **843 ms**, results **443 ms** after the last key (CPU ×4, Slow 4G) | ✅ |
+| SC-006 Publish → findable by word at once, by meaning in 5 min; unpublished never appears | 100 % | `test_freshness.py`, `test_tasks.py` (sweep catches up), leak test `test_stale_row_never_leaks` | ✅ |
+| SC-007 Similar questions: paraphrase ≥ 80 %, unrelated silent ≥ 90 % | | 91 % / 100 % (`search_eval` similar set); `qa-similar.spec.ts` | ✅ |
+| SC-008 Search UI accessible, keyboard only | 0 serious axe issues | `search-palette.spec.ts` (page + dialog, both themes and languages), `catalog-search.spec.ts`, `qa-similar.spec.ts` | ✅ |
+
+**Test totals:** API **1,403** pytest, 1 skipped (1,332 before this slice). Web **436** Vitest (423 before). E2E on the
+production images (`just e2e-ci`, clean database): **417 passed, 153 skipped, 2 failed**. Both failures passed when re-run
+alone on a fresh stack, and a sweep of all 99 sitemap URLs (3 rounds) was clean: `engagement-instructor` (staff 2FA set-up
+timed out under load; `auth-email` did the same in an earlier run) and `seo` sitemap (one lesson answered badly once
+during the parallel run). Lint, types, i18n, migrations, build and client drift clean (`just verify` ci step).
+A first full run on a stack still holding the SC-002 volume library failed 17 catalog and answers specs on counts: that
+data must be gone before E2E (`just e2e-ci` reuses a running stack; `down -v` first).
+
+## Constitution re-check (after implementation)
+
+| Principle | Result |
+|---|---|
+| I. API-first | Search, similar questions and related lists are API endpoints and payload fields (`search_preview`, `search_kind`, `questions_similar`, catalog `q`, lesson `related_questions`); thresholds and the public rule are server-side. The shell script calls no new API path (the catalog handler re-fetches the page's own HTML) |
+| II. Vertical slices | Spec Kit flow on `010-search-recommendations`; commits per story |
+| III. Test-first | 60+ new API tests in `search/`, plus catalog, Q&A, lesson payload tests; 4 new E2E specs; relevance gated by a judged set |
+| IV. Bilingual | Hindi rows and queries first-class (per-language configs, Hindi stop words, cross-language meaning); all strings en + hi |
+| V. Fast, accessible | No JS added to any page (byte-identical script sets); dialog and results page pass axe; 44 px targets after `/ui-review` |
+| VI. Private | No query stored; similar-question drafts are POSTed, never logged or cached; recent searches only on the device |
+| VII. Self-hosted | No new service; model inside `api` and `worker` (+400 MB per process, ≈ 2 GB); announced to the server agent (home-cloud R9, PR #6) |
+| VIII. Simplicity | PostgreSQL only; derived tables rebuildable by one command; ADR-0014 |
+| IX. Automate | `just search-model`, `search-index`, `search-eval`, `search-load`; `seed_search_volume` |
+
+## Quickstart results
+
+- **US1 search dialog:** icon and `/` open it with focus in the field, grouped results, keyboard choice opens the lesson
+  and closes the dialog, Escape and Back return focus to the icon, Hindi labels and paths, no-JS `/search`, full screen
+  on phones (`search-palette.spec.ts`, 9 tests per browser).
+- **US2 typos and Hindi:** judged set above; `just search-load` above.
+- **US3 catalog and answers:** typing `pyhton` narrows `/courses` in place with focus kept and the address shareable;
+  filters and sorts combine; Enter works without JavaScript; `/hi/answers` swaps Hindi results (`catalog-search.spec.ts`).
+- **US4 similar questions:** a paraphrase of demo-q04 is suggested and opens in a new tab with the draft kept; unrelated
+  text shows nothing; sending still works (`qa-similar.spec.ts`).
+- **US5 related:** related courses never include the course itself; "What is a variable?" lists the variable Question,
+  "Hello, world" lists nothing (`related.spec.ts`).
+- **US6 freshness:** publish, edit, translate, unpublish, delete, chapter unpublish, subject rename and YouTube
+  unavailability all reach the index without a rebuild (`test_freshness.py`, `test_tasks.py`).
+
+## Known issues and decisions
+
+- **Hinglish** (Hindi in Latin letters) is matched by meaning only: 4 of 6 judged queries (clarification 1).
+- One question-style query ("how do plants make their food") misses: the model ranks photosynthesis below the 0.83 gate.
+- Catalog and answers search show the engine's best 50 matches (the candidate limit); "Load more" pages through those.
+- New embeddings show in related lists when the page is next rebuilt (ISR), not at once (research R10).
+- `seed_qa` makes three copies per topic, so results in dev and CI show near-duplicate Questions; real content won't.
+- The production database's ctype must be UTF-8 for Hindi trigrams (asked in home-cloud R9).
+
 
 ## Spike (T006, 2026-11-09, dev PC)
 
