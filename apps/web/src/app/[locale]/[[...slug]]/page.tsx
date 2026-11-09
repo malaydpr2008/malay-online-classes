@@ -5,9 +5,11 @@ import { CmsPageView } from "@/components/cms/CmsPageView";
 import { ComingSoon } from "@/components/cms/ComingSoon";
 import { findUpcomingRoute, UPCOMING_ROUTES, type UpcomingRoute } from "@/config/upcoming-routes";
 import type { Locale } from "@/i18n/routing";
-import { getPage, getPagePaths, pathFromSegments } from "@/lib/cms";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getPage, getPagePaths, getSiteChrome, pathFromSegments } from "@/lib/cms";
+import * as ld from "@/lib/jsonld";
 import { resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { localeAlternates, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; slug?: string[] }> };
 
@@ -39,15 +41,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const route = findUpcomingRoute(path);
     return route ? { title: await sectionLabel(locale, route), alternates: localeAlternates(path, locale) } : {};
   }
-  const image = page.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path,
     // the home page's SEO title stands alone; other pages get the "· Malay Online Classes" suffix
-    title: page.page_type === "home" ? { absolute: page.seo.title } : page.seo.title,
-    description: page.seo.description || undefined,
-    alternates: localeAlternates(path, locale),
-    robots: page.seo.noindex || page.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    title: page.seo.title,
+    absoluteTitle: page.page_type === "home",
+    description: page.seo.description,
+    image: page.seo.image,
+    translations: page.translations,
+    fallback: page.fallback,
+    noindex: page.seo.noindex,
+  });
 }
 
 /** CMS page → "coming soon" section linked from the shell → 404. */
@@ -56,7 +61,32 @@ export default async function CmsRoute({ params }: Props) {
   setRequestLocale(locale);
   const path = pathFromSegments(slug);
   const page = await getPage(path, locale);
-  if (page) return <CmsPageView page={page} locale={locale} />;
+  if (page) {
+    // structured data (slice 008): the organisation and site on home, breadcrumbs elsewhere
+    const home = page.page_type === "home";
+    const chrome = home ? await getSiteChrome(locale) : null;
+    const tNav = await getTranslations({ locale, namespace: "nav" });
+    return (
+      <>
+        <CmsPageView page={page} locale={locale} />
+        <JsonLd
+          data={
+            home
+              ? [ld.organization(chrome?.settings), ld.website(locale)]
+              : [
+                  ld.breadcrumbs(
+                    [
+                      { name: tNav("home"), path: "/" },
+                      { name: page.title, path },
+                    ],
+                    locale,
+                  ),
+                ]
+          }
+        />
+      </>
+    );
+  }
 
   const route = findUpcomingRoute(path);
   if (!route) {

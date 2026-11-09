@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
@@ -18,12 +20,13 @@ import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getMasterclass, resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -39,14 +42,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course } = await params;
   const data = await getMasterclass(course, locale);
   if (!data) return {};
-  const image = data.course.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: data.course.path,
     title: data.course.title,
     description: data.course.short_description,
-    alternates: localeAlternates(data.course.path, locale),
-    robots: data.course.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    image: data.course.seo.image,
+    type: "video.other",
+    translations: data.course.translations,
+    fallback: data.course.fallback,
+  });
 }
 
 /**
@@ -106,6 +111,15 @@ export default async function MasterclassPage({ params }: Props) {
                 <CompleteButton lessonKey={lesson.key} labels={progress} tone="video" />
                 <SaveButton kind="course" itemKey={course.key} labels={progress} tone="video" />
                 <LikeButton kind="course" itemKey={course.key} labels={engagement} tone="video" />
+                <ShareBar
+                  kind="course"
+                  itemKey={course.key}
+                  title={course.title}
+                  path={course.path}
+                  locale={locale}
+                  startAt
+                  tone="video"
+                />
               </div>
               {video.markers.length > 0 && (
                 <div className="masterclass-rail mt-6">
@@ -190,6 +204,27 @@ export default async function MasterclassPage({ params }: Props) {
         autoCompleteAt={lesson.auto_complete_at}
         nextPath={null}
         labels={progress}
+      />
+      <JsonLd
+        data={[
+          ld.video(
+            video,
+            {
+              name: course.title,
+              description: course.short_description,
+              uploadDate: lesson.published_at,
+              path: course.path,
+            },
+            locale,
+          ),
+          ld.breadcrumbs(
+            [
+              { name: tCourse("breadcrumb"), path: "/courses" },
+              { name: course.title, path: course.path },
+            ],
+            locale,
+          ),
+        ]}
       />
     </>
   );

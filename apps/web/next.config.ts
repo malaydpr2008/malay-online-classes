@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins,
+  // Indexing is a build-time decision (slice 008, R9): inlined so robots.txt, rendered at runtime in the
+  // standalone server, agrees with the X-Robots-Tag header below (the runtime image has no build args).
+  env: { SEO_INDEXABLE: process.env.SEO_INDEXABLE === "true" ? "true" : "false" },
   // workspace package shipped as TypeScript source
   transpilePackages: ["@moc/api-client"],
   turbopack: { resolveAlias: { "@moc/dev-status": devStatusModule } },
@@ -45,6 +48,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+      // Dev and staging builds are never indexed (slice 008, research R9); robots.txt says the same.
+      // Pages only: on /_next/ assets the header would only add bytes to every script and style.
+      ...(process.env.SEO_INDEXABLE === "true"
+        ? []
+        : [{ source: "/((?!_next/).*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
     ];
   },
   // Without a router in front (`next start` for local E2E/Lighthouse and the CI Lighthouse job), course

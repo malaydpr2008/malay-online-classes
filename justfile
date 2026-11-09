@@ -99,6 +99,14 @@ seed-videos: _require-up
 video-status: _require-up
 	{{dc}} exec api python manage.py video_status
 
+# External share/SEO checks (slice 008): CI stack behind a temporary public tunnel; `just share-tunnel down` ends it
+share-tunnel action="up":
+	bash scripts/share-tunnel.sh {{action}}
+
+# Render sample preview cards (en + hi) into media/og-check/ and print timings (slice 008)
+og-check *args: _require-up
+	{{dc}} exec api sh -c "cd /srv/media && python /app/manage.py og_check --out og-check {{args}}"
+
 # Generate the ffmpeg test clips into .test-clips/ (pytest makes its own; for manual checks)
 test-clips *args:
 	bash scripts/make-test-clips.sh {{args}}
@@ -151,7 +159,7 @@ i18n-check:
 
 # E2E smoke tests against a local production build (Playwright starts/stops the server itself)
 e2e:
-	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build
 	pnpm --filter web e2e
 
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
@@ -161,7 +169,7 @@ e2e-ci:
 
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
-	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build
 	pnpm --filter web lhci
 
 # Ship check with a short summary: ci + e2e-ci (--fast: ci only; --lighthouse: + Lighthouse). Logs in .verify/
@@ -171,7 +179,7 @@ verify *args:
 # Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
 ci: lint test i18n-check
 	cd apps/api && uv run python manage.py makemigrations --check --dry-run
-	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build
+	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build
 	just gen-client
 	git diff --exit-code -- packages/api-client || { echo 'packages/api-client is stale — commit the regenerated client' >&2; exit 1; }
 	@echo "ci: all local checks passed"

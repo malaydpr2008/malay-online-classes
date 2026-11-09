@@ -688,5 +688,24 @@
     "submitFailed": "भेजा नहीं जा सका। आपका लिखा यहीं है।",
     "actionFailed": "यह नहीं हो सका। कृपया फिर कोशिश करें।",
     "sentOn": "{date} को भेजा"
+  },
+  "seo": {
+    "siteDescription": "अंग्रेज़ी और हिंदी में निःशुल्क कोर्स और वीडियो उत्तर।"
+  },
+  "share": {
+    "share": "शेयर करें",
+    "sheetTitle": "इसे शेयर करें",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "लिंक कॉपी करें",
+    "copied": "लिंक कॉपी हो गया",
+    "copyFailed": "कॉपी नहीं हो सका। नीचे दिया लिंक चुनें।",
+    "linkLabel": "शेयर करने का लिंक",
+    "startAt": "{time} से शुरू करें",
+    "close": "बंद करें",
+    "textCourse": "{title} — Malay Online Classes का निःशुल्क कोर्स {url}",
+    "textLesson": "{title} — Malay Online Classes का निःशुल्क पाठ {url}",
+    "textPath": "{title} — Malay Online Classes का निःशुल्क लर्निंग पाथ {url}",
+    "textQuestion": "{title} — Malay Online Classes का निःशुल्क वीडियो उत्तर {url}"
   }
 }

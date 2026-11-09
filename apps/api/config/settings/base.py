@@ -24,6 +24,10 @@ APP_VERSION = env("APP_VERSION", default="dev")
 
 ENABLE_DUMMY_SOCIAL = env.bool("ENABLE_DUMMY_SOCIAL", default=False)
 
+# Preview cards need Raqm to shape Hindi (slice 008, R1): required in production and CI,
+# optional on a dev host
+REQUIRE_RAQM = env.bool("REQUIRE_RAQM", default=False)
+
 INSTALLED_APPS = [
     # admin.site is the 2FA-enforcing SecureAdminSite (accounts/admin_site.py)
     "accounts.admin_site.SecureAdminConfig",
@@ -67,6 +71,7 @@ INSTALLED_APPS = [
     "engagement",  # slice 006: likes, comments, moderation
     "qa",  # slice 007: video Q&A and question suggestions
     "ytsync",  # slice 007a: YouTube playlist sync
+    "sharing",  # slice 008: preview cards, share events, sitemap data
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -187,6 +192,7 @@ REST_FRAMEWORK = {
         "comment_report": "10/hour",
         "like_write": "60/min",
         "suggestion_write": "3/day",
+        "share": "30/min",
     },
 }
 
@@ -237,6 +243,9 @@ SPECTACULAR_SETTINGS = {
         "SuggestionStatusEnum": "qa.models.QuestionSuggestion.Status",
         "DeclineReasonEnum": "qa.models.QuestionSuggestion.DeclineReason",
         "QuestionSortEnum": ["newest", "liked"],
+        "ShareKindEnum": "sharing.models.ShareEvent.Kind",
+        "ShareChannelEnum": "sharing.models.ShareEvent.Channel",
+        "SitemapSectionNameEnum": ["pages", "courses", "lessons", "paths", "subjects", "questions"],
     },
 }
 

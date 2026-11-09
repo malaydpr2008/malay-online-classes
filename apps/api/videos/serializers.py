@@ -45,6 +45,9 @@ class PlayableSerializer(serializers.Serializer):
     hls_url = serializers.CharField(allow_null=True)
     thumbnails_url = serializers.CharField(allow_null=True)
     youtube_id = serializers.CharField(allow_null=True)
+    embed_url = serializers.CharField(
+        help_text="Locale-free path of the embed page (VideoObject embedUrl, slice 008)"
+    )
     captions = CaptionTrackSerializer(many=True)
     markers = MarkerSerializer(many=True)
     transcript = TranscriptSerializer(allow_null=True)

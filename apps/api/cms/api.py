@@ -45,6 +45,18 @@ def og_image(image: Any) -> dict[str, Any] | None:
     }
 
 
+def social_image(page: BasePage, language: str) -> dict[str, Any] | None:
+    """The uploaded social image, else the branded card (slice 008, research R3)."""
+    from sharing import cards
+
+    uploaded = og_image(page.social_image)
+    if uploaded is not None:
+        return uploaded
+    if not page.pk:
+        return None  # previews of unsaved pages
+    return cards.seo_image(cards.page_card(page, language))
+
+
 def translations_of(page: Page, path: str) -> list[dict[str, str]]:
     languages = (
         Page.objects.live()
@@ -71,7 +83,7 @@ def page_payload(page: BasePage, *, language: str, fallback: bool, path: str) ->
             "title": page.seo_title or page.title,
             "description": page.search_description or "",
             "noindex": page.noindex,
-            "image": og_image(page.social_image),
+            "image": social_image(page, language),
         },
         "translations": translations_of(page, path) if page.pk else [],
         "legal": legal,
@@ -144,7 +156,15 @@ def site_payload(language: str) -> dict[str, Any]:
         "navigation": stream_links(menu.items) if menu else [],
         "footer": footer_payload(footer),
         "announcement": active_announcement(language),
+        "cards": site_cards(language),
     }
+
+
+def site_cards(language: str) -> dict[str, dict[str, Any]]:
+    """Preview images of home and the listing routes (slice 008, kind `site`)."""
+    from sharing import cards
+
+    return {name: cards.seo_image(cards.site_card(name, language)) for name in cards.SITE_CARDS}
 
 
 def paths_payload() -> list[dict[str, Any]]:

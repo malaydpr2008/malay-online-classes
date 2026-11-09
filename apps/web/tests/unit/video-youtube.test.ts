@@ -19,6 +19,7 @@ const PLAYABLE = {
   hls_url: null,
   thumbnails_url: null,
   youtube_id: "dQw4w9WgXcQ",
+  embed_url: "/embed/video/yt",
   captions: [],
   markers: [],
   transcript: null,

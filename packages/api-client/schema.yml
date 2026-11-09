@@ -1926,6 +1926,78 @@ paths:
           description: ''
         '404':
           description: not_found
+  /api/v1/seo/sitemap/:
+    get:
+      operationId: seo_sitemap
+      tags:
+      - seo
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitemapIndex'
+          description: ''
+  /api/v1/seo/sitemap/{section}/:
+    get:
+      operationId: seo_sitemap_section
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: path
+        name: section
+        schema:
+          type: string
+        required: true
+      tags:
+      - seo
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitemapSectionEntries'
+          description: ''
+  /api/v1/share-events/:
+    post:
+      operationId: share_events_create
+      description: Record one share (FR-013 to FR-015). Anyone may call it; nothing
+        about them is stored.
+      tags:
+      - sharing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShareEventCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: No response body
+        '404':
+          description: No response body
+        '429':
+          description: No response body
   /api/v1/subjects/:
     get:
       operationId: subjects_list
@@ -3408,6 +3480,12 @@ components:
           $ref: '#/components/schemas/LanguageEnum'
         fallback:
           type: boolean
+        published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: First publication of the served page (VideoObject uploadDate)
         video:
           oneOf:
           - $ref: '#/components/schemas/Playable'
@@ -3423,6 +3501,7 @@ components:
       - fallback
       - key
       - kind
+      - published_at
       - resources
       - slug
       - title
@@ -3862,6 +3941,10 @@ components:
           type:
           - string
           - 'null'
+        embed_url:
+          type: string
+          description: Locale-free path of the embed page (VideoObject embedUrl, slice
+            008)
         captions:
           type: array
           items:
@@ -3878,6 +3961,7 @@ components:
       - aspect_ratio
       - captions
       - duration_seconds
+      - embed_url
       - has_audio
       - hls_url
       - markers
@@ -4335,6 +4419,68 @@ components:
       - avatar_url
       - email
       - full_name
+    ShareChannelEnum:
+      enum:
+      - whatsapp
+      - facebook
+      - copy
+      - native
+      type: string
+      description: |-
+        * `whatsapp` - WhatsApp
+        * `facebook` - Facebook
+        * `copy` - Copy link
+        * `native` - Device share sheet
+    ShareEventCreateRequest:
+      type: object
+      description: 'One share (slice 008 US4): what was shared, how, in which language.
+        No personal data.'
+      properties:
+        kind:
+          $ref: '#/components/schemas/ShareKindEnum'
+        key:
+          type: string
+          format: uuid
+          description: The content's `key` (translation_key)
+        channel:
+          $ref: '#/components/schemas/ShareChannelEnum'
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - channel
+      - key
+      - kind
+      - language
+    ShareKindEnum:
+      enum:
+      - course
+      - lesson
+      - path
+      - question
+      type: string
+      description: |-
+        * `course` - Course
+        * `lesson` - Lesson
+        * `path` - Learning path
+        * `question` - Question
+    SiteCards:
+      type: object
+      description: Preview images (1200x630 cards) for home and the listing routes
+        (slice 008).
+      properties:
+        home:
+          $ref: '#/components/schemas/Image'
+        courses:
+          $ref: '#/components/schemas/Image'
+        paths:
+          $ref: '#/components/schemas/Image'
+        answers:
+          $ref: '#/components/schemas/Image'
+      required:
+      - answers
+      - courses
+      - home
+      - paths
     SiteChrome:
       type: object
       properties:
@@ -4352,8 +4498,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Announcement'
           - type: 'null'
+        cards:
+          $ref: '#/components/schemas/SiteCards'
       required:
       - announcement
+      - cards
       - footer
       - navigation
       - settings
@@ -4379,6 +4528,84 @@ components:
       - social
       - upi_vpa
       - whatsapp
+    SitemapEntry:
+      type: object
+      properties:
+        path:
+          type: string
+          description: Locale-less path, e.g. /courses/algebra-basics
+        lastmod:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        locales:
+          type: array
+          items:
+            $ref: '#/components/schemas/SitemapEntryLocalesEnum'
+      required:
+      - lastmod
+      - locales
+      - path
+    SitemapEntryLocalesEnum:
+      enum:
+      - en
+      - hi
+      type: string
+      description: |-
+        * `en` - en
+        * `hi` - hi
+    SitemapIndex:
+      type: object
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SitemapSection'
+      required:
+      - sections
+    SitemapSection:
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/SitemapSectionNameEnum'
+        lastmod:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        pages:
+          type: integer
+          description: 'Number of files: /sitemaps/{name}-{n}.xml past 1'
+      required:
+      - lastmod
+      - name
+      - pages
+    SitemapSectionEntries:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SitemapEntry'
+      required:
+      - entries
+    SitemapSectionNameEnum:
+      enum:
+      - pages
+      - courses
+      - lessons
+      - paths
+      - subjects
+      - questions
+      type: string
+      description: |-
+        * `pages` - pages
+        * `courses` - courses
+        * `lessons` - lessons
+        * `paths` - paths
+        * `subjects` - subjects
+        * `questions` - questions
     SocialLinks:
       type: object
       properties:
@@ -4698,6 +4925,9 @@ components:
           type:
           - string
           - 'null'
+        embed_url:
+          type: string
+          description: Locale-free path of the embed page (slice 004)
         captions:
           type: array
           items:
@@ -4710,9 +4940,6 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Transcript'
           - type: 'null'
-        embed_url:
-          type: string
-          description: Locale-free path of the embed page (slice 004)
       required:
       - aspect_ratio
       - captions

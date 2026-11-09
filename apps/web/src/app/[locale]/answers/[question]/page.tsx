@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
@@ -6,6 +8,7 @@ import { CourseCard } from "@/components/courses/CourseCard";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { QuestionCard } from "@/components/qa/QuestionCard";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
@@ -15,7 +18,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { resolveRedirect } from "@/lib/courses";
 import { getQuestion } from "@/lib/qa";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; question: string }> };
 
@@ -31,12 +34,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, question } = await params;
   const data = await getQuestion(question, locale);
   if (!data) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: data.path,
     title: data.seo.title,
     description: data.seo.description,
-    alternates: localeAlternates(data.path, locale),
-    robots: data.fallback ? { index: false, follow: true } : undefined,
-  };
+    image: data.seo.image,
+    type: "video.other",
+    translations: data.translations,
+    fallback: data.fallback,
+  });
 }
 
 /**
@@ -88,8 +95,17 @@ export default async function QuestionPage({ params }: Props) {
                 {t("published", { date })}
                 {data.asked_by && <> · {t("askedBy", { name: data.asked_by })}</>}
               </p>
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-start gap-3">
                 <LikeButton kind="question" itemKey={data.key} labels={engagement} tone="video" />
+                <ShareBar
+                  kind="question"
+                  itemKey={data.key}
+                  title={data.title}
+                  path={data.path}
+                  locale={locale}
+                  startAt
+                  tone="video"
+                />
               </div>
             </div>
           </div>
@@ -181,6 +197,22 @@ export default async function QuestionPage({ params }: Props) {
           </section>
         )}
       </div>
+      <JsonLd
+        data={[
+          ld.video(
+            data.video,
+            { name: data.title, description: data.question, uploadDate: data.published_at, path: data.path },
+            locale,
+          ),
+          ld.breadcrumbs(
+            [
+              { name: t("title"), path: "/answers" },
+              { name: data.title, path: data.path },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

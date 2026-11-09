@@ -7,7 +7,8 @@ import { PathCard } from "@/components/courses/PathCard";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { catalogQuery, getCatalog, getCatalogRows, hasCatalogFilters, type SearchParams } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { getSiteChrome } from "@/lib/cms";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<SearchParams> };
 
@@ -18,13 +19,16 @@ type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<Search
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "catalog" });
-  return {
+  const chrome = await getSiteChrome(locale);
+  return pageMetadata({
+    locale,
+    path: "/courses",
     title: t("title"),
     description: t("intro"),
-    alternates: localeAlternates("/courses", locale),
+    image: chrome?.cards.courses,
     // filtered views are shareable but not separate pages for search engines
-    robots: hasCatalogFilters(await searchParams) ? { index: false, follow: true } : undefined,
-  };
+    noindex: hasCatalogFilters(await searchParams),
+  });
 }
 
 function Row({

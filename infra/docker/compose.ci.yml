@@ -7,7 +7,8 @@ x-api-env: &api-env
   DJANGO_SETTINGS_MODULE: config.settings.ci
   DJANGO_SECRET_KEY: ${CI_DJANGO_SECRET_KEY:-ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
   DJANGO_DEBUG: "false"
-  DJANGO_ALLOWED_HOSTS: api,localhost,127.0.0.1
+  # CI_EXTRA_HOSTS: the validation tunnel adds ",.trycloudflare.com" (slice 008, `just share-tunnel`)
+  DJANGO_ALLOWED_HOSTS: api,localhost,127.0.0.1${CI_EXTRA_HOSTS:-}
   DATABASE_URL: postgres://moc:moc@postgres:5432/malay_online_classes_db
   CACHE_URL: redis://redis:6379/3
   CELERY_BROKER_URL: redis://redis:6379/4
@@ -144,6 +145,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${CI_SITE_URL:-http://127.0.0.1:8080}
         NEXT_PUBLIC_SHOW_DEV_STATUS: "false"
         NEXT_PUBLIC_DEV_ROUTES: "true" # /dev/blocks for the gallery E2E (never in production builds)
+        SEO_INDEXABLE: ${CI_SEO_INDEXABLE:-true} # CI is never public; Lighthouse SEO and the SEO E2E need it (008 R9)
     image: moc-web:ci
     environment:
       API_INTERNAL_URL: http://api:8000
@@ -173,6 +175,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+  # Temporary public URL for the external share/SEO checks (slice 008, research R14): a Cloudflare quick
+  # tunnel (random *.trycloudflare.com, no account). Only with `--profile tunnel` (`just share-tunnel`).
+  tunnel:
+    image: cloudflare/cloudflared:2025.11.1
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:80"]
 
 volumes:
   media:

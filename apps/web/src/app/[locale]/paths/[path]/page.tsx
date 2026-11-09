@@ -1,3 +1,6 @@
+import { ShareBar } from "@/components/sharing/ShareBar";
+import { JsonLd } from "@/components/seo/JsonLd";
+import * as ld from "@/lib/jsonld";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -10,7 +13,7 @@ import { PathCta } from "@/components/progress/PathCta";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getLearningPath, getLearningPaths, resolveRedirect } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; path: string }> };
 
@@ -25,14 +28,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, path: slug } = await params;
   const path = await getLearningPath(slug, locale);
   if (!path) return {};
-  const image = path.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: path.path,
     title: path.seo.title,
-    description: path.seo.description || undefined,
-    alternates: localeAlternates(path.path, locale),
-    robots: path.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
+    description: path.seo.description,
+    image: path.seo.image,
+    translations: path.translations,
+    fallback: path.fallback,
+  });
 }
 
 /** /paths/[path] (US4-1): a numbered stepper of courses with notes and a "Start the path" CTA. */
@@ -75,6 +79,9 @@ export default async function PathPage({ params }: Props) {
               <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
             </PathCta>
           )}
+          <div className="mt-4">
+            <ShareBar kind="path" itemKey={path.key} title={path.title} path={path.path} locale={locale} />
+          </div>
         </header>
 
         <section aria-labelledby="path-steps" className="mt-12">
@@ -102,6 +109,17 @@ export default async function PathPage({ params }: Props) {
           </ol>
         </section>
       </div>
+      <JsonLd
+        data={[
+          ld.breadcrumbs(
+            [
+              { name: t("title"), path: "/paths" },
+              { name: path.title, path: path.path },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

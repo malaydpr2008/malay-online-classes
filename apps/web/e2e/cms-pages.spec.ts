@@ -44,6 +44,12 @@ test("a page without a Hindi translation: English content with a Hindi notice, m
   await expect(page.getByTestId("fallback-notice")).toHaveText(hi.cms.fallbackNotice);
   await expect(page.locator('[data-page-type="standard"]')).toHaveAttribute("lang", "en");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // slice 008 (R10): a fallback is canonical to the English page, and neither version claims a Hindi twin
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/e2e-english-only$/);
+  await expect(page.locator('link[rel="canonical"]')).not.toHaveAttribute("href", /\/hi\//);
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  await page.goto("/e2e-english-only");
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
 });
 
 test("unknown paths are 404; linked sections still say 'coming soon'", async ({ page }) => {

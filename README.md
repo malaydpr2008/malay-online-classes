@@ -32,6 +32,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   draft lessons, edits on YouTube (title, description as "About this video", thumbnail, order) reach the site after
   the daily sync or "Sync now", and videos that disappear are hidden and reported to the editor. Hindi and publishing
   stay with the website; about 1 % of the free YouTube allowance a day.
+- **Slice 008 (Sharing & SEO):** shared links show branded 1200×630 cards (drawn in English and Hindi), a Share button
+  on courses, lessons, paths and answers (WhatsApp, Facebook, copy link, the phone's share sheet, "start at" for videos)
+  with anonymous share counts for Admins, plus robots.txt, sitemaps, hreflang, canonical URLs and structured data
+  (Course, Video, FAQ, Breadcrumb, Organization).
 
 ## Getting started
 

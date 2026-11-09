@@ -6,7 +6,8 @@ import { QuestionFilters } from "@/components/qa/QuestionFilters";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { answersHref, getQuestions, questionParams } from "@/lib/qa";
-import { localeAlternates } from "@/lib/seo";
+import { getSiteChrome } from "@/lib/cms";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -18,14 +19,16 @@ const PAGE_SIZE = 12;
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "qa" });
-  const filtered = Object.keys(questionParams(await searchParams)).length > 0;
-  return {
+  const chrome = await getSiteChrome(locale);
+  return pageMetadata({
+    locale,
+    path: "/answers",
     title: t("title"),
     description: t("intro"),
-    alternates: localeAlternates("/answers", locale),
+    image: chrome?.cards.answers,
     // filtered and searched views are shareable, not separate pages for search engines
-    robots: filtered ? { index: false, follow: true } : undefined,
-  };
+    noindex: Object.keys(questionParams(await searchParams)).length > 0,
+  });
 }
 
 /**

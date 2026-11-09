@@ -14,8 +14,8 @@ from typing import Any
 from wagtail.documents.models import Document
 from wagtail.models import Page
 
-from cms.api import og_image
 from cms.blocks.common import image_payload
+from sharing import cards as share_cards
 from videos.playable import playable
 
 from .models import (
@@ -223,12 +223,13 @@ def path_cards(paths: Iterable[LearningPath], language: str) -> list[dict[str, A
     return cards
 
 
-def seo(served: Page, description: str, image: Any) -> dict[str, Any]:
+def seo(served: Page, description: str, card: share_cards.Card) -> dict[str, Any]:
+    """Preview image: always the branded card (slice 008, research R3)."""
     return {
         "title": served.seo_title or served.title,
         "description": served.search_description or description,
         "noindex": False,
-        "image": og_image(image),
+        "image": share_cards.seo_image(card),
     }
 
 
@@ -291,7 +292,7 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
         "related": course_cards(related, language),
         "paths": path_cards(containing, language),
         "content_updated_at": served.content_updated_at,
-        "seo": seo(served, served.short_description, course.cover),
+        "seo": seo(served, served.short_description, share_cards.course_card(course, language)),
         "translations": translations(course, path),
     }
 
@@ -342,6 +343,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "allow_comments": lesson.allow_comments,
             "content_locale": served.locale.language_code,
             "fallback": fallback,
+            "published_at": served.first_published_at,
             "video": lesson_video(lesson, served, language),
         },
         "prev": ref(index - 1),
@@ -349,7 +351,11 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
         "position": index + 1,
         "total": len(order),
         "curriculum": chapters,
-        "seo": seo(served, served_course.short_description, course.cover),
+        "seo": seo(
+            served,
+            served_course.short_description,
+            share_cards.lesson_card(lesson, language, course),
+        ),
         "translations": translations(lesson, path),
     }
 
@@ -453,7 +459,7 @@ def subject_payload(subject: Any, language: str, *, full: bool) -> dict[str, Any
             "title": served.name,
             "description": served.short_description,
             "noindex": False,
-            "image": None,
+            "image": share_cards.seo_image(share_cards.subject_card(subject, language)),
         }
         data["translations"] = [
             {"locale": code, "path": path}
@@ -492,7 +498,7 @@ def learning_path_payload(path: LearningPath, language: str) -> dict[str, Any]:
             "title": served.title,
             "description": served.description,
             "noindex": False,
-            "image": og_image(path.cover),
+            "image": share_cards.seo_image(share_cards.path_card(path, language)),
         },
         "translations": [{"locale": code, "path": url} for code in sorted(set(languages))],
     }

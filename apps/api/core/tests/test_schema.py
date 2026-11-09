@@ -97,3 +97,23 @@ def test_me_operations_match_contract(schema):
     assert set(me["required"]) >= {"id", "email", "preferred_language", "roles", "mfa_enabled"}
     lang = _resolve(schema, me["properties"]["preferred_language"])
     assert lang["enum"] == ["en", "hi"]
+
+
+def test_sharing_operations_match_contract(schema):
+    """specs/008-sharing-seo/contracts/sharing-api.md."""
+    ops = _operations(schema)
+    assert ops["share_events_create"][:2] == ("/api/v1/share-events/", "post")
+    assert ops["seo_sitemap"][:2] == ("/api/v1/seo/sitemap/", "get")
+    assert ops["seo_sitemap_section"][:2] == ("/api/v1/seo/sitemap/{section}/", "get")
+    request = _resolve(
+        schema,
+        ops["share_events_create"][2]["requestBody"]["content"]["application/json"]["schema"],
+    )
+    assert set(request["required"]) == {"kind", "key", "channel", "language"}
+    assert _resolve(schema, request["properties"]["channel"])["enum"] == [
+        "whatsapp",
+        "facebook",
+        "copy",
+        "native",
+    ]
+    assert "embed_url" in schema["components"]["schemas"]["Playable"]["required"]

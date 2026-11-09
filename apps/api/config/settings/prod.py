@@ -14,6 +14,7 @@ from .guards import production_settings_errors
 from .hardening import *  # noqa: F403
 
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
+REQUIRE_RAQM = env.bool("REQUIRE_RAQM", default=True)  # the image installs libraqm0 (008 R1)
 MOC_ENFORCE_PROD_CHECKS = True
 YOUTUBE_FIXTURES = False  # recorded YouTube responses never run for real users (007a R2)
 

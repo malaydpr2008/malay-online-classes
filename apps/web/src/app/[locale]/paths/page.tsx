@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PathCard } from "@/components/courses/PathCard";
 import type { Locale } from "@/i18n/routing";
 import { getLearningPaths } from "@/lib/courses";
-import { localeAlternates } from "@/lib/seo";
+import { getSiteChrome } from "@/lib/cms";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -12,7 +13,14 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "paths" });
-  return { title: t("title"), description: t("intro"), alternates: localeAlternates("/paths", locale) };
+  const chrome = await getSiteChrome(locale);
+  return pageMetadata({
+    locale,
+    path: "/paths",
+    title: t("title"),
+    description: t("intro"),
+    image: chrome?.cards.paths,
+  });
 }
 
 /** /paths (US4-3): every published learning path. */

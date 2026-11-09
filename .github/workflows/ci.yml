@@ -64,8 +64,8 @@ jobs:
           enable-cache: true
           python-version: ${{ env.PYTHON_VERSION }}
       - run: uv sync --frozen --group dev
-      - name: ffmpeg (video pipeline tests process generated clips, slice 004)
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
+      - name: ffmpeg + libraqm0 (video pipeline tests process generated clips, slice 004; Hindi cards, slice 008)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg libraqm0
       - name: Ruff (lint + format)
         run: uv run ruff check . && uv run ruff format --check .
       - name: Mypy
@@ -74,6 +74,8 @@ jobs:
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Tests
         run: uv run pytest
+        env:
+          REQUIRE_RAQM: "true" # the Hindi card test must run, not skip (008 R1)
       - name: OpenAPI schema is valid
         run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
 
@@ -289,6 +291,7 @@ jobs:
         run: pnpm --filter web build
         env:
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+          SEO_INDEXABLE: "true" # Lighthouse SEO is a hard gate (008 R9)
           MEDIA_ORIGIN: http://127.0.0.1:8001
       - name: Lighthouse
         working-directory: apps/web

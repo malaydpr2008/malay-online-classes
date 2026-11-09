@@ -13,11 +13,13 @@ import { ResourceList } from "@/components/courses/ResourceList";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { LessonIsland } from "@/components/progress/LessonIsland";
 import { ResumeNotice } from "@/components/progress/ResumeNotice";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { MarkerList } from "@/components/video/MarkerList";
 import { videoLabels as loadVideoLabels } from "@/components/video/server-labels";
@@ -27,7 +29,8 @@ import { VideoStage } from "@/components/video/VideoStage";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import * as ld from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
 
@@ -47,27 +50,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course, lesson } = await params;
   const data = await getLesson(course, lesson, locale);
   if (!data) return {};
-  const image = data.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: lessonPath(data),
     title: `${data.lesson.title} · ${data.course.title}`,
-    description: data.seo.description || undefined,
-    alternates: localeAlternates(lessonPath(data), locale),
-    robots: data.lesson.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
-}
-
-function breadcrumbs(data: LessonDetail, locale: Locale, coursesLabel: string): string {
-  const prefix = `${SITE_URL}${locale === "hi" ? "/hi" : ""}`;
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: coursesLabel, item: `${prefix}/courses` },
-      { "@type": "ListItem", position: 2, name: data.course.title, item: `${prefix}${data.course.path}` },
-      { "@type": "ListItem", position: 3, name: data.lesson.title, item: `${prefix}${lessonPath(data)}` },
-    ],
-  }).replace(/</g, "\\u003c");
+    description: data.seo.description,
+    image: data.seo.image,
+    type: data.lesson.kind === "video" ? "video.other" : "website",
+    translations: data.translations,
+    fallback: data.lesson.fallback,
+  });
 }
 
 /**
@@ -283,6 +275,14 @@ export default async function LessonReader({ params }: Props) {
             <CompleteButton lessonKey={body.key} labels={labels} />
             <SaveButton kind="lesson" itemKey={body.key} labels={labels} />
             <LikeButton kind="lesson" itemKey={body.key} labels={engagement} />
+            <ShareBar
+              kind="lesson"
+              itemKey={body.key}
+              title={body.title}
+              path={lessonPath(data)}
+              locale={locale}
+              startAt={body.kind === "video"}
+            />
           </div>
           <nav aria-label={t("pagination")} className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (
@@ -351,9 +351,29 @@ export default async function LessonReader({ params }: Props) {
         nextPath={next?.path ?? null}
         labels={labels}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbs(data, locale, tCourse("breadcrumb")) }}
+      <JsonLd
+        data={[
+          ld.breadcrumbs(
+            [
+              { name: tCourse("breadcrumb"), path: "/courses" },
+              { name: data.course.title, path: data.course.path },
+              { name: body.title, path: lessonPath(data) },
+            ],
+            locale,
+          ),
+          body.kind === "video"
+            ? ld.video(
+                video,
+                {
+                  name: body.title,
+                  description: data.seo.description,
+                  uploadDate: body.published_at,
+                  path: lessonPath(data),
+                },
+                locale,
+              )
+            : null,
+        ]}
       />
     </>
   );

@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { BlockStream } from "@/blocks/BlockStream";
 import { htmlToText, RichText } from "@/components/cms/RichText";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Picture } from "@/components/cms/Picture";
 import { FormatBadge, LanguageBadge, LevelBadge } from "@/components/courses/Badges";
 import { CourseCard } from "@/components/courses/CourseCard";
@@ -15,6 +16,7 @@ import { CourseProgressLayer } from "@/components/progress/CourseProgressLayer";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { ResumeCta } from "@/components/progress/ResumeCta";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { SignInNote } from "@/components/progress/SignInNote";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
@@ -23,8 +25,9 @@ import { PathCard } from "@/components/courses/PathCard";
 import { ResourceList } from "@/components/courses/ResourceList";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { type CourseDetail, getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
+import * as ld from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -40,48 +43,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, course: slug } = await params;
   const course = await getCourse(slug, locale);
   if (!course) return {};
-  const image = course.seo.image;
-  return {
+  return pageMetadata({
+    locale,
+    path: course.path,
     title: course.seo.title,
-    description: course.seo.description || undefined,
-    alternates: localeAlternates(course.path, locale),
-    robots: course.fallback ? { index: false, follow: true } : undefined,
-    openGraph: image ? { images: [{ url: image.src, width: image.width, height: image.height }] } : undefined,
-  };
-}
-
-function jsonLd(course: CourseDetail, locale: Locale): string {
-  const url = `${SITE_URL}${locale === "hi" ? "/hi" : ""}${course.path}`;
-  const data: Record<string, unknown>[] = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
-      name: course.title,
-      description: course.short_description,
-      url,
-      inLanguage: course.content_language === "bilingual" ? ["en", "hi"] : course.content_language,
-      isAccessibleForFree: true,
-      provider: { "@type": "Organization", name: "Malay Online Classes", url: SITE_URL },
-      offers: { "@type": "Offer", price: 0, priceCurrency: "INR", category: "Free" },
-      hasCourseInstance: {
-        "@type": "CourseInstance",
-        courseMode: "online",
-        courseWorkload: `PT${Math.max(1, course.total_minutes)}M`,
-      },
-    },
-  ];
-  if (course.faq.length) {
-    data.push({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: course.faq.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: htmlToText(item.answer_html) },
-      })),
-    });
-  }
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+    description: course.seo.description,
+    image: course.seo.image,
+    translations: course.translations,
+    fallback: course.fallback,
+  });
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -181,6 +151,7 @@ export default async function CourseLanding({ params }: Props) {
               <div className="mt-3 flex flex-wrap items-start gap-3">
                 <SaveButton kind="course" itemKey={course.key} labels={labels} />
                 <LikeButton kind="course" itemKey={course.key} labels={engagement} />
+                <ShareBar kind="course" itemKey={course.key} title={course.title} path={course.path} locale={locale} />
               </div>
               <CourseProgressLine lessonKeys={lessonKeys} labels={labels} className="mt-3" />
               <CourseProgressLayer courseKey={course.key} readingOrder={readingOrder} />
@@ -248,7 +219,11 @@ export default async function CourseLanding({ params }: Props) {
 
           {course.about.length > 0 && (
             <Section id="about" title={t("about")}>
-              <BlockStream blocks={course.about} locale={locale} nested />
+              <BlockStream
+                blocks={course.faq.length ? ld.withoutFaqSchema(course.about) : course.about}
+                locale={locale}
+                nested
+              />
             </Section>
           )}
 
@@ -349,7 +324,19 @@ export default async function CourseLanding({ params }: Props) {
           </div>
         )}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(course, locale) }} />
+      <JsonLd
+        data={[
+          ld.course(course, locale),
+          ld.faq(course.faq.map((item) => ({ question: item.question, answer: htmlToText(item.answer_html) }))),
+          ld.breadcrumbs(
+            [
+              { name: t("breadcrumb"), path: "/courses" },
+              { name: course.title, path: course.path },
+            ],
+            locale,
+          ),
+        ]}
+      />
     </>
   );
 }

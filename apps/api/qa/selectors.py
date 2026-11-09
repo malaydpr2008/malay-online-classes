@@ -33,6 +33,7 @@ from courses.public import localized_pages, localized_snippets, public_subjects
 from engagement.likes import public_counts
 from engagement.models import Like
 from engagement.names import short_name
+from sharing import cards as share_cards
 from videos.playable import playable
 
 from .models import QuestionPage, QuestionTag
@@ -347,7 +348,7 @@ def detail_payload(question: QuestionPage, language: str) -> dict[str, Any]:
             "title": served.seo_title or served.title,
             "description": served.search_description or served.question[:160],
             "noindex": False,
-            "image": None,
+            "image": share_cards.seo_image(share_cards.question_card(question, language)),
         },
         "translations": translations(question, path),
     }

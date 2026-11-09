@@ -1,0 +1,56 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<form method="get" class="w-flex w-gap-4 w-items-end w-mb-8" data-testid="shares-filter">
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="w-field__label">{{ field.label }}</label>
+      {{ field }}
+    </div>
+  {% endfor %}
+  <button type="submit" class="button">Show</button>
+  <a class="button button-secondary" href="?{{ csv_query }}">Download CSV</a>
+</form>
+
+{% if rows %}
+<table class="listing" data-testid="shares-table">
+  <caption class="w-sr-only">Shares per content item and channel</caption>
+  <thead>
+    <tr>
+      <th scope="col">Content</th>
+      <th scope="col">Type</th>
+      <th scope="col">WhatsApp</th>
+      <th scope="col">Facebook</th>
+      <th scope="col">Copy link</th>
+      <th scope="col">Device share</th>
+      <th scope="col">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td><a href="/{{ row.campaign }}" target="_blank" rel="noopener">{{ row.title }}</a></td>
+      <td>{{ row.kind_label }}</td>
+      <td>{{ row.whatsapp }}</td>
+      <td>{{ row.facebook }}</td>
+      <td>{{ row.copy }}</td>
+      <td>{{ row.native }}</td>
+      <td><strong>{{ row.total }}</strong></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row" colspan="2">All</th>
+      <td>{{ totals.whatsapp }}</td>
+      <td>{{ totals.facebook }}</td>
+      <td>{{ totals.copy }}</td>
+      <td>{{ totals.native }}</td>
+      <td><strong>{{ totals.total }}</strong></td>
+    </tr>
+  </tfoot>
+</table>
+{% else %}
+<p data-testid="shares-empty">No shares in this period.</p>
+{% endif %}
+{% endblock %}
