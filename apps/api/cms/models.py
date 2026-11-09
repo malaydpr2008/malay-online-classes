@@ -259,6 +259,11 @@ class Announcement(TranslatableMixin, models.Model):
 # ── Settings (not translated) ──────────────────────────────────────────────────────────────
 
 upi_validator = RegexValidator(r"^[\w.\-]{2,256}@[a-zA-Z]{2,64}$", "Enter a UPI ID like name@bank.")
+# Some UPI apps reject a payment note with other characters (009 data-model).
+upi_note_validator = RegexValidator(
+    r"^[A-Za-z0-9 .,\-]*$", "Use only English letters, digits, spaces and . , -"
+)
+UPI_NOTE_DEFAULT = "Donation to Malay Online Classes"
 whatsapp_validator = RegexValidator(
     r"^\d{8,15}$", "Digits only, with country code (e.g. 919876543210)."
 )
@@ -274,6 +279,27 @@ class SiteSettings(BaseGenericSetting):
     youtube_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     upi_vpa = models.CharField("UPI ID", max_length=320, blank=True, validators=[upi_validator])
+    upi_payee_name = models.CharField(
+        "UPI payee name",
+        max_length=60,
+        blank=True,
+        help_text="Shown in the UPI app as who is being paid. Empty: “Malay Online Classes”.",
+    )
+    upi_note = models.CharField(
+        "UPI payment note",
+        max_length=50,
+        blank=True,
+        default=UPI_NOTE_DEFAULT,
+        validators=[upi_note_validator],
+    )
+    upi_prefill_amounts = models.BooleanField(
+        "Prefill amounts in payment links",
+        default=False,
+        help_text=(
+            "Only for a business (merchant) UPI ID. Many UPI apps block links with an amount to a "
+            "personal UPI ID; when off, suggested amounts are shown as hints."
+        ),
+    )
     like_threshold = models.PositiveSmallIntegerField(
         default=25,
         validators=[MinValueValidator(1)],
@@ -308,7 +334,15 @@ class SiteSettings(BaseGenericSetting):
             [FieldPanel("facebook_url"), FieldPanel("youtube_url"), FieldPanel("instagram_url")],
             heading="Social",
         ),
-        FieldPanel("upi_vpa"),
+        MultiFieldPanel(
+            [
+                FieldPanel("upi_vpa"),
+                FieldPanel("upi_payee_name"),
+                FieldPanel("upi_note"),
+                FieldPanel("upi_prefill_amounts"),
+            ],
+            heading="Donations (UPI)",
+        ),
         MultiFieldPanel(
             [
                 FieldPanel("like_threshold"),

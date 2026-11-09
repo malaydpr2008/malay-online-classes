@@ -14,6 +14,7 @@ api_v1 = [
     path("", include("engagement.urls")),
     path("", include("qa.urls")),
     path("", include("sharing.urls")),
+    path("donations/", include("donations.urls")),
 ]
 
 urlpatterns = [

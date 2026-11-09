@@ -3270,6 +3270,18 @@ components:
       - cache
       - database
       - worker
+    IdEnum:
+      enum:
+      - gpay
+      - phonepe
+      - paytm
+      - other
+      type: string
+      description: |-
+        * `gpay` - gpay
+        * `phonepe` - phonepe
+        * `paytm` - paytm
+        * `other` - other
     Instructor:
       type: object
       properties:
@@ -4521,11 +4533,17 @@ components:
           $ref: '#/components/schemas/SocialLinks'
         upi_vpa:
           type: string
+        upi:
+          oneOf:
+          - $ref: '#/components/schemas/UpiPayload'
+          - type: 'null'
+          description: Null when no UPI ID is set (slice 009)
       required:
       - address
       - contact_email
       - phone
       - social
+      - upi
       - upi_vpa
       - whatsapp
     SitemapEntry:
@@ -4996,6 +5014,45 @@ components:
       required:
       - locale
       - path
+    UpiApp:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/IdEnum'
+        link:
+          type: string
+      required:
+      - id
+      - link
+    UpiPayload:
+      type: object
+      description: How to pay by UPI, built by `donations.upi` (the web never builds
+        a UPI link).
+      properties:
+        vpa:
+          type: string
+        payee_name:
+          type: string
+        link:
+          type: string
+          description: upi://pay?… without an amount
+        qr_text:
+          type: string
+          description: What the QR encodes; never carries an amount
+        prefill_amounts:
+          type: boolean
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpiApp'
+          description: 'iOS: one link per app, then `other`'
+      required:
+      - apps
+      - link
+      - payee_name
+      - prefill_amounts
+      - qr_text
+      - vpa
     UploadTicket:
       type: object
       properties:

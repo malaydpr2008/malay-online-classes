@@ -10,6 +10,8 @@ from typing import Any
 from django.utils import timezone
 from wagtail.models import Page
 
+from donations.upi import upi_payload
+
 from .models import (
     Announcement,
     BasePage,
@@ -152,6 +154,7 @@ def site_payload(language: str) -> dict[str, Any]:
                 "instagram": settings.instagram_url,
             },
             "upi_vpa": settings.upi_vpa,
+            "upi": upi_payload(settings),
         },
         "navigation": stream_links(menu.items) if menu else [],
         "footer": footer_payload(footer),

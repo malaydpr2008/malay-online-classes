@@ -6,6 +6,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from accounts.models import User
+from donations.serializers import UpiPayloadSerializer
 
 from .schema import PAGE_BODY_COMPONENT
 
@@ -118,6 +119,7 @@ class SiteSettingsSerializer(serializers.Serializer):
     address = serializers.CharField(allow_blank=True)
     social = SocialLinksSerializer()
     upi_vpa = serializers.CharField(allow_blank=True)
+    upi = UpiPayloadSerializer(allow_null=True, help_text="Null when no UPI ID is set (slice 009)")
 
 
 class FooterColumnSerializer(serializers.Serializer):

@@ -336,6 +336,32 @@
     },
     "qa": {
       "seeAll": "All answers"
+    },
+    "upi": {
+      "pay": "Pay with UPI app",
+      "payWith": "Pay with {app}",
+      "otherApp": "Other UPI app",
+      "suggested": "Suggested amounts",
+      "amountHint": "Enter the amount in your UPI app.",
+      "payAmount": "Pay {amount}",
+      "showQr": "Show QR code",
+      "scan": "Scan with any UPI app",
+      "qrAlt": "QR code to pay {payee} by UPI",
+      "upiId": "UPI ID",
+      "copy": "Copy",
+      "copied": "Copied",
+      "noApp": "No UPI app on this phone? Scan the QR from another phone or copy the UPI ID.",
+      "tellUs": "I donated — tell us",
+      "waysToGive": "Ways to give",
+      "missing": "Set the UPI ID in Site settings to show this card."
+    },
+    "goals": {
+      "raised": "{current} of {target}",
+      "percent": "{percent}%",
+      "reached": "Goal reached — thank you!"
+    },
+    "logos": {
+      "opensNewTab": "(opens in a new tab)"
     }
   },
   "devBlocks": {
@@ -707,5 +733,26 @@
     "textLesson": "{title} — free lesson by Malay Online Classes {url}",
     "textPath": "{title} — free learning path by Malay Online Classes {url}",
     "textQuestion": "{title} — free video answer by Malay Online Classes {url}"
+  },
+  "donate": {
+    "support": {
+      "title": "Support free learning",
+      "body": "Every course here is free. A small UPI donation keeps it that way.",
+      "cta": "Donate"
+    },
+    "tellUs": {
+      "title": "Tell us about your donation",
+      "intro": "Optional. Every field can stay empty. We never ask for your email or phone.",
+      "amount": "Amount (₹)",
+      "name": "Name",
+      "message": "Message",
+      "wall": "Show my name and message on the supporters wall",
+      "wallNote": "We show it after we review it. We never show the amount.",
+      "submit": "Send",
+      "thanks": "Thank you for supporting free learning!",
+      "later": "Please try again later.",
+      "error": "Something went wrong. Please try again.",
+      "back": "Back to the donate page"
+    }
   }
 }

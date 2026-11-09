@@ -115,7 +115,7 @@ apps/web/
 ├── src/app/[locale]/courses/[course]/page.tsx       # + SupportCard
 ├── messages/{en,hi}.json                            # blocks.upi, blocks.goals, blocks.instructors, blocks.logos, blocks.wall, donate
 ├── lighthouserc.json                                # + /donate
-└── tests/unit/{upi-qr,enhance-script,import-guards}.test.ts · e2e/{donate,about}.spec.ts
+└── tests/unit/{upi-qr,enhance-script,donations-guards}.test.ts · e2e/{donate,about}.spec.ts
 docs/06-cms-blocks.md (#35, status) · docs/03 · CLAUDE.md § Donations · docs/08 status
 ```
 
@@ -196,7 +196,7 @@ See [contracts/donations-api.md](contracts/donations-api.md): new `POST /api/v1/
 | US3 report form | `donations/tests/test_intents.py`: 201 with all fields and with none; stored fields exactly the allowed set (model field list asserted: no user/email/IP); amount validation (0, negative, 3 decimals, > ₹10 lakh); name/message limits; bot trap → 400 `rejected`, nothing saved; throttle scope `donation` → 429; flagging (URL, blocked word); Visitor and signed-in (CSRF) both work. `e2e/donate.spec.ts`: tell-us form submit → thanks; UTM from the link stored; 429 shows "try again later" (route stub) |
 | US4 admin and wall | `donations/tests/test_services.py`: verify (idempotent, amount correction), approve refuses without opt-in or name, remove, audit entries with actor. `test_admin.py`: Admin lists/filters/bulk actions; Content Editor and Reviewer 403 and no menu; staff 2FA policy applies. `test_wall.py`: only approved + opted-in + named, newest first, limit; payload keys allow-listed (no amount/ids/UTM); revalidation scheduled on approve/remove/delete of an on-wall row and not otherwise. `e2e/donate.spec.ts`: approved seed entries visible, unapproved not |
 | US5 home and course | `cms/tests/test_seed.py`: default home body has compact #24 before FAQ. `e2e/donate.spec.ts`: home shows compact card without QR or new script request; course page shows "Support free learning" linking to `/donate` (and `/hi/donate`) |
-| Budgets / SC-004 | Lighthouse CI (home + `/donate`: JS, LCP, CLS); `tests/unit/import-guards.test.ts` gains `components/donations/client` (only `/donate/tell-us` may import it); `just lcp-compare` for home and `/donate` |
+| Budgets / SC-004 | Lighthouse CI (home + `/donate`: JS, LCP, CLS); `tests/unit/donations-guards.test.ts` (sharing-guards pattern) (only `/donate/tell-us` may import it); `just lcp-compare` for home and `/donate` |
 | SC-006 privacy | `test_wall.py` allow-list + `test_intents.py` field list; E2E asserts no `₹` amount inside the wall section |
 | SC-007 a11y | axe in `donate.spec.ts` / `about.spec.ts` (light + dark); `tests/unit/tokens-contrast.test.ts` unchanged (tokens only) |
 

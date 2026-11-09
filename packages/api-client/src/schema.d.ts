@@ -1668,6 +1668,14 @@ export interface components {
             /** @enum {string} */
             variant: "centered" | "split-image" | "gradient-mesh";
         };
+        /**
+         * @description * `gpay` - gpay
+         *     * `phonepe` - phonepe
+         *     * `paytm` - paytm
+         *     * `other` - other
+         * @enum {string}
+         */
+        IdEnum: "gpay" | "phonepe" | "paytm" | "other";
         Image: {
             /** @description Empty for decorative images */
             alt: string;
@@ -2466,6 +2474,8 @@ export interface components {
             contact_email: string;
             phone: string;
             social: components["schemas"]["SocialLinks"];
+            /** @description Null when no UPI ID is set (slice 009) */
+            upi: components["schemas"]["UpiPayload"] | null;
             upi_vpa: string;
             whatsapp: string;
         };
@@ -2724,6 +2734,22 @@ export interface components {
         TranslationLink: {
             locale: components["schemas"]["LanguageEnum"];
             path: string;
+        };
+        UpiApp: {
+            id: components["schemas"]["IdEnum"];
+            link: string;
+        };
+        /** @description How to pay by UPI, built by `donations.upi` (the web never builds a UPI link). */
+        UpiPayload: {
+            /** @description iOS: one link per app, then `other` */
+            apps: components["schemas"]["UpiApp"][];
+            /** @description upi://pay?… without an amount */
+            link: string;
+            payee_name: string;
+            prefill_amounts: boolean;
+            /** @description What the QR encodes; never carries an amount */
+            qr_text: string;
+            vpa: string;
         };
         UploadTicket: {
             chunk_size: number;
