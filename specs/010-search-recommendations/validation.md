@@ -114,3 +114,33 @@ Final settings: `TYPO_MIN_SIMILARITY` 0.2 (pre-filter), `SEMANTIC_MIN` 0.83, `SE
 Real model, seeded library: "What is a variable?" → "What does a variable mean in algebra?" 0.888 (right); "Like terms"
 → the same Question 0.859 (loose); "One-step equations" → "power zero" 0.854 (wrong); loops and hello-world lessons ≤ 0.83.
 `LESSON_QA_MIN` = 0.87 keeps the right one and drops the others.
+
+## SC-002 / SC-003 · speed at size (T024, T026)
+
+`manage.py seed_search_volume` on the CI stack: 505 courses, 5,006 lessons, 1,030 Questions, each with an English and a
+Hindi index row (13,084 rows, random normalised vectors for generated items). `scripts/search-load.py`: 400 requests of
+`GET /api/v1/search/` (grouped preview, all four kinds), English, Hindi, typo and question-style queries with a varying
+suffix so query embeddings are computed, timed at the client over loopback through Caddy (an upper bound of server time).
+CI stack: 2 gunicorn workers.
+
+| Build | Clients | p50 | p95 | max |
+|---|---|---|---|---|
+| First version (sync workers, 4 vector queries, uncached rows) | 1 | 161 ms | 215 ms | 269 ms |
+| | 10 | 905 ms | **1,065 ms** | 1,401 ms |
+| Final, meaning matching on | 1 | 82 ms | 121 ms | 166 ms |
+| | 10 | 143 ms | **239 ms** | 309 ms |
+| Final, meaning matching off (SC-003) | 1 | 55 ms | 78 ms | 132 ms |
+| | 10 | 128 ms | **238 ms** | 316 ms |
+
+What changed (profiled in the API container: ~28 queries per search, the public filter and row hydration dominant):
+- gunicorn `gthread` workers with 4 threads (`config/gunicorn.py`): searches mostly wait on PostgreSQL, and threads share
+  the process's one copy of the model, so memory doesn't grow.
+- Result rows are cached per item and language for 5 minutes and forgotten whenever indexing touches the item.
+- Meaning matches for all kinds come from one HNSW query instead of four.
+- The lesson visibility check reads keys and paths only.
+
+Both p95 values are under 300 ms with 10 searches at once (SC-002) and with meaning matching off (SC-003).
+
+**Bug found while measuring:** the embedding worker, finding a row whose language version had gone (here the generator's
+synthetic Hindi rows; in real use an unpublished Hindi translation), removed the **whole** item, English included.
+It now re-indexes the item, which drops only the stale language (`test_a_vanished_translation_never_takes_the_english_rows_with_it`).

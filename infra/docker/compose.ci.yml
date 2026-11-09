@@ -4,6 +4,8 @@
 name: moc-ci
 
 x-api-env: &api-env
+  # slice 010: `SEARCH_EMBEDDER=off` measures word-only search (SC-003); onnx otherwise
+  SEARCH_EMBEDDER: ${SEARCH_EMBEDDER:-onnx}
   DJANGO_SETTINGS_MODULE: config.settings.ci
   DJANGO_SECRET_KEY: ${CI_DJANGO_SECRET_KEY:-ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
   DJANGO_DEBUG: "false"
@@ -71,9 +73,9 @@ services:
       - uploads:/srv/uploads
       - video_originals:/srv/video-originals
     # seed_cms + seed_courses are idempotent: CMS pages, chrome and demo courses exist before web starts;
-    # search_index builds the search index with embeddings over the seeded content (slice 010);
+    # seeding publishes, which indexes (slice 010); search_index --embed adds the pending embeddings;
     # seed_ytsync syncs the recorded playlist (YOUTUBE_FIXTURES is on in ci settings, slice 007a)
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && python manage.py seed_engagement && python manage.py seed_donations && python manage.py seed_ytsync && python manage.py search_index --rebuild --embed && exec gunicorn config.wsgi:application --config python:config.gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && python manage.py seed_engagement && python manage.py seed_donations && python manage.py seed_ytsync && python manage.py search_index --embed && exec gunicorn config.wsgi:application --config python:config.gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

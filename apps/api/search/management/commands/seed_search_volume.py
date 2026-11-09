@@ -21,8 +21,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from courses.models import ChapterPage, CoursePage, LessonPage
-from courses.public import courses_index, public_subjects
-from courses.tests.factories import rich_text
+from courses.public import courses_index, public_courses, public_subjects
+from courses.seed_content import rich as rich_text
 from qa.models import QuestionPage
 from search import indexing
 from search.documents import Version, words
@@ -142,6 +142,12 @@ class Command(BaseCommand):
         subjects = list(public_subjects())
         if index is None or not subjects:
             raise CommandError("Run seed_cms and seed_courses first")
+        template = public_courses().exclude(slug__startswith="vol-").first()
+        if template is None:
+            raise CommandError(
+                "Run seed_courses first: generated courses copy its cover and outcomes"
+            )
+        self.template = template
         per_course = max(1, options["lessons"] // max(1, options["courses"]))
         existing = CoursePage.objects.filter(slug__startswith="vol-").count()
         for n in range(existing, options["courses"]):
@@ -152,6 +158,9 @@ class Command(BaseCommand):
         if have < options["questions"]:
             call_command("seed_qa", questions=options["questions"] - have)
         self.stdout.write("indexing…")
+        # no embedding tasks while generating: the worker would embed rows this command is still
+        # writing (random vectors are the point: real ones take minutes and change no timing)
+        indexing.on_pending = None
         indexing.rebuild(progress=self.stdout.write)
         self._hindi_rows_and_vectors(rng)
         self.stdout.write(self.style.SUCCESS(f"documents: {SearchDocument.objects.count()}"))
@@ -162,7 +171,9 @@ class Command(BaseCommand):
             slug=f"vol-{n:04d}",
             subject=subject,
             short_description=text(rng, EN_WORDS, 12),
-            cover_alt="",
+            cover=self.template.cover,
+            cover_alt="Generated course",
+            outcomes=self.template.outcomes.raw_data,
             format="text",
             lesson_count=lessons,
             total_minutes=lessons * 8,

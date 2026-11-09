@@ -11,12 +11,15 @@ from collections.abc import Iterable
 from typing import Any
 from uuid import UUID
 
+from django.core.cache import cache
 from wagtail.models import Page
 
 from cms.blocks.common import image_payload
-from courses.models import CoursePage, LearningPath
+from cms.paths import DEFAULT_LANGUAGE
+from courses.models import ChapterPage, CoursePage, LearningPath, LessonPage
 from courses.paths import course_path, learning_path_path, lesson_path
 from courses.public import (
+    VISIBLE_LESSON,
     localized_pages,
     localized_snippets,
     public_courses,
@@ -38,12 +41,35 @@ def public_subset(kind: str, keys: Iterable[UUID]) -> set[UUID]:
     if kind == Kind.COURSE:
         qs = public_courses().filter(translation_key__in=keys)
     elif kind == Kind.LESSON:
-        return set(public_lessons_by_key(keys))
+        return _public_lesson_keys(keys)
     elif kind == Kind.QUESTION:
         qs = public_questions().filter(translation_key__in=keys)
     else:
         qs = public_paths().filter(translation_key__in=keys)
     return set(qs.values_list("translation_key", flat=True))
+
+
+def _public_lesson_keys(keys: list[UUID]) -> set[UUID]:
+    """The rule of `courses.public.public_lessons_by_key`, on keys and paths only (3 queries)."""
+    lessons = list(
+        LessonPage.objects.live()
+        .filter(translation_key__in=keys, locale__language_code=DEFAULT_LANGUAGE)
+        .filter(VISIBLE_LESSON)
+        .values_list("translation_key", "path")
+    )
+    chapter_paths = {path[: -Page.steplen] for _, path in lessons}
+    live_chapters = set(
+        ChapterPage.objects.live().filter(path__in=chapter_paths).values_list("path", flat=True)
+    )
+    course_paths = {path[: -Page.steplen] for path in live_chapters}
+    live_courses = set(
+        public_courses().filter(path__in=course_paths).values_list("path", flat=True)
+    )
+    return {
+        key
+        for key, path in lessons
+        if path[: -Page.steplen] in live_chapters and path[: -2 * Page.steplen] in live_courses
+    }
 
 
 def _row(kind: str, key: UUID, **fields: Any) -> dict[str, Any]:
@@ -160,9 +186,38 @@ _HYDRATORS = {
 }
 
 
+ROW_SECONDS = 300
+LANGUAGES = ("en", "hi")
+
+
+def row_key(kind: str, key: UUID, language: str) -> str:
+    return f"search:row:{kind}:{key}:{language}"
+
+
+def forget_rows(kind: str, key: UUID) -> None:
+    """Called by indexing when an item is re-indexed or removed (its text or visibility changed)."""
+    cache.delete_many([row_key(kind, key, language) for language in LANGUAGES])
+
+
 def rows(kind: str, keys: list[UUID], language: str) -> list[dict[str, Any]]:
-    """Result rows for public keys, in the given order (keys no longer public are skipped)."""
+    """Result rows for public keys, in the given order (keys no longer public are skipped).
+
+    Rows are cached per item and language (titles, context and thumbnails rarely change, and every
+    change re-indexes the item, which forgets its rows); callers pass keys that are public *now*.
+    """
     if not keys:
         return []
-    found = _HYDRATORS[Kind(kind)](keys, language)
+    cached = cache.get_many([row_key(kind, key, language) for key in keys])
+    found = {
+        key: cached[row_key(kind, key, language)]
+        for key in keys
+        if row_key(kind, key, language) in cached
+    }
+    missing = [key for key in keys if key not in found]
+    if missing:
+        fresh = _HYDRATORS[Kind(kind)](missing, language)
+        cache.set_many(
+            {row_key(kind, key, language): row for key, row in fresh.items()}, ROW_SECONDS
+        )
+        found.update(fresh)
     return [found[key] for key in keys if key in found]

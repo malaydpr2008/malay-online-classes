@@ -50,7 +50,7 @@
 - [X] T023 [US2] Add `apps/api/search/management/commands/search_eval.py` + `just search-eval`: runs the set through `engine.search` with the real model, prints top-5 hit rate per category and misses (`--verbose`), exits non-zero when a gated category is < 90 %
 - [X] T024 [P] [US2] Add `apps/api/search/management/commands/seed_search_volume.py` (500 courses, 5,000 lessons, 1,000 Questions × en/hi; random normalised vectors; refused unless `DEBUG` or `SEARCH_ALLOW_VOLUME`) and `scripts/search-load.py` + `just search-load` (realistic query mix incl. typos and Hindi, p50/p95 at 1 and 10 concurrent clients, with and without semantic)
 - [X] T025 [US2] Add `apps/api/config/gunicorn.py` (`post_worker_init` warms the embedder) and use it in the Dockerfile `CMD` and `compose.ci.yml`
-- [ ] T026 [US2] Tune `SEARCH` thresholds and weights against `search_eval`, then run `just search-load`; record the final values, per-category scores (Hinglish reported) and p50/p95 in `validation.md`. Any p95 ≥ 300 ms or a gated category < 90 % blocks the story
+- [X] T026 [US2] Tune `SEARCH` thresholds and weights against `search_eval`, then run `just search-load`; record the final values, per-category scores (Hinglish reported) and p50/p95 in `validation.md`. Any p95 ≥ 300 ms or a gated category < 90 % blocks the story
 
 **Checkpoint**: acceptance criterion measured. Commit `feat: relevance tuning and load check (010 US2)`.
 
@@ -104,7 +104,7 @@
 - [X] T044 [P] Update docs: `docs/03-domain-model.md` (EMBEDDING as built, addressed by kind/key/locale), `docs/02-course-structure.md` §§ 4, 7, 8 "As built (slice 010)", `docs/05-information-architecture.md` (search control and `/search`), `docs/09-ops.md` (model download, RAM, `search-index` commands), ADR `docs/adr/0014-hybrid-search-in-postgres.md` (R2–R6)
 - [X] T045 [P] Add a "Search (slice 010)" section to `CLAUDE.md` (the `search` app, `engine.search` as the only search entry, public rule at read time, fake embedder in tests, `just search-model/search-index/search-eval/search-load`, the `@modal` slot rule)
 - [X] T046 Open a PR in `malaydpr2008/home-cloud` that edits only our rows of `docs/07-coordination.md` and appends to its Log: no new service; API image downloads a pinned ~120 MB model from huggingface.co at build; `api` + `worker` use about 2 GB more RAM (spike: +400 MB per process); two new beat entries; `just gate` runs `just search-model`
-- [ ] T047 Run `/ui-review /search` and the dialog over home and a lesson (en/hi, light/dark, mobile); fix findings
+- [X] T047 Run `/ui-review /search` and the dialog over home and a lesson (en/hi, light/dark, mobile); fix findings
 - [ ] T048 Run `/slice-wrapup` (converge, `just verify`, `validation.md`, roadmap ✅, PR with `full-ci`, merge on green)
 
 ## Dependencies

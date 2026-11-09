@@ -89,3 +89,16 @@ def test_prune_drops_unused_words(lib):
     assert indexing.prune() >= 1
     assert not SearchTerm.objects.filter(word="zebraword").exists()
     assert SearchTerm.objects.filter(word="quadratic").exists()
+
+
+def test_a_vanished_translation_never_takes_the_english_rows_with_it(lib, quiet):
+    from courses.tests.factories import translate_course
+
+    hindi = translate_course(lib["algebra"])
+    key = lib["algebra"].translation_key
+    indexing.index_item("course", key)
+    SearchEmbedding.objects.filter(key=key, locale="hi").delete()  # its embedding is pending
+    type(hindi).objects.filter(pk=hindi.pk).update(live=False)  # unpublished without a signal
+    indexing.embed_pending()
+    assert set(SearchDocument.objects.filter(key=key).values_list("locale", flat=True)) == {"en"}
+    assert SearchEmbedding.objects.filter(key=key, locale="en").exists()

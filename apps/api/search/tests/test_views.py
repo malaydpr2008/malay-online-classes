@@ -84,3 +84,16 @@ def test_query_count_is_bounded(anon, lib):
     with CaptureQueriesContext(connection) as ctx:
         anon.get("/api/v1/search/", {"q": "equations python"})
     assert len(ctx.captured_queries) <= 40, len(ctx.captured_queries)
+
+
+def test_rows_are_cached_and_forgotten_when_the_item_changes(anon, lib):
+    first = anon.get("/api/v1/search/lesson/", {"q": "loops"}).json()["results"][0]
+    assert first["title"] == "Loops in Python"
+    with CaptureQueriesContext(connection) as warm:
+        anon.get("/api/v1/search/lesson/", {"q": "loops"})
+    loops = lib["loops"]
+    loops.title = "Loops, while and for"
+    loops.save_revision().publish()  # the publish signal re-indexes and forgets the cached row
+    again = anon.get("/api/v1/search/lesson/", {"q": "loops"}).json()["results"][0]
+    assert again["title"] == "Loops, while and for"
+    assert len(warm.captured_queries) < 40

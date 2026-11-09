@@ -35,40 +35,45 @@ def nearest_to_vector(
     """kind → [(key, similarity)], most similar first, only at or above `min_similarity`."""
     out: dict[str, list[tuple[UUID, float]]] = {kind: [] for kind in kinds}
     literal = _literal(vector)
+    # Without a restriction all kinds share one index scan (one round trip); with one (catalog,
+    # answers), each kind is searched among its allowed keys.
+    groups: list[tuple[list[str], list[UUID] | None]] = (
+        [(kinds, None)] if restrict is None else [([k], restrict.get(k, [])) for k in kinds]
+    )
+    best: dict[str, dict[UUID, float]] = {kind: {} for kind in kinds}
     with transaction.atomic(), connection.cursor() as cursor:
-        cursor.execute(f"SET LOCAL hnsw.ef_search = {EF_SEARCH}")
+        cursor.execute(f"SET LOCAL hnsw.ef_search = {EF_SEARCH * len(kinds)}")
         cursor.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
-        for kind in kinds:
-            keys = restrict.get(kind) if restrict is not None else None
+        for group_kinds, keys in groups:
             if keys is not None and not keys:
                 continue
             key_sql = "AND key = ANY(%(keys)s::uuid[])" if keys is not None else ""
-            # two rows per item at most (en, hi): fetch enough to fill `limit` distinct items
+            # two rows per item at most (en, hi): fetch enough to fill `limit` items of each kind
             cursor.execute(
                 # key_sql is a fixed fragment; every value is a parameter
                 f"""
-                SELECT key, 1 - (embedding <=> %(v)s::vector) AS sim
+                SELECT kind, key, 1 - (embedding <=> %(v)s::vector) AS sim
                 FROM search_searchembedding
-                WHERE kind = %(kind)s {key_sql}
+                WHERE kind = ANY(%(kinds)s) {key_sql}
                 ORDER BY embedding <=> %(v)s::vector
                 LIMIT %(n)s
                 """,  # noqa: S608
                 {
                     "v": literal,
-                    "kind": kind,
-                    "n": limit * 2 + 2,
+                    "kinds": group_kinds,
+                    "n": (limit * 2 + 2) * len(group_kinds),
                     "keys": [str(k) for k in keys or []],
                 },
             )
             # relaxed_order may return rows slightly out of order: filter, best per key, sort
-            best: dict[UUID, float] = {}
-            for raw_key, sim in cursor.fetchall():
+            for kind, raw_key, sim in cursor.fetchall():
                 item = raw_key if isinstance(raw_key, UUID) else UUID(str(raw_key))
                 if sim < min_similarity or (exclude is not None and (kind, item) == exclude):
                     continue
-                best[item] = max(float(sim), best.get(item, -1.0))
-            ranked = sorted(best.items(), key=lambda pair: (-pair[1], str(pair[0])))
-            out[kind] = ranked[:limit]
+                best[kind][item] = max(float(sim), best[kind].get(item, -1.0))
+    for kind in kinds:
+        ranked = sorted(best[kind].items(), key=lambda pair: (-pair[1], str(pair[0])))
+        out[kind] = ranked[:limit]
     return out
 
 

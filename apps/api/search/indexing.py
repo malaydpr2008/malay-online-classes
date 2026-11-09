@@ -22,6 +22,7 @@ from django.db.models import Exists, F, Func, OuterRef, Q, Value
 from . import embedder
 from .documents import Version, public_keys, versions
 from .models import Kind, SearchDocument, SearchEmbedding, SearchTerm
+from .results import forget_rows
 
 log = logging.getLogger(__name__)
 
@@ -64,6 +65,7 @@ def _add_words(locale: str, words: Iterable[str]) -> None:
 
 def index_item(kind: str, key: UUID) -> bool:
     """Rewrite one item's rows; returns True when it is public (indexed), False when removed."""
+    forget_rows(kind, key)
     found = versions(kind, key)
     if not found:
         remove_item(kind, key)
@@ -105,6 +107,7 @@ def index_item(kind: str, key: UUID) -> bool:
 
 
 def remove_item(kind: str, key: UUID) -> None:
+    forget_rows(kind, key)
     SearchDocument.objects.filter(kind=kind, key=key).delete()
     SearchEmbedding.objects.filter(kind=kind, key=key).delete()
 
@@ -172,8 +175,10 @@ def _embed_batch(docs: list[SearchDocument], model: str) -> int:
     kept: list[SearchDocument] = []
     for doc in docs:
         version = next((v for v in versions(doc.kind, doc.key) if v.locale == doc.locale), None)
-        if version is None:  # no longer public: it leaves the index
-            remove_item(doc.kind, doc.key)
+        if version is None:
+            # this language version is gone (a Hindi translation unpublished): re-index the item,
+            # which drops only stale languages, or the whole item when it is no longer public
+            index_item(doc.kind, doc.key)
             continue
         if version.embed_hash != doc.embed_hash:  # changed since: re-index first (cheap)
             index_item(doc.kind, doc.key)
