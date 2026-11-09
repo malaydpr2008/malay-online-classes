@@ -61,7 +61,11 @@ def test_seed_creates_the_donate_page_in_both_languages():
     en = resolve("/donate")
     assert en["page_type"] == "donate"
     types = [b["type"] for b in en["body"]]
-    assert "upi_donation" in types and types[-1] == "faq"
+    assert types == ["rich_text", "goal_progress", "upi_donation", "timeline", "faq"]
+    goal = en["body"][1]["value"]["goals"][0]
+    assert goal["current_paise"] == 0  # honest placeholder: nothing claimed as raised
+    statuses = [item["status"] for item in en["body"][3]["value"]["items"]]
+    assert {"done", "in_progress", "planned"} <= set(statuses)
     card = next(b for b in en["body"] if b["type"] == "upi_donation")
     check_against_schema(card["value"], "UpiDonationBlock")
     hi = resolve("/donate", "hi")
@@ -80,3 +84,16 @@ def test_force_resets_the_donate_page():
     page.save_revision().publish()
     call_command("seed_cms", "--force")
     assert any(b["type"] == "upi_donation" for b in resolve("/donate")["body"])
+
+
+def test_seed_creates_about_in_both_languages_and_links_it_in_the_footer():
+    call_command("seed_cms")
+    call_command("seed_cms")
+    en, hi = resolve("/about"), resolve("/about", "hi")
+    assert en["page_type"] == "standard" and en["title"] == "About us"
+    assert [b["type"] for b in en["body"]] == ["rich_text", "instructor_spotlight", "cta_banner"]
+    assert hi["fallback"] is False and hi["title"] == "हमारे बारे में"
+    assert "logo_strip" not in [b["type"] for b in en["body"]]  # never invented partners
+    footer = Client().get("/api/v1/cms/site/", {"locale": "hi"}).json()["footer"]
+    hrefs = [link["href"] for column in footer["columns"] for link in column["links"]]
+    assert "/about" in hrefs and "/donate" in hrefs

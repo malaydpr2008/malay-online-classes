@@ -18,9 +18,12 @@ from .faq import FaqBlock
 from .feature_grid import FeatureGridBlock
 from .figure import FigureBlock
 from .gallery import GalleryBlock
+from .goal_progress import GoalProgressBlock
 from .heading import HeadingBlock
 from .hero import HeroBlock
 from .image_text import ImageTextBlock
+from .instructor_spotlight import InstructorSpotlightBlock
+from .logo_strip import LogoStripBlock
 from .math import MathBlock
 from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
@@ -65,6 +68,9 @@ class PageBodyBlock(blocks.StreamBlock):
     qa_highlights = QaHighlightsBlock()
     # slice 009
     upi_donation = UpiDonationBlock()
+    goal_progress = GoalProgressBlock()
+    instructor_spotlight = InstructorSpotlightBlock()
+    logo_strip = LogoStripBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):

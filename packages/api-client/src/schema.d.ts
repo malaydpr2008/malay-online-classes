@@ -1642,6 +1642,18 @@ export interface components {
             caption: string;
             image: components["schemas"]["Image"];
         };
+        GoalProgressBlock: {
+            goals: {
+                current_paise: number;
+                description: string;
+                percent: number;
+                reached: boolean;
+                target_paise: number;
+                title: string;
+            }[];
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+        };
         HeadingBlock: {
             /** @enum {string} */
             align: "start" | "center";
@@ -1703,6 +1715,20 @@ export interface components {
             name: string;
             photo: components["schemas"]["Image"] | null;
             title: string;
+        };
+        InstructorSpotlightBlock: {
+            heading: string;
+            instructors: {
+                bio: string;
+                name: string;
+                photo: components["schemas"]["Image"] | null;
+                title: string;
+            }[];
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            source: "chosen" | "all";
+            /** @enum {string} */
+            variant: "single" | "grid";
         };
         /**
          * @description * `en` - English
@@ -1916,6 +1942,15 @@ export interface components {
          * @enum {string}
          */
         LivenessStatusEnum: "ok";
+        LogoStripBlock: {
+            heading: string;
+            logos: {
+                alt: string;
+                image: components["schemas"]["Image"];
+                url: string;
+            }[];
+            options: components["schemas"]["CommonOptions"];
+        };
         Marker: {
             label: string;
             /** @description Seconds from the start */
@@ -2108,6 +2143,21 @@ export interface components {
             /** @enum {string} */
             type: "upi_donation";
             value: components["schemas"]["UpiDonationBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "goal_progress";
+            value: components["schemas"]["GoalProgressBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "instructor_spotlight";
+            value: components["schemas"]["InstructorSpotlightBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "logo_strip";
+            value: components["schemas"]["LogoStripBlock"];
         };
         PagePath: {
             /** Format: date-time */

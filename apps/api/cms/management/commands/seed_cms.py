@@ -32,6 +32,7 @@ class Command(BaseCommand):
         home = self.seed_home(force)
         self.seed_legal(home)
         self.seed_donate(force)
+        self.seed_about(home)
         self.seed_chrome()
         self.stdout.write(self.style.SUCCESS("CMS seed complete."))
 
@@ -73,6 +74,15 @@ class Command(BaseCommand):
                 translation.body = bodies[translation.locale.language_code]
                 translation.save_revision().publish()
             self.stdout.write("Donate page reset to the default composition.")
+
+    def seed_about(self, home: HomePage) -> None:
+        if find_live_page("/about") is not None:
+            return
+        en, hi = content.ABOUT["en"], content.ABOUT["hi"]
+        page = StandardPage(title=en["title"], slug="about", body=content.about_body(en))
+        home.add_child(instance=page)
+        page.save_revision().publish()
+        ensure_translation(page, "hi", title=hi["title"], body=content.about_body(hi))
 
     def seed_legal(self, home: HomePage) -> None:
         if find_live_page("/legal") is not None:

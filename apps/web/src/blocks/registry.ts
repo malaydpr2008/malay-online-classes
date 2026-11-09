@@ -23,6 +23,9 @@ import { StatsCounter } from "./StatsCounter";
 import { Table } from "./Table";
 import { Tabs } from "./Tabs";
 import { Testimonials } from "./Testimonials";
+import { GoalProgress } from "./GoalProgress";
+import { InstructorSpotlight } from "./InstructorSpotlight";
+import { LogoStrip } from "./LogoStrip";
 import { Timeline } from "./Timeline";
 import { UpiDonation } from "./UpiDonation";
 import { VideoEmbed } from "./VideoEmbed";
@@ -64,6 +67,9 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   qa_highlights: QaHighlights,
   // slice 009
   upi_donation: UpiDonation,
+  goal_progress: GoalProgress,
+  instructor_spotlight: InstructorSpotlight,
+  logo_strip: LogoStrip,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */

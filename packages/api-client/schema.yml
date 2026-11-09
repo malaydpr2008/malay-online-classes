@@ -5988,6 +5988,41 @@ components:
       required:
       - image
       - caption
+    GoalProgressBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        goals:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              target_paise:
+                type: integer
+              current_paise:
+                type: integer
+              percent:
+                type: integer
+              reached:
+                type: boolean
+            required:
+            - title
+            - description
+            - target_paise
+            - current_paise
+            - percent
+            - reached
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - goals
+      - options
     HeadingBlock:
       type: object
       properties:
@@ -6114,6 +6149,49 @@ components:
       - title
       - body
       - cta
+      - options
+    InstructorSpotlightBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - single
+          - grid
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - chosen
+          - all
+        instructors:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              title:
+                type: string
+              bio:
+                type: string
+              photo:
+                oneOf:
+                - $ref: '#/components/schemas/Image'
+                - type: 'null'
+            required:
+            - name
+            - title
+            - bio
+            - photo
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - variant
+      - heading
+      - source
+      - instructors
       - options
     LessonBodyBlock:
       oneOf:
@@ -6284,6 +6362,32 @@ components:
       - label
       - href
       - external
+    LogoStripBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        logos:
+          type: array
+          items:
+            type: object
+            properties:
+              image:
+                $ref: '#/components/schemas/Image'
+              alt:
+                type: string
+              url:
+                type: string
+            required:
+            - image
+            - alt
+            - url
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - logos
+      - options
     MathBlock:
       type: object
       properties:
@@ -6687,6 +6791,48 @@ components:
             type: string
           value:
             $ref: '#/components/schemas/UpiDonationBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - goal_progress
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/GoalProgressBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - instructor_spotlight
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/InstructorSpotlightBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - logo_strip
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/LogoStripBlock'
         required:
         - type
         - id
