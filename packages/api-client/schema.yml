@@ -6941,6 +6941,20 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - supporters_wall
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/SupportersWallBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -7080,6 +7094,36 @@ components:
       - heading
       - items
       - options
+    SupportersWallBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        limit:
+          type: integer
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              message:
+                type: string
+              month:
+                type: string
+                description: YYYY-MM (when it was approved, IST)
+            required:
+            - name
+            - message
+            - month
+      required:
+      - heading
+      - limit
+      - options
+      - entries
     Tab:
       type: object
       properties:

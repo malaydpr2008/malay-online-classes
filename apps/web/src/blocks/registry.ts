@@ -26,6 +26,7 @@ import { Testimonials } from "./Testimonials";
 import { GoalProgress } from "./GoalProgress";
 import { InstructorSpotlight } from "./InstructorSpotlight";
 import { LogoStrip } from "./LogoStrip";
+import { SupportersWall } from "./SupportersWall";
 import { Timeline } from "./Timeline";
 import { UpiDonation } from "./UpiDonation";
 import { VideoEmbed } from "./VideoEmbed";
@@ -70,6 +71,7 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   goal_progress: GoalProgress,
   instructor_spotlight: InstructorSpotlight,
   logo_strip: LogoStrip,
+  supporters_wall: SupportersWall,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */

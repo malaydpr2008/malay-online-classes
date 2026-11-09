@@ -61,7 +61,14 @@ def test_seed_creates_the_donate_page_in_both_languages():
     en = resolve("/donate")
     assert en["page_type"] == "donate"
     types = [b["type"] for b in en["body"]]
-    assert types == ["rich_text", "goal_progress", "upi_donation", "timeline", "faq"]
+    assert types == [
+        "rich_text",
+        "goal_progress",
+        "upi_donation",
+        "timeline",
+        "supporters_wall",
+        "faq",
+    ]
     goal = en["body"][1]["value"]["goals"][0]
     assert goal["current_paise"] == 0  # honest placeholder: nothing claimed as raised
     statuses = [item["status"] for item in en["body"][3]["value"]["items"]]

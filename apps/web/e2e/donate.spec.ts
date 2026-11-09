@@ -154,3 +154,18 @@ test.describe("I donated (US3)", () => {
     await expect(page.getByRole("button", { name: "भेजें" })).toBeVisible();
   });
 });
+
+test.describe("supporters wall (US4)", () => {
+  test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop-chromium"));
+
+  test("shows only approved donors, never an amount", async ({ page }) => {
+    await page.goto("/donate");
+    const wall = page.getByTestId("supporters-wall");
+    await expect(wall.getByText("Sample supporter A")).toBeVisible();
+    await expect(wall.getByText("Sample supporter B")).toBeVisible();
+    await expect(wall.getByText("Sample supporter C")).toHaveCount(0); // waiting for review
+    await expect(wall.getByText("Sample supporter D")).toHaveCount(0); // flagged, not approved
+    await expect(wall.getByText("Private donor 1")).toHaveCount(0); // didn't ask to be shown
+    expect(await wall.textContent()).not.toContain("₹");
+  });
+});

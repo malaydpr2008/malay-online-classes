@@ -422,6 +422,20 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         }),
       },
     ],
+    supporters_wall: [
+      {
+        label: "three supporters",
+        block: block("supporters_wall", {
+          heading: t.title,
+          limit: 24,
+          entries: [0, 1, 2].map((i) => ({
+            name: `${t.person} ${i + 1}`,
+            message: i === 1 ? "" : t.quote,
+            month: `2026-${String(9 + i).padStart(2, "0")}`,
+          })),
+        }),
+      },
+    ],
     path_showcase: (["cards", "stepper"] as const).map((variant) => ({
       label: variant,
       block: block("path_showcase", {

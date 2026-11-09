@@ -72,6 +72,27 @@ describe("instructor spotlight", () => {
   });
 });
 
+describe("supporters wall", () => {
+  it("shows names, messages and a localized month, never an amount", () => {
+    const block = gallerySamples("en").supporters_wall[0]!.block;
+    const { container } = renderBlock(block);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("Sample learner 1")).toBeInTheDocument();
+    expect(screen.getByText("September 2026")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("₹");
+  });
+
+  it("uses Hindi month names on Hindi pages and renders nothing when empty", () => {
+    const { unmount } = renderBlock(gallerySamples("hi").supporters_wall[0]!.block, "hi");
+    expect(screen.getByText(/सितंबर 2026/)).toBeInTheDocument();
+    unmount();
+    const block = gallerySamples("en").supporters_wall[0]!.block;
+    const empty = { ...block, value: { ...block.value, entries: [] } } as PageBlock;
+    const { container } = renderBlock(empty);
+    expect(container.querySelector("[data-testid=supporters-wall]")).toBeNull();
+  });
+});
+
 describe("logo strip", () => {
   it("keeps alt text and marks new-tab links", () => {
     renderBlock(pick("logo_strip", "logos, one linked", "en"));

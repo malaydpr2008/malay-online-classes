@@ -356,6 +356,11 @@ def donate_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(width="narrow", spacing="lg"),
             },
         },
+        # renders nothing until an Admin approves a donor for the wall
+        {
+            "type": "supporters_wall",
+            "value": {"heading": t["wall_heading"], "limit": 24, "options": options(spacing="md")},
+        },
         {
             "type": "faq",
             "value": {
@@ -393,6 +398,7 @@ DONATE: dict[str, dict[str, Any]] = {
             ("Donations by UPI", "A simple way to support free learning.", "in_progress"),
             ("Mobile app", "The same courses in an app for Android and iPhone.", "planned"),
         ],
+        "wall_heading": "Thank you, supporters",
         "faq_heading": "Questions about donating",
         "faq": [
             (
@@ -432,6 +438,7 @@ DONATE: dict[str, dict[str, Any]] = {
             ("UPI से दान", "मुफ़्त पढ़ाई में सहयोग का आसान तरीका।", "in_progress"),
             ("मोबाइल ऐप", "Android और iPhone के लिए ऐप में वही कोर्स।", "planned"),
         ],
+        "wall_heading": "धन्यवाद, सहयोगियों",
         "faq_heading": "दान से जुड़े सवाल",
         "faq": [
             (

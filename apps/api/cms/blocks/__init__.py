@@ -29,6 +29,7 @@ from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
 from .stats import StatsBlock
+from .supporters_wall import SupportersWallBlock
 from .table import TableBlock
 from .tabs import TabsBlock
 from .testimonials import TestimonialsBlock
@@ -71,6 +72,7 @@ class PageBodyBlock(blocks.StreamBlock):
     goal_progress = GoalProgressBlock()
     instructor_spotlight = InstructorSpotlightBlock()
     logo_strip = LogoStripBlock()
+    supporters_wall = SupportersWallBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):

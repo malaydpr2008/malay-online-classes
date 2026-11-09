@@ -2215,6 +2215,11 @@ export interface components {
             /** @enum {string} */
             type: "logo_strip";
             value: components["schemas"]["LogoStripBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "supporters_wall";
+            value: components["schemas"]["SupportersWallBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2708,6 +2713,17 @@ export interface components {
          * @enum {string}
          */
         SuggestionStatusEnum: "new" | "accepted" | "answered" | "declined" | "withdrawn";
+        SupportersWallBlock: {
+            entries: {
+                message: string;
+                /** @description YYYY-MM (when it was approved, IST) */
+                month: string;
+                name: string;
+            }[];
+            heading: string;
+            limit: number;
+            options: components["schemas"]["CommonOptions"];
+        };
         Tab: {
             blocks: ({
                 id: string;
