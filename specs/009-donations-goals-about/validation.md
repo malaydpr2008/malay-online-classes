@@ -4,8 +4,8 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| Roadmap: the UPI intent opens payment apps on Android and iOS / SC-001 | 2 of 2 real devices reach the payment screen with the site's UPI ID | Link format proven by value: `test_upi.py` (exact URI, RFC 3986 encoding, Hindi, iOS schemes, no `am` unless allowed) and `donate.spec.ts` on Android emulation (generic `upi://pay` link visible on load, `href` = the API's link) and iPhone WebKit (Google Pay / PhonePe / Paytm / Other buttons, generic hidden). Real phones: § External checks | ⏳ owner check |
-| Roadmap: the QR scans correctly / SC-002 | ≥ 3 UPI apps, light + dark, first scan | `upi-donation.test.tsx` rasterises the QR matrix and decodes it with `jsqr` back to the exact link (also with a Hindi payee); 4-module quiet zone, ECC M, never an amount; `donate.spec.ts`: white surface in the dark theme, axe clean. Real apps: § External checks | ⏳ owner check |
+| Roadmap: the UPI intent opens payment apps on Android and iOS / SC-001 | 2 of 2 real devices reach the payment screen with the site's UPI ID | Link format proven by value: `test_upi.py` (exact URI, RFC 3986 encoding, Hindi, iOS schemes, no `am` unless allowed) and `donate.spec.ts` on Android emulation (generic `upi://pay` link visible on load, `href` = the API's link) and iPhone WebKit (Google Pay / PhonePe / Paytm / Other buttons, generic hidden). Real Android: the button opened the payment app (§ External checks); no real iPhone available | ✅ Android · iPhone by emulation only |
+| Roadmap: the QR scans correctly / SC-002 | ≥ 3 UPI apps, light + dark, first scan | `upi-donation.test.tsx` rasterises the QR matrix and decodes it with `jsqr` back to the exact link (also with a Hindi payee); 4-module quiet zone, ECC M, never an amount; `donate.spec.ts`: white surface in the dark theme, axe clean. Real: Google Pay scanned the laptop QR in light and dark theme and a ₹1 payment arrived (§ External checks) | ✅ 1 app (≥ 3 not available) |
 | SC-003 Donate page → payment screen in ≤ 2 taps | ≤ 2 | 1 tap: the pay button is visible on load on phones (`donate.spec.ts` Android/iPhone) | ✅ |
 | SC-004 Budgets: home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1 | CI gates | Home, catalog, course, lesson, answers scripts **14 B smaller than `main`** on every page (the `/donate` coming-soon entry left the shell); `/donate` loads the same script set as home. LCP differences within noise (§ Performance). `/donate` added to Lighthouse CI | ✅ (CI decides) |
 | SC-005 Report confirms in < 1 s | < 1 s | API test suite: `POST /api/v1/donations/intents/` answers in a few ms per call (21 cases in `test_intents.py`); E2E thank-you appears immediately after Send. No network-bound work on the request (no email, no task) | ✅ |
@@ -61,8 +61,25 @@ client drift clean.
 
 ## External checks by the owner
 
-Pending: Android + iPhone through `just share-tunnel` with a real UPI ID (generic button, each iPhone app button,
-amount prefill on and off), and the laptop-screen QR scanned by ≥ 3 apps in light and dark theme.
+2026-11-09, owner, through `just share-tunnel` (production build, the owner's real UPI ID in Site settings, prefill off):
+
+| Check | Result |
+|---|---|
+| Laptop QR, light theme, Google Pay (Android) | ✅ payment screen with the site's UPI ID; a real ₹1 payment from another account arrived |
+| Laptop QR, dark theme, Google Pay | ✅ scans |
+| Android "Pay with UPI app" | ✅ opens the payment app. Google Pay shows no payment screen when the phone's own account owns the UPI ID (paying yourself), not a site fault |
+| Other UPI apps (PhonePe, Paytm…) | Not available to the owner; QR decode is proven by `jsqr` in `upi-donation.test.tsx` |
+| iPhone app buttons | No iPhone available; WebKit emulation in `donate.spec.ts` only |
+| Prefill on, amount buttons | Not checked on a device (render and API tests only) |
+
+The tunnel and the CI stack were removed afterwards (`just share-tunnel down`), so the real UPI ID was never stored
+outside that throwaway stack.
+
+**Found: very old phone browsers show the site unstyled.** The owner's old Android phone rendered the page as plain
+HTML while other phones were fine. The server sends the full CSS inline (checked with an Android user agent through the
+tunnel), so the browser ignores it: Tailwind v4 needs Chrome 111+ / Safari 16.4+ (`@layer`, `oklch`, `color-mix`).
+Payment still works there. Not specific to this slice; a decision for a later slice (legacy fallback styles or an
+accepted browser floor).
 
 ## Performance
 
@@ -83,4 +100,6 @@ Linux decides). Gaps under 400 ms are noise on this machine.
 
 ## CI
 
-Pending (PR to `main`, `full-ci`).
+PR #35, `full-ci`: run 42604506200 green on `6d03f9a` (API 18 m 59 s, E2E 2 shards 11 m 32 s + 8 m 25 s, Lighthouse
+9 jobs ~4.5 m each incl. the gates, web 1 m 36 s, contract 2 m 20 s; about 85 minutes on the single runner). An
+earlier run for the same commit was cancelled by the labelled one. The docs-only wrap-up commit gets its own run.

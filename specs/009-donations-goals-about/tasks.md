@@ -87,8 +87,8 @@
 
 - [X] T035 [P] Add `http://127.0.0.1:3100/donate` to `collect.url` in `apps/web/lighthouserc.json`
 - [X] T036 [P] Docs: `docs/06-cms-blocks.md` (add #35 Supporters wall to the catalogue, "Status (slice 009)"), `docs/03-domain-model.md` § Donations (fields as built, DonatePage), `docs/05-information-architecture.md` (`/donate/tell-us`), `CLAUDE.md` § Donations (slice 009) with the rules: UPI links only from `donations.upi`, QR on the server, island only on `/donate/tell-us`, wall needs Admin approval, `just seed-donations`
-- [ ] T037 Run `just verify` and `just lcp-compare` (home and `/donate`); record JS sizes (home, `/donate/tell-us` island gzip) and the report submission time (SC-005: median of 20 `POST /api/v1/donations/intents/` from the host, target < 1 s) for `validation.md`
-- [ ] T038 Real-device acceptance at wrap-up (research R14): production build, real VPA in Site settings, `just share-tunnel`; owner checks Android (generic button, amounts with prefill on and off) and iPhone (each app button, Other) to the payment screen, and scans the laptop QR with ≥ 3 apps in light and dark theme; record in `specs/009-donations-goals-about/validation.md`; `just share-tunnel down`; restore settings
+- [X] T037 Run `just verify` and `just lcp-compare` (home and `/donate`); record JS sizes (home, `/donate/tell-us` island gzip) and the report submission time (SC-005: median of 20 `POST /api/v1/donations/intents/` from the host, target < 1 s) for `validation.md`
+- [X] T038 Real-device acceptance at wrap-up (research R14): production build, real VPA in Site settings, `just share-tunnel`; owner checks Android (generic button, amounts with prefill on and off) and iPhone (each app button, Other) to the payment screen, and scans the laptop QR with ≥ 3 apps in light and dark theme; record in `specs/009-donations-goals-about/validation.md`; `just share-tunnel down`; restore settings
 
 ## Dependencies
 
@@ -117,4 +117,4 @@ iterating and `just verify` at each checkpoint, then `/slice-wrapup`.
 - [X] T039 Render `SupportCard` after the content of the masterclass landing `apps/web/src/app/[locale]/masterclass/[course]/page.tsx` (a masterclass is a course) and cover it in `apps/web/e2e/donate.spec.ts` per FR-022 (partial)
 - [X] T040 Add Hindi translations of the donation API's field errors (`donations/serializers.py` gettext strings) to `apps/api/locale/hi/LC_MESSAGES/django.po` and compile them per plan § en/hi strings (partial) — resolved by decision: the API has no translation catalogue yet and the web never shows API error text (it shows its own en/hi messages per field), so a first gettext toolchain for invisible strings is not worth it now; recorded in `validation.md`
 - [X] T041 Test that an Admin can delete a report from the Donations admin (audit-logged) and a Content Editor can't, in `apps/api/donations/tests/test_admin.py`, per contracts/permissions.md (partial)
-- [ ] T042 Record in `validation.md` that the About seed has no partner strip (the seed never invents organisations; Editors add block #30 with real partners) per FR-020 (contradicts)
+- [X] T042 Record in `validation.md` that the About seed has no partner strip (the seed never invents organisations; Editors add block #30 with real partners) per FR-020 (contradicts)
