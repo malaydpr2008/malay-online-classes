@@ -807,6 +807,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/questions/similar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Answered Questions like the one being typed on /answers/ask (slice 010 US4, FR-017, FR-018).
+         *     A POST so the draft never appears in a URL or access log; it is not stored, logged or cached.
+         */
+        post: operations["questions_similar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/redirects/resolve/": {
         parameters: {
             query?: never;
@@ -816,6 +836,38 @@ export interface paths {
         };
         /** @description Old path → current path, asked by the web only after a 404 (research R11). */
         get: operations["redirects_resolve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_kind"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1044,6 +1096,17 @@ export interface components {
             format: string[];
             language: string[];
             level: string[];
+            /** @description The search words, trimmed (slice 010) */
+            q: string;
+            /**
+             * @description `relevance` only with `q` (slice 010)
+             *
+             *     * `relevance` - relevance
+             *     * `recommended` - recommended
+             *     * `newest` - newest
+             *     * `shortest` - shortest
+             *     * `most_watched` - most_watched
+             */
             sort: components["schemas"]["SortEnum"];
             subject: string[];
         };
@@ -1143,12 +1206,6 @@ export interface components {
             }[][];
             options: components["schemas"]["CommonOptions"];
         };
-        /**
-         * @description * `invalid` - invalid
-         *     * `rejected` - rejected
-         * @enum {string}
-         */
-        CodeEnum: "invalid" | "rejected";
         Column: {
             blocks: ({
                 id: string;
@@ -1285,6 +1342,14 @@ export interface components {
             readonly source: components["schemas"]["SourceEnum"];
             readonly terms_version: string;
         };
+        /**
+         * @description * `course` - Course
+         *     * `lesson` - Lesson
+         *     * `question` - Question
+         *     * `path` - Learning path
+         * @enum {string}
+         */
+        ContentKindEnum: "course" | "lesson" | "question" | "path";
         /**
          * @description * `en` - English
          *     * `hi` - Hindi
@@ -1599,11 +1664,17 @@ export interface components {
             website: string;
         };
         DonationIntentError: {
-            code: components["schemas"]["CodeEnum"];
+            code: components["schemas"]["DonationIntentErrorCodeEnum"];
             fields?: {
                 [key: string]: string[];
             };
         };
+        /**
+         * @description * `invalid` - invalid
+         *     * `rejected` - rejected
+         * @enum {string}
+         */
+        DonationIntentErrorCodeEnum: "invalid" | "rejected";
         DownloadsBlock: {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
@@ -1866,6 +1937,8 @@ export interface components {
              * @description First publication of the served page (VideoObject uploadDate)
              */
             published_at: string | null;
+            /** @description Up to 3; empty when none is close enough (slice 010) */
+            related_questions: components["schemas"]["LessonQuestion"][];
             resources: components["schemas"]["DocumentRef"][];
             slug: string;
             title: string;
@@ -1960,6 +2033,17 @@ export interface components {
          * @enum {string}
          */
         LessonKindEnum: "article" | "resource" | "video";
+        /** @description A Question about the lesson's topic (slice 010, FR-021): a link, not a card. */
+        LessonQuestion: {
+            /** @description Subject name */
+            context: string;
+            fallback: boolean;
+            /** Format: uuid */
+            key: string;
+            /** @description Locale-free path, e.g. /answers/what-is-x */
+            path: string;
+            title: string;
+        };
         LessonRef: {
             duration_minutes: number;
             /**
@@ -2481,6 +2565,54 @@ export interface components {
         SavedState: {
             saved: boolean;
         };
+        SearchError: {
+            code: components["schemas"]["SearchErrorCodeEnum"];
+        };
+        /**
+         * @description * `query_too_short` - query_too_short
+         * @enum {string}
+         */
+        SearchErrorCodeEnum: "query_too_short";
+        SearchGroup: {
+            kind: components["schemas"]["ContentKindEnum"];
+            results: components["schemas"]["SearchResult"][];
+            /** @description Matches found (at most 50) */
+            total: number;
+        };
+        SearchPage: {
+            count: number;
+            kind: components["schemas"]["ContentKindEnum"];
+            /** @description Next page number */
+            next: number | null;
+            query: string;
+            results: components["schemas"]["SearchResult"][];
+            semantic: boolean;
+        };
+        SearchPreview: {
+            groups: components["schemas"]["SearchGroup"][];
+            query: string;
+            /** @description False: meaning matching was skipped (FR-004) */
+            semantic: boolean;
+        };
+        SearchResult: {
+            /** @description Lesson: course title; Question/course: subject; path: summary */
+            context: string;
+            /** @description Only the English version exists */
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Stable across renames and language versions
+             */
+            key: string;
+            kind: components["schemas"]["ContentKindEnum"];
+            /** @description Courses; paths: courses */
+            lesson_count: number | null;
+            minutes: number | null;
+            /** @description Locale-free path, e.g. /courses/algebra/intro */
+            path: string;
+            thumbnail: components["schemas"]["Image"] | null;
+            title: string;
+        };
         Seo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -2526,17 +2658,19 @@ export interface components {
              * @description The content's `key` (translation_key)
              */
             key: string;
-            kind: components["schemas"]["ShareKindEnum"];
+            kind: components["schemas"]["ContentKindEnum"];
             language: components["schemas"]["LanguageEnum"];
         };
-        /**
-         * @description * `course` - Course
-         *     * `lesson` - Lesson
-         *     * `path` - Learning path
-         *     * `question` - Question
-         * @enum {string}
-         */
-        ShareKindEnum: "course" | "lesson" | "path" | "question";
+        SimilarQuestions: {
+            results: components["schemas"]["QuestionCard"][];
+        };
+        /** @description A draft question (slice 010 US4). Never stored, logged or cached (FR-018). */
+        SimilarRequestRequest: {
+            /** @default en */
+            locale: components["schemas"]["LanguageEnum"];
+            /** @description Title and details as typed; 3+ words */
+            text: string;
+        };
         /** @description Preview images (1200x630 cards) for home and the listing routes (slice 008). */
         SiteCards: {
             answers: components["schemas"]["Image"];
@@ -2603,13 +2737,14 @@ export interface components {
             youtube: string;
         };
         /**
-         * @description * `recommended` - recommended
+         * @description * `relevance` - relevance
+         *     * `recommended` - recommended
          *     * `newest` - newest
          *     * `shortest` - shortest
          *     * `most_watched` - most_watched
          * @enum {string}
          */
-        SortEnum: "recommended" | "newest" | "shortest" | "most_watched";
+        SortEnum: "relevance" | "recommended" | "newest" | "shortest" | "most_watched";
         /**
          * @description * `email_signup` - Email sign-up
          *     * `google` - Google
@@ -3520,7 +3655,10 @@ export interface operations {
                 locale?: "en" | "hi";
                 /** @description 1-based; 24 per page */
                 page?: number;
-                sort?: "most_watched" | "newest" | "recommended" | "shortest";
+                /** @description Search words (slice 010) */
+                q?: string;
+                /** @description Default: relevance with `q`, else recommended */
+                sort?: "most_watched" | "newest" | "recommended" | "relevance" | "shortest";
                 /** @description Subject slugs (OR) */
                 subject?: string[];
                 /** @description Tag slugs (OR); for carousels, not a visible facet */
@@ -4852,6 +4990,38 @@ export interface operations {
             };
         };
     };
+    questions_similar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimilarRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SimilarRequestRequest"];
+                "multipart/form-data": components["schemas"]["SimilarRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarQuestions"];
+                };
+            };
+            /** @description too_short */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     redirects_resolve: {
         parameters: {
             query: {
@@ -4873,6 +5043,88 @@ export interface operations {
                 };
             };
             /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_preview: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                /** @description Cut to 200 characters */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPreview"];
+                };
+            };
+            /** @description query_too_short */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchError"];
+                };
+            };
+        };
+    };
+    search_kind: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+                /** @description Cut to 200 characters */
+                q: string;
+            };
+            header?: never;
+            path: {
+                kind: "course" | "lesson" | "path" | "question";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPage"];
+                };
+            };
+            /** @description query_too_short */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchError"];
+                };
+            };
+            /** @description No response body */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -89,7 +89,7 @@ over everything else.
 ## CMS (slice 002)
 - Wagtail admin at `/cms-admin/` (same staff 2FA policy as `/admin/`; user/group editing only in `/admin/`).
   Content reaches the web only via `/api/v1/cms/*`, read in `@/lib/cms` (`getPage`, `getSiteChrome`, `getPreview`).
-- CMS pages render in `app/[locale]/[[...slug]]` (ISR). Every CMS read carries the cache tag `cms`; publishing
+- CMS pages render in `app/[locale]/(site)/[[...slug]]` (ISR). Every CMS read carries the cache tag `cms`; publishing
   calls the internal `POST /cms-revalidate` (secret `CMS_REVALIDATE_SECRET`). Builds work without an API.
 - Block shapes are generated from `apps/api/cms/blocks/*` into OpenAPI (`just gen-client`). New block → `/new-cms-block`.
   Blocks are server components with **no client components**: Next bundles every client component of the CMS route
@@ -221,6 +221,23 @@ over everything else.
 - Seeds never invent: goals start at ₹0 raised, About has no partner logos. `just seed-donations` (dev/CI: test UPI ID
   `test@upi` + sample reports; `--no-vpa`, `--prefill`). Real-phone UPI checks happen at wrap-up via `just share-tunnel`.
 - Browser writes need a router in front: local `just e2e` (`next start`) can't reach `/api`; use the CI-like stack.
+
+## Search (slice 010, `apps/api/search/`, ADR-0014)
+- `search.engine.search()` is the only search entry (global search, catalog `q`, `/answers` `q`): word matches
+  (`lexical`: per-language tsvector, lexicon typo correction by edit distance, Hindi stop words) fused by RRF with
+  meaning matches (`semantic`, e5-small embeddings in pgvector; counted only when the best reaches `SEMANTIC_MIN` and
+  within `SEMANTIC_MARGIN` of it). Candidates always pass the public rules (`results.public_subset`): the index never
+  decides visibility. Related lists and similar questions live in `search.related`.
+- Indexing follows publish/unpublish/move/delete and snippet/video/playlist saves (`search.signals`); embeddings come
+  from the worker (`search.embed_pending`, also every 2 min from beat). Tests use the fake embedder and
+  `SEARCH["ON_COMMIT"]=False`; one `model`-marked test needs the real model (CI sets `REQUIRE_SEARCH_MODEL`).
+- Thresholds are measured, not guessed: change them only with `just search-eval` (judged set,
+  `search/eval/queries.yaml`) on the CI stack's clean seed, and record the result in the slice's `validation.md`.
+- Web: every page route lives in `app/[locale]/(site)/` so the `@modal` slot (the search dialog, an intercepted
+  `/search`) belongs to a light layout. Search UI is route-local (`components/search/client/*`, `lib/search/*`, guard
+  test) and must not import a lucide icon a shell client component uses (a shared icon grows every page; guard test).
+- `just search-model` (pinned download) · `just search-index [--rebuild --embed --status --prune]` ·
+  `just search-eval` · `just search-load` (after `manage.py seed_search_volume`; dev/CI only).
 
 ## Production and the server agent
 - The site will run on the Ubuntu server, built and operated by a **second agent** from the private

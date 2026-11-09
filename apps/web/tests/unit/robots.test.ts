@@ -23,6 +23,7 @@ describe("robots.txt", () => {
     for (const path of ["/me/", "/hi/me/", "/auth/", "/cms-preview/", "/api/", "/cms-admin/", "/admin/", "/dev/"]) {
       expect(rules.disallow).toContain(path);
     }
+    expect(rules.disallow).toEqual(expect.arrayContaining(["/search", "/hi/search"])); // any query (slice 010)
     expect(rules.disallow.some((path) => path.startsWith("/embed") || path.startsWith("/courses"))).toBe(false);
   });
 });

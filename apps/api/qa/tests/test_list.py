@@ -11,7 +11,6 @@ from django.utils import timezone
 
 from courses.tests.factories import subject
 from engagement.models import Like
-from qa import selectors
 from qa.models import QuestionPage
 
 from .factories import question, translate_question
@@ -102,7 +101,9 @@ def test_related_by_tags_then_subject(pages, anon):
     same_subject = make(4, tags=())
     make(5, tags=(), subject=science)  # nothing in common
     related = anon.get(f"{URL}{page.slug}/").json()["related"]
-    assert [card["slug"] for card in related] == [both.slug, one.slug, same_subject.slug]
+    # the topic rule first, in order; slice 010 fills the last place with the most similar Question
+    assert [card["slug"] for card in related][:3] == [both.slug, one.slug, same_subject.slug]
+    assert page.slug not in [card["slug"] for card in related] and len(related) <= 4
 
 
 def test_bounded_queries(pages, anon):
@@ -118,7 +119,9 @@ def test_bounded_queries(pages, anon):
     assert len(many) == len(few)
 
 
-def test_terms_keep_hindi_words_whole():
-    assert selectors._terms("गणित में भिन्न!") == ["गणित", "में", "भिन्न"]
-    assert selectors._tsquery("add frac") == "add & frac:*"
-    assert selectors._tsquery("  ") is None
+def test_search_tolerates_typos_within_chips(pages, anon):
+    science = subject("Science", "science")
+    question("How do fractions work in daily life?", "fractions")
+    question("Fractions in chemistry ratios", "chem-fractions", subject=science)
+    assert slugs(anon.get(URL, {"q": "fractoins"})) != []  # slice 010: one swapped pair
+    assert slugs(anon.get(URL, {"q": "fractions", "subject": "science"})) == ["chem-fractions"]

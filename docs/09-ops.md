@@ -37,6 +37,15 @@ otherwise proxy to the API, which draws the card once (libraqm0 is in the API im
 are deleted when a new one is drawn. After go-live, submit `/sitemap.xml` once in Google Search Console and
 Bing Webmaster Tools, and re-run the Facebook Sharing Debugger and Rich Results checks on the real domain.
 
+**Search (slice 010, ADR-0014):** the API image downloads `multilingual-e5-small` (int8 ONNX, ~135 MB) from
+huggingface.co at build time, pinned and SHA-256-checked (`apps/api/search/fetch_model.sh`), so the build machine needs
+that host. Each `api` and `worker` process that loads it uses about +400 MB (≈ 2 GB for 3 gunicorn workers and 2 worker
+children); gunicorn warms it per worker (`config/gunicorn.py`). Gunicorn runs `gthread` workers with 4 threads
+each: searches mostly wait on PostgreSQL, and threads share the process's one copy of the model. Beat runs `search.embed_pending` every 2 minutes and
+`search.prune` nightly. `manage.py search_index --status` shows indexed / pending / failed; `--rebuild` re-indexes
+without truncating (search keeps answering); `SEARCH_EMBEDDER=off` turns meaning matching off (word search only).
+PostgreSQL needs `vector`, `pg_trgm` and `unaccent` (already in the contract) and a UTF-8 ctype for Hindi.
+
 ## Networking
 `cloudflared` → `caddy:80` on the internal network. **Production does not use the central database hub or
 `shared_data_net`** (dev PC only): the api reaches the host's PostgreSQL 17 through `DATABASE_URL`, and `redis` is a

@@ -20,7 +20,7 @@ function importersOf(pattern: RegExp): string[] {
 describe("donation code stays on its route", () => {
   it("only /donate/tell-us imports the form island", () => {
     expect(importersOf(/from "@\/components\/donations\/client\//)).toEqual([
-      "src/app/[locale]/donate/tell-us/page.tsx",
+      "src/app/[locale]/(site)/donate/tell-us/page.tsx",
     ]);
   });
 

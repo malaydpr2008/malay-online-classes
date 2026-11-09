@@ -10,6 +10,7 @@ import { FallbackNotice } from "@/components/courses/FallbackNotice";
 import { formatDuration } from "@/components/courses/format";
 import { AboutVideo } from "@/components/courses/AboutVideo";
 import { ResourceList } from "@/components/courses/ResourceList";
+import { LessonAnswers } from "@/components/qa/LessonAnswers";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
@@ -314,6 +315,7 @@ export default async function LessonReader({ params }: Props) {
               </Link>
             )}
           </nav>
+          <LessonAnswers items={body.related_questions} />
           <div className="mt-12 hidden lg:block">
             <DiscussionLoader
               kind="lesson"

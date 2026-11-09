@@ -148,6 +148,18 @@ class TocEntrySerializer(serializers.Serializer):
     level = serializers.IntegerField()
 
 
+class LessonQuestionSerializer(serializers.Serializer):
+    """A Question about the lesson's topic (slice 010, FR-021): a link, not a card."""
+
+    key = serializers.UUIDField()
+    title = serializers.CharField()
+    path = serializers.CharField(help_text="Locale-free path, e.g. /answers/what-is-x")
+    context = serializers.CharField(  # type: ignore[assignment]  # DRF pops fields from the class
+        allow_blank=True, help_text="Subject name"
+    )
+    fallback = serializers.BooleanField()
+
+
 class LessonBodySerializer(serializers.Serializer):
     key = serializers.UUIDField(help_text="Stable across renames and language versions")
     slug = serializers.CharField()
@@ -171,6 +183,9 @@ class LessonBodySerializer(serializers.Serializer):
         allow_null=True, help_text="First publication of the served page (VideoObject uploadDate)"
     )
     video = PlayableSerializer(allow_null=True, help_text="Video lessons only (slice 004)")
+    related_questions = LessonQuestionSerializer(
+        many=True, help_text="Up to 3; empty when none is close enough (slice 010)"
+    )
 
 
 class ChapterRefSerializer(serializers.Serializer):
@@ -224,7 +239,11 @@ class AppliedSerializer(serializers.Serializer):
     level = serializers.ListField(child=serializers.CharField())
     language = serializers.ListField(child=serializers.CharField())
     duration = serializers.ListField(child=serializers.CharField())
-    sort = serializers.ChoiceField(choices=["recommended", "newest", "shortest", "most_watched"])
+    sort = serializers.ChoiceField(
+        choices=["relevance", "recommended", "newest", "shortest", "most_watched"],
+        help_text="`relevance` only with `q` (slice 010)",
+    )
+    q = serializers.CharField(allow_blank=True, help_text="The search words, trimmed (slice 010)")
 
 
 class CatalogSerializer(serializers.Serializer):

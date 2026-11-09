@@ -64,3 +64,15 @@ export async function withdraw(locale: Locale, id: number): Promise<Suggestion |
   });
   return data ?? null;
 }
+
+export type QuestionCard = Schemas["QuestionCard"];
+
+/** Answered Questions like a draft (slice 010 US4). POST: the draft never travels in a URL; not stored. */
+export async function similarQuestions(locale: Locale, text: string, signal?: AbortSignal): Promise<QuestionCard[]> {
+  try {
+    const { data } = await api().POST("/api/v1/questions/similar/", { body: { text, locale }, signal });
+    return data?.results ?? [];
+  } catch {
+    return []; // aborted or offline: suggestions are a help, never a blocker
+  }
+}

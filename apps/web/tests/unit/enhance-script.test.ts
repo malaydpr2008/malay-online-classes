@@ -158,3 +158,57 @@ describe("upi (slice 009)", () => {
     );
   });
 });
+
+describe("search shortcut (slice 010)", () => {
+  it("clicks the header search link on / and Ctrl+K, never while typing or with the dialog open", () => {
+    document.body.innerHTML = `<a href="/search" data-search-trigger data-enhance="search">Search</a><input id="f" />`;
+    const link = document.querySelector<HTMLAnchorElement>("a")!;
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    run();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(1);
+    document.getElementById("f")!.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(1);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(2);
+    document.body.insertAdjacentHTML("beforeend", "<dialog open data-search-dialog></dialog>");
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    expect(click).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("catalog search (slice 010)", () => {
+  it("swaps the results in place after a pause, keeping only the newest answer", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<form data-enhance="catalog" action="/courses"><input name="q" id="q" /></form>
+      <div data-catalog-swap="results">old</div>`;
+    const html = (word: string) => `<div data-catalog-swap="results">${word}</div>`;
+    // earlier tests' script instances still observe the page, so answer by query, not by call order
+    const stale: ((value: Response) => void)[] = [];
+    const release = (value: Response) => stale.forEach((resolve) => resolve(value.clone()));
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith("q=pyt")) return new Promise<Response>((resolve) => stale.push(resolve));
+      if (url.endsWith("q=python")) return Promise.resolve(new Response(html("python results")));
+      return Promise.resolve(new Response('{"user":null}'));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const replace = vi.spyOn(history, "replaceState");
+    run();
+    const input = document.getElementById("q") as HTMLInputElement;
+    input.value = "pyt";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(400);
+    input.value = "python";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(400);
+    release(new Response(html("stale")));
+    await vi.runAllTimersAsync();
+    expect(fetchMock).toHaveBeenCalledWith("/courses?q=python", { credentials: "same-origin" });
+    expect(document.querySelector("[data-catalog-swap]")!.textContent).toBe("python results");
+    expect(replace).toHaveBeenLastCalledWith(null, "", "/courses?q=python");
+    input.dispatchEvent(new Event("change", { bubbles: true })); // typing never reloads the page
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

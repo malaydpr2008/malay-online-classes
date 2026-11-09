@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("questions/", views.QuestionListView.as_view(), name="questions-list"),
+    path("questions/similar/", views.SimilarQuestionsView.as_view(), name="questions-similar"),
     path("questions/<slug:slug>/", views.QuestionDetailView.as_view(), name="questions-detail"),
     path(
         "me/question-suggestions/",

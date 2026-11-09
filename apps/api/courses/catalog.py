@@ -3,14 +3,17 @@
 Filters run on *English* public courses (structure is synchronised across languages, so Hindi
 results are the same set). Within a facet values combine with OR, across facets with AND. A facet's
 counts apply every *other* facet's filter. Unknown values and parameters are ignored, never a 400.
+Slice 010: `q` narrows every count and result to the search engine's matches (its best 50 courses),
+ordered by relevance unless another sort is chosen (FR-014, FR-015).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from uuid import UUID
 
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Case, Count, IntegerField, Q, QuerySet, Value, When
 
 from .models import ContentLanguage, CoursePage, Format, Level
 from .public import public_courses, public_subjects
@@ -44,6 +47,8 @@ CHOICES = {
     "duration": list(DURATIONS),
 }
 FACETS = ["subject", "format", "level", "language", "duration"]
+RELEVANCE = "relevance"  # only with a query: the search engine's order
+SORT_CHOICES = [RELEVANCE, *SORTS]
 
 
 @dataclass
@@ -54,10 +59,20 @@ class CatalogQuery:
     sort: str = "recommended"
     page: int = 1
     through_page: bool = False
+    q: str = ""
+    _matches: list[UUID] | None = None
 
     @property
     def filtered(self) -> bool:
-        return any(self.applied.values()) or bool(self.tags) or self.featured
+        return any(self.applied.values()) or bool(self.tags) or self.featured or bool(self.q)
+
+    def matches(self) -> list[UUID]:
+        """Matching public course keys, best first (searched once per request)."""
+        if self._matches is None:
+            from search.engine import search
+
+            self._matches = search(self.q, kinds=["course"]).keys("course")
+        return self._matches
 
 
 def _ints(value: str | None, default: int, low: int, high: int) -> int:
@@ -77,11 +92,18 @@ def parse(params: Any) -> CatalogQuery:
         values = [value for value in params.getlist(facet) if value in allowed[facet]]
         applied[facet] = list(dict.fromkeys(values))
     through = params.get("through_page") in ("1", "true", "True")
+    q = (params.get("q") or "").strip()[:200]
+    sort = params.get("sort")
+    if sort not in SORT_CHOICES:
+        sort = RELEVANCE if q else "recommended"  # the default for each kind of view
+    if sort == RELEVANCE and not q:
+        sort = "recommended"
     return CatalogQuery(
+        q=q,
         applied=applied,
         tags=list(dict.fromkeys(params.getlist("tag")))[:10],
         featured=params.get("featured") in ("1", "true", "True"),
-        sort=params.get("sort") if params.get("sort") in SORTS else "recommended",
+        sort=sort,
         page=_ints(params.get("page"), 1, 1, MAX_THROUGH_PAGE if through else MAX_PAGE),
         through_page=through,
     )
@@ -106,7 +128,20 @@ def _base(query: CatalogQuery) -> QuerySet[CoursePage]:
         queryset = queryset.filter(course_tags__tag__slug__in=query.tags).distinct()
     if query.featured:
         queryset = queryset.filter(featured=True)
+    if query.q:
+        queryset = queryset.filter(translation_key__in=query.matches())
     return queryset
+
+
+def _ordered(queryset: QuerySet[CoursePage], query: CatalogQuery) -> QuerySet[CoursePage]:
+    if query.sort != RELEVANCE:
+        return queryset.order_by(*SORTS[query.sort])
+    rank = Case(
+        *[When(translation_key=key, then=Value(n)) for n, key in enumerate(query.matches())],
+        default=Value(len(query.matches())),
+        output_field=IntegerField(),
+    )
+    return queryset.order_by(rank, "pk")
 
 
 def _filter(queryset: QuerySet[CoursePage], query: CatalogQuery, skip: str | None = None) -> Any:
@@ -118,7 +153,7 @@ def _filter(queryset: QuerySet[CoursePage], query: CatalogQuery, skip: str | Non
 
 def results(query: CatalogQuery) -> tuple[list[CoursePage], int, int | None]:
     """(courses on this page, or pages 1…page with through_page; total count; next page)."""
-    queryset = _filter(_base(query), query).order_by(*SORTS[query.sort])
+    queryset = _ordered(_filter(_base(query), query), query)
     count = queryset.count()
     start = 0 if query.through_page else (query.page - 1) * PAGE_SIZE
     end = query.page * PAGE_SIZE

@@ -1,5 +1,7 @@
+import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { NavItem } from "@/config/nav";
+import { Link } from "@/i18n/navigation";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageToggle } from "./LanguageToggle";
 import { NavLinks } from "./NavLinks";
@@ -16,6 +18,20 @@ export function Header({ navItems }: { navItems: NavItem[] }) {
           <NavLinks items={navItems} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          {/* Search (slice 010, research R1): a link to /search that client navigation opens as a dialog;
+              not prefetched (its chunk loads on first use); the shell script binds / and Ctrl/⌘+K to it */}
+          <Link
+            href="/search"
+            prefetch={false}
+            data-search-trigger=""
+            data-enhance="search"
+            aria-keyshortcuts="/ Control+K Meta+K"
+            title={t("search.shortcutHint")}
+            className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <Search aria-hidden="true" className="size-5" />
+            <span className="sr-only">{t("nav.search")}</span>
+          </Link>
           {/* wrappers (not utility overrides) hide desktop-only controls; the mobile menu sheet has its own */}
           <div className="hidden items-center gap-2 md:flex">
             <LanguageToggle />

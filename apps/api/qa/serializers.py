@@ -21,7 +21,7 @@ from courses.serializers import (
 from videos.serializers import PlayableSerializer
 
 from .models import TEXT_MAX, TITLE_MAX, TITLE_MIN, QuestionSuggestion
-from .selectors import Q_MAX
+from .selectors import Q_MAX, SIMILAR_MIN_WORDS
 
 
 class QuestionCardSerializer(serializers.Serializer):
@@ -88,6 +88,22 @@ class QuestionListQuerySerializer(LocaleQuerySerializer):
     through_page = serializers.BooleanField(
         required=False, help_text="Return pages 1 to `page` (max 10)"
     )
+
+
+class SimilarRequestSerializer(serializers.Serializer):
+    """A draft question (slice 010 US4). Never stored, logged or cached (FR-018)."""
+
+    text = serializers.CharField(max_length=1000, help_text="Title and details as typed; 3+ words")
+    locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, default="en")
+
+    def validate_text(self, value: str) -> str:
+        if len(value.split()) < SIMILAR_MIN_WORDS:
+            raise serializers.ValidationError("too_short")
+        return value
+
+
+class SimilarQuestionsSerializer(serializers.Serializer):
+    results = QuestionCardSerializer(many=True)
 
 
 class SubjectChoiceSerializer(serializers.Serializer):

@@ -40,6 +40,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   button per app on iPhone, a QR for computers, copyable UPI ID, suggested amounts), goal progress and a timeline; an
   optional anonymous "I donated" form; a supporters wall that shows only donors an Admin approved (never amounts); an
   About page with the teachers; gentle donation prompts on home and course pages.
+- **Slice 010 (Search & recommendations):** a search icon (or `/`) opens a search dialog on any page: courses, lessons,
+  answers and paths in English and Hindi, tolerant of typos and able to find English lessons from a Hindi query (a small
+  multilingual model runs on our own server). The catalog and answers lists search as you type; asking a question shows
+  answers that already exist; courses, Questions and lessons suggest related content.
 
 ## Getting started
 

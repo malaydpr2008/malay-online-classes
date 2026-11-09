@@ -76,6 +76,9 @@ describe("Q&A client code stays on its own routes (research R14)", () => {
       .filter((path) => /from "@\/components\/qa\/client\//.test(readFileSync(path, "utf8")))
       .map((path) => path.replaceAll("\\", "/"))
       .sort();
-    expect(importers).toEqual(["src/app/[locale]/answers/ask/page.tsx", "src/app/[locale]/me/questions/page.tsx"]);
+    expect(importers).toEqual([
+      "src/app/[locale]/(site)/answers/ask/page.tsx",
+      "src/app/[locale]/(site)/me/questions/page.tsx",
+    ]);
   });
 });

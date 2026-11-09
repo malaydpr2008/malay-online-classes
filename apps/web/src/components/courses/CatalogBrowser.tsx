@@ -1,4 +1,4 @@
-import { SearchX, SlidersHorizontal } from "lucide-react";
+import { Search, SearchX, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Catalog } from "@/lib/courses";
@@ -9,14 +9,20 @@ const PAGE_SIZE = 24;
 type Facet = keyof Catalog["facets"];
 const FACETS: Facet[] = ["subject", "format", "level", "language", "duration"];
 
+/** The sort the API applies when none is given: relevance with a query (slice 010), else recommended. */
+function defaultSort(applied: Catalog["applied"]) {
+  return applied.q ? "relevance" : "recommended";
+}
+
 /** The URL of the next "Load more" step: same filters, page + 1, focus on the first new card. */
 function nextPageHref(basePath: string, applied: Catalog["applied"], page: number, fixed: Facet[]): string {
   const query = new URLSearchParams();
+  if (applied.q) query.set("q", applied.q);
   for (const facet of FACETS) {
     if (fixed.includes(facet)) continue;
     for (const value of applied[facet]) query.append(facet, value);
   }
-  if (applied.sort !== "recommended") query.set("sort", applied.sort);
+  if (applied.sort !== defaultSort(applied)) query.set("sort", applied.sort);
   query.set("page", String(page));
   return `${basePath}?${query.toString()}#result-${(page - 1) * PAGE_SIZE + 1}`;
 }
@@ -85,10 +91,51 @@ export function CatalogBrowser({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("catalog");
-  const anyApplied = FACETS.some((facet) => !fixed.includes(facet) && data.applied[facet].length > 0);
+  const anyApplied =
+    Boolean(data.applied.q) || FACETS.some((facet) => !fixed.includes(facet) && data.applied[facet].length > 0);
+  const sorts = [
+    ...(data.applied.q ? (["relevance"] as const) : []),
+    "recommended",
+    "newest",
+    "most_watched",
+    "shortest",
+  ] as const;
+
+  // Search words (slice 010 US3): their own form above the results, carrying the chosen filters, so
+  // typing keeps focus while the shell script swaps the results (`data-catalog-swap`) underneath.
+  const searchForm = (
+    <form method="get" action={formAction} role="search" className="mb-6" data-enhance="catalog">
+      <label htmlFor="catalog-q" className="sr-only">
+        {t("searchLabel")}
+      </label>
+      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-focus">
+        <Search aria-hidden="true" className="size-5 shrink-0 text-muted" />
+        <input
+          id="catalog-q"
+          type="search"
+          name="q"
+          defaultValue={data.applied.q}
+          placeholder={t("searchPlaceholder")}
+          maxLength={200}
+          autoComplete="off"
+          enterKeyHint="search"
+          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none"
+        />
+      </div>
+      {FACETS.filter((facet) => !fixed.includes(facet)).flatMap((facet) =>
+        data.applied[facet].map((value) => (
+          <input key={`${facet}-${value}`} type="hidden" name={facet} value={value} />
+        )),
+      )}
+      {data.applied.sort !== defaultSort(data.applied) && data.applied.sort !== "relevance" && (
+        <input type="hidden" name="sort" value={data.applied.sort} />
+      )}
+    </form>
+  );
 
   const form = (
     <form method="get" action={formAction} className="space-y-4" data-catalog-form="" data-enhance="catalog">
+      {data.applied.q && <input type="hidden" name="q" value={data.applied.q} />}
       <label className="block text-sm font-semibold text-text">
         {t("sortBy")}
         <select
@@ -96,7 +143,7 @@ export function CatalogBrowser({
           defaultValue={data.applied.sort}
           className="mt-2 block min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
         >
-          {(["recommended", "newest", "most_watched", "shortest"] as const).map((sort) => (
+          {sorts.map((sort) => (
             <option key={sort} value={sort}>
               {t(`sort.${sort}`)}
             </option>
@@ -134,53 +181,58 @@ export function CatalogBrowser({
             <SlidersHorizontal aria-hidden="true" className="size-4" />
             {t("filters")}
           </summary>
-          <div className="px-4 pb-4">{form}</div>
+          <div className="px-4 pb-4" data-catalog-swap="filters-mobile">
+            {form}
+          </div>
         </details>
-        <aside aria-label={t("filters")} className="hidden lg:block">
+        <aside aria-label={t("filters")} className="hidden lg:block" data-catalog-swap="filters">
           {form}
         </aside>
       </div>
       <section aria-labelledby={showResults ? "catalog-results" : undefined}>
-        {children}
-        {showResults && (
-          <>
-            <h2 id="catalog-results" className="scroll-mt-24 text-lg font-semibold text-text" aria-live="polite">
-              {t("results", { count: data.count })}
-            </h2>
-            {data.results.length === 0 ? (
-              <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
-                <SearchX aria-hidden="true" className="mx-auto size-10 text-muted" />
-                <p className="mt-4 text-lg font-semibold text-text">{t("emptyTitle")}</p>
-                <p className="mt-1 text-muted">{t("emptyBody")}</p>
-                <Link
-                  href={basePath}
-                  className="mt-6 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary"
-                >
-                  {t("clear")}
-                </Link>
-              </div>
-            ) : (
-              <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {data.results.map((course, index) => (
-                  <li key={course.slug} id={`result-${index + 1}`} className="scroll-mt-24">
-                    <CourseCard course={course} priority={index < 2} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {data.next_page && (
-              <div className="mt-8 text-center">
-                <Link
-                  href={nextPageHref(basePath, data.applied, data.next_page, fixed)}
-                  scroll={false}
-                  className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-5 font-semibold text-text hover:bg-surface-2"
-                >
-                  {t("loadMore")}
-                </Link>
-              </div>
-            )}
-          </>
-        )}
+        {searchForm}
+        <div data-catalog-swap="results">
+          {children}
+          {showResults && (
+            <>
+              <h2 id="catalog-results" className="scroll-mt-24 text-lg font-semibold text-text" aria-live="polite">
+                {t("results", { count: data.count })}
+              </h2>
+              {data.results.length === 0 ? (
+                <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
+                  <SearchX aria-hidden="true" className="mx-auto size-10 text-muted" />
+                  <p className="mt-4 text-lg font-semibold text-text">{t("emptyTitle")}</p>
+                  <p className="mt-1 text-muted">{t("emptyBody")}</p>
+                  <Link
+                    href={basePath}
+                    className="mt-6 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary"
+                  >
+                    {t("clear")}
+                  </Link>
+                </div>
+              ) : (
+                <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {data.results.map((course, index) => (
+                    <li key={course.slug} id={`result-${index + 1}`} className="scroll-mt-24">
+                      <CourseCard course={course} priority={index < 2} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {data.next_page && (
+                <div className="mt-8 text-center">
+                  <Link
+                    href={nextPageHref(basePath, data.applied, data.next_page, fixed)}
+                    scroll={false}
+                    className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-5 font-semibold text-text hover:bg-surface-2"
+                  >
+                    {t("loadMore")}
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </section>
     </div>
   );

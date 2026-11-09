@@ -15,6 +15,8 @@ from wagtail.documents.models import Document
 from wagtail.models import Page
 
 from cms.blocks.common import image_payload
+from search import related as related_search
+from search.results import rows as search_rows
 from sharing import cards as share_cards
 from videos.playable import playable
 
@@ -42,6 +44,7 @@ from .toc import add_heading_ids
 from .video import lesson_video
 
 COVER_WIDTHS = (480, 800, 1200, 1600)
+RELATED_COURSES = 4
 
 
 def stream_api(stream: Any) -> list[dict[str, Any]]:
@@ -264,8 +267,17 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
         .order_by("sort_order")
         .values_list("course_id", flat=True)
     )
-    related_qs = {c.pk: c for c in card_queryset(public_courses().filter(pk__in=related_ids))}
-    related = [related_qs[pk] for pk in related_ids if pk in related_qs]
+    manual = list(public_courses().filter(pk__in=related_ids).values_list("pk", "translation_key"))
+    manual_keys = [key for pk in related_ids for found_pk, key in manual if found_pk == pk]
+    # slice 010 (FR-019): the Editor's choices first, then the most similar public courses, up to 4
+    related_keys = related_search.fill(
+        manual_keys, "course", course.translation_key, RELATED_COURSES
+    )
+    related_qs = {
+        c.translation_key: c
+        for c in card_queryset(public_courses().filter(translation_key__in=related_keys))
+    }
+    related = [related_qs[key] for key in related_keys if key in related_qs]
     containing = LearningPath.objects.filter(
         live=True, locale=course.locale, items__course=course
     ).distinct()
@@ -345,6 +357,10 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "fallback": fallback,
             "published_at": served.first_published_at,
             "video": lesson_video(lesson, served, language),
+            # slice 010 (FR-021): answered Questions about this topic, when any is close enough
+            "related_questions": search_rows(
+                "question", related_search.lesson_questions(lesson.translation_key), language
+            ),
         },
         "prev": ref(index - 1),
         "next": ref(index + 1),
@@ -410,7 +426,7 @@ def catalog_payload(params: Any, language: str) -> dict[str, Any]:
         "next_page": next_page,
         "results": course_cards(courses, language),
         "facets": catalog.facet_counts(query, language),
-        "applied": {**query.applied, "sort": query.sort},
+        "applied": {**query.applied, "sort": query.sort, "q": query.q},
     }
 
 

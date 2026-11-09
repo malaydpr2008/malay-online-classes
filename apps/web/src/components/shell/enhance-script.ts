@@ -10,12 +10,15 @@
  *              panels `#panelId[data-tab-panel]`, `data-tab-count`; `[data-tab-title]` hidden once upgraded.
  *              A tab bar that isn't displayed (the reader's mobile-only tabs on desktop) is left alone.
  * - `copy`     code copy button `[data-copy]` (hidden until wired), status `[data-status]`, text `data-copied`.
- * - `catalog`  GET filter form: applies on change (loads the same URL the Apply button would).
+ * - `catalog`  GET filter form: applies on change (loads the same URL the Apply button would). Typing in its
+ *              `q` field (010) fetches that URL after a pause and swaps `[data-catalog-swap]` regions in place.
  * - `dismiss`  announcement bar with `data-dismiss-key`: its `[data-dismiss]` button hides it for good.
  * - `video`    poster link with `data-video-src` / `data-video-title`: replaced by the player on click.
  * - `continue-learning`  a signed-in Learner's row: filled from `[data-continue-prototype]`, then shown.
  * - `upi`      UPI donation card (009 research R3): on iOS, swaps `[data-upi-generic]` for the per-app list
  *              `[data-upi-ios]`; copies the page's `utm_*` onto `a[data-keep-utm]`. No API calls.
+ * - `search`   the header's search link (010 research R1): `/` outside text fields, or Ctrl/⌘+K, clicks it, so
+ *              the keyboard opens the same dialog (a client navigation to /search). Bound once per page load.
  * Gallery lightbox `[data-step]` buttons (delegated) close the open image before opening the next one.
  * It also asks once per page load who is signed in: `window.mocSession` (005 research R2). When that is a
  * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
@@ -206,16 +209,47 @@ const SOURCE = function enhance() {
     return true;
   };
 
+  let swaps = 0;
   const catalog = (form: HTMLFormElement): boolean => {
-    form.addEventListener("change", () => {
+    const address = () => {
       const query = new URLSearchParams();
       new FormData(form).forEach((value, key) => {
         if (typeof value === "string" && value && !(key === "sort" && value === "recommended"))
           query.append(key, value);
       });
       const search = query.toString();
+      return `${form.getAttribute("action")}${search ? `?${search}` : ""}`;
+    };
+    form.addEventListener("change", (event) => {
+      if ((event.target as HTMLInputElement).name === "q") return; // typed words: swapped below
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- plain inline script, no router here
-      location.assign(`${form.getAttribute("action")}${search ? `?${search}` : ""}#catalog-results`);
+      location.assign(`${address()}#catalog-results`);
+    });
+    // typed search words (010 research R9): after a pause, load the same address and swap the results and
+    // filter regions in place, so the field keeps focus; only the newest answer is used
+    let timer = 0;
+    form.addEventListener("input", (event) => {
+      const field = event.target as HTMLInputElement;
+      if (field.name !== "q") return;
+      const words = field.value.trim();
+      if (words.length === 1) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const url = address();
+        const mine = ++swaps;
+        fetch(url, { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
+          .then((text) => {
+            if (mine !== swaps) return;
+            const next = new DOMParser().parseFromString(text, "text/html");
+            doc.querySelectorAll<HTMLElement>("[data-catalog-swap]").forEach((region) => {
+              const fresh = next.querySelector(`[data-catalog-swap="${region.dataset.catalogSwap}"]`);
+              if (fresh) region.innerHTML = fresh.innerHTML;
+            });
+            history.replaceState(history.state, "", url);
+          })
+          .catch(() => null);
+      }, 350);
     });
     return true;
   };
@@ -263,6 +297,26 @@ const SOURCE = function enhance() {
       frame.className = "aspect-video w-full rounded-xl";
       link.replaceWith(frame);
       frame.focus();
+    });
+    return true;
+  };
+
+  let searchKeys = false;
+  const search = (): boolean => {
+    if (searchKeys) return true;
+    searchKeys = true;
+    doc.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      const typing = target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])");
+      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !typing;
+      const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+      if (!slash && !shortcut) return;
+      if (doc.querySelector("dialog[open][data-search-dialog]")) return;
+      const link = doc.querySelector<HTMLElement>("[data-search-trigger]");
+      if (!link) return;
+      event.preventDefault();
+      link.click();
     });
     return true;
   };
@@ -360,6 +414,7 @@ const SOURCE = function enhance() {
     dismiss,
     upi,
     video,
+    search,
   };
 
   const run = () => {

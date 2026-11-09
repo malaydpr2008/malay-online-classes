@@ -21,7 +21,7 @@ export type SubjectDetail = Schemas["SubjectDetail"];
 export type LearningPathDetail = Schemas["LearningPathDetail"];
 
 /** Catalog query parameters taken from the page URL; the API decides what is valid. */
-export const CATALOG_PARAMS = ["subject", "format", "level", "language", "duration", "sort", "page"] as const;
+export const CATALOG_PARAMS = ["q", "subject", "format", "level", "language", "duration", "sort", "page"] as const;
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 /** URL search params → the API query (repeatable values kept; unknown keys dropped). */
@@ -105,16 +105,23 @@ export function getCoursePaths(): Promise<Schemas["CoursePaths"][]> {
 export async function getCatalog(query: URLSearchParams, locale: Locale): Promise<Catalog> {
   const list = (key: string) => query.getAll(key);
   const page = query.get("page");
-  const { data, response } = await serverApi({ fetch: cachedFetch }).GET("/api/v1/courses/", {
+  const q = query.get("q") ?? "";
+  // searches are not kept in the data cache: free text would grow it without bound (slice 010)
+  const fetcher = q
+    ? (request: Request) => fetch(request, { signal: AbortSignal.timeout(3000), cache: "no-store" })
+    : cachedFetch;
+  const { data, response } = await serverApi({ fetch: fetcher }).GET("/api/v1/courses/", {
     params: {
       query: {
         locale,
+        q: q || undefined,
         subject: list("subject"),
         format: list("format"),
         level: list("level"),
         language: list("language"),
         duration: list("duration"),
-        sort: (query.get("sort") ?? undefined) as "recommended" | "newest" | "shortest" | "most_watched" | undefined,
+        sort: (query.get("sort") ?? undefined) as
+          "relevance" | "recommended" | "newest" | "shortest" | "most_watched" | undefined,
         page: page ? Number(page) || 1 : undefined,
         through_page: page ? true : undefined,
       },

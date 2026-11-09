@@ -37,6 +37,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         **cast(dict[str, str], REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]),
         "donation": "500/hour",
+        # E2E typing and `just search-load` come from one IP (slice 010); production keeps 120/min
+        "search": "6000/min",
+        "search_similar": "600/min",
     },
 }
 

@@ -20,7 +20,8 @@
     "answers": "जवाब",
     "institute": "संस्थान",
     "donate": "सहयोग करें",
-    "myLearning": "मेरी पढ़ाई"
+    "myLearning": "मेरी पढ़ाई",
+    "search": "खोजें"
   },
   "theme": {
     "label": "थीम",
@@ -475,7 +476,8 @@
       "recommended": "सुझाए गए",
       "newest": "सबसे नए",
       "shortest": "सबसे छोटे",
-      "most_watched": "सबसे ज़्यादा देखे गए"
+      "most_watched": "सबसे ज़्यादा देखे गए",
+      "relevance": "सबसे उपयुक्त"
     },
     "facet": {
       "subject": "विषय",
@@ -499,7 +501,9 @@
     "seeAll": "{subject} के सभी कोर्स",
     "allSubjects": "विषय के अनुसार देखें",
     "resultsHeading": "नतीजे",
-    "allPaths": "सभी लर्निंग पाथ"
+    "allPaths": "सभी लर्निंग पाथ",
+    "searchLabel": "कोर्स खोजें",
+    "searchPlaceholder": "कोर्स खोजें…"
   },
   "video": {
     "player": "वीडियो प्लेयर: {title}",
@@ -713,7 +717,9 @@
     "noSuggestions": "आपने अभी तक कुछ नहीं पूछा है।",
     "submitFailed": "भेजा नहीं जा सका। आपका लिखा यहीं है।",
     "actionFailed": "यह नहीं हो सका। कृपया फिर कोशिश करें।",
-    "sentOn": "{date} को भेजा"
+    "sentOn": "{date} को भेजा",
+    "similarTitle": "पहले से उत्तर दिए गए — क्या इनमें से कोई मदद करता है?",
+    "lessonAnswers": "इस विषय पर उत्तर"
   },
   "seo": {
     "siteDescription": "अंग्रेज़ी और हिंदी में निःशुल्क कोर्स और वीडियो उत्तर।"
@@ -755,5 +761,42 @@
       "back": "दान वाले पेज पर वापस जाएँ",
       "amountInvalid": "₹1 से ₹10,00,000 तक की राशि भरें (दशमलव के बाद ज़्यादा से ज़्यादा 2 अंक), या खाली छोड़ दें।"
     }
+  },
+  "search": {
+    "title": "खोज",
+    "label": "कोर्स, पाठ और उत्तर खोजें",
+    "placeholder": "खोजें…",
+    "submit": "खोजें",
+    "shortcutHint": "खोजने के लिए / दबाएँ",
+    "close": "खोज बंद करें",
+    "dialogLabel": "साइट में खोजें",
+    "groupCourses": "कोर्स",
+    "groupLessons": "पाठ",
+    "groupAnswers": "उत्तर",
+    "groupPaths": "लर्निंग पाथ",
+    "seeAll": "सभी परिणाम देखें",
+    "seeAllKind": "सभी {count} देखें",
+    "resultsNone": "कोई परिणाम नहीं",
+    "resultsOne": "1 परिणाम",
+    "resultsMany": "{count} परिणाम",
+    "empty": "“{query}” से कुछ नहीं मिला।",
+    "emptyHint": "दूसरे शब्द आज़माएँ, या देखें:",
+    "browseCourses": "सभी कोर्स",
+    "browseAnswers": "सभी उत्तर",
+    "recent": "हाल की खोजें",
+    "clearRecent": "साफ़ करें",
+    "tooShort": "कम से कम 2 अक्षर लिखें।",
+    "error": "खोज अभी उपलब्ध नहीं है। कृपया फिर कोशिश करें।",
+    "lessonIn": "{course} का पाठ",
+    "lessons": "{count} पाठ",
+    "courses": "{count} कोर्स",
+    "kindFilter": "दिखाएँ",
+    "kindAll": "सब कुछ",
+    "englishOnly": "अंग्रेज़ी में",
+    "previous": "पिछला",
+    "next": "अगला",
+    "metaTitle": "खोज",
+    "resultsFor": "“{query}” के परिणाम",
+    "intro": "अंग्रेज़ी और हिंदी में कोर्स, पाठ और उत्तर खोजें।"
   }
 }
