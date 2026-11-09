@@ -93,7 +93,7 @@
 - [X] T040 [P] Update docs: `docs/05-information-architecture.md` § Sharing UX (cards rendered by the API, R1; copy/native UTM sources), `docs/02-course-structure.md` § 8 (no sitemap ping, R8), `docs/03-domain-model.md` (ShareEvent fields), `CLAUDE.md` § Sharing & SEO (slice 008) with the rules agents need (`seo.image` comes from the API, `pageMetadata()`, JSON-LD builders, share island is route-local, `SEO_INDEXABLE`, `just og-check`, `just share-tunnel`) and a note in `docs/09-ops.md` that the production Caddyfile (slice 014) needs the same `/og/*` route
 - [X] T041 [P] Add the course and lesson pages to `just lcp-compare` if missing and record before/after (SC-005); record the island's gzip size and card render timing (SC-006)
 - [X] T042 Run `/ui-review` on the course page and lesson page with the share sheet open (en and hi, mobile and desktop, dark mode)
-- [ ] T043 Wrap-up via `/slice-wrapup`: CI green (`full-ci` label), then `just share-tunnel` and run the Facebook Sharing Debugger, a WhatsApp chat and the Rich Results test per page type (SC-001, SC-002); write `specs/008-sharing-seo/validation.md`; mark 008 ✅ in `docs/08-slice-roadmap.md`; note the final real-domain check owed to slice 014
+- [X] T043 Wrap-up via `/slice-wrapup`: CI green (`full-ci` label), then `just share-tunnel` and run the Facebook Sharing Debugger, a WhatsApp chat and the Rich Results test per page type (SC-001, SC-002); write `specs/008-sharing-seo/validation.md`; mark 008 ✅ in `docs/08-slice-roadmap.md`; note the final real-domain check owed to slice 014
 
 ## Dependencies
 
