@@ -3,8 +3,10 @@
 import django.contrib.postgres.indexes
 import django.contrib.postgres.search
 import pgvector.django.indexes
+import django.contrib.postgres.operations
 import pgvector.django.vector
 from django.db import migrations, models
+from pgvector.django import VectorExtension
 
 
 class Migration(migrations.Migration):
@@ -15,6 +17,11 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # No-ops where the database already has them (central hub, production host: the app role can't
+        # create extensions there); creates them in a fresh test database (CI's plain pgvector service).
+        VectorExtension(),
+        django.contrib.postgres.operations.TrigramExtension(),
+        django.contrib.postgres.operations.UnaccentExtension(),
         migrations.CreateModel(
             name='SearchDocument',
             fields=[
