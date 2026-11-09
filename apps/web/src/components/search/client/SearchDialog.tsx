@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -59,7 +58,18 @@ export function SearchDialog({ locale }: { locale: Locale }) {
             onClick={close}
             className="flex size-12 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text"
           >
-            <X aria-hidden="true" className="size-5" />
+            {/* inline, not lucide's X: the shell's menu uses it, and sharing it grows the shell chunk */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
             <span className="sr-only">{t("close")}</span>
           </button>
         </div>

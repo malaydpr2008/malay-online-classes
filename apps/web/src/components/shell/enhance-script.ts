@@ -10,7 +10,8 @@
  *              panels `#panelId[data-tab-panel]`, `data-tab-count`; `[data-tab-title]` hidden once upgraded.
  *              A tab bar that isn't displayed (the reader's mobile-only tabs on desktop) is left alone.
  * - `copy`     code copy button `[data-copy]` (hidden until wired), status `[data-status]`, text `data-copied`.
- * - `catalog`  GET filter form: applies on change (loads the same URL the Apply button would).
+ * - `catalog`  GET filter form: applies on change (loads the same URL the Apply button would). Typing in its
+ *              `q` field (010) fetches that URL after a pause and swaps `[data-catalog-swap]` regions in place.
  * - `dismiss`  announcement bar with `data-dismiss-key`: its `[data-dismiss]` button hides it for good.
  * - `video`    poster link with `data-video-src` / `data-video-title`: replaced by the player on click.
  * - `continue-learning`  a signed-in Learner's row: filled from `[data-continue-prototype]`, then shown.
@@ -208,16 +209,47 @@ const SOURCE = function enhance() {
     return true;
   };
 
+  let swaps = 0;
   const catalog = (form: HTMLFormElement): boolean => {
-    form.addEventListener("change", () => {
+    const address = () => {
       const query = new URLSearchParams();
       new FormData(form).forEach((value, key) => {
         if (typeof value === "string" && value && !(key === "sort" && value === "recommended"))
           query.append(key, value);
       });
       const search = query.toString();
+      return `${form.getAttribute("action")}${search ? `?${search}` : ""}`;
+    };
+    form.addEventListener("change", (event) => {
+      if ((event.target as HTMLInputElement).name === "q") return; // typed words: swapped below
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- plain inline script, no router here
-      location.assign(`${form.getAttribute("action")}${search ? `?${search}` : ""}#catalog-results`);
+      location.assign(`${address()}#catalog-results`);
+    });
+    // typed search words (010 research R9): after a pause, load the same address and swap the results and
+    // filter regions in place, so the field keeps focus; only the newest answer is used
+    let timer = 0;
+    form.addEventListener("input", (event) => {
+      const field = event.target as HTMLInputElement;
+      if (field.name !== "q") return;
+      const words = field.value.trim();
+      if (words.length === 1) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const url = address();
+        const mine = ++swaps;
+        fetch(url, { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
+          .then((text) => {
+            if (mine !== swaps) return;
+            const next = new DOMParser().parseFromString(text, "text/html");
+            doc.querySelectorAll<HTMLElement>("[data-catalog-swap]").forEach((region) => {
+              const fresh = next.querySelector(`[data-catalog-swap="${region.dataset.catalogSwap}"]`);
+              if (fresh) region.innerHTML = fresh.innerHTML;
+            });
+            history.replaceState(history.state, "", url);
+          })
+          .catch(() => null);
+      }, 350);
     });
     return true;
   };

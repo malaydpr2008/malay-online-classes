@@ -1,9 +1,11 @@
-import { BookOpen, FileText, MessageCircleQuestion, Route } from "lucide-react";
+import { CircleHelp, FileText, Library, Route } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Picture } from "@/components/cms/Picture";
 import type { SearchResult } from "@/lib/search/api";
 
-const ICONS = { course: BookOpen, lesson: FileText, question: MessageCircleQuestion, path: Route } as const;
+// Never an icon the shell's client components use (BookOpen, MessageCircleQuestion, X…): a shared icon
+// becomes its own module in the shell chunk and costs every page bytes (slice 010, measured +65 B).
+const ICONS = { course: Library, lesson: FileText, question: CircleHelp, path: Route } as const;
 
 /**
  * One result's thumbnail, title and context line (slice 010, FR-006). Plain markup without hooks other

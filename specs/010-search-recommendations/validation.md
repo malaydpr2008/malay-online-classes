@@ -53,3 +53,27 @@ adding `app/[locale]/@modal/default.tsx`, a placeholder `@modal/(.)search/page.t
 in the locale layout: **all eight pages load byte-identical script sets** (same content-hashed files; home 189,350 B gzip
 on Windows both times). Interception beside `[[...slug]]`, under `/hi` and focus return are proven by
 `e2e/search-palette.spec.ts` (T021). R1 stands; the iframe fallback (R1b) is not needed.
+
+Two follow-ups found while measuring the finished dialog:
+
+- **Payload of a first open.** With the slot in the locale layout, opening the dialog fetched a 172 KB (34 KB on the
+  wire) RSC payload: the whole document layout again, with its inlined CSS twice, fonts and the shell script. All page
+  routes moved into a route group `app/[locale]/(site)/` whose trivial layout owns the slot; URLs are unchanged.
+- **Shared icons.** The search results first used `BookOpen` and `MessageCircleQuestion`, which the mobile tab bar also
+  uses (and the dialog used the menu's `X`). Turbopack then split those icons into shared modules inside the shell
+  chunk: **+65 B gzip on every page** (diff of the shell chunk against a base build in a separate worktree). Search uses
+  other icons and an inline close glyph; `search-guards.test.ts` fails if search ever imports an icon a shell client
+  component uses. After both changes all eight pages are again byte-identical to the base (home 189,350 B on Windows).
+
+
+## SC-005 · first open on a throttled phone (T021)
+
+`e2e/search-palette.spec.ts`, Chromium with CPU ×4 and Lighthouse's Slow 4G (150 ms RTT, 1.6 Mbit/s), a fresh context
+each time, click after the page's own prefetches finished; CI-like stack on the dev PC, 2 Playwright workers.
+
+| Build | Click → field focused (3 runs) | Last key → results (3 runs) |
+|---|---|---|
+| Slot in the locale layout (172 KB payload) | 1071 / 839 / 1070 ms (median 1070: **fail**) | 538 / 548 / 434 ms |
+| Slot in the `(site)` group | 1054 / 805 / 747 ms (median **805**) | 437 / 398 / 452 ms (median **437**) |
+
+Both targets hold on the median (< 1 s; < 0.5 s plus the 150 ms typing pause).

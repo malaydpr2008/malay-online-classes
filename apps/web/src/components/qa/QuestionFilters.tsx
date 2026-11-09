@@ -36,7 +36,8 @@ export function QuestionFilters({
   const reset = { page: undefined };
   return (
     <div className="space-y-4">
-      <form role="search" action={formAction} method="get" className="flex gap-2">
+      {/* slice 010: typing swaps the chips and results in place (shell script `catalog` handler) */}
+      <form role="search" action={formAction} method="get" className="flex gap-2" data-enhance="catalog">
         {params.subject && <input type="hidden" name="subject" value={params.subject} />}
         {params.tag && <input type="hidden" name="tag" value={params.tag} />}
         <label htmlFor="answers-q" className="sr-only">
@@ -61,64 +62,66 @@ export function QuestionFilters({
           {t("searchSubmit")}
         </button>
       </form>
-      {params.q && (
-        <Link
-          href={answersHref(params, { q: undefined, ...reset })}
-          prefetch={false}
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-text underline underline-offset-4"
-        >
-          <X aria-hidden="true" className="size-4" />
-          {t("clearSearch")}
-        </Link>
-      )}
-      {facets.subjects.length > 1 && (
-        <nav
-          aria-label={t("subjectFilter")}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-        >
-          <Chip href={answersHref(params, { subject: undefined, ...reset })} active={!params.subject}>
-            {t("allSubjects")}
-          </Chip>
-          {facets.subjects.map((option) => (
-            <Chip
-              key={option.value}
-              href={answersHref(params, { subject: option.value, ...reset })}
-              active={params.subject === option.value}
-            >
-              {option.label}
+      <div className="space-y-4" data-catalog-swap="answers-filters">
+        {params.q && (
+          <Link
+            href={answersHref(params, { q: undefined, ...reset })}
+            prefetch={false}
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-text underline underline-offset-4"
+          >
+            <X aria-hidden="true" className="size-4" />
+            {t("clearSearch")}
+          </Link>
+        )}
+        {facets.subjects.length > 1 && (
+          <nav
+            aria-label={t("subjectFilter")}
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            <Chip href={answersHref(params, { subject: undefined, ...reset })} active={!params.subject}>
+              {t("allSubjects")}
             </Chip>
-          ))}
-        </nav>
-      )}
-      {facets.tags.length > 0 && (
-        <nav
-          aria-label={t("tagFilter")}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-        >
-          <Chip href={answersHref(params, { tag: undefined, ...reset })} active={!params.tag}>
-            {t("allTopics")}
-          </Chip>
-          {facets.tags.map((option) => (
-            <Chip
-              key={option.value}
-              href={answersHref(params, { tag: option.value, ...reset })}
-              active={params.tag === option.value}
-            >
-              {option.label}
+            {facets.subjects.map((option) => (
+              <Chip
+                key={option.value}
+                href={answersHref(params, { subject: option.value, ...reset })}
+                active={params.subject === option.value}
+              >
+                {option.label}
+              </Chip>
+            ))}
+          </nav>
+        )}
+        {facets.tags.length > 0 && (
+          <nav
+            aria-label={t("tagFilter")}
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            <Chip href={answersHref(params, { tag: undefined, ...reset })} active={!params.tag}>
+              {t("allTopics")}
             </Chip>
-          ))}
-        </nav>
-      )}
-      {!params.q && (
-        <nav aria-label={t("sortLabel")} className="flex gap-2">
-          <Chip href={answersHref(params, { sort: undefined, ...reset })} active={params.sort !== "liked"}>
-            {t("sortNewest")}
-          </Chip>
-          <Chip href={answersHref(params, { sort: "liked", ...reset })} active={params.sort === "liked"}>
-            {t("sortLiked")}
-          </Chip>
-        </nav>
-      )}
+            {facets.tags.map((option) => (
+              <Chip
+                key={option.value}
+                href={answersHref(params, { tag: option.value, ...reset })}
+                active={params.tag === option.value}
+              >
+                {option.label}
+              </Chip>
+            ))}
+          </nav>
+        )}
+        {!params.q && (
+          <nav aria-label={t("sortLabel")} className="flex gap-2">
+            <Chip href={answersHref(params, { sort: undefined, ...reset })} active={params.sort !== "liked"}>
+              {t("sortNewest")}
+            </Chip>
+            <Chip href={answersHref(params, { sort: "liked", ...reset })} active={params.sort === "liked"}>
+              {t("sortLiked")}
+            </Chip>
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

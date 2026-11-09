@@ -1076,6 +1076,17 @@ export interface components {
             format: string[];
             language: string[];
             level: string[];
+            /** @description The search words, trimmed (slice 010) */
+            q: string;
+            /**
+             * @description `relevance` only with `q` (slice 010)
+             *
+             *     * `relevance` - relevance
+             *     * `recommended` - recommended
+             *     * `newest` - newest
+             *     * `shortest` - shortest
+             *     * `most_watched` - most_watched
+             */
             sort: components["schemas"]["SortEnum"];
             subject: string[];
         };
@@ -2683,13 +2694,14 @@ export interface components {
             youtube: string;
         };
         /**
-         * @description * `recommended` - recommended
+         * @description * `relevance` - relevance
+         *     * `recommended` - recommended
          *     * `newest` - newest
          *     * `shortest` - shortest
          *     * `most_watched` - most_watched
          * @enum {string}
          */
-        SortEnum: "recommended" | "newest" | "shortest" | "most_watched";
+        SortEnum: "relevance" | "recommended" | "newest" | "shortest" | "most_watched";
         /**
          * @description * `email_signup` - Email sign-up
          *     * `google` - Google
@@ -3600,7 +3612,10 @@ export interface operations {
                 locale?: "en" | "hi";
                 /** @description 1-based; 24 per page */
                 page?: number;
-                sort?: "most_watched" | "newest" | "recommended" | "shortest";
+                /** @description Search words (slice 010) */
+                q?: string;
+                /** @description Default: relevance with `q`, else recommended */
+                sort?: "most_watched" | "newest" | "recommended" | "relevance" | "shortest";
                 /** @description Subject slugs (OR) */
                 subject?: string[];
                 /** @description Tag slugs (OR); for carousels, not a visible facet */

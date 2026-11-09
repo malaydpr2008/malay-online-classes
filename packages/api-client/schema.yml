@@ -522,6 +522,11 @@ paths:
           type: integer
         description: 1-based; 24 per page
       - in: query
+        name: q
+        schema:
+          type: string
+        description: Search words (slice 010)
+      - in: query
         name: sort
         schema:
           type: string
@@ -529,7 +534,9 @@ paths:
           - most_watched
           - newest
           - recommended
+          - relevance
           - shortest
+        description: 'Default: relevance with `q`, else recommended'
       - in: query
         name: subject
         schema:
@@ -2431,12 +2438,25 @@ components:
           items:
             type: string
         sort:
-          $ref: '#/components/schemas/SortEnum'
+          allOf:
+          - $ref: '#/components/schemas/SortEnum'
+          description: |-
+            `relevance` only with `q` (slice 010)
+
+            * `relevance` - relevance
+            * `recommended` - recommended
+            * `newest` - newest
+            * `shortest` - shortest
+            * `most_watched` - most_watched
+        q:
+          type: string
+          description: The search words, trimmed (slice 010)
       required:
       - duration
       - format
       - language
       - level
+      - q
       - sort
       - subject
     AvatarUploadRequest:
@@ -4959,12 +4979,14 @@ components:
       - youtube
     SortEnum:
       enum:
+      - relevance
       - recommended
       - newest
       - shortest
       - most_watched
       type: string
       description: |-
+        * `relevance` - relevance
         * `recommended` - recommended
         * `newest` - newest
         * `shortest` - shortest

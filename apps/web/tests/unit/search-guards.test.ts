@@ -34,6 +34,20 @@ describe("search code stays on the search routes", () => {
     ).toBe(true);
   });
 
+  it("search code shares no lucide icon with the shell's client components", () => {
+    // a shared icon becomes its own module in the shell chunk: +65 B on every page (measured, T016)
+    const icons = (path: string) =>
+      [...readFileSync(path, "utf8").matchAll(/import \{([^}]+)\} from "lucide-react"/g)].flatMap((m) =>
+        m[1]!.split(",").map((name) => name.trim()),
+      );
+    const shell = files("src/components/shell")
+      .filter((path) => readFileSync(path, "utf8").startsWith('"use client"'))
+      .flatMap(icons);
+    const search = files("src/components/search").flatMap(icons);
+    expect(search.length).toBeGreaterThan(0);
+    expect(search.filter((name) => shell.includes(name))).toEqual([]);
+  });
+
   it("the shell only links to /search, without prefetching", () => {
     const header = readFileSync("src/components/shell/Header.tsx", "utf8");
     expect(header).toMatch(/href="\/search"\s+prefetch=\{false\}/);

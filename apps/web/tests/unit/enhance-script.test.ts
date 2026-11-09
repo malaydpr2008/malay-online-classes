@@ -177,3 +177,38 @@ describe("search shortcut (slice 010)", () => {
     expect(click).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("catalog search (slice 010)", () => {
+  it("swaps the results in place after a pause, keeping only the newest answer", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<form data-enhance="catalog" action="/courses"><input name="q" id="q" /></form>
+      <div data-catalog-swap="results">old</div>`;
+    const html = (word: string) => `<div data-catalog-swap="results">${word}</div>`;
+    // earlier tests' script instances still observe the page, so answer by query, not by call order
+    const stale: ((value: Response) => void)[] = [];
+    const release = (value: Response) => stale.forEach((resolve) => resolve(value.clone()));
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith("q=pyt")) return new Promise<Response>((resolve) => stale.push(resolve));
+      if (url.endsWith("q=python")) return Promise.resolve(new Response(html("python results")));
+      return Promise.resolve(new Response('{"user":null}'));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const replace = vi.spyOn(history, "replaceState");
+    run();
+    const input = document.getElementById("q") as HTMLInputElement;
+    input.value = "pyt";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(400);
+    input.value = "python";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(400);
+    release(new Response(html("stale")));
+    await vi.runAllTimersAsync();
+    expect(fetchMock).toHaveBeenCalledWith("/courses?q=python", { credentials: "same-origin" });
+    expect(document.querySelector("[data-catalog-swap]")!.textContent).toBe("python results");
+    expect(replace).toHaveBeenLastCalledWith(null, "", "/courses?q=python");
+    input.dispatchEvent(new Event("change", { bubbles: true })); // typing never reloads the page
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

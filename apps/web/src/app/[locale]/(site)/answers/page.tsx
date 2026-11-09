@@ -63,43 +63,45 @@ export default async function AnswersPage({ params, searchParams }: Props) {
 
       <QuestionFilters params={query} facets={data.facets} formAction={locale === "hi" ? "/hi/answers" : "/answers"} />
 
-      <p className="mt-6 text-sm text-muted" role="status">
-        {query.q ? t("resultsFor", { count: data.count, query: query.q }) : t("results", { count: data.count })}
-      </p>
+      <div data-catalog-swap="answers-results">
+        <p className="mt-6 text-sm text-muted" role="status">
+          {query.q ? t("resultsFor", { count: data.count, query: query.q }) : t("results", { count: data.count })}
+        </p>
 
-      {empty ? (
-        <div className="mt-8 rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-          <p className="text-lg text-text">{anyFilter ? t("emptyResults") : t("emptyList")}</p>
-          <Link
-            href="/answers/ask"
-            prefetch={false}
-            className="mt-4 inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4"
-          >
-            {t("ask")}
-          </Link>
-        </div>
-      ) : (
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {data.results.map((question, index) => (
-            <li key={question.slug} id={`result-${index + 1}`} className="scroll-mt-24">
-              <QuestionCard question={question} priority={index < 2} />
-            </li>
-          ))}
-        </ul>
-      )}
+        {empty ? (
+          <div className="mt-8 rounded-lg border border-dashed border-border bg-surface p-8 text-center">
+            <p className="text-lg text-text">{anyFilter ? t("emptyResults") : t("emptyList")}</p>
+            <Link
+              href="/answers/ask"
+              prefetch={false}
+              className="mt-4 inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4"
+            >
+              {t("ask")}
+            </Link>
+          </div>
+        ) : (
+          <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {data.results.map((question, index) => (
+              <li key={question.slug} id={`result-${index + 1}`} className="scroll-mt-24">
+                <QuestionCard question={question} priority={index < 2} />
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {data.next_page && (
-        <div className="mt-10 text-center">
-          <Link
-            href={`${answersHref(query, { page: String(data.next_page) })}#result-${(data.next_page - 1) * PAGE_SIZE + 1}`}
-            prefetch={false}
-            scroll={false}
-            className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-6 font-semibold text-text hover:bg-surface-2"
-          >
-            {t("loadMore")}
-          </Link>
-        </div>
-      )}
+        {data.next_page && (
+          <div className="mt-10 text-center">
+            <Link
+              href={`${answersHref(query, { page: String(data.next_page) })}#result-${(data.next_page - 1) * PAGE_SIZE + 1}`}
+              prefetch={false}
+              scroll={false}
+              className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-6 font-semibold text-text hover:bg-surface-2"
+            >
+              {t("loadMore")}
+            </Link>
+          </div>
+        )}
+      </div>
 
       {!empty && (
         <aside className="mt-16 rounded-lg bg-surface-2 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
