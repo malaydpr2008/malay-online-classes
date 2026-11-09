@@ -1,13 +1,19 @@
 # 09 · Operations (home server)
 
-**Hardware:** i7-4770K (4C/8T), 32 GB RAM, Ubuntu, Docker. Existing containers: PostgreSQL
-(pgvector) and Redis.
+**Hardware:** i7-4770K (4C/8T), 32 GB RAM, Ubuntu 26.04. The site runs with Docker Compose inside an Incus VM;
+PostgreSQL 17 runs natively on the host. The server is built and run by a second agent from the private
+`malaydpr2008/home-cloud` repo. **The interface between the two (versions, variables, paths, deploy rules) is the
+Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it only through a request there.
+
+**Two kinds of CI** (home-cloud D17): the GitHub workflow runs on the first PC (runner `dev-pc`, `infra/ci-runner/`)
+for development and is not trusted for production. The server runs its own **deploy gate**: a throwaway VM per
+`main` commit runs `just gate` (slice 014), with no GitHub runner on the server.
 
 ## Resource budget (prod, approximate)
 | Service | RAM | Notes |
 |---|---|---|
-| Postgres (existing) | 4–6 GB | `shared_buffers=4GB`, `effective_cache_size=16GB` |
-| Redis (existing) | 256 MB | `maxmemory-policy allkeys-lru` for the cache DB. Use a separate DB index for Celery |
+| Postgres 17 (host, outside the VM) | 4–6 GB | `shared_buffers=4GB`, `effective_cache_size=16GB` |
+| Redis (in the compose stack) | 256 MB | `maxmemory-policy allkeys-lru` for the cache DB. Use a separate DB index for Celery |
 | api (gunicorn, 5 workers) | 1.5 GB | |
 | web (Next.js) | 0.5–1 GB | |
 | worker (Celery, concurrency 1 for video, 2 for light jobs) | 2–4 GB | ffmpeg uses up to 8 threads while transcoding |
@@ -32,23 +38,26 @@ are deleted when a new one is drawn. After go-live, submit `/sitemap.xml` once i
 Bing Webmaster Tools, and re-run the Facebook Sharing Debugger and Rich Results checks on the real domain.
 
 ## Networking
-`cloudflared` → `caddy:80` on the internal network. The server runs the same **central database hub** stack as the dev PC
-(`postgres` with pgvector and `redis` with a password, on the external network `shared_data_net`), so the app's compose files
-work unchanged. `just db-bootstrap` verifies or creates the network, role, database and extensions.
+`cloudflared` → `caddy:80` on the internal network. **Production does not use the central database hub or
+`shared_data_net`** (dev PC only): the api reaches the host's PostgreSQL 17 through `DATABASE_URL`, and `redis` is a
+service inside `compose.prod.yml` (`CACHE_URL` DB 3, `CELERY_BROKER_URL` DB 4). The server agent creates the database,
+role and extensions. Media, video originals and uploads are HDD folders mounted into the VM, passed to compose by
+path variables in `infra/docker/.env.prod.example` (slice 014).
 Cloudflare settings: always HTTPS, cache rules for `/_next/static/*` and `/media/images/*`,
 bypass the cache for `/api/*`. **Self-hosted video must not be public through the tunnel** (see the correction in ADR-0002): Cloudflare's free plan doesn't allow it.
 
 ## Databases
-- Database `malay_online_classes_db`, role `malay_online_classes_user` (no superuser, CREATEDB for tests); extensions
+- Database `malay_online_classes_db`, role `malay_online_classes_user` (no superuser; CREATEDB on the dev PC only, for tests); extensions
   `vector`, `pg_trgm`, `unaccent`. Redis: DB 3 = cache, DB 4 = Celery.
 - Migrations run on deploy (`just migrate`). Destructive migrations need a backup first.
 
 ## Backups (3-2-1)
-- Nightly 02:30: `pg_dump -Fc malay_online_classes_db` → restic repo on a local disk; media volume → restic.
-- Weekly: restic copy to an external USB drive and an offsite target (e.g. Backblaze B2, which
-  costs very little for tens of GB).
+Run by the server (home-cloud S08, S09). No paid storage and no card.
+- Continuous: pgBackRest. Nightly 02:30: `pg_dump -Fc malay_online_classes_db` and the media folders → restic on the HDD.
+- Copies: encrypted restic on a USB drive, plus an off-site copy once there are real users. **Never on the dev PC**,
+  which is untrusted (home-cloud D16).
 - Retention: 7 daily, 4 weekly, 6 monthly.
-- **Monthly restore drill** into `moc_restore_test`, with a script that verifies row counts.
+- **Monthly restore drill** into `moc_restore_test`; the app supplies the row-count check script (slice 014).
 
 ## Monitoring & alerts
 Uptime Kuma (HTTP checks of the home page, API health and tunnel) → Telegram/email alerts.
@@ -70,8 +79,11 @@ and the ceiling email the Admins once; the "YouTube sync" admin page shows units
 responses (`YOUTUBE_FIXTURES`, refused by prod settings).
 
 ## Deploy (single host)
-`git pull` → `just build-prod` → `just migrate` → `just up-prod` (rolling restart). Version tags
-`vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them.
+Done by the server agent, only for a commit on `main` that passed the server's deploy gate: fetch it → `just build-prod`
+(on the server; the first PC never builds production images or holds production secrets) → database backup →
+`just migrate` → `just up-prod` → health checks; on failure the previous images keep running. Tags: the commit and
+`vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them. The app side of this
+(`compose.prod.yml`, the recipes, the production Caddyfile) is slice 014.
 
 ## Security checklist
 OS auto security updates · SSH key-only access and fail2ban · Docker containers not running as

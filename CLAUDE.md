@@ -9,7 +9,7 @@ over everything else.
 - `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery + django-allauth headless (accounts, MFA) + Wagtail 8.1 headless (`cms` app, wagtail-localize)
 - `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit `src/schema.d.ts` / `schema.yml`.
 - `infra/docker`: `compose.dev.yml` (dev, hot reload), `compose.ci.yml` (production images and their own DB, used by CI / `just e2e-ci`).
-- Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
+- In dev, Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
 
 ## Read before touching
 | Area | Doc |
@@ -221,6 +221,23 @@ over everything else.
 - Seeds never invent: goals start at ₹0 raised, About has no partner logos. `just seed-donations` (dev/CI: test UPI ID
   `test@upi` + sample reports; `--no-vpa`, `--prefill`). Real-phone UPI checks happen at wrap-up via `just share-tunnel`.
 - Browser writes need a router in front: local `just e2e` (`next start`) can't reach `/api`; use the CI-like stack.
+
+## Production and the server agent
+- The site will run on the Ubuntu server, built and operated by a **second agent** from the private
+  `malaydpr2008/home-cloud` repo. We coordinate only through its `docs/07-coordination.md`: the **Contract**
+  (versions, variables, paths, deploy rules; it wins over `docs/09-ops.md`), **Open requests** and a **Log**.
+  Read it (`gh api repos/malaydpr2008/home-cloud/contents/docs/07-coordination.md -H "Accept: application/vnd.github.raw"`)
+  before any production or ops work, and answer requests addressed to the app (`→ App`). Edit only our own rows and
+  append to its Log, by PR in that repo. Never change the server's own docs.
+- Production uses the host's PostgreSQL 17 through `DATABASE_URL`, not the database hub; `redis` lives in
+  `compose.prod.yml`.
+- **This PC is untrusted** (home-cloud D16: suspected malware the owner can't remove). It never builds production
+  images, holds production secrets or backups, or connects to the server (no SSH). Our only channel to the server agent
+  is GitHub: the coordination file and PRs. Request any server change there.
+- **Two kinds of CI** (home-cloud D17): the GitHub workflow on this PC's runner `dev-pc` is for development only and
+  **not trusted for production**. The server runs its own **deploy gate** (a throwaway VM per `main` commit, running
+  `just gate`), and only commits that pass it go live. A red gate blocks a deploy even when GitHub is green, so keep
+  `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
 
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).

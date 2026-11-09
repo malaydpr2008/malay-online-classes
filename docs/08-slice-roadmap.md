@@ -141,6 +141,9 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
   student sees it in the portal.
 
 ### 014 · Production ops
+- **Not urgent** (owner, 2026-11-09): built when the owner schedules it. This repo builds the **app side** only; the server
+  side (host, PostgreSQL 17, backups, tunnel setup, deploys, alerts) is the `home-cloud` repo's work. Both follow the
+  Contract in the `home-cloud` repo, `docs/07-coordination.md` (requests R5 and R7 list this slice's deliverables, including `just gate` for the server's deploy gate).
 - **Scope:** `compose.prod.yml`, cloudflared, Caddy prod config with security headers and CSP,
   gunicorn/uvicorn tuning, restic backups (DB + media) with a schedule and restore script,
   GlitchTip, Uptime Kuma, log rotation, a runbook.
