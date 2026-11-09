@@ -4,8 +4,8 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| Roadmap: previews validate in the Facebook Sharing Debugger and WhatsApp / SC-001 | Every public page type, en + hi: title, description, 1200×630 image, no errors | Over the **public tunnel URL** with the `facebookexternalhit/1.1` and `WhatsApp/2.23` user agents (`seo.spec.ts`, 22 page/language cases): `og:title`, `og:description`, `og:url` = canonical, absolute HTTPS `og:image` answering 200 `image/jpeg` with `og:image:width/height` 1200/630 and alt, `twitter:card`, all inside `<head>`. Hindi pages carry Hindi titles and Hindi cards. **The Facebook Sharing Debugger and a WhatsApp chat need the owner's accounts: owed (§ Owed)** | ✅ automated · ⏳ manual |
-| Roadmap: the Rich Results test passes / SC-002 | Course (+FAQ), Video, Breadcrumb detected, 0 errors | `jsonld.test.ts` (10) and `seo.spec.ts` over the public URL: Course + Breadcrumb on the course, VideoObject (thumbnail, upload date, ISO duration, embed URL, key moments) + Breadcrumb on video lesson, masterclass and Question, EducationalOrganization + WebSite on home, at most one FAQPage per page, every breadcrumb ending at the page's canonical URL. **Google's Rich Results test itself is owed (§ Owed)** | ✅ automated · ⏳ manual |
+| Roadmap: previews validate in the Facebook Sharing Debugger and WhatsApp / SC-001 | Every public page type, en + hi: title, description, 1200×630 image, no errors | Over the **public tunnel URL** with the `facebookexternalhit/1.1` and `WhatsApp/2.23` user agents (`seo.spec.ts`, 22 page/language cases): `og:title`, `og:description`, `og:url` = canonical, absolute HTTPS `og:image` answering 200 `image/jpeg` with `og:image:width/height` 1200/630 and alt, `twitter:card`, all inside `<head>`. Hindi pages carry Hindi titles and Hindi cards. Facebook Sharing Debugger and WhatsApp checked by the owner (§ External checks) | ✅ |
+| Roadmap: the Rich Results test passes / SC-002 | Course (+FAQ), Video, Breadcrumb detected, 0 errors | `jsonld.test.ts` (10) and `seo.spec.ts` over the public URL: Course + Breadcrumb on the course, VideoObject (thumbnail, upload date, ISO duration, embed URL, key moments) + Breadcrumb on video lesson, masterclass and Question, EducationalOrganization + WebSite on home, at most one FAQPage per page, every breadcrumb ending at the page's canonical URL. Google's Rich Results test: Breadcrumbs + Videos valid, 0 errors (§ External checks) | ✅ |
 | SC-003 Lighthouse SEO ≥ 90 | Hard gate in CI | `categories:seo` is now `error` in `lighthouserc.json`; robots.txt allows crawling in CI builds (the slice 000 cause of 66). All 9 Lighthouse pages passed the gate on PR #30 (§ CI) | ✅ |
 | SC-004 Share to WhatsApp in ≤ 2 taps | 2 | Share → WhatsApp (desktop popover); phones: Share → the device sheet. `share.spec.ts` | ✅ |
 | SC-005 Budgets: home JS unchanged; course/lesson ≤ 5 % slower | Home ≤ 153,600 B | Home and catalog scripts **byte-identical to `main`** (same content-hashed files); LCP differences within run-to-run noise (§ Performance). The share island loads only on the five content routes | ✅ (CI decides) |
@@ -41,7 +41,7 @@ Lint, types, i18n, migrations, build and client drift clean.
 | 3 Shares report (Admin yes, Editor no) | ✅ `test_report.py` |
 | 4 Robots / sitemap | ✅ dev shows `Disallow: /` + `X-Robots-Tag`; CI image and tunnel show the real rules and sitemap |
 | 5 Structured data | ✅ `seo.spec.ts` per page type, en + hi |
-| 6 External validation | Tunnel run done for everything a crawler sees; Facebook Debugger, WhatsApp and Rich Results by a person owed |
+| 6 External validation | ✅ Facebook Debugger, WhatsApp, Rich Results by the owner (§ External checks) |
 | 7 Budgets | ✅ `just lcp-compare` (§ Performance) |
 
 ## Known issues and decisions
@@ -60,11 +60,18 @@ Lint, types, i18n, migrations, build and client drift clean.
 - **Seed data:** the demo Algebra cover is a plain navy image, so its card shows an empty framed picture; real covers fill it.
 - `fb:app_id` is emitted only when `NEXT_PUBLIC_FB_APP_ID` is set; without it the Facebook Debugger shows one warning (SC-001 allows it).
 
+## External checks by the owner (2026-11-09, quick tunnel)
+
+| Check | Page | Result |
+|---|---|---|
+| Facebook Sharing Debugger | `/paths/first-steps` | ✅ 200, canonical = fetched URL, branded card (1200×630) with title and description. One warning, `fb:app_id` missing: expected until a Facebook app exists (optional `NEXT_PUBLIC_FB_APP_ID`) |
+| WhatsApp | `/legal/privacy` | ✅ preview with card and title. The description is the site default because the seeded legal page has no search description (editors can add one) |
+| Google Rich Results test | video page | ✅ **Breadcrumbs: 1 valid item, Videos: 1 valid item, 0 errors.** The test also says "URL is not available to Google / crawl failed": Cloudflare quick tunnels add `X-Robots-Tag: none` to every response (checked: the same page straight from our server on :8090 has no such header and robots.txt allows Googlebot). Not our site; it does not apply to the production tunnel |
+
 ## Owed
 
-- **Manual external checks** (owner, ~10 min): `just share-tunnel`, then paste the printed URLs into the Facebook
-  Sharing Debugger, a WhatsApp chat and Google's Rich Results test; `just share-tunnel down`. Repeat on the real domain
-  after go-live (slice 014, also: submit the sitemap in the search consoles, add the `/og/*` route to the production Caddyfile).
+- Repeat the three checks on the real domain after go-live (slice 014, also: submit the sitemap in the search
+  consoles, add the `/og/*` route to the production Caddyfile). Expect the Rich Results crawl line to pass there.
 
 ## Performance
 
