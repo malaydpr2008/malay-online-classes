@@ -20,6 +20,7 @@ import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { LikeButton } from "@/components/engagement/LikeButton";
 import { engagementLabels } from "@/components/engagement/server-labels";
 import { SaveButton } from "@/components/progress/SaveButton";
+import { SupportCard } from "@/components/donations/SupportCard";
 import { ShareBar } from "@/components/sharing/ShareBar";
 import { progressLabels } from "@/components/progress/server-labels";
 import { VideoStage } from "@/components/video/VideoStage";
@@ -153,6 +154,7 @@ export default async function MasterclassPage({ params }: Props) {
                 <TranscriptPanel transcript={video.transcript} labels={labels} lang={video.transcript.language} />
               </section>
             )}
+            <SupportCard />
             <DiscussionLoader
               kind="course"
               itemKey={course.key}

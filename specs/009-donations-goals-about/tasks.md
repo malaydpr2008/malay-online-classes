@@ -111,3 +111,10 @@
 MVP = Setup + Foundational + US1: a Donate page with a working UPI card, which already meets the roadmap acceptance.
 Then US2 (content), US3 + US4 (reports and wall), US5 (prompts), Polish. Commit per story, `just verify --fast` while
 iterating and `just verify` at each checkpoint, then `/slice-wrapup`.
+
+## Phase 9: Convergence
+
+- [X] T039 Render `SupportCard` after the content of the masterclass landing `apps/web/src/app/[locale]/masterclass/[course]/page.tsx` (a masterclass is a course) and cover it in `apps/web/e2e/donate.spec.ts` per FR-022 (partial)
+- [X] T040 Add Hindi translations of the donation API's field errors (`donations/serializers.py` gettext strings) to `apps/api/locale/hi/LC_MESSAGES/django.po` and compile them per plan § en/hi strings (partial) — resolved by decision: the API has no translation catalogue yet and the web never shows API error text (it shows its own en/hi messages per field), so a first gettext toolchain for invisible strings is not worth it now; recorded in `validation.md`
+- [X] T041 Test that an Admin can delete a report from the Donations admin (audit-logged) and a Content Editor can't, in `apps/api/donations/tests/test_admin.py`, per contracts/permissions.md (partial)
+- [ ] T042 Record in `validation.md` that the About seed has no partner strip (the seed never invents organisations; Editors add block #30 with real partners) per FR-020 (contradicts)

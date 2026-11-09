@@ -201,6 +201,14 @@ test.describe("gentle prompts (US5)", () => {
     await context.close();
   });
 
+  test("a masterclass page invites support too", async ({ page }) => {
+    await page.goto("/masterclass/thinking-with-shapes");
+    await expect(page.getByTestId("support-card").getByRole("link", { name: "Donate" })).toHaveAttribute(
+      "href",
+      "/donate",
+    );
+  });
+
   test("a course page invites support, in both languages", async ({ page }) => {
     await page.goto("/courses/algebra-basics");
     const card = page.getByTestId("support-card");

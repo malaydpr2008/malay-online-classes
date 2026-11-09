@@ -90,3 +90,21 @@ def test_amounts_use_indian_grouping(paise, text):
     from donations.wagtail_hooks import rupees
 
     assert rupees(paise) == text
+
+
+def test_admin_can_delete_a_report_and_it_is_logged(admin_client):
+    intent = report(name="Spam")
+    pk = intent.pk
+    assert admin_client.post(f"{LIST}delete/{pk}/").status_code == 302
+    assert not DonationIntent.objects.filter(pk=pk).exists()
+    deletions = LogEntry.objects.filter(
+        object_pk=str(pk), action=LogEntry.Action.DELETE, actor__email="admin@example.com"
+    )
+    assert deletions.exists()
+
+
+def test_a_content_editor_cannot_delete():
+    intent = report()
+    client = staff_client("editor-del@example.com", roles.CONTENT_EDITOR)
+    assert client.post(f"{LIST}delete/{intent.pk}/").status_code in (302, 403)
+    assert DonationIntent.objects.filter(pk=intent.pk).exists()
