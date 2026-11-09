@@ -367,6 +367,15 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         cards: Array.from({ length: count }, (_, i) => sampleQuestion(t, i)),
       }),
     })),
+    upi_donation: [
+      { label: "full", block: block("upi_donation", upiCard(t, "full", false)) },
+      { label: "full, amounts prefilled", block: block("upi_donation", upiCard(t, "full", true)) },
+      { label: "compact", block: block("upi_donation", upiCard(t, "compact", false)) },
+      {
+        label: "compact, no UPI ID",
+        block: block("upi_donation", { ...upiCard(t, "compact", false), upi: null }),
+      },
+    ],
     path_showcase: (["cards", "stepper"] as const).map((variant) => ({
       label: variant,
       block: block("path_showcase", {
@@ -386,6 +395,34 @@ const TABLE = [
 ];
 
 type Text = (typeof TEXT)[keyof typeof TEXT];
+
+// Dev-only sample UPI ID: the gallery never shows a real one.
+const SAMPLE_UPI_QUERY = "pa=sample@upi&pn=Malay%20Online%20Classes&cu=INR&tn=Donation%20to%20Malay%20Online%20Classes";
+
+function upiCard(t: Text, variant: "full" | "compact", prefill: boolean): Omit<BlockValue<"upi_donation">, "options"> {
+  const link = `upi://pay?${SAMPLE_UPI_QUERY}`;
+  return {
+    variant,
+    heading: t.title,
+    appeal: t.paragraph,
+    upi: {
+      vpa: "sample@upi",
+      payee_name: "Malay Online Classes",
+      link,
+      qr_text: link,
+      prefill_amounts: prefill,
+      apps: [
+        { id: "gpay", link: `gpay://upi/pay?${SAMPLE_UPI_QUERY}` },
+        { id: "phonepe", link: `phonepe://pay?${SAMPLE_UPI_QUERY}` },
+        { id: "paytm", link: `paytmmp://pay?${SAMPLE_UPI_QUERY}` },
+        { id: "other", link },
+      ],
+    },
+    amounts: [100, 500, 1000].map((rupees) => ({ rupees, link: prefill ? `${link}&am=${rupees}.00` : null })),
+    donate_href: "/donate",
+    tell_us_href: "/donate/tell-us",
+  };
+}
 
 function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
   return {

@@ -84,7 +84,7 @@ class LegalInfoSerializer(serializers.Serializer):
 
 class CmsPageSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    page_type = serializers.ChoiceField(choices=["home", "standard", "legal"])
+    page_type = serializers.ChoiceField(choices=["home", "standard", "legal", "donate"])
     title = serializers.CharField()
     path = serializers.CharField()
     locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text="The requested language")
@@ -101,7 +101,7 @@ class CmsPageSerializer(serializers.Serializer):
 
 class PagePathSerializer(serializers.Serializer):
     path = serializers.CharField()
-    page_type = serializers.ChoiceField(choices=["home", "standard", "legal"])
+    page_type = serializers.ChoiceField(choices=["home", "standard", "legal", "donate"])
     locales = serializers.ListField(child=serializers.ChoiceField(choices=LANGUAGES_CHOICES))
     last_published_at = serializers.DateTimeField(allow_null=True)
 

@@ -27,8 +27,14 @@ from .paths import DEFAULT_LANGUAGE, canonical_path
 PAGE_TYPES: dict[type[BasePage], str] = {HomePage: "home", LegalPage: "legal"}
 
 
+def _page_types() -> dict[type[BasePage], str]:
+    from donations.models import DonatePage
+
+    return {**PAGE_TYPES, DonatePage: "donate"}
+
+
 def page_type(page: BasePage) -> str:
-    return PAGE_TYPES.get(type(page), "standard")
+    return _page_types().get(type(page), "standard")
 
 
 def og_image(image: Any) -> dict[str, Any] | None:

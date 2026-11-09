@@ -2103,6 +2103,11 @@ export interface components {
             /** @enum {string} */
             type: "qa_highlights";
             value: components["schemas"]["QaHighlightsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "upi_donation";
+            value: components["schemas"]["UpiDonationBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2115,9 +2120,10 @@ export interface components {
          * @description * `home` - home
          *     * `standard` - standard
          *     * `legal` - legal
+         *     * `donate` - donate
          * @enum {string}
          */
-        PageTypeEnum: "home" | "standard" | "legal";
+        PageTypeEnum: "home" | "standard" | "legal" | "donate";
         PatchedCommentEditRequest: {
             text?: string;
         };
@@ -2738,6 +2744,21 @@ export interface components {
         UpiApp: {
             id: components["schemas"]["IdEnum"];
             link: string;
+        };
+        UpiDonationBlock: {
+            /** @description Suggested amounts; `link` only when the Admin allows prefilled amounts */
+            amounts: {
+                link: string | null;
+                rupees: number;
+            }[];
+            appeal: string;
+            donate_href: string;
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+            tell_us_href: string;
+            upi: components["schemas"]["UpiPayload"] | null;
+            /** @enum {string} */
+            variant: "full" | "compact";
         };
         /** @description How to pay by UPI, built by `donations.upi` (the web never builds a UPI link). */
         UpiPayload: {

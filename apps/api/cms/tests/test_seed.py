@@ -49,3 +49,34 @@ def test_force_resets_an_edited_home():
     assert resolve("/")["body"] == []
     call_command("seed_cms", "--force")
     assert resolve("/")["body"][0]["type"] == "hero"
+
+
+def test_seed_creates_the_donate_page_in_both_languages():
+    from cms.tests.test_blocks import check_against_schema
+    from donations.models import DonatePage
+
+    call_command("seed_cms")
+    call_command("seed_cms")
+    assert DonatePage.objects.count() == 2
+    en = resolve("/donate")
+    assert en["page_type"] == "donate"
+    types = [b["type"] for b in en["body"]]
+    assert "upi_donation" in types and types[-1] == "faq"
+    card = next(b for b in en["body"] if b["type"] == "upi_donation")
+    check_against_schema(card["value"], "UpiDonationBlock")
+    hi = resolve("/donate", "hi")
+    assert hi["fallback"] is False and hi["title"] == "हमारे लक्ष्य और सहयोग"
+    assert next(b for b in hi["body"] if b["type"] == "upi_donation")["value"]["heading"] == (
+        "UPI से दान करें"
+    )
+
+
+def test_force_resets_the_donate_page():
+    from donations.models import DonatePage
+
+    call_command("seed_cms")
+    page = DonatePage.objects.get(locale__language_code="en")
+    page.body = []
+    page.save_revision().publish()
+    call_command("seed_cms", "--force")
+    assert any(b["type"] == "upi_donation" for b in resolve("/donate")["body"])

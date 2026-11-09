@@ -40,7 +40,7 @@ export default async function PreviewPage({ params, searchParams }: Props) {
       >
         {t("banner")}
       </p>
-      <CmsPageView page={page} locale={locale} />
+      <CmsPageView page={page} locale={locale} preview />
     </>
   );
 }

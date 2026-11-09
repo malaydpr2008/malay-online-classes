@@ -24,22 +24,24 @@ from .blocks import PageBodyBlock
 from .blocks.common import LinkBlock, link_payload
 from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
 
+# Reserved slugs that one page type may take: its web route renders that page (009 research R1).
+RESERVED_SLUG_OWNERS = {"donate": "donations.DonatePage"}
 
-def reserved_slug_error(slug: str, parent: Page | None) -> str | None:
+
+def reserved_slug_error(slug: str, parent: Page | None, page: Page | None = None) -> str | None:
     """FR-013: top-level slugs (children of a HomePage) must not shadow app routes."""
-    if (
-        parent is not None
-        and isinstance(parent.specific, HomePage)
-        and slug.lower() in RESERVED_SLUGS
-    ):
-        return f"“{slug}” is reserved for a section of the website. Choose another slug."
-    return None
+    slug = slug.lower()
+    if parent is None or not isinstance(parent.specific, HomePage) or slug not in RESERVED_SLUGS:
+        return None
+    if page is not None and RESERVED_SLUG_OWNERS.get(slug) == page._meta.label:
+        return None
+    return f"“{slug}” is reserved for a section of the website. Choose another slug."
 
 
 class CmsPageForm(WagtailAdminPageForm):
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
-        error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page)
+        error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page, self.instance)
         if error:
             self.add_error("slug", error)
         return cleaned
@@ -79,7 +81,7 @@ class BasePage(HeadlessPreviewMixin, Page):
     def clean(self) -> None:
         super().clean()
         parent = self.get_parent() if self.pk and self.depth else None
-        error = reserved_slug_error(self.slug or "", parent)
+        error = reserved_slug_error(self.slug or "", parent, self)
         if error:
             raise ValidationError({"slug": error})
 
@@ -91,6 +93,7 @@ class HomePage(BasePage):
         "cms.LegalPage",
         "courses.CoursesIndexPage",
         "qa.AnswersIndexPage",
+        "donations.DonatePage",
     ]
     max_count = len(LANGUAGES)  # one per language
 

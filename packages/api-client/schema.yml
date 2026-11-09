@@ -3824,11 +3824,13 @@ components:
       - home
       - standard
       - legal
+      - donate
       type: string
       description: |-
         * `home` - home
         * `standard` - standard
         * `legal` - legal
+        * `donate` - donate
     PatchedCommentEditRequest:
       type: object
       properties:
@@ -6675,6 +6677,20 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - upi_donation
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/UpiDonationBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -7096,6 +7112,53 @@ components:
       - date_label
       - body
       - status
+    UpiDonationBlock:
+      type: object
+      properties:
+        variant:
+          type: string
+          enum:
+          - full
+          - compact
+        heading:
+          type: string
+        appeal:
+          type: string
+        amounts:
+          type: array
+          items:
+            type: object
+            properties:
+              rupees:
+                type: integer
+              link:
+                type:
+                - string
+                - 'null'
+            required:
+            - rupees
+            - link
+          description: Suggested amounts; `link` only when the Admin allows prefilled
+            amounts
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        upi:
+          oneOf:
+          - $ref: '#/components/schemas/UpiPayload'
+          - type: 'null'
+        donate_href:
+          type: string
+        tell_us_href:
+          type: string
+      required:
+      - variant
+      - heading
+      - appeal
+      - amounts
+      - options
+      - upi
+      - donate_href
+      - tell_us_href
     VideoBlock:
       type: object
       properties:

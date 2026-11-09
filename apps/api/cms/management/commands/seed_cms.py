@@ -22,13 +22,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
-            "--force", action="store_true", help="Reset the home page body to the default"
+            "--force",
+            action="store_true",
+            help="Reset the home and donate page bodies to the default",
         )
 
     @transaction.atomic
     def handle(self, *args: Any, force: bool = False, **options: Any) -> None:
         home = self.seed_home(force)
         self.seed_legal(home)
+        self.seed_donate(force)
         self.seed_chrome()
         self.stdout.write(self.style.SUCCESS("CMS seed complete."))
 
@@ -55,6 +58,21 @@ class Command(BaseCommand):
                 page.save_revision().publish()
             self.stdout.write("Home page reset to the default composition.")
         return home
+
+    def seed_donate(self, force: bool) -> None:
+        from donations.models import DonatePage
+        from donations.site_setup import ensure_donate_page
+
+        bodies = {
+            language: content.donate_body(texts) for language, texts in content.DONATE.items()
+        }
+        existed = DonatePage.objects.exists()
+        page = ensure_donate_page(bodies)
+        if existed and force:
+            for translation in DonatePage.objects.filter(translation_key=page.translation_key):
+                translation.body = bodies[translation.locale.language_code]
+                translation.save_revision().publish()
+            self.stdout.write("Donate page reset to the default composition.")
 
     def seed_legal(self, home: HomePage) -> None:
         if find_live_page("/legal") is not None:

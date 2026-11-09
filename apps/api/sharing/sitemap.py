@@ -70,6 +70,7 @@ def _from_pages(pages: list[Any], path_of: Callable[[Any], str]) -> list[Entry]:
 def pages_section() -> list[Entry]:
     from cms.models import HomePage, LegalPage, StandardPage
     from cms.paths import canonical_path, site_root
+    from donations.models import DonatePage
 
     root = site_root()
     entries: list[Entry] = []
@@ -80,7 +81,7 @@ def pages_section() -> list[Entry]:
             .public()
             .descendant_of(root, inclusive=True)
             .filter(locale__language_code="en")
-            .type(HomePage, StandardPage, LegalPage)
+            .type(HomePage, StandardPage, LegalPage, DonatePage)
             .specific()
             if not page.noindex
         ]

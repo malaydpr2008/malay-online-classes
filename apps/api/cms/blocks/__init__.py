@@ -30,6 +30,7 @@ from .table import TableBlock
 from .tabs import TabsBlock
 from .testimonials import TestimonialsBlock
 from .timeline import TimelineBlock
+from .upi_donation import UpiDonationBlock
 from .video import VideoBlock
 
 
@@ -62,6 +63,8 @@ class PageBodyBlock(blocks.StreamBlock):
     course_carousel = CourseCarouselBlock()
     path_showcase = PathShowcaseBlock()
     qa_highlights = QaHighlightsBlock()
+    # slice 009
+    upi_donation = UpiDonationBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):

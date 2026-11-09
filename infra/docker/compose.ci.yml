@@ -72,7 +72,7 @@ services:
       - video_originals:/srv/video-originals
     # seed_cms + seed_courses are idempotent: CMS pages, chrome and demo courses exist before web starts;
     # seed_ytsync syncs the recorded playlist (YOUTUBE_FIXTURES is on in ci settings, slice 007a)
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && python manage.py seed_engagement && python manage.py seed_ytsync && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms && python manage.py seed_courses && python manage.py seed_engagement && python manage.py seed_donations && python manage.py seed_ytsync && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

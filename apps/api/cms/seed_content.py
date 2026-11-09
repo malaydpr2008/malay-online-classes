@@ -305,3 +305,93 @@ def footer_columns(language: str) -> list[Raw]:
         }
         for title, links in FOOTER[language]["columns"]
     ]
+
+
+# ── Our goals & donate (slice 009, research R1) ──────────────────────────────────────────────
+
+
+def upi_card(t: dict[str, Any], variant: str = "full") -> Raw:
+    return {
+        "type": "upi_donation",
+        "value": {
+            "variant": variant,
+            "heading": t["upi_heading"],
+            "appeal": t["upi_appeal"],
+            "amounts": [100, 500, 1000] if variant == "full" else [],
+            "options": options(spacing="md"),
+        },
+    }
+
+
+def donate_body(t: dict[str, Any]) -> list[Raw]:
+    return [
+        {
+            "type": "rich_text",
+            "value": {
+                "body": f"<p>{t['intro']}</p>",
+                "options": options(width="narrow", spacing="sm"),
+            },
+        },
+        upi_card(t),
+        {
+            "type": "faq",
+            "value": {
+                "heading": t["faq_heading"],
+                "items": [{"question": q, "answer": f"<p>{a}</p>"} for q, a in t["faq"]],
+                "faq_schema": True,
+                "options": options(width="narrow", spacing="lg"),
+            },
+        },
+    ]
+
+
+DONATE: dict[str, dict[str, Any]] = {
+    "en": {
+        "intro": (
+            "Every course on this site is free, and it will stay free. Teaching, recording and "
+            "running the site still cost money. If the lessons help you, a small UPI donation "
+            "helps us make the next ones."
+        ),
+        "upi_heading": "Donate by UPI",
+        "upi_appeal": "Any amount helps. Pay from any UPI app: no account, no card, no fees.",
+        "faq_heading": "Questions about donating",
+        "faq": [
+            (
+                "Is my donation tax-deductible?",
+                "No. We don't issue tax (80G) receipts at the moment.",
+            ),
+            (
+                "Do I have to tell you that I donated?",
+                "No. Telling us is optional; it only helps us say thank you.",
+            ),
+            (
+                "Do I need an account?",
+                "No. Donating and learning both work without an account.",
+            ),
+        ],
+    },
+    "hi": {
+        "intro": (
+            "इस साइट का हर कोर्स मुफ़्त है और मुफ़्त ही रहेगा। फिर भी पढ़ाने, रिकॉर्ड करने और साइट "
+            "चलाने में ख़र्च होता है। अगर पाठ आपके काम आते हैं, तो UPI से छोटा-सा दान अगले पाठ "
+            "बनाने में हमारी मदद करता है।"
+        ),
+        "upi_heading": "UPI से दान करें",
+        "upi_appeal": "कोई भी राशि मदद करती है। किसी भी UPI ऐप से भुगतान करें: न खाता, न कार्ड, न शुल्क।",
+        "faq_heading": "दान से जुड़े सवाल",
+        "faq": [
+            (
+                "क्या मेरे दान पर टैक्स छूट मिलेगी?",
+                "नहीं। अभी हम टैक्स (80G) रसीद नहीं देते।",
+            ),
+            (
+                "क्या मुझे दान के बारे में बताना ज़रूरी है?",
+                "नहीं। बताना वैकल्पिक है; इससे हमें बस धन्यवाद कहने में मदद मिलती है।",
+            ),
+            (
+                "क्या खाता ज़रूरी है?",
+                "नहीं। दान और पढ़ाई, दोनों बिना खाते के होते हैं।",
+            ),
+        ],
+    },
+}

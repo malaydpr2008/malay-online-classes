@@ -14,6 +14,8 @@
  * - `dismiss`  announcement bar with `data-dismiss-key`: its `[data-dismiss]` button hides it for good.
  * - `video`    poster link with `data-video-src` / `data-video-title`: replaced by the player on click.
  * - `continue-learning`  a signed-in Learner's row: filled from `[data-continue-prototype]`, then shown.
+ * - `upi`      UPI donation card (009 research R3): on iOS, swaps `[data-upi-generic]` for the per-app list
+ *              `[data-upi-ios]`; copies the page's `utm_*` onto `a[data-keep-utm]`. No API calls.
  * Gallery lightbox `[data-step]` buttons (delegated) close the open image before opening the next one.
  * It also asks once per page load who is signed in: `window.mocSession` (005 research R2). When that is a
  * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
@@ -229,6 +231,27 @@ const SOURCE = function enhance() {
     return true;
   };
 
+  const upi = (card: HTMLElement): boolean => {
+    const nav = navigator;
+    const ios = /iP(hone|od|ad)/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+    const generic = card.querySelector<HTMLElement>("[data-upi-generic]");
+    const apps = card.querySelector<HTMLElement>("[data-upi-ios]");
+    if (ios && generic && apps) {
+      generic.hidden = true;
+      apps.hidden = false;
+    }
+    const params = new URLSearchParams(location.search);
+    card.querySelectorAll<HTMLAnchorElement>("a[data-keep-utm]").forEach((link) => {
+      const url = new URL(link.href, location.href);
+      ["utm_source", "utm_medium", "utm_campaign"].forEach((key) => {
+        const value = params.get(key);
+        if (value) url.searchParams.set(key, value);
+      });
+      link.href = url.pathname + url.search;
+    });
+    return true;
+  };
+
   const video = (link: HTMLElement): boolean => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
@@ -335,6 +358,7 @@ const SOURCE = function enhance() {
     copy,
     catalog: (element) => catalog(element as HTMLFormElement),
     dismiss,
+    upi,
     video,
   };
 
