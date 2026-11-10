@@ -100,7 +100,7 @@ Independent test: `restore_check` passes on a full copy and fails on 3 planted d
 - [x] T042 [P] [US6] Update `docs/runbooks/social-login-setup.md` with the production callback URLs `https://<domain>/accounts/{google,facebook}/login/callback/`, publishing the Google consent screen, the Facebook Live mode, the privacy, terms and data-deletion URLs on the real domain, and the variables living only in the VM's `.env`
 - [x] T043 [US6] Update `docs/09-ops.md` to match the Contract and this slice: Redis `volatile-lru` (fixes `allkeys-lru`), limits table, gate, email, recipes, GlitchTip not used, the router file names
 - [x] T044 [US6] Coordination PR in `malaydpr2008/home-cloud` (`docs/07-coordination.md`, our rows plus the Log only): a Log row (owner 2026-11-10: deploy first; slice 014 started; R5/R7 planned paths); new requests for the Email row change to Brevo (Owner + Server), the domain (O8, Owner), the sign-in and YouTube keys plus callbacks (Owner + Server), and the gate VM size (for R8, *unverified*)
-- [ ] T045 [US6] When Part A merges: a second coordination PR with a Log row listing the delivered paths for R5 and R7 (they become Done after Part B) and the Part B steps from `quickstart.md`
+- [x] T045 [US6] When Part A merges: a second coordination PR with a Log row listing the delivered paths for R5 and R7 (they become Done after Part B) and the Part B steps from `quickstart.md`
 
 **Checkpoint:** commit `docs: production runbooks and coordination (014 US6)`.
 
