@@ -48,3 +48,6 @@ RUN npx -y "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chrome \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 
 WORKDIR /work
+
+# Router config check (scripts/check-router.sh): the same Caddy image compose runs
+COPY --from=caddy:2-alpine /usr/bin/caddy /usr/local/bin/caddy

@@ -137,6 +137,8 @@ jobs:
           pnpm --filter @moc/api-client generate
       - name: Deploy gate runs every CI check (slice 014)
         run: node scripts/check-gate-parity.mjs
+      - name: Production router config is valid (slice 014)
+        run: sh scripts/check-router.sh
       - name: Fail if the committed client is stale
         run: |
           if ! git diff --exit-code -- packages/api-client; then

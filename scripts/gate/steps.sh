@@ -6,6 +6,7 @@
 # shellcheck disable=SC2034  # GATE_STEPS is read by gate.sh
 GATE_STEPS=(
   "parity|node scripts/check-gate-parity.mjs"
+  "router-config|sh scripts/check-router.sh"
   "api-lint|cd apps/api && uv run ruff check . && uv run ruff format --check ."
   "api-types|cd apps/api && uv run mypy ."
   "api-migrations|cd apps/api && uv run python manage.py makemigrations --check --dry-run"

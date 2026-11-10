@@ -1,0 +1,6 @@
+# Production (MOC_SELF_HOSTED_VIDEO=refuse, the default): self-hosted video files are never served through the
+# Cloudflare tunnel (free-plan terms, ADR-0002; home-cloud Contract "Video" row). Public videos use YouTube.
+# Switch to video-serve.caddy only after the Contract says the server has a public IP (S14).
+handle /media/videos/* {
+	respond 404
+}

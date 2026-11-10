@@ -21,6 +21,11 @@ LOGS="$OUT/logs"
 IMAGE="moc-gate:${SHA:0:12}"
 SVC="docker compose -p moc-gate-svc -f infra/docker/compose.ci.yml -f infra/docker/compose.gate.yml"
 START=$SECONDS
+# E2E stack ports: 8080/8025 on the gate VM. On a PC that also runs a dev stack (WSL distros share a
+# network), pick free ones: GATE_HTTP_PORT=18180 GATE_MAILPIT_PORT=18125 just gate
+export CI_HTTP_PORT="${GATE_HTTP_PORT:-8080}"
+export CI_MAILPIT_PORT="${GATE_MAILPIT_PORT:-8025}"
+export CI_SITE_URL="http://127.0.0.1:$CI_HTTP_PORT"
 
 # shellcheck source=scripts/gate/steps.sh
 source "$ROOT/scripts/gate/steps.sh"
@@ -37,8 +42,8 @@ box() { # box <log file> <command>: run a command in the toolbox, in the clone, 
     -e CACHE_URL=redis://127.0.0.1:16379/3 \
     -e CELERY_BROKER_URL=redis://127.0.0.1:16379/4 \
     -e REQUIRE_RAQM=true -e REQUIRE_SEARCH_MODEL=true -e SEARCH_MODEL_DIR=/cache/model/e5-small \
-    -e CI_SITE_URL=http://127.0.0.1:8080 -e E2E_BASE_URL=http://127.0.0.1:8080 \
-    -e MAILPIT_URL=http://127.0.0.1:8025 \
+    -e CI_SITE_URL="$CI_SITE_URL" -e E2E_BASE_URL="$CI_SITE_URL" \
+    -e MAILPIT_URL="http://127.0.0.1:$CI_MAILPIT_PORT" \
     "$IMAGE" bash -c "$2" >>"$1" 2>&1
 }
 
