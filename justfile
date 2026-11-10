@@ -198,11 +198,18 @@ verify *args:
 
 # Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
 ci: lint test i18n-check
+	node scripts/check-gate-parity.mjs
 	cd apps/api && uv run python manage.py makemigrations --check --dry-run
 	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build
 	just gen-client
 	git diff --exit-code -- packages/api-client || { echo 'packages/api-client is stale — commit the regenerated client' >&2; exit 1; }
 	@echo "ci: all local checks passed"
+
+# Deploy gate (slice 014, home-cloud R7): every CI check except Lighthouse on the committed HEAD, in a
+# pinned toolbox container with throwaway services. Needs only Docker (with compose), git and just (Linux;
+# on this PC run it in WSL `moc-ci`). Exit 0 pass, 1 a check failed, 2 setup error.
+gate:
+	@bash scripts/gate/gate.sh
 
 # ── Project ──────────────────────────────────────────────────────────────────────────────────
 

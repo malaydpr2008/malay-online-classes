@@ -1,0 +1,10 @@
+# Deploy gate (slice 014, research R1): an override for compose.ci.yml that publishes the throwaway Postgres
+# and Redis on loopback for the API checks (same ports as the GitHub workflow's service containers).
+#   docker compose -p moc-gate-svc -f compose.ci.yml -f compose.gate.yml up -d --wait postgres redis
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:15432:5432"
+  redis:
+    ports:
+      - "127.0.0.1:16379:6379"

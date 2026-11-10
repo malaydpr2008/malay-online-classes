@@ -135,6 +135,8 @@ jobs:
           (cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml)
           (cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json)
           pnpm --filter @moc/api-client generate
+      - name: Deploy gate runs every CI check (slice 014)
+        run: node scripts/check-gate-parity.mjs
       - name: Fail if the committed client is stale
         run: |
           if ! git diff --exit-code -- packages/api-client; then
