@@ -1,24 +1,59 @@
 from __future__ import annotations
 
+import logging
+from typing import Any
+
 from celery import shared_task
 from django.core.mail import EmailMultiAlternatives
 
+logger = logging.getLogger(__name__)
+
+# 10, 20, 40, 80, 160 s: covers a provider hiccup; a daily limit is logged, not retried all day
+MAX_EMAIL_RETRIES = 5
+
+
+def mask_address(address: str) -> str:
+    """a***@example.com: enough to find the job, not the person (slice 014, FR-020)."""
+    local, at, domain = address.partition("@")
+    return f"{local[:1]}***@{domain}" if at and local and domain else "***"
+
 
 @shared_task(
-    name="accounts.send_email",
-    autoretry_for=(OSError,),
-    retry_backoff=10,
-    retry_kwargs={"max_retries": 5},
-    ignore_result=True,
+    bind=True, name="accounts.send_email", max_retries=MAX_EMAIL_RETRIES, ignore_result=True
 )
 def send_email(
-    *, subject: str, body: str, to: list[str], from_email: str, html: str | None = None
+    self: Any,
+    *,
+    subject: str,
+    body: str,
+    to: list[str],
+    from_email: str,
+    html: str | None = None,
 ) -> None:
-    """Deliver a pre-rendered message (rendering happens in the request, in the user's language)."""
+    """Deliver a pre-rendered message (rendering happens in the request, in the user's language).
+
+    SMTP errors can quote the recipient, and Celery logs the error of every retry, so only the
+    error's type is passed on; the final failure is logged with masked addresses.
+    """
     message = EmailMultiAlternatives(subject, body, from_email, to)
     if html:
         message.attach_alternative(html, "text/html")
-    message.send()
+    try:
+        message.send()
+    except OSError as exc:  # smtplib.SMTPException is an OSError
+        if self.request.retries >= MAX_EMAIL_RETRIES:
+            logger.error(
+                "email %s gave up after %d retries: %r to %s (%s)",
+                self.request.id,
+                self.request.retries,
+                subject,
+                ", ".join(mask_address(a) for a in to),
+                type(exc).__name__,
+            )
+            return
+        raise self.retry(
+            exc=OSError(type(exc).__name__), countdown=10 * 2**self.request.retries
+        ) from None
 
 
 @shared_task(name="accounts.build_export", ignore_result=True)
