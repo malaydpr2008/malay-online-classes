@@ -31,7 +31,10 @@ export CI_SITE_URL="http://127.0.0.1:$CI_HTTP_PORT"
 source "$ROOT/scripts/gate/steps.sh"
 
 box() { # box <log file> <command>: run a command in the toolbox, in the clone, on the host network
-  docker run --rm --network host \
+  # BOX_DOCKER=1 also gives it the host's Docker socket (e2e only: specs run manage.py in the stack)
+  local docker_sock=()
+  [ "${BOX_DOCKER:-0}" = 1 ] && docker_sock=(-v /var/run/docker.sock:/var/run/docker.sock)
+  docker run --rm --network host "${docker_sock[@]}" \
     -v "$WORK":/work -w /work \
     -v moc-gate-uv:/cache/uv -v moc-gate-pnpm:/cache/pnpm -v moc-gate-model:/cache/model \
     -e CI=true \
@@ -44,6 +47,7 @@ box() { # box <log file> <command>: run a command in the toolbox, in the clone, 
     -e REQUIRE_RAQM=true -e REQUIRE_SEARCH_MODEL=true -e SEARCH_MODEL_DIR=/cache/model/e5-small \
     -e CI_SITE_URL="$CI_SITE_URL" -e E2E_BASE_URL="$CI_SITE_URL" \
     -e MAILPIT_URL="http://127.0.0.1:$CI_MAILPIT_PORT" \
+    -e E2E_COMPOSE_PROJECT=moc-gate-e2e \
     "$IMAGE" bash -c "$2" >>"$1" 2>&1
 }
 
@@ -93,7 +97,7 @@ for entry in "${GATE_STEPS[@]}"; do
       result=SKIP
     else
       echo "gate: e2e (starting the CI stack; this is the slow step)"
-      if ( cd "$WORK" && APP_VERSION="$SHA" eval "$GATE_E2E_UP" ) >>"$log" 2>&1 && box "$log" "$cmd"; then
+      if ( cd "$WORK" && APP_VERSION="$SHA" eval "$GATE_E2E_UP" ) >>"$log" 2>&1 && BOX_DOCKER=1 box "$log" "$cmd"; then
         result=PASS
       else
         result=FAIL

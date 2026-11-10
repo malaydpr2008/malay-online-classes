@@ -51,3 +51,8 @@ WORKDIR /work
 
 # Router config check (scripts/check-router.sh): the same Caddy image compose runs
 COPY --from=caddy:2-alpine /usr/bin/caddy /usr/local/bin/caddy
+
+# Docker CLI + compose plugin: some E2E specs run `manage.py` in the stack's api container
+# (e2e/helpers/account.ts). Only the e2e step gets the host's Docker socket.
+COPY --from=docker:28-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:28-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose

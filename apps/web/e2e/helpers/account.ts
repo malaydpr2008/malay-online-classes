@@ -47,8 +47,21 @@ export function manage(...args: string[]): string {
   const compose = fileURLToPath(new URL("../../../../infra/docker/compose.ci.yml", import.meta.url));
   return execFileSync(
     "docker",
-    // -p: never the dev project (the root .env's COMPOSE_PROJECT_NAME would otherwise win)
-    ["compose", "-p", "moc-ci", "-f", compose, "exec", "-T", "api", "python", "manage.py", ...args],
+    // -p: never the dev project (the root .env's COMPOSE_PROJECT_NAME would otherwise win); the deploy
+    // gate runs its own stack under another name (slice 014, scripts/gate/gate.sh)
+    [
+      "compose",
+      "-p",
+      process.env.E2E_COMPOSE_PROJECT ?? "moc-ci",
+      "-f",
+      compose,
+      "exec",
+      "-T",
+      "api",
+      "python",
+      "manage.py",
+      ...args,
+    ],
     { stdio: "pipe", encoding: "utf8" },
   );
 }
