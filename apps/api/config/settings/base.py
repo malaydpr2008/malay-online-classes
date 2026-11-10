@@ -20,6 +20,8 @@ if not IN_DOCKER and (REPO_ROOT / ".env").exists():
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="")
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
+# https://<domain> behind the tunnel (slice 014); same-origin dev/CI needs none
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 APP_VERSION = env("APP_VERSION", default="dev")
 
 ENABLE_DUMMY_SOCIAL = env.bool("ENABLE_DUMMY_SOCIAL", default=False)

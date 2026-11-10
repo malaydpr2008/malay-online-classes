@@ -18,5 +18,14 @@ def check_production_settings(app_configs: Any, **kwargs: Any) -> list[CheckMess
         dummy_social=getattr(settings, "ENABLE_DUMMY_SOCIAL", False),
         email_backend=settings.EMAIL_BACKEND,
         cms_revalidate_secret=getattr(settings, "CMS_REVALIDATE_SECRET", ""),
+        email_host=getattr(settings, "EMAIL_HOST", None),
+        default_from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+        site_url=getattr(settings, "SITE_URL", None),
+        csrf_trusted_origins=list(getattr(settings, "CSRF_TRUSTED_ORIGINS", [])),
+        tusd_hook_secret=getattr(settings, "TUSD_HOOK_SECRET", None),
+        cache_url=settings.CACHES["default"].get("LOCATION"),
+        celery_broker_url=getattr(settings, "CELERY_BROKER_URL", None),
+        session_cookie_secure=settings.SESSION_COOKIE_SECURE,
+        csrf_cookie_secure=settings.CSRF_COOKIE_SECURE,
     )
     return [Error(msg, id="moc.E001") for msg in messages]
