@@ -1,5 +1,5 @@
 // Slice 005 acceptance 2 (US3, SC-002): a Visitor's progress follows them when they sign in.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { uniqueEmail } from "./helpers/mailpit";
 import { ARTICLE, currentRow, secondDevice } from "./helpers/progress";

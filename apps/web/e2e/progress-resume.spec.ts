@@ -1,7 +1,7 @@
 // Slice 005 acceptance 1 (US1, SC-001, SC-005): a Learner resumes on another device. Separate browser
 // contexts stand in for devices. YouTube's API is a stub, so this runs in every browser; the
 // self-hosted path is in video-player.spec.ts (it needs H.264).
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import {
   ARTICLE,

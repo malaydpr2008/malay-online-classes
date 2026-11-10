@@ -1,6 +1,6 @@
 // Slice 003 US2: course landing and lesson reader, in English and Hindi (seeded by `seed_courses`).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 
 const COURSE = "/courses/algebra-basics";
 const DEVANAGARI = /[ऀ-ॿ]/;

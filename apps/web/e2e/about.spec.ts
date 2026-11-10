@@ -1,7 +1,7 @@
 // Slice 009 US2: the seeded About page (instructor spotlight #9) and the Donate page's goals (#25)
 // and timeline (#11), in English and Hindi. Logo strip (#30) is covered by the /dev/blocks gallery.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 
 test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop-chromium"));
 

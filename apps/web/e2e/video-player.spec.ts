@@ -3,7 +3,7 @@
 // Safari are checked by hand (quickstart § 4). Playwright's bundled Chromium has no H.264/AAC, so
 // Chromium runs as Google Chrome; a WebKit build without H.264 skips playback (research R16).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { secondDevice } from "./helpers/progress";
 

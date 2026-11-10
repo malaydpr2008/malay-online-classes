@@ -3,7 +3,7 @@
 // not downloaded before first use. `/search` works without JavaScript. Data: seed_courses + the
 // search index built at API start (compose.ci.yml). Needs the compose.ci.yml stack.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";

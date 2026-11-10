@@ -20,6 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 from wagtail.models import Locale
 
 from cms.site_setup import ensure_translation
+from core.seeding import refuse_in_production
 from courses.management.commands.seed_courses import cover
 from courses.models import (
     ChapterPage,
@@ -70,6 +71,7 @@ class Command(BaseCommand):
     help = "Create demo videos and a video course (en + hi). Needs ffmpeg."
 
     def handle(self, *args: Any, **options: Any) -> None:
+        refuse_in_production("seed_videos")
         clip = self.clip()
         youtube = self.youtube()
         self.course(clip, youtube)

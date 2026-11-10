@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from accounts import roles
 from accounts.models import User
+from core.seeding import refuse_in_production
 
 
 class Command(BaseCommand):
@@ -14,6 +15,7 @@ class Command(BaseCommand):
     )
 
     def handle(self, *args: object, **options: object) -> None:
+        refuse_in_production("seed_demo")
         email = settings.DEV_ADMIN_EMAIL
         password = settings.DEV_ADMIN_PASSWORD
         if not email or not password:

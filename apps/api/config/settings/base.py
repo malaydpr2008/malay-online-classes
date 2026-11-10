@@ -20,6 +20,8 @@ if not IN_DOCKER and (REPO_ROOT / ".env").exists():
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="")
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
+# https://<domain> behind the tunnel (slice 014); same-origin dev/CI needs none
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 APP_VERSION = env("APP_VERSION", default="dev")
 
 ENABLE_DUMMY_SOCIAL = env.bool("ENABLE_DUMMY_SOCIAL", default=False)
@@ -175,6 +177,9 @@ MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    # One trusted proxy (Caddy) sets X-Forwarded-For to the visitor's IP, so throttles key on
+    # the visitor (slice 014, core/tests/test_client_ip.py)
+    "NUM_PROXIES": 1,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     # JSON only; `?format=` is a catalog filter (003), not a renderer switch
@@ -398,6 +403,8 @@ ACCOUNT_PREVENT_ENUMERATION = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False  # reset for unknown emails: same response, no email
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True  # spec US1-6: reset ends signed in
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False  # keep this device signed in; others are revoked
+# Same single trusted proxy for allauth's sign-up/login rate limits (slice 014)
+ALLAUTH_TRUSTED_PROXY_COUNT = 1
 ACCOUNT_RATE_LIMITS = {
     "login_failed": "10/15m/key,30/15m/ip",
     "confirm_email": "1/1m/key",
@@ -452,6 +459,9 @@ LOGIN_URL = "/auth/login"
 # ── CMS (slice 002; specs/002-cms-core-home/research.md) ─────────────────────────────────────
 WAGTAIL_SITE_NAME = "Malay Online Classes"
 WAGTAILADMIN_BASE_URL = SITE_URL
+# No Gravatar avatars in the admin: they send a hash of each staff email to a third party, and the
+# production CSP allows images from our own origin only (slice 014)
+WAGTAIL_GRAVATAR_PROVIDER_URL = None
 WAGTAILADMIN_LOGIN_URL = "/auth/login"  # one sign-in UI; cms.admin_policy redirects first anyway
 WAGTAIL_I18N_ENABLED = True
 WAGTAIL_CONTENT_LANGUAGES = LANGUAGES

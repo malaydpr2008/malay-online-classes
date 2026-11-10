@@ -44,7 +44,7 @@ RUN DJANGO_SETTINGS_MODULE=config.settings.base DJANGO_SECRET_KEY=collectstatic-
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 USER app
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--config", "python:config.gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+CMD ["gunicorn", "config.wsgi:application", "--config", "python:config.gunicorn", "--bind", "0.0.0.0:8000", "--access-logfile", "-"]
 
 # ---- video workers (slice 004, research R4): ffmpeg only where transcoding runs ----
 FROM dev AS video-dev

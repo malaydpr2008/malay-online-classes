@@ -1,6 +1,6 @@
 // Slice 002 US3 / SC-006: the website renders an unsaved draft from a preview token; the public page
 // is untouched, the preview is never indexed, and invalid tokens show "expired". Needs compose.ci.yml.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { manage } from "./helpers/account";

@@ -13,12 +13,12 @@ for development and is not trusted for production. The server runs its own **dep
 | Service | RAM | Notes |
 |---|---|---|
 | Postgres 17 (host, outside the VM) | 4–6 GB | `shared_buffers=4GB`, `effective_cache_size=16GB` |
-| Redis (in the compose stack) | 256 MB | `maxmemory-policy allkeys-lru` for the cache DB. Use a separate DB index for Celery |
+| Redis (in the compose stack) | 512 MB limit | `maxmemory 384mb`, `volatile-lru`: only keys with an expiry (cache) are evicted, never Celery's queue (DB 4) |
 | api (gunicorn, 5 workers) | 1.5 GB | |
 | web (Next.js) | 0.5–1 GB | |
 | worker (Celery, concurrency 1 for video, 2 for light jobs) | 2–4 GB | ffmpeg uses up to 8 threads while transcoding |
 | tusd, caddy, cloudflared | < 300 MB | |
-| umami, glitchtip, uptime-kuma | ~1.5 GB | optional |
+| uptime checks (server side) | small | GlitchTip not used (owner, 2026-11-10); Umami is slice 015 |
 | **Free headroom** | ~15 GB | OS page cache helps Postgres and media |
 
 Transcode jobs run with `nice` and lower priority so the site stays responsive.
@@ -66,11 +66,14 @@ Run by the server (home-cloud S08, S09). No paid storage and no card.
 - Copies: encrypted restic on a USB drive, plus an off-site copy once there are real users. **Never on the dev PC**,
   which is untrusted (home-cloud D16).
 - Retention: 7 daily, 4 weekly, 6 monthly.
-- **Monthly restore drill** into `moc_restore_test`; the app supplies the row-count check script (slice 014).
+- **Monthly restore drill** into `moc_restore_test`, checked with `just restore-check <url>` (`manage.py restore_check`:
+  read-only, counts only, exit 0/1/2; `--backup-time` when a deploy followed the backup). Steps:
+  `docs/runbooks/production-deploy.md`.
 
 ## Monitoring & alerts
 Uptime Kuma (HTTP checks of the home page, API health and tunnel) → Telegram/email alerts.
-GlitchTip for errors from web and api. Disk usage alert at 80% (media grows fast).
+Errors go to the service logs (`docker logs moc-prod-<service>-1`, rotated 10 MB × 5); GlitchTip is not used for
+now (owner, 2026-11-10). Disk usage alert at 80% (media grows fast).
 A UPS is recommended, plus enabling auto-start of the server after a power cut.
 
 ## YouTube playlist sync (slice 007a)
@@ -86,6 +89,22 @@ The daily run is at 03:30 IST (beat `ytsync-daily`). Free allowance 10,000 units
 a 200-video playlist costs 9 units, and the site stops itself at `YOUTUBE_DAILY_UNIT_CEILING` (2,000). Rejected keys
 and the ceiling email the Admins once; the "YouTube sync" admin page shows units used today. Dev and CI read recorded
 responses (`YOUTUBE_FIXTURES`, refused by prod settings).
+
+## Production files (slice 014)
+| What | Where |
+|---|---|
+| Stack | `infra/docker/compose.prod.yml` (project `moc-prod`; memory limits ≈ 10 GB total; logs 10 MB × 5) |
+| Variables | `infra/docker/.env.prod.example` → the server's `/etc/moc/prod.env` (mode 600) |
+| Router | `infra/docker/caddy/Caddyfile.prod` (+ `video-refuse.caddy`; CI imports `video-serve.caddy`), maintenance page `caddy/maintenance/index.html` |
+| Recipes | `just build-prod`, `up-prod <tag>`, `migrate-prod <tag>`, `rollback <tag>`, `setup-site`, `restore-check <url>`, `prod-smoke` |
+| Deploy gate | `just gate` (`scripts/gate/`, toolbox `infra/docker/gate/Dockerfile`; needs Docker, git, `just`) |
+| Email | Brevo SMTP through `EMAIL_URL` (`docs/runbooks/production-email.md`) |
+| Runbooks | `docs/runbooks/production-deploy.md`, `production-email.md`, `social-login-setup.md` § Production |
+
+Security headers and the CSP are set by Caddy on every response except `/_next/static/*` (their bytes would count
+in the home JS budget). Caddy trusts only private-network proxies and takes the visitor's address from
+Cloudflare's `CF-Connecting-IP`; it sends Django exactly one `X-Forwarded-For`, and Django trusts one proxy
+(`ALLAUTH_TRUSTED_PROXY_COUNT`, DRF `NUM_PROXIES`), so rate limits key on the visitor.
 
 ## Deploy (single host)
 Done by the server agent, only for a commit on `main` that passed the server's deploy gate: fetch it → `just build-prod`

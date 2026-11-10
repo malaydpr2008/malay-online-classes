@@ -1,6 +1,6 @@
 // Slice 002 US5: standard and legal pages, the Hindi fallback, CMS navigation and the site-wide
 // announcement (needs the compose.ci.yml stack: content is changed through `manage.py shell`).
-import { type Browser, expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { manage } from "./helpers/account";

@@ -2,7 +2,7 @@
 // Needs the API (compose.ci.yml stack in CI). Text checks avoid the hero headline, which
 // cms-publish.spec.ts edits temporarily.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 
 // qa_highlights renders because the CI stack seeds Questions (`seed_qa`); upi_donation is the compact
 // donation card (slice 009; the CI stack seeds a test UPI ID)

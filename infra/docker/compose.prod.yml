@@ -1,0 +1,227 @@
+# Production stack (slice 014, home-cloud request R5; research R8). Runs in the server's Incus apps VM only.
+# Images are built ON THE SERVER from a tested commit (`just build-prod`); the first PC never builds them.
+#   docker compose -p moc-prod -f infra/docker/compose.prod.yml --env-file /etc/moc/prod.env up -d --wait
+# Variables: infra/docker/.env.prod.example (contract: specs/014-production-ops/contracts/env-prod.md).
+# PostgreSQL is the host's native PostgreSQL 17, reached only through DATABASE_URL (never the dev database hub).
+# Documented exceptions to "non-root + health check": caddy runs as root inside its container to bind :80
+# (no port is published; cloudflared is its only client); cloudflared and beat have no health check
+# (cloudflared's image has no shell, the server checks its /ready metrics; beat is not a worker, restart covers it).
+name: moc-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app: &app
+  env_file:
+    - ${MOC_PROD_ENV_FILE:-/etc/moc/prod.env}
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    APP_VERSION: ${MOC_TAG:?set MOC_TAG to the image tag to run}
+    MEDIA_ROOT: /srv/media
+    EXPORTS_ROOT: /srv/exports
+    WEB_REVALIDATE_URL: http://web:3000/cms-revalidate
+  restart: unless-stopped
+  logging: *logging
+  depends_on:
+    redis: { condition: service_healthy }
+
+x-media: &media
+  type: bind
+  source: ${MOC_MEDIA_DIR:?set MOC_MEDIA_DIR (host HDD folder)}
+  target: /srv/media
+  bind: { create_host_path: false }
+
+x-video-originals: &video-originals
+  type: bind
+  source: ${MOC_VIDEO_ORIGINALS_DIR:?set MOC_VIDEO_ORIGINALS_DIR (host HDD folder)}
+  target: /srv/video-originals
+  bind: { create_host_path: false }
+
+x-uploads: &uploads
+  type: bind
+  source: ${MOC_UPLOADS_DIR:?set MOC_UPLOADS_DIR (host HDD folder)}
+  target: /srv/uploads
+  bind: { create_host_path: false }
+
+x-celery-ping: &celery-ping
+  test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+  interval: 30s
+  timeout: 15s
+  retries: 5
+  start_period: 60s
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    # Cache (DB 3) and Celery queue (DB 4). volatile-lru evicts only keys with an expiry (cache entries);
+    # Celery's queue lists have none, so queued jobs are never evicted (research R8).
+    # The image's own user: `sh -c` bypasses the entrypoint's switch away from root.
+    user: redis
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory 384mb --maxmemory-policy volatile-lru
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    <<: *app
+    build:
+      context: ../../apps/api
+      target: prod
+    image: moc-api:${MOC_TAG}
+    # gunicorn only: migrations run once per deploy (`just migrate-prod`), after the server's backup
+    command: ["gunicorn", "config.wsgi:application", "--config", "python:config.gunicorn", "--bind", "0.0.0.0:8000", "--access-logfile", "-"]
+    volumes:
+      - *media
+      - *uploads
+      - *video-originals
+      - exports:/srv/exports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live/', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 90s
+    mem_limit: 3g
+
+  worker:
+    <<: *app
+    image: moc-api:${MOC_TAG}
+    command: ["sh", "-c", "exec celery -A config worker -l INFO -c $${CELERY_CONCURRENCY:-2} --max-tasks-per-child 500"]
+    volumes:
+      - *media
+      - exports:/srv/exports
+    healthcheck: *celery-ping
+    mem_limit: 2g
+
+  worker-video:
+    <<: *app
+    build:
+      context: ../../apps/api
+      target: video
+    image: moc-api-video:${MOC_TAG}
+    command: ["nice", "-n", "10", "celery", "-A", "config", "worker", "-l", "INFO", "-Q", "video", "-c", "1", "-n", "video@%h"]
+    volumes:
+      - *media
+      - *video-originals
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d video@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    mem_limit: 2560m
+
+  beat:
+    <<: *app
+    image: moc-api:${MOC_TAG}
+    command: ["celery", "-A", "config", "beat", "-l", "INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    mem_limit: 384m
+
+  tusd:
+    image: tusproject/tusd:v2
+    user: "999:999" # the api's app user: both write the shared uploads folder (004)
+    command:
+      - -host=0.0.0.0
+      - -port=8080
+      - -base-path=/uploads/
+      - -upload-dir=/srv/uploads
+      - -max-size=5368709120
+      - -behind-proxy
+      - -hooks-http=http://api:8000/api/v1/internal/uploads/hook/?token=${TUSD_HOOK_SECRET:?set TUSD_HOOK_SECRET}
+      - -hooks-enabled-events=pre-create,post-finish
+    volumes:
+      - *uploads
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/metrics || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: prod
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_SHOW_DEV_STATUS: "false"
+        NEXT_PUBLIC_DEV_ROUTES: "false"
+        SEO_INDEXABLE: ${SEO_INDEXABLE:-true}
+    image: moc-web:${MOC_TAG}
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      CMS_REVALIDATE_SECRET: ${CMS_REVALIDATE_SECRET:?set CMS_REVALIDATE_SECRET}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      # /healthz renders nothing: the probe must never render (and cache) a page
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2.10-alpine
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.prod", "--adapter", "caddyfile"]
+    environment:
+      MOC_SELF_HOSTED_VIDEO: refuse # never through the tunnel (ADR-0002, Contract "Video" row)
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - ./caddy/maintenance:/srv/maintenance:ro
+      - type: bind
+        source: ${MOC_MEDIA_DIR}
+        target: /srv/media
+        read_only: true
+        bind: { create_host_path: false }
+      - caddy-data:/data
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:2025.11.1
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARED_TOKEN:?set CLOUDFLARED_TOKEN}
+    depends_on:
+      caddy: { condition: service_healthy }
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  redis-data:
+  exports:
+  caddy-data:

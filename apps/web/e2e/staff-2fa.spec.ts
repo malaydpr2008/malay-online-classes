@@ -1,6 +1,6 @@
 // US4: staff must set up two-step verification before the admin opens (needs the compose.ci.yml
 // stack: API + Mailpit, and `docker compose exec` to grant the role).
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { grantRole, PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { freshTotp, totp } from "./helpers/totp";

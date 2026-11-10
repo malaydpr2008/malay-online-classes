@@ -1,0 +1,122 @@
+# Production router (slice 014; contract: specs/014-production-ops/contracts/router.md).
+# Production: cloudflared → caddy:80, nothing else reaches it. The CI stack (compose.ci.yml) runs this same
+# file with MOC_SELF_HOSTED_VIDEO=serve, so E2E and Lighthouse measure the real headers and CSP.
+# Dev keeps Caddyfile.dev (HMR needs eval and a websocket this policy blocks).
+{
+	auto_https off
+	admin localhost:2019
+	servers {
+		# Only cloudflared (prod) or the Docker host (CI) talk to Caddy. Behind the tunnel the visitor's
+		# address is Cloudflare's CF-Connecting-IP; X-Forwarded-Proto from Cloudflare says https.
+		trusted_proxies static private_ranges
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+# Security headers (research R3/R4). Never on /_next/static/*: header bytes count in the home JS budget and a
+# CSP on a script response has no effect. `defer` makes ours win over any upstream copy.
+(security_headers) {
+	header @documents {
+		defer
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; form-action 'self' https://accounts.google.com https://www.facebook.com; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self' blob:"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+		-Server
+	}
+}
+
+# Every upstream gets exactly one X-Forwarded-For: the visitor (Django trusts one proxy, slice 014).
+(upstream) {
+	header_up X-Forwarded-For {client_ip}
+}
+
+:80 {
+	encode zstd gzip
+
+	@documents not path /_next/static/*
+	import security_headers
+	header /_next/static/* -Server
+
+	# Internal-only endpoints are never reachable through the router.
+	handle /api/v1/internal/* {
+		respond 404
+	}
+	handle /cms-revalidate* {
+		respond 404
+	}
+	# Original uploads are never served; only renditions (/media/images/) are (002 FR-010).
+	handle /media/original_images/* {
+		respond 404
+	}
+	# Documents are served only through /api/v1/documents/ for public content (003 research R13).
+	handle /media/documents/* {
+		respond 404
+	}
+
+	# Self-hosted video: refused in production, served in CI (video-refuse.caddy / video-serve.caddy).
+	import video-{$MOC_SELF_HOSTED_VIDEO:refuse}.caddy
+
+	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/*
+	handle @api {
+		# personal data: never in a shared cache unless the API says otherwise
+		header /api/* ?Cache-Control "private, no-store"
+		reverse_proxy api:8000 {
+			import upstream
+		}
+	}
+
+	# Preview cards (slice 008, R2): a drawn card is a static file; a miss goes to the API, which draws it.
+	handle /og/* {
+		@og_cached file {
+			root /srv/media
+			try_files {path}
+		}
+		handle @og_cached {
+			root * /srv/media
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			reverse_proxy api:8000 {
+				import upstream
+			}
+		}
+	}
+
+	handle /uploads* {
+		reverse_proxy tusd:8080 {
+			import upstream
+		}
+	}
+
+	@vtt path_regexp ^/media/captions/.+\.vtt$
+	header @vtt Content-Type "text/vtt; charset=utf-8"
+	header /media/images/* Cache-Control "public, max-age=31536000, immutable"
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			import upstream
+		}
+	}
+
+	# Web or API down or restarting: the bilingual maintenance page (research R7), never a raw error.
+	handle_errors 502 503 504 {
+		import security_headers
+		header {
+			Cache-Control "no-store"
+			Retry-After "60"
+		}
+		root * /srv/maintenance
+		rewrite * /index.html
+		file_server {
+			status 503
+		}
+	}
+}

@@ -3,7 +3,7 @@
 // removes it within 10 s. The chapters, lessons and Hindi translation are prepared as drafts through
 // `manage.py shell` (the Wagtail chooser modals make full UI authoring brittle); the Admin publishes
 // the course in /cms-admin/. Needs the compose.ci.yml stack (worker + revalidation webhook).
-import { type Browser, expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "./helpers/test";
 import { manage } from "./helpers/account";
 import { staffWithTwoFactor } from "./helpers/staff";
 

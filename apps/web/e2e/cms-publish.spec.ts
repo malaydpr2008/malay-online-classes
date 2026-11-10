@@ -1,6 +1,6 @@
 // Slice 002 US2 / SC-001: an admin edits the home page in /cms-admin/, publishes, and the public
 // site shows the change within 10 s. Needs the compose.ci.yml stack (worker + revalidation webhook).
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./helpers/test";
 import { staffWithTwoFactor } from "./helpers/staff";
 
 test.skip(({ browserName }) => browserName === "webkit", "admin flows run once (desktop Chromium)");

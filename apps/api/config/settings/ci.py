@@ -13,12 +13,19 @@ from .base import *  # noqa: F403
 from .base import (
     ACCOUNT_RATE_LIMITS,
     ALLOWED_HOSTS,
+    CACHES,
+    CELERY_BROKER_URL,
     CMS_REVALIDATE_SECRET,
+    CSRF_TRUSTED_ORIGINS,
+    DEFAULT_FROM_EMAIL,
     EMAIL_BACKEND,
+    EMAIL_HOST,
     ENABLE_DUMMY_SOCIAL,
     MFA_ENCRYPTION_KEY,
     REST_FRAMEWORK,
     SECRET_KEY,
+    SITE_URL,
+    TUSD_HOOK_SECRET,
 )
 from .guards import production_settings_errors
 from .hardening import *  # noqa: F403
@@ -51,6 +58,15 @@ _errors = production_settings_errors(
     dummy_social=ENABLE_DUMMY_SOCIAL,
     email_backend=EMAIL_BACKEND,
     cms_revalidate_secret=CMS_REVALIDATE_SECRET,
+    email_host=EMAIL_HOST,
+    default_from_email=DEFAULT_FROM_EMAIL,
+    site_url=SITE_URL,
+    csrf_trusted_origins=CSRF_TRUSTED_ORIGINS,
+    tusd_hook_secret=TUSD_HOOK_SECRET,
+    cache_url=CACHES["default"]["LOCATION"],
+    celery_broker_url=CELERY_BROKER_URL,
+    session_cookie_secure=SESSION_COOKIE_SECURE,
+    csrf_cookie_secure=CSRF_COOKIE_SECURE,
     allow_test_features=True,
 )
 if _errors:

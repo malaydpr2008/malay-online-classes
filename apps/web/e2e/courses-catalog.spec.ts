@@ -1,7 +1,7 @@
 // Slice 003 US3: catalog rows, filters in the URL, empty state, subject pages (seeded by `seed_courses`,
 // plus slice 004's `seed_videos` course "Shapes on video": a beginner Mathematics series).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 

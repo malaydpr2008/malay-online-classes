@@ -1,6 +1,6 @@
 // Slice 007 US4 (FR-018): Questions get the slice 006 discussion, shared by both language versions,
 // and a reported comment on a Question reaches the moderation queue. Data: `seed_qa`.
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { staffWithTwoFactor } from "./helpers/staff";
 

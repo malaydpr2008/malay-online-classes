@@ -1,7 +1,7 @@
 // Slice 006 US2 (FR-006 to FR-014): anyone reads, Learners write. Each test writes on a lesson and with a
 // new account, so the 5-a-minute limit applies to one test only.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { ARTICLE } from "./helpers/progress";
 

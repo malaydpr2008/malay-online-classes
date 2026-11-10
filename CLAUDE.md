@@ -256,6 +256,24 @@ over everything else.
   `just gate`), and only commits that pass it go live. A red gate blocks a deploy even when GitHub is green, so keep
   `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
 
+## Production ops (slice 014, app side)
+- `compose.prod.yml` (project `moc-prod`) + `.env.prod.example` (the real file is the server's `/etc/moc/prod.env`,
+  mode 600). Recipes `build-prod`, `up-prod <tag>`, `migrate-prod <tag>`, `rollback <tag>`, `setup-site`,
+  `restore-check <url>` run on the server only (`scripts/prod/guard-host.sh` refuses Windows, WSL, a missing env file).
+  `just prod-smoke` (`--unsafe`, `--rollback`, `--url`) proves the stack here with throwaway values.
+- **Router:** `caddy/Caddyfile.prod` is used by production **and the CI stack** (only `video-{refuse,serve}.caddy`
+  differs), so E2E and Lighthouse measure the real headers. Security headers never go on `/_next/static/*` (header
+  bytes count in the home JS budget). Every E2E spec imports `test`/`expect` from `e2e/helpers/test.ts`, which fails a
+  test on any CSP violation in our own documents: a new third-party origin needs a CSP change in `Caddyfile.prod`.
+- Caddy sends Django one `X-Forwarded-For` (the visitor; `CF-Connecting-IP` behind the tunnel); allauth and DRF trust
+  one proxy. Don't add a second proxy hop without changing both.
+- **`just gate`** is the server's deploy gate: every CI check except Lighthouse in the pinned toolbox
+  (`infra/docker/gate/Dockerfile`). A CI check added to `ci.yml` must also go into `scripts/gate/steps.sh`
+  (`check-gate-parity.mjs` fails otherwise). Run it here in WSL `moc-ci` from a git bundle (no Windows drives there).
+- Demo seeds refuse production (`core.seeding.refuse_in_production`); production content starts with `setup_site`.
+- Email: Brevo SMTP via `EMAIL_URL`; production refuses test mail hosts and senders off the site's domain.
+  `accounts.tasks.send_email` logs failures with masked addresses only.
+
 ## Environment gotchas (Windows dev PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.

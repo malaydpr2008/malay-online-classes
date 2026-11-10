@@ -1,6 +1,6 @@
 // US2: social sign-in through the real redirect pipeline, using allauth's dummy provider
 // (enabled only in dev/CI — config.settings.ci; the prod guard rejects it).
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { uniqueEmail, waitForCode } from "./helpers/mailpit";
 

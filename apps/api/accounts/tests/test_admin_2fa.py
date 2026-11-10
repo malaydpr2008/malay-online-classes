@@ -1,6 +1,5 @@
 """SC-003: every admin URL requires active staff + TOTP enrolled + MFA used in this session."""
 
-import pyotp
 import pytest
 from allauth.account.models import EmailAddress
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
@@ -11,6 +10,7 @@ from django.urls import reverse
 
 from accounts import roles
 from accounts.models import User
+from accounts.tests.totp import fresh_code
 
 from .conftest import BROWSER
 
@@ -64,7 +64,7 @@ def headless_login(client: Client, email: str, secret: str | None = None) -> Non
         assert response.status_code == 401  # mfa_authenticate pending
         response = client.post(
             f"{BROWSER}/auth/2fa/authenticate",
-            {"code": pyotp.TOTP(secret).now()},
+            {"code": fresh_code(secret)},
             content_type="application/json",
         )
     assert response.status_code == 200, response.content[:300]
@@ -136,7 +136,7 @@ def test_mfa_reauthentication_opens_the_admin():
     assert client.get("/admin/").status_code == 302
     response = client.post(
         f"{BROWSER}/auth/2fa/reauthenticate",
-        {"code": pyotp.TOTP(secret).now()},
+        {"code": fresh_code(secret)},
         content_type="application/json",
     )
     assert response.status_code == 200, response.content[:300]
@@ -155,7 +155,7 @@ def test_activating_totp_counts_as_mfa_for_the_session(django_capture_on_commit_
     with django_capture_on_commit_callbacks(execute=True):
         response = client.post(
             f"{BROWSER}/account/authenticators/totp",
-            {"code": pyotp.TOTP(secret).now()},
+            {"code": fresh_code(secret)},
             content_type="application/json",
         )
     assert response.status_code == 200

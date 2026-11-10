@@ -26,13 +26,13 @@ repos:
 
   - repo: local
     hooks:
-      # Constitution VI: secrets never reach git. Only .env.example may be committed.
+      # Constitution VI: secrets never reach git. Only templates (.env.example, .env.<name>.example) may be committed.
       - id: block-env-files
         name: block .env files (secrets)
         language: fail
-        entry: "Refusing to commit an .env file (secrets). Only .env.example may be committed:"
+        entry: "Refusing to commit an .env file (secrets). Only .env.example / .env.<name>.example templates may be committed:"
         files: (^|/)\.env(\..+)?$
-        exclude: (^|/)\.env\.example$
+        exclude: (^|/)\.env(\.[a-z]+)?\.example$
 
       - id: lint-staged
         name: eslint + prettier (staged web/package files)

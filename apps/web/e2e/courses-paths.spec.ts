@@ -1,6 +1,6 @@
 // Slice 003 US4: learning paths (seeded path "first-steps": Algebra basics, then Python for beginners).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 

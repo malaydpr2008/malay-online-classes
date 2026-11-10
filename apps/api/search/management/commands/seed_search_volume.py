@@ -20,6 +20,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
+from core.seeding import refuse_in_production
 from courses.models import ChapterPage, CoursePage, LessonPage
 from courses.public import courses_index, public_courses, public_subjects
 from courses.seed_content import rich as rich_text
@@ -133,6 +134,7 @@ class Command(BaseCommand):
         parser.add_argument("--seed", type=int, default=10)
 
     def handle(self, *args: Any, **options: Any) -> None:
+        refuse_in_production("seed_search_volume")
         if not (settings.DEBUG or settings.SEARCH_ALLOW_VOLUME):
             raise CommandError(
                 "seed_search_volume needs DEBUG or SEARCH_ALLOW_VOLUME (never production)"

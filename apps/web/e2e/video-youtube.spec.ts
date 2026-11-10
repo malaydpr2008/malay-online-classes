@@ -1,7 +1,7 @@
 // A YouTube-provider lesson plays in YouTube's own player, with nothing over it (ADR-0012). The
 // IFrame API is replaced by a stub (deterministic, no network to YouTube in CI); a real-YouTube smoke
 // runs only with E2E_REAL_YOUTUBE=1. Nothing may be requested from YouTube before a press (FR-021).
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 
 const LESSON = "/courses/shapes-on-video/big-buck-bunny";
 const TITLE = "An open movie on YouTube";

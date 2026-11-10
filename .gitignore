@@ -48,3 +48,7 @@ test-results/
 
 # Search model files (slice 010, `just search-model`)
 .cache/
+
+# Gate and production smoke-test scratch output (slice 014)
+.gate/
+.prod-smoke/

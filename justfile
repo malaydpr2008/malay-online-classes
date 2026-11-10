@@ -9,6 +9,9 @@ export APP_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo 
 dc := "docker compose --env-file .env -f infra/docker/compose.dev.yml"
 # -p: the root .env sets COMPOSE_PROJECT_NAME (dev), which would otherwise override `name: moc-ci`
 dc_ci := "docker compose -p moc-ci -f infra/docker/compose.ci.yml"
+# Production (slice 014): the server's env file; never on this PC (scripts/prod/guard-host.sh refuses)
+prod_env := env_var_or_default("MOC_PROD_ENV_FILE", "/etc/moc/prod.env")
+dc_prod := "docker compose -p moc-prod -f infra/docker/compose.prod.yml --env-file " + prod_env
 prettier_globs := '"apps/web/**/*.{ts,tsx,mjs,json,css}" "packages/api-client/**/*.{ts,mjs,json}" "*.json" "scripts/*.mjs"'
 
 # List all recipes
@@ -198,11 +201,58 @@ verify *args:
 
 # Local mirror of the CI api, web and contract jobs (E2E: run `just e2e`)
 ci: lint test i18n-check
+	node scripts/check-gate-parity.mjs
 	cd apps/api && uv run python manage.py makemigrations --check --dry-run
 	NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build
 	just gen-client
 	git diff --exit-code -- packages/api-client || { echo 'packages/api-client is stale — commit the regenerated client' >&2; exit 1; }
 	@echo "ci: all local checks passed"
+
+# Deploy gate (slice 014, home-cloud R7): every CI check except Lighthouse on the committed HEAD, in a
+# pinned toolbox container with throwaway services. Needs only Docker (with compose), git and just (Linux;
+# on this PC run it in WSL `moc-ci`). Exit 0 pass, 1 a check failed, 2 setup error.
+gate:
+	@bash scripts/gate/gate.sh
+
+# ── Production (server only; slice 014, docs/runbooks/production-deploy.md) ─────────────────────
+
+# Build the production images from HEAD on the server and print the new date tag
+build-prod:
+	@bash scripts/prod/guard-host.sh
+	MOC_TAG=$(git rev-parse HEAD) {{dc_prod}} build api worker-video web
+	@bash scripts/prod/tag.sh $(git rev-parse HEAD)
+
+# Start (or update to) the given image tag and wait until every service is healthy
+up-prod tag:
+	@bash scripts/prod/guard-host.sh
+	MOC_TAG={{tag}} {{dc_prod}} up -d --wait --remove-orphans
+	MOC_TAG={{tag}} {{dc_prod}} ps
+
+# Apply migrations with the given tag (after the server's pre-deploy backup)
+migrate-prod tag:
+	@bash scripts/prod/guard-host.sh
+	MOC_TAG={{tag}} {{dc_prod}} run --rm --no-deps api python manage.py migrate --noinput
+
+# Go back to an earlier tag; refused if its images are gone or the database is ahead of it
+rollback tag:
+	@bash scripts/prod/guard-host.sh
+	@for image in moc-api moc-api-video moc-web; do docker image inspect "$image:{{tag}}" >/dev/null 2>&1 || { echo "rollback: $image:{{tag}} not found" >&2; exit 1; }; done
+	MOC_TAG={{tag}} {{dc_prod}} run --rm --no-deps api python manage.py migration_state --check-runnable
+	just up-prod {{tag}}
+
+# First deploy: the site's own pages and sections, no demo content
+setup-site:
+	@bash scripts/prod/guard-host.sh
+	docker exec moc-prod-api-1 python manage.py setup_site
+
+# Monthly drill: compare a restored copy with the live database (read-only, counts only)
+restore-check target_url:
+	@bash scripts/prod/guard-host.sh
+	docker exec moc-prod-api-1 python manage.py restore_check --target "{{target_url}}"
+
+# Prove the production stack (throwaway values; any machine with Docker). --unsafe, --rollback, --url URL
+prod-smoke *args:
+	@bash scripts/prod/smoke.sh {{args}}
 
 # ── Project ──────────────────────────────────────────────────────────────────────────────────
 

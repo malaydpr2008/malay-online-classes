@@ -1,7 +1,7 @@
 // US5: consent history, "download my data" and account deletion with a 30-day grace period
 // (needs the full stack: API + worker + Mailpit).
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { waitForEmail } from "./helpers/mailpit";

@@ -1,5 +1,5 @@
 // US3: profile and account settings (needs the full stack: API + Mailpit).
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { PNG_1PX, ready, signUpAndVerify } from "./helpers/account";

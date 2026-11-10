@@ -1,6 +1,6 @@
 // Slice 005 US4 (FR-020–FR-024): My Learning, the "Continue learning" row, rings, paths, Most watched.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { ARTICLE, settleOnTheme } from "./helpers/progress";
 

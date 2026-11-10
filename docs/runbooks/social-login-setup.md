@@ -38,6 +38,20 @@ Redirect URIs (use your real site URL in production):
 4. Permissions: only `email` and `public_profile` (standard access, no review needed).
 5. Switch the app to **Live** before launch. Some people hide their email on Facebook. Our site then asks them for an email and confirms it with a code; this is expected behaviour.
 
+## Production (slice 014; needs the domain, home-cloud R11 and R12)
+Production keys are separate apps (or separate OAuth clients) from the dev ones, created by the Owner and kept
+**only** in the server's `/etc/moc/prod.env`. Never type them on the development PC (home-cloud D16).
+- **Google:** in the same project, create a second OAuth client (Web application) with
+  - Authorized JavaScript origins: `https://<domain>`
+  - Authorized redirect URIs: `https://<domain>/accounts/google/login/callback/`
+  - then **OAuth consent screen → Publish app** (basic scopes need no Google review).
+- **Facebook:** Valid OAuth Redirect URIs `https://<domain>/accounts/facebook/login/callback/`; privacy
+  `https://<domain>/legal/privacy`, terms `https://<domain>/legal/terms`, data deletion
+  `https://<domain>/me/privacy`; then switch the app to **Live**.
+- **Server:** put `GOOGLE_CLIENT_ID/SECRET` and `FACEBOOK_APP_ID/SECRET` in `/etc/moc/prod.env`, then
+  `just up-prod <current tag>`. Empty values simply hide the buttons, so the site can launch without them.
+- **Check on the live site:** both buttons on `/auth/login`; a first sign-in with each creates an account.
+
 ## Checks
 - **Buttons:** `/auth/login` shows a button for each provider whose keys are set.
 - **New user:** first sign-in creates an account. Admin → Consent records shows a record with `source = google/facebook`.
@@ -47,4 +61,4 @@ Redirect URIs (use your real site URL in production):
   - The button is missing: the key is empty in `.env`, or the stack wasn't restarted (`just dev-up`).
 
 ## Secrets
-The client secrets are credentials. Keep them in `.env` only (never commit them; the pre-commit hook blocks `.env` files). Rotate them in the provider console if they leak.
+The client secrets are credentials. Keep them in `.env` only (never commit them; the pre-commit hook blocks `.env` files); in production only in the server's `/etc/moc/prod.env`. Rotate them in the provider console if they leak.

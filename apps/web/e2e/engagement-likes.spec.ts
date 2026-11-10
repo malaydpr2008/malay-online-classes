@@ -3,7 +3,7 @@
 // them: tests run in parallel, so everything that presses Like does it on a lesson. Crossing the threshold
 // by pressing is proved in engagement/tests/test_likes.py.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Response, test } from "@playwright/test";
+import { expect, type Response, test } from "./helpers/test";
 import { PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { ARTICLE, secondDevice } from "./helpers/progress";
 

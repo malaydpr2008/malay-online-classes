@@ -1,0 +1,26 @@
+"""First-deploy content for production (slice 014, FR-024, research R10).
+
+The site's own pages (home, legal, donate, about, menus, footer) plus the courses and Answers
+sections, with no demo course, Question, user, like, donation report or UPI ID. Idempotent:
+existing content is left alone.
+"""
+
+from typing import Any
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.db import transaction
+
+from courses.site_setup import ensure_courses_index
+from qa.site_setup import ensure_answers_index
+
+
+class Command(BaseCommand):
+    help = "Create the site's own pages and sections for a new production site (no demo content)."
+
+    @transaction.atomic
+    def handle(self, *args: Any, **options: Any) -> None:
+        call_command("seed_cms", stdout=self.stdout)
+        ensure_courses_index()
+        ensure_answers_index()
+        self.stdout.write(self.style.SUCCESS("Site setup complete (no demo content)."))

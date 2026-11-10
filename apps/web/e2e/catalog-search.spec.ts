@@ -2,7 +2,7 @@
 // keeps focus, puts the words in the address and combines with filters; a shared address shows the
 // same view; /answers searches the same way. Data: seed_courses + seed_qa. Needs the compose.ci.yml stack.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { ready } from "./helpers/account";
 
