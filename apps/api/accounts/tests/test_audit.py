@@ -1,6 +1,5 @@
 """FR-018: auth events are recorded with request metadata; admin views are read-only."""
 
-import pyotp
 import pytest
 from allauth.account.models import EmailAddress
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
@@ -11,6 +10,7 @@ from django.test import Client, RequestFactory
 
 from accounts import roles
 from accounts.models import AuthEvent, ConsentRecord
+from accounts.tests.totp import fresh_code
 
 from .conftest import BROWSER
 
@@ -73,7 +73,7 @@ def test_mfa_enable_is_recorded_through_the_api(django_capture_on_commit_callbac
     with django_capture_on_commit_callbacks(execute=True):  # allauth signals on commit
         response = client.post(
             f"{BROWSER}/account/authenticators/totp",
-            {"code": pyotp.TOTP(secret).now()},
+            {"code": fresh_code(secret)},
             content_type="application/json",
         )
     assert response.status_code == 200, response.content[:300]

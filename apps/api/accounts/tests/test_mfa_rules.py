@@ -1,6 +1,5 @@
 """FR-016: staff can't switch off their own 2FA; learners can."""
 
-import pyotp
 import pytest
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
@@ -10,6 +9,7 @@ from django.test import Client
 
 from accounts import roles
 from accounts.models import User
+from accounts.tests.totp import fresh_code
 
 from .conftest import BROWSER
 
@@ -28,7 +28,7 @@ def signed_in_with_totp(email: str, *role_names: str) -> tuple[Client, User]:
     client = Client()
     login = {"email": email, "password": PASSWORD}
     client.post(f"{BROWSER}/auth/login", login, content_type="application/json")
-    code = {"code": pyotp.TOTP(secret).now()}
+    code = {"code": fresh_code(secret)}
     response = client.post(
         f"{BROWSER}/auth/2fa/authenticate", code, content_type="application/json"
     )
