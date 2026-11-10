@@ -33,7 +33,7 @@ each fail it and name the step.
 - [x] T011 [US1] Write `scripts/gate/run.sh` (runs inside the gate container): copy the read-only repo to `/work`; `uv sync --frozen --group dev`; `pnpm install --frozen-lockfile`; fetch the search model to the cache volume; start the gate services; run every step with timing, writing `.gate/<step>.log`; skip e2e if web-build failed; print the summary (data-model.md § Gate summary); exit 1 on any failure. A `trap` brings down both compose projects with `-v`
 - [x] T012 [US1] Add `just gate` to `justfile`: exit 2 if Docker is missing; build the gate image (tag `moc-gate:<sha>`); run it with `--network host`, `-v /var/run/docker.sock`, the repo mounted read-only at `/repo`, and named cache volumes for uv/pnpm/model/playwright; pass through the exit code
 - [x] T013 [US1] Run the parity check in the `contract` job of `.github/workflows/ci.yml` and in `just verify --fast` (`scripts/verify.*`)
-- [ ] T014 [US1] Run `just gate` on this branch in WSL `moc-ci` (Linux, Docker, no hub); fix until PASS; plant the 4 faults on a throwaway branch and record each result and the total time in `specs/014-production-ops/validation.md` (SC-001)
+- [x] T014 [US1] Run `just gate` on this branch in WSL `moc-ci` (Linux, Docker, no hub); fix until PASS; plant the 4 faults on a throwaway branch and record each result and the total time in `specs/014-production-ops/validation.md` (SC-001)
 
 **Checkpoint:** commit `feat: deploy gate command (014 US1)`.
 
