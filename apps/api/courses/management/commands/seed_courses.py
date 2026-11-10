@@ -17,6 +17,7 @@ from wagtail.models import Locale
 
 from cms.models import HomePage
 from cms.site_setup import ensure_translation
+from core.seeding import refuse_in_production
 from courses import seed_content as content
 from courses.models import (
     ChapterPage,
@@ -49,6 +50,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args: Any, **options: Any) -> None:
+        refuse_in_production("seed_courses")
         if not HomePage.objects.filter(locale__language_code="en").exists():
             raise CommandError(
                 "Run seed_cms first (the courses section lives under the home page)."

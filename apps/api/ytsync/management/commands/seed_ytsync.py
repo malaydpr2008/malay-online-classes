@@ -14,6 +14,7 @@ from django.core.management.base import BaseCommand, CommandError
 from wagtail.models import Locale
 
 from cms.site_setup import ensure_translation
+from core.seeding import refuse_in_production
 from courses.management.commands.seed_courses import cover
 from courses.models import ChapterPage, CoursePage, LessonPage, Subject
 from courses.site_setup import ensure_courses_index
@@ -29,6 +30,7 @@ class Command(BaseCommand):
     help = "Seed a course synced from a recorded YouTube playlist (development and CI only)"
 
     def handle(self, *args: Any, **options: Any) -> None:
+        refuse_in_production("seed_ytsync")
         if getattr(settings, "MOC_ENFORCE_PROD_CHECKS", False) or not settings.YOUTUBE_FIXTURES:
             raise CommandError("seed_ytsync needs YOUTUBE_FIXTURES (development and CI only)")
         chapter = self.chapter()

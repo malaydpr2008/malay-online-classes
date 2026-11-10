@@ -1,0 +1,29 @@
+# TEST ONLY (slice 014, research R14): runs compose.prod.yml on a development or CI machine with throwaway
+# values, for `just prod-smoke`. Adds a throwaway PostgreSQL in place of the host's, publishes the router on
+# loopback, and never starts the tunnel. Images built with it are tagged `prod-test` and never deployed.
+#   docker compose -p moc-prod-test -f compose.prod.yml -f compose.prod-test.yml --env-file <throwaway> up -d --wait
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: moc
+      POSTGRES_PASSWORD: moc
+      POSTGRES_DB: malay_online_classes_db
+    volumes:
+      - ./ci/init-extensions.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moc -d malay_online_classes_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  caddy:
+    ports:
+      - "127.0.0.1:${SMOKE_HTTP_PORT:-8095}:80"
+
+  cloudflared:
+    profiles: ["never"]
