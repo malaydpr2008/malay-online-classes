@@ -1,6 +1,6 @@
 // US2 smoke tests — contracts/web-routes.md, spec.md US2 scenarios 1–6.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 

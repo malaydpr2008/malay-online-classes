@@ -1,6 +1,6 @@
 // Slice 003 US6: a renamed lesson keeps its old URL working, in English and Hindi
 // (needs the compose.ci.yml stack: the lesson is renamed through `manage.py shell`).
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import { manage } from "./helpers/account";
 
 test.skip(({ browserName }) => browserName === "webkit", "content-changing flows run once (desktop Chromium)");

@@ -1,7 +1,7 @@
 // Slice 004 US4 (FR-023): masterclasses live on their own page; old course and lesson URLs redirect
 // there in both languages; the chapters rail seeks and follows playback. Seeded by `seed_videos`.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 
 const PAGE = "/masterclass/thinking-with-shapes";
 

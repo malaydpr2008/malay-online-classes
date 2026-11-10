@@ -3,7 +3,7 @@
 // links. Data: `seed_ytsync` (recorded playlist PLmocDemo01; the first lesson is published).
 // Title updates after a sync are proven by the API tests (ytsync/tests/test_sync_updates.py).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";

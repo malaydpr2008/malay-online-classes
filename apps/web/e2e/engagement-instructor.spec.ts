@@ -1,7 +1,7 @@
 // Slice 006 US4 (FR-023 to FR-025): the instructor is told, answers with a badge, pins, marks and hides.
 // One seeded instructor teaches every seeded course, so "refused on another course" is proved in
 // engagement/tests/test_instructor.py, not here.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import { manage, ready, signUpAndVerify } from "./helpers/account";
 import { waitForEmail } from "./helpers/mailpit";
 import { staffWithTwoFactor } from "./helpers/staff";

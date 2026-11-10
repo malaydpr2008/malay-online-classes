@@ -1,6 +1,6 @@
 // Slice 005 US5 (FR-025, FR-026): saving courses and lessons.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import { PASSWORD, ready, signUpAndVerify } from "./helpers/account";
 import { ARTICLE, secondDevice } from "./helpers/progress";
 

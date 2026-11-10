@@ -1,6 +1,6 @@
 // US1: email sign-up with code, sign-in/out, reset (needs the full stack: API + Mailpit).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { uniqueEmail, waitForCode, waitForEmail } from "./helpers/mailpit";

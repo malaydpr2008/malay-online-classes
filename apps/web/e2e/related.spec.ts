@@ -1,7 +1,7 @@
 // Slice 010 US5 (FR-019 to FR-022): course pages fill "Related courses" with similar courses after the
 // Editor's choices; a lesson lists answered Questions about its topic when one is close enough.
 // Data: seed_courses + seed_qa. Needs the compose.ci.yml stack.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { ready } from "./helpers/account";
 

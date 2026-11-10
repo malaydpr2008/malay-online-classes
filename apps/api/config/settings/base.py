@@ -177,6 +177,9 @@ MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    # One trusted proxy (Caddy) sets X-Forwarded-For to the visitor's IP, so throttles key on
+    # the visitor (slice 014, core/tests/test_client_ip.py)
+    "NUM_PROXIES": 1,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     # JSON only; `?format=` is a catalog filter (003), not a renderer switch
@@ -400,6 +403,8 @@ ACCOUNT_PREVENT_ENUMERATION = True
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False  # reset for unknown emails: same response, no email
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True  # spec US1-6: reset ends signed in
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False  # keep this device signed in; others are revoked
+# Same single trusted proxy for allauth's sign-up/login rate limits (slice 014)
+ALLAUTH_TRUSTED_PROXY_COUNT = 1
 ACCOUNT_RATE_LIMITS = {
     "login_failed": "10/15m/key,30/15m/ip",
     "confirm_email": "1/1m/key",

@@ -74,6 +74,6 @@ describe("gate parity", () => {
     expect(uvPin).toBeTruthy();
     expect(dockerfile).toContain(uvPin);
     const ciNode = read(".github/workflows/ci.yml").match(/NODE_VERSION: "(\d+)"/)?.[1];
-    expect(dockerfile).toContain(`ARG NODE_MAJOR=${ciNode}`);
+    expect(dockerfile).toMatch(new RegExp(`ARG NODE_VERSION=${ciNode}\\.\\d+\\.\\d+`));
   });
 });

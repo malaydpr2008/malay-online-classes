@@ -1,7 +1,7 @@
 // SC-005: signed-in account screens have no serious axe violations in both languages and themes
 // (needs the full stack: API + Mailpit).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { ready, signUpAndVerify } from "./helpers/account";
 

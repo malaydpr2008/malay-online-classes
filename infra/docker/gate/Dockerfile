@@ -8,7 +8,9 @@ ARG PLAYWRIGHT_VERSION=1.64.1
 FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
 
 ARG PNPM_VERSION=12.16.1
-ARG NODE_MAJOR=24
+# The Playwright image ships its own Node (26 in v1.64.1, without corepack); the gate uses the CI major
+# (NODE_VERSION in .github/workflows/ci.yml), pinned and checked against nodejs.org's SHA-256 list.
+ARG NODE_VERSION=24.18.0
 ARG PYTHON_VERSION=3.13
 
 # Same uv pin as apps/api/Dockerfile
@@ -17,27 +19,32 @@ COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /usr/local/bin/
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
     UV_LINK_MODE=copy \
     UV_CACHE_DIR=/cache/uv \
-    PNPM_HOME=/opt/pnpm \
-    PATH="/opt/pnpm:$PATH" \
+    PATH="/opt/node/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     CI=true
 
 # ffmpeg: video pipeline tests and the E2E test clips; libraqm0: Hindi preview cards (slice 008)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg libraqm0 git curl ca-certificates \
+    && apt-get install -y --no-install-recommends ffmpeg libraqm0 git curl ca-certificates xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
-# The Playwright image ships a Node LTS; the gate must use the CI major (NODE_VERSION in ci.yml).
-RUN set -eu; have="$(node -p 'process.versions.node.split(".")[0]')"; \
-    if [ "$have" != "$NODE_MAJOR" ]; then \
-      curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
-      && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*; \
-    fi; node --version
+RUN set -eu; \
+    cd /tmp; \
+    file="node-v${NODE_VERSION}-linux-x64.tar.xz"; \
+    curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/${file}"; \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " ${file}\$" | sha256sum -c -; \
+    mkdir -p /opt/node; \
+    tar -xJf "$file" -C /opt/node --strip-components=1; \
+    rm "$file"; \
+    node --version; \
+    npm install -g --prefix /opt/node "pnpm@${PNPM_VERSION}"; \
+    pnpm --version; \
+    uv python install "${PYTHON_VERSION}"; \
+    git config --system --add safe.directory '*'
 
-RUN corepack enable --install-directory /opt/pnpm \
-    && corepack prepare "pnpm@${PNPM_VERSION}" --activate \
-    && pnpm --version \
-    && uv python install "${PYTHON_VERSION}" \
-    && git config --system --add safe.directory '*'
+# The HLS playback specs run in Google Chrome (Playwright's Chromium has no H.264; 004 research R16)
+ARG PLAYWRIGHT_VERSION
+RUN npx -y "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chrome \
+    && rm -rf /var/lib/apt/lists/* /root/.npm
 
 WORKDIR /work

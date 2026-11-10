@@ -4,7 +4,7 @@
 // (quickstart § 2). Needs ffmpeg on the machine running Playwright (GitHub runners have it).
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { expect, type Page, type Request, test } from "@playwright/test";
+import { expect, type Page, type Request, test } from "./helpers/test";
 import { staffWithTwoFactor } from "./helpers/staff";
 
 test.skip(({ browserName }) => browserName === "webkit", "admin flows run once (desktop Chromium)");

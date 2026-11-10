@@ -2,7 +2,7 @@
 // /answers filters, sorts, searches and loads more with shareable addresses. Data: `seed_qa`
 // (30 Questions, demo-q01 has 25 likes and a Hindi version). Needs the compose.ci.yml stack.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";

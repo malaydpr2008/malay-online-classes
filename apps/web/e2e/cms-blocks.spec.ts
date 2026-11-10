@@ -2,7 +2,7 @@
 // both languages and themes; interactive blocks work with the keyboard. Needs a build with
 // NEXT_PUBLIC_DEV_ROUTES=true (the compose.ci.yml stack).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 
 test.skip(({ browserName }) => browserName === "webkit", "gallery checks run once (desktop Chromium)");

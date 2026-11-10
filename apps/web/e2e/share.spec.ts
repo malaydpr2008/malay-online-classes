@@ -1,6 +1,6 @@
 // Slice 008 US2/US4: the Share button on content pages (FR-007–FR-013, research R4).
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./helpers/test";
 
 const COURSE = "/courses/algebra-basics";
 const VIDEO_LESSON = "/courses/shapes-on-video/shapes-video";

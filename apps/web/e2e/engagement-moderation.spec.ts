@@ -1,6 +1,6 @@
 // Slice 006 US3 (FR-015 to FR-022): a reported comment reaches the queue; a listed word waits hidden.
 import AxeBuilder from "@axe-core/playwright";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { staffWithTwoFactor } from "./helpers/staff";
 

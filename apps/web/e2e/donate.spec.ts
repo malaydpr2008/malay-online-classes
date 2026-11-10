@@ -2,7 +2,7 @@
 // are checked by value, and the owner checks real phones at wrap-up (research R14).
 // Seeded by `seed_donations`: UPI ID test@upi, payee "Malay Online Classes", prefill off.
 import AxeBuilder from "@axe-core/playwright";
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, test } from "./helpers/test";
 
 const QUERY = "pa=test@upi&pn=Malay%20Online%20Classes&cu=INR&tn=Donation%20to%20Malay%20Online%20Classes";
 const LINK = `upi://pay?${QUERY}`;

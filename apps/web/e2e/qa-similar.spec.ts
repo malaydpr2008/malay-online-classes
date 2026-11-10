@@ -2,7 +2,7 @@
 // answered Questions about the same thing appear (opening in a new tab); unrelated text shows nothing;
 // sending is unchanged. Data: seed_qa (demo-q04 is "speed and velocity"). Needs the compose.ci.yml stack.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { ready, signUpAndVerify } from "./helpers/account";
 

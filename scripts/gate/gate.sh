@@ -62,7 +62,7 @@ git clone --quiet --no-hardlinks "$ROOT" "$WORK" && git -C "$WORK" checkout --qu
 PW_VERSION="$(grep -A2 "'@playwright/test':" pnpm-lock.yaml | sed -n 's/ *version: *//p' | head -1)"
 PNPM_VERSION="$(sed -n 's/.*"packageManager": *"pnpm@\([^"]*\)".*/\1/p' package.json)"
 echo "gate: building the toolbox (Playwright $PW_VERSION, pnpm $PNPM_VERSION)"
-docker build -q -t "$IMAGE" \
+docker build --progress=plain -t "$IMAGE" \
   --build-arg PLAYWRIGHT_VERSION="$PW_VERSION" --build-arg PNPM_VERSION="$PNPM_VERSION" \
   "$WORK/infra/docker/gate" >"$LOGS/setup.log" 2>&1 || { echo "gate: toolbox build failed (see $LOGS/setup.log)" >&2; exit 2; }
 

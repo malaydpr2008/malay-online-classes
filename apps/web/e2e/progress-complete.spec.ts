@@ -1,6 +1,6 @@
 // Slice 005 US2 (SC-003, SC-007): completion, ticks, course progress, undo and the next-lesson countdown.
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./helpers/test";
 import { ready, signUpAndVerify } from "./helpers/account";
 import {
   ARTICLE,

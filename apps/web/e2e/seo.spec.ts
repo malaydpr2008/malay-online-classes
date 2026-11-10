@@ -1,6 +1,6 @@
 // Slice 008: what WhatsApp, Facebook and search engines read (US1, US3, US5; contracts/sharing-api.md).
 // Plain HTTP requests with crawler user agents, so it runs once (desktop-chromium project).
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "./helpers/test";
 
 const BOTS = ["facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "WhatsApp/2.23.20.0"];
 

@@ -4,7 +4,7 @@
 // is set on the draft through `manage.py shell` (the Wagtail chooser modal makes it brittle), as in
 // courses-author.spec.ts. Needs the compose.ci.yml stack (worker, revalidation webhook, Mailpit).
 import AxeBuilder from "@axe-core/playwright";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { manage, ready, signUpAndVerify } from "./helpers/account";
 import { waitForEmail } from "./helpers/mailpit";
