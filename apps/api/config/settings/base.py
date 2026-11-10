@@ -459,6 +459,9 @@ LOGIN_URL = "/auth/login"
 # ── CMS (slice 002; specs/002-cms-core-home/research.md) ─────────────────────────────────────
 WAGTAIL_SITE_NAME = "Malay Online Classes"
 WAGTAILADMIN_BASE_URL = SITE_URL
+# No Gravatar avatars in the admin: they send a hash of each staff email to a third party, and the
+# production CSP allows images from our own origin only (slice 014)
+WAGTAIL_GRAVATAR_PROVIDER_URL = None
 WAGTAILADMIN_LOGIN_URL = "/auth/login"  # one sign-in UI; cms.admin_policy redirects first anyway
 WAGTAIL_I18N_ENABLED = True
 WAGTAIL_CONTENT_LANGUAGES = LANGUAGES

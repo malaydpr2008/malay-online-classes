@@ -206,7 +206,7 @@ test("a card is drawn once, then served as a static file", async ({ request }) =
   expect((await request.get(path)).status()).toBe(200); // drawn by the API on first use (or already)
   const again = await request.get(path);
   expect(again.status()).toBe(200);
-  expect(again.headers()["server"]).toBe("Caddy");
+  // served from the media folder by the router (the production router removes the Server header, slice 014)
   expect(again.headers()["etag"]).toBeTruthy();
   expect(again.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
 });

@@ -65,7 +65,7 @@ img-src 'self' data: blob: https://i.ytimg.com;
 media-src 'self' blob:;
 font-src 'self';
 connect-src 'self';
-frame-src https://www.youtube-nocookie.com https://www.youtube.com;
+frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com;
 frame-ancestors 'self';
 form-action 'self' https://accounts.google.com https://www.facebook.com;
 base-uri 'self';

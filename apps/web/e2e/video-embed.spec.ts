@@ -51,7 +51,8 @@ test("the embed page may only be framed by our own pages", async ({ page }) => {
   const href = await page.getByRole("link", { name: "Watch trailer" }).getAttribute("href");
   const response = await page.request.get(href!);
   expect(response.status()).toBe(200);
-  expect(response.headers()["content-security-policy"]).toBe("frame-ancestors 'self'");
+  // the production router adds the site policy (slice 014); framing stays limited to our own pages
+  expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
   expect((await page.request.get("/embed/video/no-such-token")).status()).toBe(404);
 });
 
