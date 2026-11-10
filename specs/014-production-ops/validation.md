@@ -83,4 +83,10 @@ security headers go only on documents (not on the scripts that make up the JS bu
 - The pre-commit hook now allows `.env.<name>.example` templates (real `.env` files are still blocked).
 - The gate tests the **committed** HEAD only (it clones), by design. On this PC it runs in WSL `moc-ci` from a git
   bundle: that distro mounts no Windows drive and has no GitHub credentials.
+- **Maintenance page coverage (FR-017):** CI and the gate check its content (`maintenance-page.test.ts`: both
+  languages, no script, AA contrast) and the router config (`check-router.sh`); its live behaviour (503,
+  `Retry-After`, shown while web is stopped) is proven by `just prod-smoke`, because an E2E run can't stop its own
+  web service.
+- **Redis runs as its image's `redis` user** (convergence T048): the `sh -c` start line bypassed the entrypoint's
+  switch away from root. Checked: AOF written as `redis`.
 - `prod-smoke` builds images tagged `prod-test` on this PC to test the files; they are never pushed or deployed (D16).

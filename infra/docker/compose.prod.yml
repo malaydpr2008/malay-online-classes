@@ -58,6 +58,8 @@ services:
     image: redis:7.4-alpine
     # Cache (DB 3) and Celery queue (DB 4). volatile-lru evicts only keys with an expiry (cache entries);
     # Celery's queue lists have none, so queued jobs are never evicted (research R8).
+    # The image's own user: `sh -c` bypasses the entrypoint's switch away from root.
+    user: redis
     command:
       - sh
       - -c

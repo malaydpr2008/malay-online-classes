@@ -24,7 +24,7 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⬜ |
 | 012 | Institute II: fees, payments, receipts | 011 | ⬜ |
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⬜ |
-| 014 | Production ops | 000 (any time after 004) | 🟨 |
+| 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
 | 015 | Analytics & admin dashboard | 008, 012 | ⬜ |
 
 ---
@@ -141,7 +141,8 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
   student sees it in the portal.
 
 ### 014 · Production ops
-- **Scheduled now** (owner, 2026-11-10): deployment comes before the institute slices 011–013. Spec: `specs/014-production-ops/`. This repo builds the **app side** only; the server
+- **Scheduled now** (owner, 2026-11-10): deployment comes before the institute slices 011–013. Spec: `specs/014-production-ops/`.
+  **App side (Part A) done** (validation.md); ✅ once the server agent logs Part B (tunnel, restore drill, outage alert). This repo builds the **app side** only; the server
   side (host, PostgreSQL 17, backups, tunnel setup, deploys, alerts) is the `home-cloud` repo's work. Both follow the
   Contract in the `home-cloud` repo, `docs/07-coordination.md` (requests R5 and R7 list this slice's deliverables, including `just gate` for the server's deploy gate).
 - **Scope:** `compose.prod.yml`, cloudflared, Caddy prod config with security headers and CSP,

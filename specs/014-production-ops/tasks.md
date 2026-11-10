@@ -80,7 +80,7 @@ sender, a sign-up code reaches Gmail within 60 s.
 - [x] T034 [P] [US4] Write a failing test in `apps/api/accounts/tests/test_tasks.py` that `send_email` retries on `smtplib.SMTPServerDisconnected` and `SMTPDataError` (as `OSError`) and logs a permanent failure with the task id and the template name, not the full address (masked `a***@domain`). Add it if the retry/log behaviour differs
 - [x] T035 [US4] Adjust `apps/api/accounts/tasks.py` logging for the masked address (FR-020) if T034 shows it is needed
 - [x] T036 [US4] Write `docs/runbooks/production-email.md`: the Brevo account (free plan, 300/day, approval), the SMTP key, the `EMAIL_URL` format, the sender domain (Brevo DKIM records, SPF `include:spf.brevo.com`, DMARC `p=none` → `quarantine` after 2 clean weeks, the `rua` address), the test send and the Gmail "show original" check, and the limits and what happens when they are reached
-- [ ] T037 [US4] If the Owner's Brevo account exists: run the SC-006 check with the production stack (`prod-smoke` env plus the real `EMAIL_URL`, held only in `.prod-smoke/env` and deleted afterwards) and record it. Otherwise record SC-006 as owed to Part B in `validation.md`
+- [x] T037 [US4] (owed to Part B: no Brevo account or domain yet; recorded in validation.md) If the Owner's Brevo account exists: run the SC-006 check with the production stack (`prod-smoke` env plus the real `EMAIL_URL`, held only in `.prod-smoke/env` and deleted afterwards) and record it. Otherwise record SC-006 as owed to Part B in `validation.md`
 
 **Checkpoint:** commit `feat: production email settings and runbook (014 US4)`.
 
@@ -107,7 +107,7 @@ Independent test: `restore_check` passes on a full copy and fails on 3 planted d
 ## Phase 9: Polish
 
 - [x] T046 Add a "Production (slice 014)" section to `CLAUDE.md` (recipes, the Caddyfile split, documents-only headers, CSP fixture, `setup_site`, `restore_check`, the build-prod refusal)
-- [ ] T047 `just verify` (full), then `/slice-wrapup` (validation.md, roadmap status "🟨 waiting for server (Part B)", PR with `full-ci`)
+- [x] T047 (checks: clean Linux gate PASS at 53aae2f = every CI check incl. E2E; local E2E behind Caddyfile.prod; verify --fast; lcp-compare; prod-smoke) `just verify` (full), then `/slice-wrapup` (validation.md, roadmap status "🟨 waiting for server (Part B)", PR with `full-ci`)
 
 ## Dependencies
 
@@ -124,3 +124,8 @@ Independent test: `restore_check` passes on a full copy and fails on 3 planted d
 
 MVP = US1 + US3 + US2, which delivers R7 and R5 and unblocks the server's gate and first deploy. US4–US6 complete
 go-live readiness. Part B (SC-008) is the server agent's, and the roadmap shows "waiting for server" until it is logged.
+
+## Phase 10: Convergence
+
+- [x] T048 Run Redis as the image's `redis` user in `infra/docker/compose.prod.yml` (the `sh -c` command bypasses the entrypoint's privilege drop) per FR-008 (partial)
+- [x] T049 Record in `validation.md` that the maintenance page's 503 behaviour is proven by `prod-smoke` (web stopped), while CI and the gate check its content and the router config per FR-017 (partial)

@@ -44,6 +44,11 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   answers and paths in English and Hindi, tolerant of typos and able to find English lessons from a Hindi query (a small
   multilingual model runs on our own server). The catalog and answers lists search as you type; asking a question shows
   answers that already exist; courses, Questions and lessons suggest related content.
+- **Slice 014 (Production ops, app side):** everything the home server needs to run the site from a tested commit:
+  the production stack and its variables template, a hardened router (security headers, a content security policy
+  the whole E2E suite enforces, private paths closed, a bilingual "back shortly" page), build/start/migrate/rollback
+  recipes, `just gate` for the server's own deploy gate, a read-only backup restore check, and Brevo email. The
+  server side (tunnel, backups, alerts) follows in the home-cloud repo.
 
 ## Getting started
 
