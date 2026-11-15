@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "wagtail.documents",
     "wagtail.images",
     "wagtail.search",
+    "workspace",  # slice 015: staff workspace; before wagtail.admin so its admin templates win
     "wagtail.admin",
     "wagtail",
     "modelcluster",

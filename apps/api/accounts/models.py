@@ -155,6 +155,8 @@ class AuthEvent(AppendOnlyModel):
         DELETION_COMPLETED = "deletion_completed"
         ROLE_GRANTED = "role_granted"
         ROLE_REVOKED = "role_revoked"
+        LEARNER_VIEWED = "learner_viewed"  # a staff look-up in the workspace (slice 015)
+        REPORT_EXPORTED = "report_exported"  # a staff download of a report (slice 015)
 
     event = models.CharField(max_length=32, choices=Event.choices, db_index=True)
     actor = models.ForeignKey(
