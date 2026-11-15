@@ -23,7 +23,8 @@ def _stored(user: Any) -> dict[str, Any]:
 
 
 def _store(user: Any, key: str, value: Any) -> None:
-    profile = UserProfile.get_for_user(user)
+    # the same instance that `_stored` reads, so a write is seen later in the same request
+    profile = getattr(user, "wagtail_userprofile", None) or UserProfile.get_for_user(user)
     if value is None:
         profile.dismissibles.pop(key, None)
     else:

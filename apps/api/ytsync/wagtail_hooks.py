@@ -7,6 +7,8 @@ from typing import Any
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 
+from workspace import attention
+
 
 @hooks.register("register_log_actions")
 def ytsync_log_actions(actions: Any) -> None:
@@ -53,3 +55,32 @@ def ytsync_menu_item() -> MenuItem:
     from django.urls import reverse
 
     return SyncMenuItem("YouTube sync", reverse("ytsync:index"), icon_name="media", order=262)
+
+
+def _open_problems(user: Any) -> int:
+    from .models import SyncProblem
+
+    return SyncProblem.objects.filter(cleared_at__isnull=True).count()
+
+
+def _may_see_sync(user: Any) -> bool:
+    from .admin_views import policy
+
+    return bool(user.is_active and policy.user_has_permission(user, "view"))
+
+
+def _sync_url() -> str:
+    from django.urls import reverse
+
+    return reverse("ytsync:index")
+
+
+attention.register(
+    key="sync",
+    label="YouTube sync problems",
+    icon="warning",
+    order=50,
+    count=_open_problems,
+    allowed=_may_see_sync,
+    url=_sync_url,
+)

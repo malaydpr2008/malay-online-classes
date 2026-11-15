@@ -1,0 +1,53 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<div class="workspace-section__head">
+  <nav aria-label="Period">
+    <ul class="workspace-periods">
+      {% for choice in periods %}
+        <li><a href="{{ choice.url }}" {% if choice.current %}aria-current="true"{% endif %}>{{ choice.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% if rows %}<a class="button button-secondary" href="{{ csv_url }}" data-testid="analytics-download">Download CSV</a>{% endif %}
+</div>
+<p class="workspace-note w-mb-6">
+  Learners who started each course {% if period.days %}in the last {{ period.days }} days{% else %}since the start{% endif %}, and how far they got.
+  Signed-in learners and public lessons only.{% if own_only %} You see the courses you teach.{% endif %}
+</p>
+
+{% if rows %}
+<div class="workspace-table-wrap">
+  <table class="listing" data-testid="analytics-table">
+    <caption class="w-sr-only">Course analytics</caption>
+    <thead>
+      <tr>
+        <th scope="col"><a href="{{ sort_base }}title">Course</a></th>
+        <th scope="col">Lessons</th>
+        <th scope="col"><a href="{{ sort_base }}started">Started</a></th>
+        <th scope="col"><a href="{{ sort_base }}completed">Completed</a></th>
+        <th scope="col"><a href="{{ sort_base }}rate">Completion rate</a></th>
+        <th scope="col">Most learners stop after</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-testid="analytics-row">
+        <td class="title"><a href="{% url 'workspace:course_funnel' row.course_id %}?period={{ period.key }}">{{ row.title }}</a></td>
+        <td>{{ row.lessons }}</td>
+        <td>{{ row.started }}</td>
+        <td>{{ row.completed }}</td>
+        <td>{% if row.rate is None %}<span class="workspace-note">—</span>{% else %}{{ row.rate }} %{% endif %}</td>
+        <td>{{ row.drop_off|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="workspace-note w-mt-4">A completion rate and a drop-off lesson are shown once {{ minimum }} learners have started a course.</p>
+{% else %}
+<p class="workspace-calm" data-testid="analytics-empty">
+  {% if own_only %}No public course lists you as its instructor yet. An Admin can add you on the course's page.{% else %}No public course yet. Courses appear here when they are published; numbers follow once signed-in learners open lessons.{% endif %}
+</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<p><a href="{{ back }}">← All courses</a></p>
+<div class="workspace-section__head">
+  <h2 class="workspace-section__title" data-testid="funnel-title">{{ row.title }}</h2>
+  <nav aria-label="Period">
+    <ul class="workspace-periods">
+      {% for choice in periods %}
+        <li><a href="{{ choice.url }}" {% if choice.current %}aria-current="true"{% endif %}>{{ choice.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+</div>
+
+<ul class="workspace-cards w-mb-8">
+  <li><div class="workspace-card"><span class="workspace-card__number">{{ row.started }}</span><span class="workspace-card__label">Learners started</span></div></li>
+  <li><div class="workspace-card"><span class="workspace-card__number">{{ row.completed }}</span><span class="workspace-card__label">Completed every lesson</span></div></li>
+  <li><div class="workspace-card"><span class="workspace-card__number">{% if row.rate is None %}—{% else %}{{ row.rate }} %{% endif %}</span><span class="workspace-card__label">Completion rate</span>{% if row.rate is None %}<span class="workspace-card__meta">Shown once {{ minimum }} learners have started</span>{% endif %}</div></li>
+</ul>
+
+{% if lessons %}
+<div class="workspace-table-wrap">
+  <table class="listing" data-testid="funnel-table">
+    <caption class="w-sr-only">Learners per lesson, in course order</caption>
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Lesson</th>
+        <th scope="col">Started</th>
+        <th scope="col">Completed</th>
+        <th scope="col" style="width: 35%">Share of learners</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in lessons %}
+      <tr data-testid="funnel-row"{% if item.lesson.is_drop_off %} data-drop-off="true"{% endif %}>
+        <td>{{ item.lesson.position }}</td>
+        <td class="title">{{ item.lesson.title }}{% if item.lesson.is_drop_off %} <span class="workspace-tag">Most learners stop here</span>{% endif %}</td>
+        <td>{{ item.lesson.started }}</td>
+        <td>{{ item.lesson.completed }}</td>
+        <td aria-hidden="true">
+          <span class="workspace-bar" style="width: {{ item.started_width }}%"></span>
+          <span class="workspace-bar workspace-bar--done w-mt-1" style="width: {{ item.completed_width }}%"></span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="workspace-note w-mt-4">Upper bar: started the lesson. Lower bar: completed it. Signed-in learners and public lessons only.</p>
+{% else %}
+<p class="workspace-calm">This course has no public lesson.</p>
+{% endif %}
+{% endblock %}

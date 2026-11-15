@@ -1,0 +1,259 @@
+/*
+ * Malay Online Classes staff workspace (slice 015). The colours are the website's navy and amber
+ * (workspace/branding.py holds the same values; tests/test_branding.py checks contrast and that
+ * the two files agree). Wagtail derives its shades from these hue/saturation/lightness parts.
+ */
+
+:root {
+  /* side menu, headings: #0b1b3f */
+  --w-color-primary-hue: 221.5;
+  --w-color-primary-saturation: 70.3%;
+  --w-color-primary-lightness: 14.5%;
+  /* buttons and links: #1d3a8a */
+  --w-color-secondary-hue: 224;
+  --w-color-secondary-saturation: 65.3%;
+  --w-color-secondary-lightness: 32.7%;
+  --workspace-amber: #f59e0b;
+  --workspace-on-amber: #0b1b3f;
+  --workspace-good: #047857;
+  --workspace-bad: #b91c1c;
+}
+
+/* links on dark surfaces: the website's dark-mode primary */
+.w-theme-dark {
+  --w-color-text-link-default: #a5b8f0;
+  --w-color-text-link-hover: #c9d5f7;
+  --workspace-good: #34d399;
+  --workspace-bad: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+  .w-theme-system {
+    --w-color-text-link-default: #a5b8f0;
+    --w-color-text-link-hover: #c9d5f7;
+    --workspace-good: #34d399;
+    --workspace-bad: #f87171;
+  }
+}
+
+.workspace-logo {
+  display: block;
+  border-radius: 0.75rem;
+}
+
+/* ── dashboard ─────────────────────────────────────────────────────────────── */
+
+.workspace-dashboard {
+  display: grid;
+  gap: 2rem;
+  max-width: 76rem;
+}
+
+.workspace-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.workspace-section__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.workspace-note {
+  margin: 0;
+  color: var(--w-color-text-meta);
+  font-size: 0.875rem;
+}
+
+.workspace-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.625rem;
+  background: var(--w-color-surface-page);
+  color: var(--w-color-text-label);
+}
+
+a.workspace-card {
+  text-decoration: none;
+  border-inline-start: 4px solid var(--workspace-amber);
+}
+
+a.workspace-card:hover,
+a.workspace-card:focus-visible {
+  border-color: var(--w-color-text-link-default);
+  border-inline-start-color: var(--workspace-amber);
+}
+
+.workspace-card__number {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-card__label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.workspace-card__meta {
+  color: var(--w-color-text-meta);
+  font-size: 0.8125rem;
+}
+
+.workspace-change--up {
+  color: var(--workspace-good);
+}
+
+.workspace-change--down {
+  color: var(--workspace-bad);
+}
+
+.workspace-calm {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.625rem;
+}
+
+.workspace-periods {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-periods a,
+.workspace-periods span {
+  display: inline-block;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.workspace-periods [aria-current="true"] {
+  border-color: var(--workspace-amber);
+  background: var(--workspace-amber);
+  color: var(--workspace-on-amber);
+  font-weight: 700;
+}
+
+.workspace-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.625rem;
+}
+
+.workspace-step__mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--w-color-border-field-default);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.workspace-step--done .workspace-step__mark {
+  border-color: var(--workspace-good);
+  color: var(--workspace-good);
+}
+
+.workspace-step__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-step--done .workspace-step__text {
+  color: var(--w-color-text-meta);
+}
+
+.workspace-table-wrap {
+  overflow-x: auto;
+}
+
+.workspace-bar {
+  display: block;
+  height: 0.5rem;
+  min-width: 2px;
+  border-radius: 999px;
+  background: var(--w-color-text-link-default);
+}
+
+.workspace-bar--done {
+  background: var(--workspace-good);
+}
+
+.workspace-tag {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--workspace-amber);
+  color: var(--workspace-on-amber);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.workspace-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.workspace-facts dt {
+  color: var(--w-color-text-meta);
+}
+
+.workspace-facts dd {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .workspace-facts {
+    grid-template-columns: 1fr;
+    gap: 0.125rem;
+  }
+
+  .workspace-facts dd {
+    margin-bottom: 0.625rem;
+  }
+}

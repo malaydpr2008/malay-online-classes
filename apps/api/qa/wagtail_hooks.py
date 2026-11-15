@@ -16,6 +16,7 @@ from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
 from accounts.models import User
+from workspace import attention
 
 from . import admin_views
 from .models import QuestionSuggestion
@@ -137,7 +138,7 @@ class SuggestionViewSet(SnippetViewSet):
 
             def render_component(self, request: Any) -> Any:
                 component = super().render_component(request)
-                count = open_count()
+                count = attention.count(request, "questions")
                 if count:
                     component.label = f"{component.label} ({count})"
                 return component
@@ -152,3 +153,21 @@ def _decide_url(row: QuestionSuggestion) -> str:
 
 
 register_snippet(SuggestionViewSet)
+
+
+def _queue_url() -> str:
+    from django.urls import reverse
+
+    viewset: Any = getattr(QuestionSuggestion, "snippet_viewset")  # noqa: B009
+    return reverse(viewset.get_url_name("list"))
+
+
+attention.register(
+    key="questions",
+    label="Suggested questions",
+    icon="help",
+    order=20,
+    count=lambda user: open_count(),
+    allowed=lambda user: bool(user.is_active and user.has_perm(PERMISSION)),
+    url=_queue_url,
+)

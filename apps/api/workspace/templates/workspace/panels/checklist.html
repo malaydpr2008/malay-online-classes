@@ -1,0 +1,29 @@
+{% load wagtailadmin_tags %}
+{% if show == "steps" %}
+<section class="workspace-section" aria-labelledby="workspace-checklist-title" data-testid="workspace-checklist"
+         data-controller="w-dismissible" data-w-dismissible-id-value="{{ dismiss_id }}" data-w-dismissible-dismissed-class="w-hidden">
+    <div class="workspace-section__head">
+        <h2 class="workspace-section__title" id="workspace-checklist-title">Getting started <span class="workspace-note">({{ done }} of {{ total }} done)</span></h2>
+        <button type="button" class="button button-small button-secondary" data-action="w-dismissible#toggle">Hide this list</button>
+    </div>
+    <ol class="workspace-steps">
+        {% for step in steps %}
+            <li class="workspace-step{% if step.done %} workspace-step--done{% endif %}" data-testid="step-{{ step.key }}" data-done="{{ step.done|yesno:'true,false' }}">
+                <span class="workspace-step__mark" aria-hidden="true">{% if step.done %}✓{% endif %}</span>
+                <span class="workspace-step__text">
+                    <strong>{{ step.label }}</strong>{% if step.optional %} <span class="workspace-note">(optional)</span>{% endif %}
+                    <span class="w-sr-only">{% if step.done %}: done{% else %}: to do{% endif %}</span><br>
+                    <span class="workspace-note">{{ step.hint }}</span>
+                </span>
+                {% if not step.done %}<a class="button button-small" href="{{ step.url }}">Open</a>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+{% elif show == "all_set" %}
+<section class="workspace-section" data-testid="workspace-checklist-done">
+    <p class="workspace-calm">{% icon name="success" %} Your site is set up: every getting-started step is done.</p>
+</section>
+{% elif show == "restore" %}
+<p class="workspace-note" data-testid="workspace-checklist-restore"><a href="{% url 'wagtailadmin_home' %}?checklist=show">Show the getting-started list</a></p>
+{% endif %}

@@ -1,0 +1,28 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<p><a href="{{ back }}">← All accounts</a></p>
+<div class="workspace-section__head">
+  <h2 class="workspace-section__title" data-testid="learner-name">{{ facts.user.full_name|default:"(no name)" }}</h2>
+  <a class="button button-secondary" href="{{ edit_url }}">Edit in system admin</a>
+</div>
+{% timezone "Asia/Kolkata" %}
+<dl class="workspace-facts" data-testid="learner-facts">
+  <dt>Email</dt><dd>{{ facts.user.email }}</dd>
+  <dt>Joined</dt><dd>{{ facts.user.date_joined|date:"j M Y" }}</dd>
+  <dt>Last sign-in</dt><dd>{{ facts.last_active|date:"j M Y"|default:"Never" }}</dd>
+  <dt>Signs in with</dt><dd>{{ facts.methods|join:", "|default:"—" }}</dd>
+  <dt>Language</dt><dd>{{ facts.user.get_preferred_language_display }}</dd>
+  <dt>Roles</dt><dd>{{ facts.roles|join:", "|default:"Learner" }}</dd>
+  <dt>Two-factor sign-in</dt><dd>{{ facts.two_factor|yesno:"On,Off" }}</dd>
+  <dt>Comments written</dt><dd>{{ facts.comments }}</dd>
+  <dt>Questions suggested</dt><dd>{{ facts.suggestions }}</dd>
+  <dt>Account</dt><dd>{{ facts.user.is_active|yesno:"Active,Deactivated" }}</dd>
+</dl>
+{% endtimezone %}
+<p class="workspace-note w-mt-6">
+  A learner's lesson progress, bookmarks and likes are private to them and are not shown to staff.
+  Opening this page is recorded in the audit trail.
+</p>
+{% endblock %}

@@ -15,6 +15,8 @@ from wagtail.admin.ui.tables import Column, StatusTagColumn
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import DeleteView, SnippetViewSet
 
+from workspace import attention
+
 from . import admin_views
 from .admin_panels import PANELS, VideoAssetForm
 from .models import Status, VideoAsset
@@ -93,3 +95,21 @@ def video_log_actions(actions: Any) -> None:
     """History entries for pipeline actions (FR-003: every admin mutation is audit-logged)."""
     actions.register_action("videos.retry", "Processing restarted", "Processing restarted")
     actions.register_action("videos.provider_switch", "Provider switched", "Provider switched")
+
+
+def _failed_url() -> str:
+    from django.urls import reverse
+
+    viewset: Any = getattr(VideoAsset, "snippet_viewset")  # noqa: B009
+    return reverse(viewset.get_url_name("list")) + f"?status={Status.FAILED}"
+
+
+attention.register(
+    key="videos",
+    label="Videos that failed processing",
+    icon="media",
+    order=40,
+    count=lambda user: VideoAsset.objects.filter(status=Status.FAILED).count(),
+    allowed=lambda user: bool(user.is_active and user.has_perm("videos.change_videoasset")),
+    url=_failed_url,
+)

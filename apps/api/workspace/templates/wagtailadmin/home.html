@@ -1,0 +1,29 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load wagtailadmin_tags i18n %}
+{# Slice 015: the workspace dashboard. Our panels first, then Wagtail's own review and recent-edits panels. #}
+
+{% block extra_css %}
+    {{ block.super }}
+    {{ media.css }}
+{% endblock %}
+
+{% block content %}
+    <div class="w-dashboard w-px-6 sm:w-px-[3.75rem] w-mt-16 sm:w-mt-10 lg:w-mt-[3.75rem]" data-testid="workspace-dashboard">
+        <header class="w-flex w-flex-col lg:w-flex-row">
+            <div class="lg:w-pr-20 lg:w-grow">
+                <h1 class="w-h1 w-mt-0" id="header-title">{{ site_name }}</h1>
+                <p class="workspace-note w-mb-8">Signed in as {{ user|user_display_name }}</p>
+            </div>
+        </header>
+        <div class="workspace-dashboard">
+            {% for panel in panels %}
+                {% component panel fallback_render_method=True %}
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {{ media.js }}
+{% endblock %}
