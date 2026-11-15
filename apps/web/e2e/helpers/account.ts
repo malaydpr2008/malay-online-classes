@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
+import { slow } from "./gate";
 import en from "../../messages/en.json" with { type: "json" };
 import { uniqueEmail, waitForCode } from "./mailpit";
 
@@ -8,7 +9,7 @@ export const PASSWORD = "Strong-pass-2026!";
 
 export async function ready(page: Page, path: string) {
   await page.goto(path);
-  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached", timeout: slow(45_000) });
 }
 
 /** Creates a verified, signed-in user through the real UI + Mailpit; returns the email. */
@@ -24,7 +25,7 @@ export async function signUpAndVerify(page: Page, tag = "user", name = "Test Lea
   await expect(page).toHaveURL(/\/auth\/verify/);
   await page.getByLabel(en.auth.verify.code).fill(await waitForCode(email, t0));
   await page.getByRole("button", { name: en.auth.verify.submit }).click();
-  await expect(page.getByRole("button", { name: en.common.accountMenu })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: en.common.accountMenu })).toBeVisible({ timeout: slow(15_000) });
   return email;
 }
 

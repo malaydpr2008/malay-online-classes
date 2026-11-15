@@ -4,6 +4,7 @@
 // search index built at API start (compose.ci.yml). Needs the compose.ci.yml stack.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./helpers/test";
+import { budget, slow } from "./helpers/gate";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";
@@ -162,18 +163,20 @@ test("SC-005: under phone throttling the dialog is ready within 1 s and results 
     });
     const clicked = Date.now();
     await trigger(page).click();
-    await expect(dialog(page).getByRole("combobox")).toBeFocused({ timeout: 5000 });
+    await expect(dialog(page).getByRole("combobox")).toBeFocused({ timeout: slow(5000) });
     opens.push(Date.now() - clicked);
     await dialog(page).getByRole("combobox").pressSequentially("variable", { delay: 40 });
     const typed = Date.now();
-    await expect(dialog(page).getByRole("option", { name: /What is a variable\?/ })).toBeVisible({ timeout: 5000 });
+    await expect(dialog(page).getByRole("option", { name: /What is a variable\?/ })).toBeVisible({
+      timeout: slow(5000),
+    });
     results.push(Date.now() - typed);
     await context.close();
   }
   const median = (values: number[]) => [...values].sort((a, b) => a - b)[1]!;
   console.log(`SC-005 open ${opens.join("/")} ms, results ${results.join("/")} ms after the last key`);
-  expect(median(opens)).toBeLessThan(1000);
-  expect(median(results)).toBeLessThan(500 + 150); // the 150 ms debounce counts from the last key
+  budget("search-open", median(opens), 1000);
+  budget("search-results", median(results), 500 + 150); // the 150 ms debounce counts from the last key
 });
 
 test("search is accessible in both themes and languages", async ({ page }) => {

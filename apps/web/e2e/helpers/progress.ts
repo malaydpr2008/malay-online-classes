@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page } from "@playwright/test";
+import { slow } from "./gate";
 import en from "../../messages/en.json" with { type: "json" };
 import { PASSWORD, ready } from "./account";
 
@@ -64,7 +65,7 @@ export async function secondDevice(browser: Browser, email: string, viewport?: {
   await page.getByLabel(en.auth.login.email).fill(email);
   await page.getByLabel(en.auth.login.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: en.auth.login.submit }).click();
-  await expect(page.getByRole("button", { name: en.common.accountMenu })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: en.common.accountMenu })).toBeVisible({ timeout: slow(15_000) });
   return { context, page };
 }
 
@@ -78,7 +79,7 @@ export function waitForReport(page: Page) {
 export async function pressPlay(page: Page, title = YOUTUBE_TITLE) {
   await page.getByRole("button", { name: new RegExp(`^(Play video: ${title}|Play from )`) }).click();
   const player = page.getByRole("region", { name: `Video player: ${title}` });
-  await expect(player).toHaveAttribute("data-state", /playing/, { timeout: 20_000 });
+  await expect(player).toHaveAttribute("data-state", /playing/, { timeout: slow(20_000) });
   return player;
 }
 

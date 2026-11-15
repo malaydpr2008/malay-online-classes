@@ -2,6 +2,7 @@
 // IFrame API is replaced by a stub (deterministic, no network to YouTube in CI); a real-YouTube smoke
 // runs only with E2E_REAL_YOUTUBE=1. Nothing may be requested from YouTube before a press (FR-021).
 import { expect, type Page, test } from "./helpers/test";
+import { slow } from "./helpers/gate";
 
 const LESSON = "/courses/shapes-on-video/big-buck-bunny";
 const TITLE = "An open movie on YouTube";
@@ -102,5 +103,7 @@ test("real YouTube smoke (advisory)", async ({ page }) => {
   test.skip(!process.env.E2E_REAL_YOUTUBE, "set E2E_REAL_YOUTUBE=1 to play the real video");
   await page.goto(LESSON);
   await page.getByRole("button", { name: `Play video: ${TITLE}` }).click();
-  await expect(page.locator(".video-player")).toHaveAttribute("data-state", /playing|paused/, { timeout: 30_000 });
+  await expect(page.locator(".video-player")).toHaveAttribute("data-state", /playing|paused/, {
+    timeout: slow(30_000),
+  });
 });

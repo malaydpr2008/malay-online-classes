@@ -9,7 +9,7 @@ The real file lives only in the apps VM, mode 600. **Where** says who creates th
 | `SITE_DOMAIN` (req) | public host, e.g. `example.in` | Owner (after O8) |
 | `NEXT_PUBLIC_SITE_URL` (req) | `https://${SITE_DOMAIN}` (also a web build arg) | Server |
 | `DJANGO_SECRET_KEY` (req) | ≥ 50 random chars | Server generates |
-| `DJANGO_ALLOWED_HOSTS` (req) | `${SITE_DOMAIN},api` (no `*`) | Server |
+| `DJANGO_ALLOWED_HOSTS` (req) | `${SITE_DOMAIN},api,127.0.0.1` (no `*`; `127.0.0.1` is the `api` container's own health check) | Server |
 | `CSRF_TRUSTED_ORIGINS` (req) | `https://${SITE_DOMAIN}` | Server |
 | `MFA_ENCRYPTION_KEY` (req) | Fernet key (staff 2FA secrets) | Server generates |
 | `CMS_REVALIDATE_SECRET` (req) | ≥ 32 random chars (API → web refresh) | Server generates |

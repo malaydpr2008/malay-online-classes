@@ -1,5 +1,6 @@
 // Slice 005 acceptance 2 (US3, SC-002): a Visitor's progress follows them when they sign in.
 import { expect, type Page, test } from "./helpers/test";
+import { slow } from "./helpers/gate";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { uniqueEmail } from "./helpers/mailpit";
 import { ARTICLE, currentRow, secondDevice } from "./helpers/progress";
@@ -7,7 +8,9 @@ import { ARTICLE, currentRow, secondDevice } from "./helpers/progress";
 const STORE = "moc-progress";
 const MERGE = "**/api/v1/me/progress/merge/";
 
-const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORE);
+// A sign-in navigates: reading during it throws ("Execution context was destroyed"); polls then try again.
+const NAVIGATING = "(navigating)";
+const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORE).catch(() => NAVIGATING);
 
 async function completeAsVisitor(page: Page) {
   await ready(page, ARTICLE);
@@ -102,7 +105,7 @@ test("signing up through a social provider merges too", async ({ page, browserNa
   await page.getByLabel(/email/i).first().fill(uniqueEmail("merge-social"));
   await page.getByLabel(/email verified/i).check();
   await page.getByRole("button", { name: /log ?in|sign ?in|submit|authenticate/i }).click();
-  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible({ timeout: slow(15_000) });
   await expect.poll(() => stored(page)).toBeNull();
   await ready(page, ARTICLE);
   await expect(page.getByTestId("mark-complete")).toHaveAttribute("aria-pressed", "true");
