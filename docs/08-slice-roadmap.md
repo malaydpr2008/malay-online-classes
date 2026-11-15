@@ -25,7 +25,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 012 | Institute II: fees, payments, receipts | 011 | ⏸ deferred |
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
-| 015 | Admin workspace & dashboard | 008 | 🟨 spec (`specs/015-admin-workspace/`) |
+| 015 | Admin workspace & dashboard | 008 | 🟦 in progress (`specs/015-admin-workspace/`) |
 
 ---
 
@@ -159,6 +159,12 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 - **Out:** Umami and anonymous page views (see Later); the institute panels (dues, enquiries today) come with
   011–013, which add their items to the dashboard's attention registry.
 - **Acceptance:** the admin sees the KPIs on login.
+
+### Next: public UI/UX redesign (not yet numbered)
+- **Owner, 2026-11-15:** the public website's redesign uses the **Mantine** UI library (the staff admin stays Wagtail).
+  The slice starts by measuring Mantine's cost on the home page (provider and stylesheet on every page; CI measures
+  home JS at about 153,563 B of 153,600 B) and proposes a new budget and an ADR for the owner to approve. Mantine is
+  not added to the web app before that.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-15
 
-**Status**: Draft
+**Status**: Approved (owner, 2026-11-15)
 
 **Input**: User description: "Slice 015 · Admin workspace & dashboard. Owner-approved scope (2026-11-15): make the staff
 admin (`/cms-admin/`) the one professional staff workspace for a site that is live at malayonlineclasses.in with no
@@ -20,8 +20,10 @@ I–IX." (see `docs/08-slice-roadmap.md` § 015, `docs/04-roles-permissions.md`)
 
 - Q: Is the institute (slices 011–013) needed first? → A: No (owner): deferred; its dashboard panels come with it.
 - Q: Does this slice include Umami? → A: No (owner approved): later slice.
-- Taken by default, to be confirmed at spec approval: "views" means signed-in Learners who started (no anonymous
+- Approved by the owner 2026-11-15, including these defaults: "views" means signed-in Learners who started (no anonymous
   counts yet); staff screens are in English; rates and the drop-off lesson are hidden below 5 Learners.
+- Q: The owner adopts the Mantine UI library: does it apply to this slice? → A: No (owner): Mantine is for the public
+  website's coming redesign only; the workspace stays the Wagtail admin.
 
 ## Actors and terms
 
