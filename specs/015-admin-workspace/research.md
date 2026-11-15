@@ -107,7 +107,7 @@ measures the uncached queries on `seed_workspace --volume` (10,000 Learners, 500
 ## R7 · Learners and audit
 
 **Decision:** `Learners` is a Wagtail `ReportView`-style listing over `accounts.User` (search on name and email,
-filters: role, sign-in method, joined) plus a read-only detail view that reuses `learning.progress.course_progress`.
+filters: role, sign-in method, joined) plus a read-only detail view of account facts (no per-person progress: slice 005 FR-027).
 It never shows deleted accounts (they no longer exist as rows). Opening the detail calls
 `accounts.audit.record(kind=LEARNER_VIEWED)`; every download calls `record(kind=REPORT_EXPORTED)` (two new `AuthEvent`
 kinds; `AuthEvent` stays append-only).

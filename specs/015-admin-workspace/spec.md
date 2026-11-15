@@ -22,6 +22,9 @@ I–IX." (see `docs/08-slice-roadmap.md` § 015, `docs/04-roles-permissions.md`)
 - Q: Does this slice include Umami? → A: No (owner approved): later slice.
 - Approved by the owner 2026-11-15, including these defaults: "views" means signed-in Learners who started (no anonymous
   counts yet); staff screens are in English; rates and the drop-off lesson are hidden below 5 Learners.
+- Found while building (2026-11-15): slice 005 FR-027 keeps a Learner's progress private (staff see totals only), so
+  the Learner page shows account facts and no per-person progress. The owner can widen this later, with a privacy
+  policy change.
 - Q: The owner adopts the Mantine UI library: does it apply to this slice? → A: No (owner): Mantine is for the public
   website's coming redesign only; the workspace stays the Wagtail admin.
 
@@ -66,8 +69,10 @@ items a Reviewer may act on appear, and no KPIs.
    waiting items.
 2. **Given** nothing is waiting, **When** a staff member opens the workspace, **Then** the block says that everything is
    handled, with no empty counters.
-3. **Given** a Reviewer (no donation or video rights), **When** they open the workspace, **Then** they see only comments
-   and suggested questions; **and** an Instructor sees only comments waiting on their own courses.
+3. **Given** a Reviewer (no donation rights, videos read-only), **When** they open the workspace, **Then** they see only
+   comments, suggested questions and sync problems; **and** a Content Editor sees suggested questions, failed videos and
+   sync problems; **and** an Instructor sees no waiting work (they moderate their courses' comments on the website, as
+   today).
 4. **Given** an Admin, **When** they open the workspace, **Then** they see for the last 30 days: new Learners, active
    Learners, lesson completions and the five most active courses, each number with its change against the previous
    period of the same length.
@@ -101,7 +106,8 @@ every item and get a working page (never a "permission denied" from a visible it
    images, documents, navigation and footer); Courses (courses, course setup, videos, YouTube sync); Community (comments
    to review, suggested questions); Donations; Reports (course analytics, shares, Learners, audit); Settings.
 3. **Given** a Reviewer, **When** they look at the menu, **Then** they see Dashboard, Content, Courses (review work) and
-   Community, and no Donations, Reports or Settings.
+   Community, and no Donations, Reports or Settings; **and** an Instructor sees Dashboard and Reports → Course analytics
+   only.
 4. **Given** any role, **When** they open any item their menu shows, **Then** the page opens; **and** an item they
    may not use is absent from the menu and refused when its address is typed.
 5. **Given** a queue has waiting items, **When** the menu is shown, **Then** the item shows its count as today.
@@ -180,16 +186,17 @@ system admin, one click away.
 admin. It is lower because the information already exists there.
 
 **Independent Test**: As an Admin, find a seeded Learner by part of their email, open them, and see their sign-in
-methods and courses in progress; check that the look-up itself appears in the audit list; as a Reviewer both pages are
+methods and account facts, and no progress; check that the look-up itself appears in the audit list; as a Reviewer both pages are
 refused.
 
 **Acceptance Scenarios**:
 
 1. **Given** an Admin, **When** they open Learners and search by part of a name or email, **Then** matching accounts
    show with name, email, joined date, last active date, sign-in methods (email, Google, Facebook) and roles.
-2. **Given** the Admin opens one Learner, **When** the page shows, **Then** it lists their courses in progress with
-   percent, completed courses, counts of comments and suggested questions, and a link "Edit in system admin"; nothing
-   on the page can be changed.
+2. **Given** the Admin opens one Learner, **When** the page shows, **Then** it lists their account facts (joined, last
+   active, sign-in methods, roles, language), counts of comments and suggested questions, and a link "Edit in system
+   admin"; nothing on the page can be changed, and it shows **no lesson or course progress**: a Learner's progress
+   stays private to them and staff see it only as totals (slice 005, FR-027).
 3. **Given** the Admin opens a Learner's page, **When** an Admin later opens Audit, **Then** that look-up is listed
    (who, whom, when).
 4. **Given** an Admin, **When** they open Audit, **Then** they see newest first: staff sign-ins and failed two-factor
@@ -232,7 +239,7 @@ refused.
   work: comments waiting for review, suggested questions waiting, donation reports waiting, videos whose processing
   failed, YouTube sync problems. Each entry shows a count and opens the existing list filtered to those items.
 - **FR-002**: An entry MUST appear only for staff who may act on it, and its count MUST cover only what they may act on
-  (an Instructor: comments on their own courses).
+  (each queue's existing permission decides).
 - **FR-003**: When nothing is waiting for a staff member, the block MUST say so in one line.
 - **FR-004**: For Super Admin and Admin the first screen MUST show, for the chosen Period: new Learners (accounts
   created), active Learners (Learners with lesson activity), lesson completions, and the five courses with the most
@@ -266,8 +273,9 @@ refused.
   |---|---|---|---|---|---|
   | Dashboard | yes | yes | yes | yes | yes |
   | Content | yes | yes | yes | yes | no |
-  | Courses | yes | yes | yes | yes (review) | own courses |
-  | Community | yes | yes | no | yes | own courses' comments |
+  | Courses | yes | yes | yes | yes (review; videos read-only) | no |
+  | Community: comments to review | yes | yes | no | yes | no (on the website, as today) |
+  | Community: suggested questions | yes | yes | yes | yes | no |
   | Donations | yes | yes | no | no | no |
   | Reports: course analytics | yes | yes | no | no | own courses |
   | Reports: shares | yes | yes | no | no | no |
@@ -275,7 +283,10 @@ refused.
   | Settings | yes | yes | no | no | no |
 
 - **FR-014**: Every item a role's menu shows MUST open for that role; everything else MUST be refused when addressed
-  directly. This slice MUST NOT widen any existing permission.
+  directly. This slice MUST NOT widen any existing permission, with one exception that the roles document already
+  describes ("Reports: Instructor, own courses"): Instructors, who could not open the workspace before, may now open it
+  and see the dashboard and Course analytics for their own courses, and nothing else. The rows of this table follow
+  the permissions found in the code on 2026-11-15 (`validation.md` § Permissions found).
 - **FR-015**: Menu items for queues MUST show the number of waiting items.
 - **FR-016**: The dashboard, menu and new pages MUST be usable at phone width (360 px) and by keyboard, with no serious
   accessibility violations.
@@ -295,8 +306,9 @@ refused.
 
 - **FR-023**: Super Admin and Admin MUST be able to list and search accounts (by name or email) and see: name, email,
   joined, last active, sign-in methods, roles.
-- **FR-024**: A Learner's page MUST show their courses in progress and completed, and counts of their comments and
-  suggested questions, read-only, with a link to edit them in the system admin.
+- **FR-024**: A Learner's page MUST show their account facts and counts of their comments and suggested questions,
+  read-only, with a link to edit them in the system admin. It MUST NOT show any individual's lesson or course
+  progress, bookmarks or likes (slice 005 FR-027: progress is private to the Learner; staff see totals only).
 - **FR-025**: Opening a Learner's page and downloading any report MUST be recorded in the audit trail (who, what, when).
 - **FR-026**: Super Admin and Admin MUST be able to read the audit trail in the workspace (staff sign-ins, failed
   two-factor attempts, role changes, two-factor resets, moderation and review decisions, donation report decisions,

@@ -12,7 +12,7 @@ No rows are ever created. `managed = True`, `default_permissions = ()`.
 | Permission | Meaning | Granted to (migration `0002_grant_roles`) |
 |---|---|---|
 | `workspace.view_kpis` | KPIs and the checklist on the dashboard | Admin |
-| `workspace.view_course_analytics` | Course analytics (list, funnel, download) | Admin, Instructor (own courses only, by query scope) |
+| `workspace.view_course_analytics` | Course analytics (list, funnel, download) | Admin, Instructor (own courses only, by query scope; the migration also gives Instructor `wagtailadmin.access_admin`) |
 | `workspace.view_learners` | Learners list and detail | Admin |
 | `workspace.view_audit` | Audit page | Admin |
 
@@ -50,7 +50,7 @@ previous period.
 
 | Kind | Owner app | Count | Allowed | Opens |
 |---|---|---|---|---|
-| Comments to review | engagement | `selectors.queue` (Instructor: own courses) | its `ModerationPolicy` | the queue |
+| Comments to review | engagement | `selectors.queue_count()` | its `ModerationPolicy` | the queue |
 | Suggested questions | qa | suggestions with status `new` | its viewset's policy | the list filtered to New |
 | Donation reports | donations | reports not yet verified | its viewset's policy | the list filtered to waiting |
 | Failed videos | videos | `VideoAsset` with status `failed` | change permission on videos | the list filtered to Failed |
@@ -72,8 +72,9 @@ Learners, completions).
 
 ### Learner facts (Super Admin and Admin only)
 
-`{name, email, joined, last_active, sign_in_methods, roles, in_progress[], completed[], comment_count,
-suggestion_count}`. `last_active` is the later of last sign-in and last lesson activity.
+`{name, email, joined, last_active, sign_in_methods, roles, language, comment_count, suggestion_count}`.
+`last_active` is the later of last sign-in and last lesson activity (a date only). No per-person progress, bookmarks or
+likes (slice 005 FR-027).
 
 ### Audit row
 

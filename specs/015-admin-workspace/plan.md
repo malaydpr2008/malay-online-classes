@@ -148,7 +148,7 @@ None. The OpenAPI schema and `packages/api-client` do not change (`just gen-clie
 | US4.1–4.3, 4.5–4.6, FR-017–019 | `test_metrics.py`: the 10 / 6 / 3 course → 10 started, 3 completed, 30 %, drop-off lesson 2; period and all-time; hidden/unpublished/left-playlist lessons excluded; fewer than 5 → no rate |
 | US4.4, FR-020, FR-022 | `test_scope.py` + `test_reports.py`: Instructor sees own course only, other course 404/403, no names in HTML or download |
 | US4.7, FR-021 | `test_reports.py`: CSV rows equal the screen's numbers; header has no personal column; an audit entry is written |
-| US5.1–5.2, FR-023–024 | `test_learners.py`: search by partial name/email; columns; detail facts equal `learning.progress`; no form or POST route |
+| US5.1–5.2, FR-023–024 | `test_learners.py`: search by partial name/email; columns; detail shows account facts and no progress; no form or POST route |
 | US5.3–5.4, FR-025–026 | `test_audit.py`: look-up and download recorded; merged list newest first; filters; comment text never present |
 | US5.5–5.6, FR-027 | `test_permissions.py`; deleted account not listed |
 | FR-028–029, SC-008 | `test_public_unchanged.py`; `accounts/tests/test_admin_2fa.py` and `cms/tests/test_admin_policy.py` still pass unchanged; CI Lighthouse values recorded |

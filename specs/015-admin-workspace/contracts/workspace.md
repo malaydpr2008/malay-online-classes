@@ -21,15 +21,18 @@ dashboard with a message for signed-in staff).
 
 | | Super Admin | Admin | Content Editor | Reviewer | Instructor |
 |---|---|---|---|---|---|
-| Dashboard: attention | all kinds | all kinds | failed videos, sync problems | comments, suggested questions | comments on own courses |
+| Dashboard: attention | all kinds | all kinds | suggested questions, failed videos, sync problems | comments, suggested questions, sync problems | none |
 | Dashboard: KPIs, checklist | yes | yes | no | no | no |
 | Course analytics | all | all | no | no | own courses |
 | Shares report | yes | yes | no | no | no |
 | Learners, Audit | yes | yes | no | no | no |
 
-The attention row follows each queue's existing permission; if an existing policy differs from this table (found in
-T004), the policy wins and this table and the spec are corrected, because this slice must not widen or narrow a
-permission.
+The attention row is each queue's existing permission, read from the code on 2026-11-15: comments
+`engagement.moderate_comment` (Super Admin, Admin, Reviewer); suggested questions `qa.review_suggestion` (+ Content
+Editor); donation reports `donations.review_donationintent` (Super Admin, Admin); failed videos
+`videos.change_videoasset` (Admin, Content Editor); sync problems `ytsync.change_playlistlink` (Admin, Content Editor,
+Reviewer). Instructors had no workspace access before this slice; migration `0002_grant_roles` gives them
+`wagtailadmin.access_admin` and `workspace.view_course_analytics` only.
 
 ## Menu (one table in `workspace/menu.py`)
 

@@ -59,7 +59,7 @@
 
 ## Phase 7: User Story 5 - Learners and audit (P3)
 
-- [ ] T024 [P] [US5] Write `apps/api/workspace/tests/test_learners.py` and implement `apps/api/workspace/learners.py` + `LearnersView`, `LearnerView` (search, filters, read-only facts from `learning.progress`, "Edit in system admin" link, `learner_viewed` written, no POST route)
+- [ ] T024 [P] [US5] Write `apps/api/workspace/tests/test_learners.py` and implement `apps/api/workspace/learners.py` + `LearnersView`, `LearnerView` (search, filters, read-only account facts and **no per-person progress**, "Edit in system admin" link, `learner_viewed` written, no POST route)
 - [ ] T025 [P] [US5] Write `apps/api/workspace/tests/test_audit.py` and implement `apps/api/workspace/audit.py` + `AuditView` (merged `AuthEvent` + auditlog rows, newest first, keyset paging, filters; no comment text)
 - [ ] T026 [US5] Reports menu items and URLs for both; extend `tests/test_permissions.py` (every new URL × roles; SC-007 scan: no Learner email or name in any response for Editor, Reviewer, Instructor)
 
