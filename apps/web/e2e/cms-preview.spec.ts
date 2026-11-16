@@ -1,6 +1,7 @@
 // Slice 002 US3 / SC-006: the website renders an unsaved draft from a preview token; the public page
 // is untouched, the preview is never indexed, and invalid tokens show "expired". Needs compose.ci.yml.
 import { expect, test } from "./helpers/test";
+import { budget } from "./helpers/gate";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { manage } from "./helpers/account";
@@ -25,7 +26,7 @@ test("a draft renders in preview only, with noindex; the public home is unchange
   const started = Date.now();
   const response = await page.goto(`/cms-preview?content_type=cms.homepage&token=${encodeURIComponent(token)}`);
   await expect(page.locator('[data-block="hero"] h1')).toHaveText(headline);
-  expect(Date.now() - started).toBeLessThan(3000); // SC-006
+  budget("preview-visible", Date.now() - started, 3000); // SC-006
   await expect(page.getByTestId("preview-banner")).toHaveText(en.cms.preview.banner);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   expect(response?.headers()["cache-control"]).toMatch(/no-store/);

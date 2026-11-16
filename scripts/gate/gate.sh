@@ -37,7 +37,7 @@ box() { # box <log file> <command>: run a command in the toolbox, in the clone, 
   docker run --rm --network host "${docker_sock[@]}" \
     -v "$WORK":/work -w /work \
     -v moc-gate-uv:/cache/uv -v moc-gate-pnpm:/cache/pnpm -v moc-gate-model:/cache/model \
-    -e CI=true \
+    -e CI=true -e CI_GATE=1 \
     -e npm_config_store_dir=/cache/pnpm \
     -e DJANGO_SECRET_KEY=ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz \
     -e DJANGO_ALLOWED_HOSTS=localhost \

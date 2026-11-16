@@ -86,10 +86,9 @@ services:
       retries: 24
 
   worker:
-    build:
-      context: ../../apps/api
-      target: prod
+    # built once, by `api` (two builds of one tag fail with Docker's containerd image store; home-cloud R16)
     image: moc-api:ci
+    pull_policy: never
     environment: *api-env
     volumes:
       - exports:/srv/exports # the worker writes "download my data" files the api serves

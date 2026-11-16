@@ -4,6 +4,7 @@
 // Chromium runs as Google Chrome; a WebKit build without H.264 skips playback (research R16).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./helpers/test";
+import { slow } from "./helpers/gate";
 import { ready, signUpAndVerify } from "./helpers/account";
 import { secondDevice } from "./helpers/progress";
 
@@ -28,12 +29,12 @@ async function startPlayer(page: Page, path = LESSON) {
   test.skip(!(await canPlayH264(page)), "this browser build cannot decode H.264 (checked on real devices)");
   await page.getByRole("button", { name: `Play video: ${TITLE}` }).click();
   const player = page.getByRole("region", { name: `Video player: ${TITLE}` });
-  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: 20_000 });
+  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: slow(20_000) });
   if ((await player.getAttribute("data-state")) === "paused") {
     // the browser refused autoplay: the big play button asks for one more press
     await player.getByRole("button", { name: "Play", exact: true }).first().click();
   }
-  await expect(player).toHaveAttribute("data-state", "playing", { timeout: 20_000 });
+  await expect(player).toHaveAttribute("data-state", "playing", { timeout: slow(20_000) });
   return player;
 }
 
@@ -88,7 +89,7 @@ test("a marker press before playing starts the player at that time", async ({ pa
     .first()
     .getByRole("button", { name: "0:05 Squares" })
     .click();
-  await expect.poll(() => currentTime(page), { timeout: 20_000 }).toBeGreaterThanOrEqual(4.5);
+  await expect.poll(() => currentTime(page), { timeout: slow(20_000) }).toBeGreaterThanOrEqual(4.5);
 });
 
 test("?t= positions the video; play still needs a press", async ({ page }) => {
@@ -96,8 +97,8 @@ test("?t= positions the video; play still needs a press", async ({ page }) => {
   test.skip(!(await canPlayH264(page)), "no H.264 in this browser build");
   await page.getByRole("button", { name: "Play from 0:07" }).click();
   const player = page.locator(".video-player");
-  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: 20_000 });
-  await expect.poll(() => currentTime(page), { timeout: 20_000 }).toBeGreaterThanOrEqual(6.5);
+  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: slow(20_000) });
+  await expect.poll(() => currentTime(page), { timeout: slow(20_000) }).toBeGreaterThanOrEqual(6.5);
 });
 
 test("every shortcut works by keyboard alone (SC-007)", async ({ page, isMobile }) => {
@@ -176,7 +177,9 @@ test("video lesson has no serious accessibility violations", async ({ page }) =>
   await page.goto(LESSON);
   if (await canPlayH264(page)) {
     await page.getByRole("button", { name: `Play video: ${TITLE}` }).click();
-    await expect(page.locator(".video-player")).toHaveAttribute("data-state", /playing|paused/, { timeout: 20_000 });
+    await expect(page.locator(".video-player")).toHaveAttribute("data-state", /playing|paused/, {
+      timeout: slow(20_000),
+    });
     const results = await new AxeBuilder({ page }).include(".video-player").analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, serious.map((v) => v.id).join(", ")).toEqual([]);

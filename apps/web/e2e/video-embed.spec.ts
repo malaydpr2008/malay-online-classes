@@ -2,6 +2,7 @@
 // shell script swaps the poster link for the embed page in an iframe. Seeded by `seed_videos`:
 // a Video embed block in the YouTube lesson's notes, and the clip as the course trailer.
 import { expect, type FrameLocator, type Page, test } from "./helpers/test";
+import { slow } from "./helpers/gate";
 
 const LESSON = "/courses/shapes-on-video/big-buck-bunny";
 const COURSE = "/courses/shapes-on-video";
@@ -19,11 +20,11 @@ async function canPlayHls(page: Page) {
 
 async function expectPlaying(frame: FrameLocator) {
   const player = frame.locator(".video-player");
-  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: 20_000 });
+  await expect(player).toHaveAttribute("data-state", /playing|paused/, { timeout: slow(20_000) });
   if ((await player.getAttribute("data-state")) === "paused") {
     await player.getByRole("button", { name: "Play", exact: true }).first().click();
   }
-  await expect(player).toHaveAttribute("data-state", "playing", { timeout: 20_000 });
+  await expect(player).toHaveAttribute("data-state", "playing", { timeout: slow(20_000) });
 }
 
 test("a Video embed block plays the library video in a frame", async ({ page }) => {

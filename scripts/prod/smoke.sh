@@ -40,7 +40,8 @@ http_checks() { # http_checks <base url>
       x-frame-options permissions-policy; do
       check "$name on $path" 'grep -q "^$name:" <<<"$h"'
     done
-    check "no Server header on $path" '! grep -q "^server:" <<<"$h"'
+    # Cloudflare adds "server: cloudflare" to every answer and its free plan cannot remove it (home-cloud R19)
+    check "no Server header of ours on $path" '! grep "^server:" <<<"$h" | grep -qv "^server: cloudflare$"'
   done
   for path in /api/v1/internal/uploads/hook/ /cms-revalidate /media/original_images/x.jpg \
     /media/documents/x.pdf /media/videos/x/master.m3u8; do

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { GATE, slow } from "./e2e/helpers/gate";
 
 // Default (`just e2e`): Playwright starts the local *production* build on :3100 itself — the dev
 // server reloads while compiling and makes E2E flaky. CI (and `just e2e-ci`) set E2E_BASE_URL to
@@ -9,11 +10,11 @@ const H264_SPECS = /(video-player|video-embed|masterclass)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  timeout: slow(60_000),
+  expect: { timeout: slow(10_000) },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: GATE ? 2 : process.env.CI ? 1 : 0, // the deploy gate VM is slow on purpose (home-cloud R17)
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,

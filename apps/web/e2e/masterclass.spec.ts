@@ -2,6 +2,7 @@
 // there in both languages; the chapters rail seeks and follows playback. Seeded by `seed_videos`.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/test";
+import { slow } from "./helpers/gate";
 
 const PAGE = "/masterclass/thinking-with-shapes";
 
@@ -48,7 +49,7 @@ test("a chapter press starts the video there and the rail follows", async ({ pag
   const summary = page.getByRole("navigation", { name: "Chapters" }).getByRole("button", { name: /0:12\s*Summary/ });
   await summary.click();
   const time = () => page.locator(".video-player video").evaluate((video: HTMLVideoElement) => video.currentTime);
-  await expect.poll(time, { timeout: 20_000 }).toBeGreaterThanOrEqual(11.5);
+  await expect.poll(time, { timeout: slow(20_000) }).toBeGreaterThanOrEqual(11.5);
   await expect(summary).toHaveAttribute("aria-current", "true");
 });
 
