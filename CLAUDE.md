@@ -19,6 +19,7 @@ over everything else.
 | Permissions | `docs/04-roles-permissions.md` |
 | Routes, nav, visual language | `docs/05-information-architecture.md` |
 | CMS blocks | `docs/06-cms-blocks.md` |
+| Staff workspace (dashboard, menu, reports) | `docs/05-information-architecture.md` § Staff workspace, `docs/04-roles-permissions.md` |
 | Institute (fees, attendance…) | `docs/07-institute.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
 | Server, backups, deploy | `docs/09-ops.md` |
@@ -238,6 +239,24 @@ over everything else.
   test) and must not import a lucide icon a shell client component uses (a shared icon grows every page; guard test).
 - `just search-model` (pinned download) · `just search-index [--rebuild --embed --status --prune]` ·
   `just search-eval` · `just search-load` (after `manage.py seed_search_volume`; dev/CI only).
+
+## Staff workspace (slice 015, `apps/api/workspace/`)
+- The Wagtail admin is the one staff workspace; `/admin/` stays for users and roles. `workspace` is listed **before**
+  `wagtail.admin`, so its `templates/wagtailadmin/*` (logo, title, favicon, the dashboard `home.html`) win.
+- **Waiting work has one registry:** an app that owns a queue calls `workspace.attention.register(key, label, icon,
+  order, count, allowed, url)` in its `wagtail_hooks.py`, built on its own selector and permission. The dashboard and
+  the menu counts read `attention.counts(request)` (once per request). The institute slices add their kinds the same way.
+- **Menu:** `workspace/menu.py` (`GROUPS`, `ORDER`) regroups what each user already sees; items keep their own
+  `is_shown`. A new top-level item must be placed there (`test_every_item_is_grouped` fails otherwise).
+- **Numbers** come only from `workspace.metrics` (signed-in Learners, public lessons via `learning.progress`, cached
+  5 minutes; periods are whole Indian days, `workspace.periods`). Never show one Learner's progress, bookmarks or likes
+  to staff (slice 005 FR-027): reports are totals, and rates need `MIN_LEARNERS` (5).
+- Report pages are `WorkspacePage` views (GET only, one permission each, `workspace/models.py`). Instructors are scoped
+  by `workspace.scope.courses_for`, but have no admin access yet (the owner decides; a grant, not a code change). Look-ups and downloads call `accounts.audit.record` (`learner_viewed`,
+  `report_exported`). The audit page labels records by kind and number, never by their text.
+- Colours live in `workspace/branding.py` and `static/workspace/workspace.css` (a test keeps them in step and at AA).
+- `just seed-workspace` (after `seed-courses`; 10/6/3 progress on `algebra-basics`, a failed video, a sync problem;
+  `--volume` for timing) · `just workspace-load` (cold and warm timings).
 
 ## Production and the server agent
 - The site will run on the Ubuntu server, built and operated by a **second agent** from the private

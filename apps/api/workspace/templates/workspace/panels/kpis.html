@@ -1,0 +1,55 @@
+{% load tz %}
+{% if allowed %}
+<section class="workspace-section" aria-labelledby="workspace-kpis-title" data-testid="workspace-kpis">
+    <div class="workspace-section__head">
+        <h2 class="workspace-section__title" id="workspace-kpis-title">How the site is doing</h2>
+        <nav aria-label="Period">
+            <ul class="workspace-periods">
+                {% for choice in choices %}
+                    <li><a href="{{ choice.url }}" {% if choice.current %}aria-current="true"{% endif %} data-testid="period-{{ choice.key }}">{{ choice.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </div>
+    <ul class="workspace-cards">
+        {% for label, kpi, meaning in cards %}
+            <li>
+                <div class="workspace-card" data-testid="kpi">
+                    <span class="workspace-card__number">{{ kpi.value }}</span>
+                    <span class="workspace-card__label">{{ label }}</span>
+                    <span class="workspace-card__meta">
+                        {% if kpi.change %}<span class="workspace-change--{{ kpi.direction }}">{{ kpi.change }}</span> against the {{ period.days }} days before{% elif kpi.previous is None or kpi.previous == 0 %}No earlier data to compare{% endif %}
+                    </span>
+                    <span class="workspace-card__meta">{{ meaning }}</span>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h3 class="w-h4 w-mt-8">Most active courses</h3>
+    {% if top_courses %}
+        <div class="workspace-table-wrap">
+            <table class="listing" data-testid="top-courses">
+                <thead>
+                    <tr><th scope="col">Course</th><th scope="col">Active learners</th><th scope="col">Lesson completions</th></tr>
+                </thead>
+                <tbody>
+                    {% for course in top_courses %}
+                        <tr>
+                            <td class="title"><a href="{% url 'workspace:course_funnel' course.course_id %}?period={{ period.key }}">{{ course.title }}</a></td>
+                            <td>{{ course.active }}</td>
+                            <td>{{ course.completions }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="workspace-calm">No learner has studied in this period yet. Courses appear here once signed-in learners open lessons.</p>
+    {% endif %}
+    <p class="workspace-note w-mt-4">
+        Signed-in learners only: visitors who are not signed in keep their progress on their own device and are not counted.
+        {% timezone "Asia/Kolkata" %}Numbers as of {{ as_of|date:"j M Y, H:i" }} (India time), refreshed every few minutes.{% endtimezone %}
+    </p>
+</section>
+{% endif %}

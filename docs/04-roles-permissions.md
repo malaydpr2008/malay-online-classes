@@ -64,6 +64,28 @@ any signed-in user.
 - Every role change is recorded as an `AuthEvent` (`role_granted` / `role_revoked`) and in auditlog.
 - Bootstrap or scripting: `python manage.py grant_role <email> "<Role>" [--revoke]`.
 
+## Workspace access (slice 015, `workspace/models.py`)
+The staff workspace (`/cms-admin/`) shows each role only what it may use. Four permissions guard the new screens:
+
+| Permission | Screen | Roles |
+|---|---|---|
+| `workspace.view_kpis` | Dashboard KPIs and the "Getting started" checklist | Super Admin, Admin |
+| `workspace.view_course_analytics` | Reports → Course analytics | Super Admin, Admin (Instructor: see below) |
+| `workspace.view_learners` | Reports → Learners (read-only), Settings → Users and roles (link to `/admin/`) | Super Admin, Admin |
+| `workspace.view_audit` | Reports → Audit (read-only) | Super Admin, Admin |
+
+- "Needs your attention" follows each queue's own permission: comments `engagement.moderate_comment`, suggested
+  questions `qa.review_suggestion`, donation reports `donations.review_donationintent`, failed videos
+  `videos.change_videoasset`, sync problems the YouTube sync page's view permission.
+- Instructors still cannot open the workspace (decided and tested in slices 002 and 003). Course analytics is ready
+  for them: with `wagtailadmin.access_admin` and `workspace.view_course_analytics` granted to the Instructor role they
+  would see only the dashboard and the analytics of the courses that list them (`CourseInstructor` →
+  `Instructor.user`), as numbers without names. Granting it is the owner's decision. They moderate their courses'
+  comments on the website, as before.
+- A Learner's lesson progress, bookmarks and likes stay private to them (slice 005 FR-027): staff see totals only, and
+  the Learner page shows account facts and no progress. Opening a Learner's page and downloading a report are
+  recorded as `AuthEvent` (`learner_viewed`, `report_exported`).
+
 ## Admin 2FA policy ([ADR-0006](adr/0006-admin-2fa-policy.md))
 `/admin/` (and, from slice 002, the Wagtail admin) opens only when **all** of these hold:
 

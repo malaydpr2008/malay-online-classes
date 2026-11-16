@@ -25,6 +25,7 @@ from courses.models import CoursePage
 from courses.paths import course_path, lesson_path
 from qa.models import QuestionPage
 from qa.public import question_path
+from workspace import attention
 
 from . import selectors, services, targets
 from .models import Comment, CommentForReview
@@ -183,7 +184,7 @@ class CommentsToReviewViewSet(SnippetViewSet):
 
             def render_component(self, request: Any) -> Any:
                 component = super().render_component(request)
-                count = selectors.queue_count()
+                count = attention.count(request, "comments")
                 if count:
                     component.label = f"{component.label} ({count})"
                 return component
@@ -247,3 +248,19 @@ class HideBulkAction(ModerationBulkAction):
 register_snippet(CommentsToReviewViewSet)
 hooks.register("register_bulk_action", ApproveBulkAction)
 hooks.register("register_bulk_action", HideBulkAction)
+
+
+def _queue_url() -> str:
+    viewset: Any = getattr(CommentForReview, "snippet_viewset")  # noqa: B009
+    return reverse(viewset.get_url_name("list"))
+
+
+attention.register(
+    key="comments",
+    label="Comments to review",
+    icon="comment",
+    order=10,
+    count=lambda user: selectors.queue_count(),
+    allowed=lambda user: bool(user.is_active and user.has_perm(PERMISSION)),
+    url=_queue_url,
+)

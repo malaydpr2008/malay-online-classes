@@ -25,6 +25,8 @@ from wagtail.snippets.bulk_actions.snippet_bulk_action import SnippetBulkAction
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
+from workspace import attention
+
 from . import services
 from .models import MAX_PAISE, MIN_PAISE, DonationIntent
 
@@ -242,3 +244,19 @@ register_snippet(DonationsViewSet)
 hooks.register("register_bulk_action", VerifyBulkAction)
 hooks.register("register_bulk_action", ApproveForWallBulkAction)
 hooks.register("register_bulk_action", RemoveFromWallBulkAction)
+
+
+def _unverified_url() -> str:
+    viewset: Any = getattr(DonationIntent, "snippet_viewset")  # noqa: B009
+    return reverse(viewset.get_url_name("list")) + "?status=unverified"
+
+
+attention.register(
+    key="donations",
+    label="Donation reports to verify",
+    icon="pick",
+    order=30,
+    count=lambda user: DonationIntent.objects.filter(verified_at__isnull=True).count(),
+    allowed=lambda user: bool(user.is_active and user.has_perm(PERMISSION)),
+    url=_unverified_url,
+)

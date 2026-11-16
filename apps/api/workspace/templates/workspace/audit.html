@@ -1,0 +1,51 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+<form method="get" class="w-flex w-flex-wrap w-gap-4 w-items-end w-mb-6" data-testid="audit-filter">
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="w-field__label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="error-message">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="button">Show</button>
+</form>
+
+{% if rows %}
+<div class="workspace-table-wrap">
+  <table class="listing" data-testid="audit-table">
+    <caption class="w-sr-only">Audit trail, newest first</caption>
+    <thead>
+      <tr>
+        <th scope="col">When (India time)</th>
+        <th scope="col">Who</th>
+        <th scope="col">What</th>
+        <th scope="col">On</th>
+        <th scope="col">Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% timezone "Asia/Kolkata" %}
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.when|date:"j M Y, H:i" }}</td>
+        <td>{{ row.actor }}</td>
+        <td>{{ row.what }}</td>
+        <td>{{ row.subject|default:"—" }}</td>
+        <td>{{ row.detail|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+      {% endtimezone %}
+    </tbody>
+  </table>
+</div>
+{% if older %}<p class="w-mt-6"><a class="button button-secondary" href="?{{ older }}">Older entries</a></p>{% endif %}
+{% else %}
+<p class="workspace-calm" data-testid="audit-empty">Nothing recorded for this choice.</p>
+{% endif %}
+<p class="workspace-note w-mt-4">Read-only. Entries name the kind of record and its number, never what a learner wrote.</p>
+</div>
+{% endblock %}

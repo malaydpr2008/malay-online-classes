@@ -5,7 +5,7 @@ Each slice is one Spec Kit feature: `/speckit-specify "<slice brief>"` → `/spe
 The **Brief** column is the starting input for `/speckit-specify`. The `slice-kickoff` skill
 feeds it in automatically.
 
-Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
+Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ done
 
 | # | Slice | Depends on | Status |
 |---|---|---|---|
@@ -21,11 +21,11 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 | 008 | Sharing & SEO | 003 | ✅ |
 | 009 | Donations + Goals/About pages | 002 | ✅ |
 | 010 | Search & recommendations | 003, 007 | ✅ |
-| 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⬜ |
-| 012 | Institute II: fees, payments, receipts | 011 | ⬜ |
-| 013 | Institute III: attendance, results, portal, announcements | 012 | ⬜ |
+| 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⏸ deferred (owner, 2026-11-15) |
+| 012 | Institute II: fees, payments, receipts | 011 | ⏸ deferred |
+| 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
-| 015 | Analytics & admin dashboard | 008, 012 | ⬜ |
+| 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
 
 ---
 
@@ -151,11 +151,22 @@ Status: ⬜ not started · 🟨 spec · 🟦 in progress · ✅ done
 - **Acceptance:** the public URL is served through the tunnel, a backup restore drill
   succeeds, and an outage alert fires.
 
-### 015 · Analytics & admin dashboard
-- **Scope:** Umami, Wagtail dashboard panels (new learners, top courses, comments pending,
-  dues, enquiries today), course analytics (views, completion, drop-off lesson).
+### 015 · Admin workspace & dashboard
+- **Scope (owner, 2026-11-15):** the Wagtail admin as the one staff workspace: branding, a dashboard on login
+  ("needs your attention", KPIs: new learners, active learners, completions, top courses; a "getting started"
+  checklist), a menu grouped by job, course analytics (started, completed, drop-off lesson) from our own progress
+  data, read-only Learners and audit views.
+- **Out:** Umami and anonymous page views (see Later); the institute panels (dues, enquiries today) come with
+  011–013, which add their items to the dashboard's attention registry.
 - **Acceptance:** the admin sees the KPIs on login.
 
+### Next: public UI/UX redesign (not yet numbered)
+- **Owner, 2026-11-15:** the public website's redesign uses the **Mantine** UI library (the staff admin stays Wagtail).
+  The slice starts by measuring Mantine's cost on the home page (provider and stylesheet on every page; CI measures
+  home JS at about 153,563 B of 153,600 B) and proposes a new budget and an ADR for the owner to approve. Mantine is
+  not added to the web app before that.
+
 ### Later
+Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·
 React Native app (Expo, same API client) · certificates · quizzes · live classes · payment
 gateway (Razorpay) · WhatsApp Business API · Bunny Stream provider · push notifications.

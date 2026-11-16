@@ -61,7 +61,11 @@ test("a reported comment stays public, reaches the queue, and an approval clears
   await expect(seen.getByText(stamp)).toBeVisible();
 
   await staffWithTwoFactor(page, "Reviewer", QUEUE);
-  await expect(page.getByRole("link", { name: /Comments to review \(\d+\)/ })).toBeVisible();
+  // the queue's menu item (with its count) lives in the Community group since slice 015
+  const menu = page.getByRole("navigation", { name: "Main menu" });
+  await menu.getByRole("button", { name: "Community", exact: true }).click();
+  await expect(menu.getByRole("link", { name: /Comments to review \(\d+\)/ })).toBeVisible();
+  await page.keyboard.press("Escape");
   const row = page.getByRole("row").filter({ hasText: stamp });
   await expect(row).toContainText("Abuse or harassment");
   await expect(row).toContainText("Please look");

@@ -1,0 +1,64 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+<form method="get" class="w-flex w-flex-wrap w-gap-4 w-items-end w-mb-6" role="search" data-testid="learners-search">
+  <div>
+    <label for="learners-q" class="w-field__label">Name or email</label>
+    <input type="search" id="learners-q" name="q" value="{{ query }}" maxlength="100">
+  </div>
+  <div>
+    <label for="learners-role" class="w-field__label">Show</label>
+    <select id="learners-role" name="role">
+      <option value="">Everyone</option>
+      <option value="learners"{% if role == "learners" %} selected{% endif %}>Learners</option>
+      <option value="staff"{% if role == "staff" %} selected{% endif %}>Staff</option>
+    </select>
+  </div>
+  <button type="submit" class="button">Search</button>
+</form>
+
+{% if rows %}
+<p class="workspace-note w-mb-4">{{ total }} account{{ total|pluralize }}. Read-only: change a user or their roles in the system admin.</p>
+<div class="workspace-table-wrap">
+  <table class="listing" data-testid="learners-table">
+    <caption class="w-sr-only">Accounts</caption>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Email</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Last sign-in</th>
+        <th scope="col">Signs in with</th>
+        <th scope="col">Staff</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% timezone "Asia/Kolkata" %}
+      {% for row in rows %}
+      <tr>
+        <td class="title"><a href="{% url 'workspace:learner' row.user.pk %}">{{ row.user.full_name|default:"(no name)" }}</a></td>
+        <td>{{ row.user.email }}</td>
+        <td>{{ row.user.date_joined|date:"j M Y" }}</td>
+        <td>{{ row.user.last_login|date:"j M Y"|default:"Never" }}</td>
+        <td>{{ row.methods|join:", "|default:"—" }}</td>
+        <td>{{ row.user.is_staff|yesno:"Yes," }}</td>
+      </tr>
+      {% endfor %}
+      {% endtimezone %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="w-mt-6 w-flex w-gap-4" aria-label="Pages">
+  {% if page.has_previous %}<a class="button button-secondary" href="?{{ base_query }}&p={{ page.previous_page_number }}">Newer</a>{% endif %}
+  <span class="workspace-note">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="button button-secondary" href="?{{ base_query }}&p={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="workspace-calm" data-testid="learners-empty">{% if query %}Nobody matches “{{ query }}”.{% else %}No account yet. Learners appear here when they sign up on the website.{% endif %}</p>
+{% endif %}
+</div>
+{% endblock %}

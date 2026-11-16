@@ -1,0 +1,22 @@
+{% load wagtailadmin_tags %}
+{% if can_act %}
+<section class="workspace-section" aria-labelledby="workspace-attention-title" data-testid="workspace-attention">
+    <div class="workspace-section__head">
+        <h2 class="workspace-section__title" id="workspace-attention-title">Needs your attention</h2>
+    </div>
+    {% if items %}
+        <ul class="workspace-cards">
+            {% for item in items %}
+                <li>
+                    <a class="workspace-card" href="{{ item.url }}" data-testid="attention-{{ item.key }}">
+                        <span class="workspace-card__number">{{ item.count }}</span>
+                        <span class="workspace-card__label">{{ item.label }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="workspace-calm" data-testid="attention-none">{% icon name="success" %} Everything is handled. Nothing is waiting for you.</p>
+    {% endif %}
+</section>
+{% endif %}
