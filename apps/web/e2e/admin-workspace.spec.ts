@@ -6,7 +6,6 @@ import { expect, type Page, test } from "./helpers/test";
 import { staffWithTwoFactor } from "./helpers/staff";
 
 test.skip(({ browserName }) => browserName === "webkit", "staff flows run once (desktop Chromium)");
-test.describe.configure({ mode: "serial" });
 
 const HOME = "/cms-admin/";
 const COURSES = "/cms-admin/reports/courses/";
@@ -19,7 +18,7 @@ async function seriousViolations(page: Page) {
 }
 
 async function openMenuGroup(page: Page, name: string) {
-  const sidebar = page.locator("#wagtail-sidebar");
+  const sidebar = page.getByRole("navigation", { name: "Main menu" });
   await sidebar.getByRole("button", { name, exact: true }).click();
   return sidebar;
 }
@@ -40,9 +39,9 @@ test("an Admin sees waiting work and the KPIs on login; each queue is one click 
   // KPIs without navigation
   const kpis = page.getByTestId("workspace-kpis");
   await expect(kpis.getByTestId("kpi")).toHaveCount(3);
-  await expect(kpis.getByText("New learners")).toBeVisible();
-  await expect(kpis.getByText("Active learners")).toBeVisible();
-  await expect(kpis.getByText("Lesson completions")).toBeVisible();
+  await expect(kpis.locator(".workspace-card__label", { hasText: "New learners" })).toBeVisible();
+  await expect(kpis.locator(".workspace-card__label", { hasText: "Active learners" })).toBeVisible();
+  await expect(kpis.locator(".workspace-card__label", { hasText: "Lesson completions" })).toBeVisible();
   await expect(kpis.getByTestId("period-30")).toHaveAttribute("aria-current", "true");
   await expect(kpis.getByText(/not signed in/)).toBeVisible();
 
@@ -65,7 +64,7 @@ test("an Admin sees waiting work and the KPIs on login; each queue is one click 
 
 test("the menu is grouped by job, and reports open from it", async ({ page }) => {
   await staffWithTwoFactor(page, "Admin", HOME);
-  const sidebar = page.locator("#wagtail-sidebar");
+  const sidebar = page.getByRole("navigation", { name: "Main menu" });
   for (const group of ["Content", "Courses", "Community", "Reports", "Settings"]) {
     await expect(sidebar.getByRole("button", { name: group, exact: true })).toBeVisible();
   }
@@ -100,7 +99,7 @@ test("a Reviewer sees their queues and no numbers, reports or settings", async (
   await expect(page.getByTestId("workspace-kpis")).toHaveCount(0);
   await expect(page.getByTestId("workspace-checklist")).toHaveCount(0);
 
-  const sidebar = page.locator("#wagtail-sidebar");
+  const sidebar = page.getByRole("navigation", { name: "Main menu" });
   await expect(sidebar.getByRole("button", { name: "Community", exact: true })).toBeVisible();
   await expect(sidebar.getByRole("button", { name: "Settings", exact: true })).toHaveCount(0);
   await expect(sidebar.getByRole("link", { name: "Donations" })).toHaveCount(0);
@@ -116,7 +115,7 @@ test("a Reviewer sees their queues and no numbers, reports or settings", async (
 test("Learners and Audit: an Admin's look-up is recorded", async ({ page }) => {
   const { email } = await staffWithTwoFactor(page, "Admin", "/cms-admin/reports/learners/");
   await page.getByLabel("Name or email").fill(email);
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByTestId("learners-search").getByRole("button", { name: "Search" }).click();
   await page.getByTestId("learners-table").getByRole("link").first().click();
   await expect(page.getByTestId("learner-facts")).toContainText(email);
   await expect(page.getByText(/private to them/)).toBeVisible();

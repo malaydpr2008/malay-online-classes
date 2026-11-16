@@ -2,6 +2,7 @@
 {% load tz %}
 
 {% block main_content %}
+<div class="workspace-page">
 <form method="get" class="w-flex w-flex-wrap w-gap-4 w-items-end w-mb-6" role="search" data-testid="learners-search">
   <div>
     <label for="learners-q" class="w-field__label">Name or email</label>
@@ -59,4 +60,5 @@
 {% else %}
 <p class="workspace-calm" data-testid="learners-empty">{% if query %}Nobody matches “{{ query }}”.{% else %}No account yet. Learners appear here when they sign up on the website.{% endif %}</p>
 {% endif %}
+</div>
 {% endblock %}

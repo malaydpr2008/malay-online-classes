@@ -1,6 +1,7 @@
 {% extends "wagtailadmin/generic/base.html" %}
 
 {% block main_content %}
+<div class="workspace-page">
 <div class="workspace-section__head">
   <nav aria-label="Period">
     <ul class="workspace-periods">
@@ -50,4 +51,5 @@
   {% if own_only %}No public course lists you as its instructor yet. An Admin can add you on the course's page.{% else %}No public course yet. Courses appear here when they are published; numbers follow once signed-in learners open lessons.{% endif %}
 </p>
 {% endif %}
+</div>
 {% endblock %}

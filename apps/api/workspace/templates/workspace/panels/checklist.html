@@ -12,8 +12,8 @@
                 <span class="workspace-step__mark" aria-hidden="true">{% if step.done %}✓{% endif %}</span>
                 <span class="workspace-step__text">
                     <strong>{{ step.label }}</strong>{% if step.optional %} <span class="workspace-note">(optional)</span>{% endif %}
-                    <span class="w-sr-only">{% if step.done %}: done{% else %}: to do{% endif %}</span><br>
-                    <span class="workspace-note">{{ step.hint }}</span>
+                    <span class="w-sr-only">{% if step.done %}: done{% else %}: to do{% endif %}</span>{% if not step.done %}<br>{% endif %}
+                    {% if not step.done %}<span class="workspace-note">{{ step.hint }}</span>{% endif %}
                 </span>
                 {% if not step.done %}<a class="button button-small" href="{{ step.url }}">Open</a>{% endif %}
             </li>

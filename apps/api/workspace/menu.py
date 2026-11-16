@@ -24,7 +24,7 @@ class Group:
 
 GROUPS = (
     Group("content", "Content", "doc-full-inverse", ("images", "documents", "snippets")),
-    Group("courses", "Courses", "folder-open-inverse", ("course-setup", "videos", "youtube-sync")),
+    Group("courses", "Courses", "list-ul", ("course-setup", "videos", "youtube-sync")),
     Group("community", "Community", "comment", ("comments-to-review", "suggested-questions")),
 )
 

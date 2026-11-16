@@ -2,6 +2,7 @@
 {% load tz %}
 
 {% block main_content %}
+<div class="workspace-page">
 <form method="get" class="w-flex w-flex-wrap w-gap-4 w-items-end w-mb-6" data-testid="audit-filter">
   {% for field in form %}
     <div>
@@ -46,4 +47,5 @@
 <p class="workspace-calm" data-testid="audit-empty">Nothing recorded for this choice.</p>
 {% endif %}
 <p class="workspace-note w-mt-4">Read-only. Entries name the kind of record and its number, never what a learner wrote.</p>
+</div>
 {% endblock %}

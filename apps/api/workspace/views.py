@@ -53,6 +53,16 @@ class WorkspacePage(WagtailAdminTemplateMixin, TemplateView):
     def get_page_title(self) -> str:
         return str(self.page_title)
 
+    def crumbs(self) -> list[tuple[str, str]]:
+        """(label, url) after Home; the last one is this page."""
+        return [(self.get_page_title(), "")]
+
+    def get_breadcrumbs_items(self) -> list[dict[str, str]]:
+        return [
+            *self.breadcrumbs_items,
+            *({"url": url, "label": label} for label, url in self.crumbs()),
+        ]
+
     def chosen_period(self) -> periods.Period:
         key = periods.clean_key(self.request.GET.get("period"), allow_all=True)
         return periods.from_key(key or str(periods.DEFAULT))
@@ -160,6 +170,9 @@ class CourseFunnelView(WorkspacePage):
         )
         return context
 
+    def crumbs(self) -> list[tuple[str, str]]:
+        return [("Course analytics", reverse("workspace:course_analytics")), ("Course", "")]
+
 
 class LearnersView(WorkspacePage):
     template_name = "workspace/learners.html"
@@ -208,6 +221,9 @@ class LearnerView(WorkspacePage):
             back=reverse("workspace:learners"),
         )
         return context
+
+    def crumbs(self) -> list[tuple[str, str]]:
+        return [("Learners", reverse("workspace:learners")), ("Account", "")]
 
 
 class AuditFilter(forms.Form):

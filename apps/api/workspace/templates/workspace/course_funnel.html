@@ -1,6 +1,7 @@
 {% extends "wagtailadmin/generic/base.html" %}
 
 {% block main_content %}
+<div class="workspace-page">
 <p><a href="{{ back }}">← All courses</a></p>
 <div class="workspace-section__head">
   <h2 class="workspace-section__title" data-testid="funnel-title">{{ row.title }}</h2>
@@ -52,4 +53,5 @@
 {% else %}
 <p class="workspace-calm">This course has no public lesson.</p>
 {% endif %}
+</div>
 {% endblock %}

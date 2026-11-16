@@ -2,6 +2,7 @@
 {% load tz %}
 
 {% block main_content %}
+<div class="workspace-page">
 <p><a href="{{ back }}">← All accounts</a></p>
 <div class="workspace-section__head">
   <h2 class="workspace-section__title" data-testid="learner-name">{{ facts.user.full_name|default:"(no name)" }}</h2>
@@ -25,4 +26,5 @@
   A learner's lesson progress, bookmarks and likes are private to them and are not shown to staff.
   Opening this page is recorded in the audit trail.
 </p>
+</div>
 {% endblock %}
