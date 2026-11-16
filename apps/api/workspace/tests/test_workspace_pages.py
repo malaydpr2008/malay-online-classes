@@ -42,8 +42,27 @@ SHARES = "/cms-admin/reports/shares/"
 STAFF_ROLES = [roles.ADMIN, roles.CONTENT_EDITOR, roles.REVIEWER, roles.INSTRUCTOR]
 
 
+def let_instructors_in() -> None:
+    """What the owner would grant to open course analytics to Instructors (not the default)."""
+    from django.contrib.auth.models import Group, Permission
+
+    wanted = Permission.objects.filter(
+        codename__in=["access_admin", "view_course_analytics"],
+        content_type__app_label__in=["wagtailadmin", "workspace"],
+    )
+    Group.objects.get(name=roles.INSTRUCTOR).permissions.add(*wanted)
+
+
 def client_for(role: str, email: str | None = None) -> Client:
+    if role == roles.INSTRUCTOR:
+        let_instructors_in()
     return staff_client(email or f"{role.lower().replace(' ', '-')}@example.com", role)
+
+
+def test_instructors_cannot_open_the_workspace_until_they_are_granted_access():
+    client = staff_client("plain-instructor@example.com", roles.INSTRUCTOR)
+    for url in (HOME, COURSES):
+        assert client.get(url).status_code in (302, 403)
 
 
 def html(client: Client, url: str = HOME) -> str:

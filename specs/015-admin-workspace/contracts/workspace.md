@@ -31,8 +31,9 @@ The attention row is each queue's existing permission, read from the code on 202
 `engagement.moderate_comment` (Super Admin, Admin, Reviewer); suggested questions `qa.review_suggestion` (+ Content
 Editor); donation reports `donations.review_donationintent` (Super Admin, Admin); failed videos
 `videos.change_videoasset` (Admin, Content Editor); sync problems `ytsync.change_playlistlink` (Admin, Content Editor,
-Reviewer). Instructors had no workspace access before this slice; migration `0002_grant_roles` gives them
-`wagtailadmin.access_admin` and `workspace.view_course_analytics` only.
+Reviewer). Instructors have no workspace access (slices 002 and 003 test this) and this slice does not grant it.
+The Instructor column applies once the owner grants `wagtailadmin.access_admin` and
+`workspace.view_course_analytics` to the Instructor role; `workspace.scope` already limits them to their own courses.
 
 ## Menu (one table in `workspace/menu.py`)
 

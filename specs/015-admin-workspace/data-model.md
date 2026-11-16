@@ -12,7 +12,7 @@ No rows are ever created. `managed = True`, `default_permissions = ()`.
 | Permission | Meaning | Granted to (migration `0002_grant_roles`) |
 |---|---|---|
 | `workspace.view_kpis` | KPIs and the checklist on the dashboard | Admin |
-| `workspace.view_course_analytics` | Course analytics (list, funnel, download) | Admin, Instructor (own courses only, by query scope; the migration also gives Instructor `wagtailadmin.access_admin`) |
+| `workspace.view_course_analytics` | Course analytics (list, funnel, download) | Admin. Not Instructor yet: the owner can grant it later; the query scope (own courses) is already in place |
 | `workspace.view_learners` | Learners list and detail | Admin |
 | `workspace.view_audit` | Audit page | Admin |
 

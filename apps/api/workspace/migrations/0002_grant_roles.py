@@ -1,6 +1,10 @@
-"""Admin gets the four workspace permissions; Instructor gets course analytics (own courses, by query scope)
-and, for the first time, may open the workspace (specs/015-admin-workspace/contracts/workspace.md).
-Super Admins are superusers (accounts.roles)."""
+"""Admin gets the four workspace permissions (specs/015-admin-workspace/contracts/workspace.md).
+
+Super Admins are superusers (accounts.roles). Instructors get nothing here: they have no admin
+access (slices 002/003, tested there). Course analytics is already scoped to an Instructor's own
+courses (`workspace.scope`), so giving them `wagtailadmin.access_admin` and
+`workspace.view_course_analytics` later is a grant, not a code change: the owner's decision.
+"""
 
 from django.db import migrations
 
@@ -12,12 +16,8 @@ WORKSPACE = {
 }
 GRANTS = {
     "Admin": [("workspace", "access", codename) for codename in WORKSPACE],
-    "Instructor": [
-        ("workspace", "access", "view_course_analytics"),
-        ("wagtailadmin", "admin", "access_admin"),
-    ],
 }
-NAMES = {**WORKSPACE, "access_admin": "Can access Wagtail admin"}
+NAMES = dict(WORKSPACE)
 
 
 def _permission(apps, app_label, model, codename):

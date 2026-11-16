@@ -82,6 +82,15 @@ seed-engagement *args: _require-up
 seed-donations *args: _require-up
 	{{dc}} exec api python manage.py seed_donations {{args}}
 
+# Workspace demo data: 10/6/3 progress on one course, a failed video, a sync problem (slice 015; dev/CI only).
+# --volume adds 10,000 Learners and ~500,000 progress records for `just workspace-load`
+seed-workspace *args: _require-up
+	{{dc}} exec api python manage.py seed_workspace {{args}}
+
+# Dashboard and course-report timings, cold and warm (slice 015 SC-002; after `just seed-workspace --volume`)
+workspace-load: _require-up
+	{{dc}} exec api python manage.py workspace_timing
+
 # Demo answers: Questions (en + hi), 25 likes, suggestions in every status (slice 007; dev/CI only)
 seed-qa *args: _require-up
 	{{dc}} exec api python manage.py seed_qa {{args}}

@@ -78,3 +78,37 @@ carousels use CSS scroll-snap rather than a JS library, and below-the-fold secti
 - The Share button is on course, masterclass, lesson, path and Question pages only. WhatsApp and
   Facebook are plain links (no JavaScript); a small route-local island adds the device share sheet,
   Copy link, "Start at mm:ss" and anonymous share counting (Shares report in the CMS admin).
+
+## Staff workspace (slice 015)
+`/cms-admin/` is the one place staff work. The second admin, `/admin/`, is only for users and roles.
+
+**Dashboard (first screen), top to bottom:**
+1. *Getting started* (Super Admin, Admin; while a required step is open): donation details, first subject, first
+   video, first course, home page edited, and two optional steps (YouTube playlist, second staff member with 2FA).
+   Each step is read from the site's data and links to where it is done. It can be hidden and brought back.
+2. *Needs your attention*: one card per kind of waiting work the person may act on, with its count, linking to the
+   queue filtered to the waiting items. "Everything is handled" when nothing waits.
+3. *How the site is doing* (Super Admin, Admin): new learners, active learners, lesson completions with the change
+   against the period before, and the five most active courses. Period 7 / 30 / 90 days, remembered per person.
+4. Wagtail's own panels: content awaiting the person's review, their submissions, recent edits, locked pages.
+
+**Menu, grouped by job** (`workspace/menu.py`; a role sees only the groups it can use):
+
+| Group | Items |
+|---|---|
+| Dashboard | the first screen |
+| Pages | the page tree (pages, courses, chapters, lessons, Questions) |
+| Content | Images, Documents, Menus, footer and more (navigation, footer, testimonials, announcements) |
+| Courses | Subjects, Tags, Instructors, Learning paths, Videos, YouTube sync |
+| Community | Comments to review, Suggested questions (each with its count) |
+| Donations | donation reports |
+| Reports | Course analytics, Shares, Learners, Audit, and Wagtail's page reports |
+| Settings | Site settings, Users and roles (opens `/admin/`), workflows, redirects, collections |
+
+**Look:** the site's logo, navy side menu and readable navy-blue buttons and links (`workspace/branding.py`,
+`static/workspace/workspace.css`); amber marks the things to act on. Light and dark, AA contrast (tested).
+Staff screens are in English.
+
+**Reports:** Course analytics lists each public course with Learners started, completed, completion rate and the
+lesson after which most Learners stop (shown once 5 Learners started); a course opens its lesson-by-lesson funnel;
+CSV download. Numbers count signed-in Learners and public lessons only.

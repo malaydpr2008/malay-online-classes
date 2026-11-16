@@ -25,6 +25,8 @@ I–IX." (see `docs/08-slice-roadmap.md` § 015, `docs/04-roles-permissions.md`)
 - Found while building (2026-11-15): slice 005 FR-027 keeps a Learner's progress private (staff see totals only), so
   the Learner page shows account facts and no per-person progress. The owner can widen this later, with a privacy
   policy change.
+- Found while building (2026-11-16): two earlier tests state that an Instructor has no staff-admin access. The
+  slice does not grant it; the own-courses report is ready for when the owner decides to.
 - Q: The owner adopts the Mantine UI library: does it apply to this slice? → A: No (owner): Mantine is for the public
   website's coming redesign only; the workspace stays the Wagtail admin.
 
@@ -283,10 +285,11 @@ refused.
   | Settings | yes | yes | no | no | no |
 
 - **FR-014**: Every item a role's menu shows MUST open for that role; everything else MUST be refused when addressed
-  directly. This slice MUST NOT widen any existing permission, with one exception that the roles document already
-  describes ("Reports: Instructor, own courses"): Instructors, who could not open the workspace before, may now open it
-  and see the dashboard and Course analytics for their own courses, and nothing else. The rows of this table follow
-  the permissions found in the code on 2026-11-15 (`validation.md` § Permissions found).
+  directly. This slice MUST NOT widen any existing permission. The rows of this table follow the permissions found
+  in the code on 2026-11-15 (`validation.md` § Permissions found). **Instructors:** earlier slices decided, and test,
+  that an Instructor cannot open the staff admin. This slice keeps that. Course analytics is built and tested to show
+  an Instructor only their own courses, so the Instructor column below describes what they see **once the owner
+  grants them access** (two permissions, no code change); until then they see nothing.
 - **FR-015**: Menu items for queues MUST show the number of waiting items.
 - **FR-016**: The dashboard, menu and new pages MUST be usable at phone width (360 px) and by keyboard, with no serious
   accessibility violations.
