@@ -72,7 +72,7 @@
 - [X] T029 [P] `scripts/workspace-load.py` + `just workspace-load`: cold and warm times for the dashboard, course report, one funnel and a Learners search on `seed_workspace --volume`; record in `validation.md` (SC-002)
 - [X] T030 `/ui-review` of the dashboard, both reports and the Learner page; fix what it finds
 - [X] T031 [P] Docs: `docs/04-roles-permissions.md` (Reports and Audit access, the four permissions), `docs/05-information-architecture.md` (workspace menu and dashboard), `docs/08-slice-roadmap.md` (015 scope and status; 011–013 deferred; Umami moved to "Later"), `CLAUDE.md` § Workspace (attention registry, menu table, metrics rules)
-- [ ] T032 `just verify` (with E2E); `/slice-wrapup` (converge, validation, PR with `full-ci`, merge on green, one Log line in home-cloud `docs/07-coordination.md`)
+- [X] T032 `just verify` (with E2E); `/slice-wrapup` (converge, validation, PR with `full-ci`, merge on green, one Log line in home-cloud `docs/07-coordination.md`)
 
 ## Dependencies
 

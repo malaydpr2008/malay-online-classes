@@ -25,7 +25,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 012 | Institute II: fees, payments, receipts | 011 | ⏸ deferred |
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
-| 015 | Admin workspace & dashboard | 008 | 🟦 in progress (`specs/015-admin-workspace/`) |
+| 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
 
 ---
 

@@ -87,4 +87,9 @@ CI Lighthouse numbers for this PR are in § CI.
 
 ## CI
 
-_Filled at wrap-up._
+| Run | Result |
+|---|---|
+| `just verify` (first PC, 2026-11-16), step `ci` (lint, types, API tests, web unit tests, i18n) | PASS (1905 s) |
+| `just verify`, step `e2e` (whole suite on the CI-like stack, 2 workers) | 431 passed, 1 failed: `engagement-moderation.spec.ts:39` looked for "Comments to review (N)" at the top of the menu. The item is now inside the Community group; the test opens the group first |
+| After that fix: `engagement-moderation` + `admin-workspace` (desktop Chromium) | 8 of 8 passed. The whole suite was not run a second time locally; GitHub CI with `full-ci` runs it |
+| GitHub CI on the PR (`full-ci`: E2E and Lighthouse) | see the PR; merge only on green |
