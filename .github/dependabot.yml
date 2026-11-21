@@ -27,6 +27,10 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
+      # A Python runtime change (3.13 → 3.15 is "minor" to Dependabot) is a planned upgrade too: pyproject.toml
+      # pins >=3.13,<3.14, and the PR checks never build this image unless the PR has the full-ci label
+      - dependency-name: "python"
+        update-types: [version-update:semver-minor]
 
   - package-ecosystem: docker-compose
     directory: /infra/docker
