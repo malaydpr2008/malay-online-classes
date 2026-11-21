@@ -1,14 +1,17 @@
 """US5 (DPDP): consent history, "download my data" and account deletion with a grace period."""
 
+import datetime as dt
 import json
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from allauth.account.models import EmailAddress
 from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.auth.models import Group
 from django.core import mail
-from django.utils import timezone
+from django.template import Context, Template
+from django.utils import timezone, translation
 from rest_framework.test import APIClient
 
 from accounts import privacy, roles
@@ -163,6 +166,27 @@ def test_deletion_deactivates_emails_and_signs_out():
     assert [m.to for m in mail.outbox] == [[user.email]]
     assert "deleted" in mail.outbox[0].body
     assert client.get("/api/v1/me/").status_code == 401  # this session ended
+
+
+def test_deletion_email_names_the_indian_date(monkeypatch):
+    # 20:00 UTC is 01:30 the next day in India: the email must name the Indian day, not the UTC one
+    user = make_user()
+    client = password_session(user, reauth=True)
+    mail.outbox.clear()
+    soon = timezone.now() + timedelta(days=31)
+    target = soon.astimezone(dt.UTC).replace(hour=20, minute=0, second=30, microsecond=0)
+    monkeypatch.setattr(privacy, "deletion_grace", lambda: target - timezone.now())
+
+    assert client.post("/api/v1/me/deletion/").status_code == 202
+
+    def shown(day: dt.date) -> str:
+        with translation.override("en"):
+            return Template("{{ d }}").render(Context({"d": day}))
+
+    indian_day = target.astimezone(ZoneInfo("Asia/Kolkata")).date()
+    assert indian_day == target.date() + timedelta(days=1)
+    assert shown(indian_day) in mail.outbox[0].subject
+    assert shown(target.date()) not in mail.outbox[0].subject
 
 
 def test_staff_cannot_self_delete():

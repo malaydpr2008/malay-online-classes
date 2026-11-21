@@ -9,8 +9,11 @@ import { CMS_TAG } from "@/lib/cms";
 function authorised(request: Request): boolean {
   const expected = process.env.CMS_REVALIDATE_SECRET ?? "";
   const given = request.headers.get("x-revalidate-secret") ?? "";
-  if (!expected || given.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+  if (!expected) return false;
+  // compare byte lengths: a non-ASCII header of the right string length would make timingSafeEqual throw (a 500)
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function POST(request: Request) {
