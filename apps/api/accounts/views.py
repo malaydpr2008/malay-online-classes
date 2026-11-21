@@ -260,7 +260,7 @@ class DeletionView(APIView):
             get_adapter(django_request).send_mail(
                 "account/email/deletion_scheduled",
                 user.email,
-                # the Indian date (TIME_ZONE), not the UTC one: 00:00-05:30 IST would name the day before
+                # the Indian date (TIME_ZONE), not UTC: 00:00-05:30 IST would name the day before
                 {"user": user, "date": timezone.localtime(user.deletion_scheduled_for).date()},
             )
         logout(django_request)
