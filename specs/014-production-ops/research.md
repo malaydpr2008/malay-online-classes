@@ -67,7 +67,7 @@ font-src 'self';
 connect-src 'self';
 frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com;
 frame-ancestors 'self';
-form-action 'self' https://accounts.google.com https://www.facebook.com;
+form-action 'self' https://accounts.google.com https://www.facebook.com https://m.facebook.com https://web.facebook.com;
 base-uri 'self';
 object-src 'none';
 manifest-src 'self';
@@ -83,7 +83,7 @@ policy still blocks every other origin, plugins, `<base>` hijacking, foreign for
 Origins come from the code: `www.youtube.com/iframe_api` and its widget script (`s.ytimg.com`, *unverified*: kept only
 if the player E2E needs it), `www.youtube-nocookie.com` player frames, `i.ytimg.com` posters in block #VideoEmbed and
 JSON-LD. Social sign-in posts to our own `/_allauth/` and then **redirects** to Google or Facebook; Chrome applies
-`form-action` to redirects after a form post, so both provider hosts are listed. `upgrade-insecure-requests` is left
+`form-action` to redirects after a form post, so both provider hosts are listed. On a phone Facebook sends `www.facebook.com` on to `m.facebook.com` (and in some regions `web.facebook.com`), so those are listed too (found on the live site 2026-11-21: without them the Facebook button did nothing on Android Chrome). `upgrade-insecure-requests` is left
 out: Cloudflare forces HTTPS already, and on the plain-HTTP CI stack it would rewrite same-origin requests to https and
 break the E2E run.
 
