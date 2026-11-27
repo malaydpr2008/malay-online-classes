@@ -26,6 +26,8 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
+| 016 | Public redesign & home page (Mantine ADR, Shreeji Tutorials band) | 002, 009 | ⬜ next |
+| 017 | Shreeji Tutorials page (`/institute`) | 016 | ⬜ |
 
 ---
 
@@ -125,7 +127,10 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 ### 011 · Institute I
 - **Scope:** Program, FeePlan (definition only), Batch, Enquiry and follow-ups, admissions
   (Student, Guardian, documents, consent), Enrollment, staff area `/staff` (front desk views),
-  public institute pages and blocks 26–28.
+  program pages `/institute/programs/{p}` and blocks 26–27 (the `/institute` page and block 28 come with 017).
+- **The institute is Shreeji Tutorials** (`docs/07-institute.md`; owner, 2026-11-27). Program cards on
+  `/institute` switch from CMS content to live programs and batches. Comes after 016 and 017; should be live before
+  admissions for the April 2027 batches open (the owner sets that date).
 - **Acceptance:** web enquiry → follow-up → admission → enrollment into a batch, end to end.
 
 ### 012 · Institute II
@@ -160,11 +165,26 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   011–013, which add their items to the dashboard's attention registry.
 - **Acceptance:** the admin sees the KPIs on login.
 
-### Next: public UI/UX redesign (not yet numbered)
+### 016 · Public redesign & home page
 - **Owner, 2026-11-15:** the public website's redesign uses the **Mantine** UI library (the staff admin stays Wagtail).
   The slice starts by measuring Mantine's cost on the home page (provider and stylesheet on every page; CI measures
   home JS at about 153,563 B of 153,600 B) and proposes a new budget and an ADR for the owner to approve. Mantine is
   not added to the web app before that.
+- **Owner, 2026-11-27:** the home page introduces the partner institute, **Shreeji Tutorials**; the site keeps its
+  name and domain. Plan: `docs/05-information-architecture.md` § Home page.
+- **Scope:** the Mantine measurement and ADR; the home page composition (Shreeji Tutorials band, hero secondary
+  button, header and Menu link "Shreeji Tutorials"); donations visible but small (compact strip, header and footer
+  links, one line at the end of a course); address and opening hours in Site settings next to WhatsApp.
+- **Acceptance:** the new home page passes `/ui-review` in en and hi, and CI holds the budgets (home JS, LCP, CLS).
+
+### 017 · Shreeji Tutorials page
+- **Scope:** the `/institute` CMS page (`docs/05-information-architecture.md` § Shreeji Tutorials page): hero,
+  achievements, teachers, programs as CMS content, results and testimonials, galleries with a student-work filter
+  and the films showcase, upcoming batches, FAQ, block 28 (Contact & map, map on tap), `/institute/gallery`.
+  Content comes from the owner (logo, photos with consent); sections without content stay hidden.
+- **Depends on:** 016 (shared design). Blocks 26–27 and live program data stay in 011.
+- **Acceptance:** a parent on a phone finds the teachers, programs, address and WhatsApp in under a minute, in
+  en and hi; the page passes `/ui-review`.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

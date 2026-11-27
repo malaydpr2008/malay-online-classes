@@ -11,8 +11,9 @@
 /subjects/{s}             Subject landing (catalog pre-filtered + CMS intro)
 /answers, /answers/{q}    Video Q&A
 /answers/ask              Suggest a question (signed in)
-/institute                Offline programs (CMS + program cards) + enquiry form
+/institute                Shreeji Tutorials, our partner institute (CMS page, see below)
 /institute/programs/{p}   Program detail: batches, fees, timings, enquire / WhatsApp
+/institute/gallery        Full galleries: institute, student work, films by Malay Dixit
 /donate                   Goals & donation (CMS: UPI card, impact stats)
 /donate/tell-us           "I donated" form (optional, anonymous; slice 009)
 /about, /contact, /{any}  CMS standard pages
@@ -29,27 +30,58 @@
 Every public path also exists under `/hi/...`.
 
 ## Global navigation
-- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Institute ·
-  Donate · search icon (command palette, `/` shortcut; as built in slice 010: a link to `/search` that opens as a
+- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Shreeji Tutorials
+  (the partner institute, `/institute`; owner, 2026-11-27) · Donate · search icon (command palette, `/` shortcut; as built in slice 010: a link to `/search` that opens as a
   dialog over the page, full screen on phones; `/search` is also a no-JS results page, `noindex`) · language toggle EN/हिं · theme toggle ·
   Sign in or avatar menu.
 - **Mobile:** a bottom tab bar (Home, Courses, Answers, My Learning, Menu). This mirrors the
-  future RN app, so users meet the same mental model.
+  future RN app, so users meet the same mental model. Shreeji Tutorials and Donate sit at the top of the Menu; a
+  round WhatsApp button shows above the tab bar on `/institute` pages only.
 - **Footer:** about, contact (WhatsApp click-to-chat, phone, map), social links, legal,
   newsletter opt-in, language.
 
 ## Home page (CMS default composition, light and fast)
-1. Announcement bar (optional).
-2. **Hero:** headline, subline, primary CTA "Browse free courses", secondary "Visit our
-   institute". A lightweight gradient or illustration with no autoplay video. The LCP element is text.
+The site stays **Malay Online Classes** (name, domain, logo). The home page is about the free courses and
+introduces our partner institute, **Shreeji Tutorials** (`docs/07-institute.md`), in one band; the full
+story lives on `/institute` (owner, 2026-11-27; slice 016).
+1. Announcement bar (optional; also announces Shreeji Tutorials admissions, demo classes and workshops).
+2. **Hero:** headline, subline, primary CTA "Browse free courses", secondary "Visit Shreeji
+   Tutorials". A lightweight gradient or illustration with no autoplay video. The LCP element is text.
 3. Trust stats: learners, lessons, hours, years teaching (stats counter block).
 4. "Continue learning" (client-only, shown when signed in).
-5. Featured courses carousel → Subjects grid → Learning paths showcase.
-6. Latest video answers.
-7. Instructor spotlight → Testimonials.
-8. Offline institute CTA (programs card + enquiry/WhatsApp).
-9. Donation CTA (UPI card, compact).
-10. FAQ.
+5. Featured courses carousel.
+6. **Shreeji Tutorials band** (`accent` theme): "Our partner institute", name (text wordmark until the logo
+   arrives), one line on what is taught in Dungarpur, "New batches from April 2027", three numbers (25 years of
+   teaching · over 1,000 students · 100% results), two teacher cards (Padmja Dixit, Malay Dixit), buttons
+   "See Shreeji Tutorials" (main) and "WhatsApp us" (outline). Composed from blocks 3, 5, 9 and 23; a dedicated
+   block only if the design needs one.
+7. Subjects grid → Learning paths showcase.
+8. Latest video answers.
+9. Instructor spotlight → Testimonials.
+10. **Support us:** a slim donation strip (UPI card, `compact`): one line, a "Donate with UPI" button, a small QR on
+    desktop only, no taller than a row of course cards. Donations stay visible but small: header and footer
+    links, this strip, and one line at the end of a course ("Liked this course? Support free classes"). Never a
+    pop-up, and not on `/institute` beyond the shared footer link.
+11. FAQ.
+
+## Shreeji Tutorials page (`/institute`, slice 017)
+A CMS page (served by the catch-all CMS route until slice 011 adds program routes). Sections, in order:
+1. **Hero:** "Our partner institute", name and logo, "Dungarpur, Rajasthan", what is taught, "New batches from
+   April 2027", buttons "WhatsApp us" and "Call".
+2. **Achievements:** 25 years of teaching · over 1,000 students · 100% results; later a results timeline by year
+   (block 11).
+3. **Teachers:** Padmja Dixit (English) and Malay Dixit (art, animation, game development), block 9.
+4. **Programs:** five cards in two groups, English and Art, Animation and Game Development (`docs/07-institute.md`);
+   CMS content first, block 26 with live data once slice 011 lands.
+5. **Results and testimonials** (block 10).
+6. **Galleries:** tabs for Institute, Student work (filter by program) and Films by Malay Dixit (a showcase, not a
+   class; plays on tap). "See full gallery" → `/institute/gallery`.
+7. **Upcoming:** April 2027 batches; demo classes and workshops once announced.
+8. **FAQ** (block 20).
+9. **Visit us** (block 28): address, hours, WhatsApp, a map that loads on tap.
+
+Sections with no real content yet (photos, testimonials, results by year) stay hidden; no placeholders. Contact
+details (WhatsApp, address, hours) are entered once in Site settings.
 
 Performance rules: no third-party scripts above the fold, images are AVIF/WebP with `sizes`,
 carousels use CSS scroll-snap rather than a JS library, and below-the-fold sections are lazy-loaded.
