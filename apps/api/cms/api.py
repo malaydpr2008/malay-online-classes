@@ -11,6 +11,7 @@ from django.utils import timezone
 from wagtail.models import Page
 
 from donations.upi import upi_payload
+from institute.api import institute_payload
 
 from .models import (
     Announcement,
@@ -166,6 +167,7 @@ def site_payload(language: str) -> dict[str, Any]:
         "footer": footer_payload(footer),
         "announcement": active_announcement(language),
         "cards": site_cards(language),
+        "institute": institute_payload(language),
     }
 
 

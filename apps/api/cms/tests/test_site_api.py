@@ -106,3 +106,39 @@ def test_upi_payload_comes_from_site_settings():
     assert upi["qr_text"] == upi["link"]
     assert [app["id"] for app in upi["apps"]] == ["gpay", "phonepe", "paytm", "other"]
     assert upi["prefill_amounts"] is False
+
+
+def test_institute_is_null_without_a_partner_record():
+    assert site()["institute"] is None
+    assert site("hi")["institute"] is None
+
+
+def test_institute_contact_per_language():
+    """Slice 016 contracts/site-api.md: the partner institute, apart from the site's own contact."""
+    import datetime
+
+    from institute.models import PartnerInstitute
+
+    english = PartnerInstitute.objects.create(
+        locale=locale("en"),
+        name="Shreeji Tutorials",
+        whatsapp="919468739118",
+        opens_at=datetime.time(10),
+        closes_at=datetime.time(20),
+    )
+    hindi = english.copy_for_translation(locale("hi"))
+    hindi.name = "श्रीजी ट्यूटोरियल्स"
+    hindi.whatsapp_message = "नमस्ते"
+    hindi.save()
+
+    data = site("hi")
+    assert data["institute"] == {
+        "name": "श्रीजी ट्यूटोरियल्स",
+        "address": "",
+        "phone": "",
+        "whatsapp_href": "https://wa.me/919468739118?text="
+        "%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87",  # "नमस्ते"
+        "hours": {"opens": "10:00", "closes": "20:00", "days": []},
+    }
+    assert data["settings"]["whatsapp"] == ""  # the site's own contact is untouched (FR-012)
+    assert site()["institute"]["name"] == "Shreeji Tutorials"
