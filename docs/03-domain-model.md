@@ -80,6 +80,17 @@ erDiagram
 and avatar. `ConsentRecord` stores purpose, version, timestamp and IP (DPDP).
 
 ## Institute
+**Built in slice 016 (app `institute`):**
+- `InstitutePage` (Wagtail page, `BasePage`): the Shreeji Tutorials page at `/institute`, one per home, slug fixed to
+  `institute` (owner of that reserved slug). Created by `seed_cms` / `setup_site` as an English **draft**; every link
+  to it (menu, footer, hero, band) uses the page chooser, so it hides itself until an Editor publishes the page.
+- `PartnerInstitute` (translatable snippet, one per language, admin Settings → "Partner institute", Admin only):
+  name, address and WhatsApp message are translated; WhatsApp number, phone, `opens_at`, `closes_at` and
+  `open_days` (ISO weekdays) are synchronised from English. The API derives the `wa.me` link (`institute.api`) and
+  sends `SiteChrome.institute`. Saving it revalidates the website. Apart from the site's own contact (`SiteSettings`).
+
+The institute domain below is slices 011–013.
+
 ```mermaid
 erDiagram
   PROGRAM ||--o{ FEE_PLAN : priced_by
