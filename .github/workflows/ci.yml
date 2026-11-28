@@ -209,8 +209,11 @@ jobs:
         run: docker compose -p moc-ci -f infra/docker/compose.ci.yml logs --tail 200
       - name: Upload reports
         if: always()
+        # Reports help debugging but are not a check: a full artifact store must not fail a passed gate.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 7
           name: e2e-reports-${{ matrix.shard }}
           path: apps/web/playwright-report
           if-no-files-found: ignore
@@ -323,8 +326,11 @@ jobs:
         run: tail -100 /tmp/api.log
       - name: Upload reports
         if: always()
+        # Reports help debugging but are not a check: a full artifact store must not fail a passed gate.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 7
           name: lighthouse-${{ matrix.name }}
           path: |
             apps/web/.lighthouseci
