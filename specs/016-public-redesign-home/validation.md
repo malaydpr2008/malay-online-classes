@@ -14,7 +14,7 @@ pnpm 12, `just`, Playwright Chromium) with a private Postgres 17 + pgvector clus
 | `gen-client` | regenerated, committed, no diff afterwards |
 | ruff, ruff format, mypy (503 files) | clean |
 | pytest, slice files (institute, cms seed/site/blocks/links, sharing, setup_site) | 144 passed |
-| pytest, full suite | see below |
+| pytest, full suite | **1,590 passed**, 10 skipped, 0 failed (22 min, one process) |
 | ESLint, Prettier, tsc, i18n check | clean |
 | Vitest | 459 passed (41 files) |
 | E2E, desktop Chromium, `--workers=2` | slice specs all pass: `home-band`, `footer-institute`, `institute-links`, `donations-placement`, `cms-home`, `cms-blocks`, `shell`, 404 in `cms-pages` |
