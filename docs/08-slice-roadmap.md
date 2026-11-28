@@ -174,7 +174,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   name and domain. Plan: `docs/05-information-architecture.md` § Home page.
 - **Scope:** the Mantine measurement and ADR; the home page composition (Shreeji Tutorials band, hero secondary
   button, header and Menu link "Shreeji Tutorials"); donations visible but small (compact strip, header and footer
-  links, one line at the end of a course); address and opening hours in Site settings next to WhatsApp.
+  links, one line at the end of a course); a translatable "Partner institute" record (name, address, WhatsApp, phone, opening hours) in the Settings menu, apart from the site's own contact.
 - **Acceptance:** the new home page passes `/ui-review` in en and hi, and CI holds the budgets (home JS, LCP, CLS).
 
 ### 017 · Shreeji Tutorials page

@@ -57,7 +57,7 @@ story lives on `/institute` (owner, 2026-11-27; slice 016).
    block only if the design needs one.
 7. Subjects grid → Learning paths showcase.
 8. Latest video answers.
-9. Instructor spotlight → Testimonials.
+9. Testimonials (the instructor spotlight is left out: the band already shows the two teachers; slice 016 R10).
 10. **Support us:** a slim donation strip (UPI card, `compact`): one line, a "Donate with UPI" button, a small QR on
     desktop only, no taller than a row of course cards. Donations stay visible but small: header and footer
     links, this strip, and one line at the end of a course ("Liked this course? Support free classes"). Never a
@@ -81,7 +81,7 @@ A CMS page (served by the catch-all CMS route until slice 011 adds program route
 9. **Visit us** (block 28): address, hours, WhatsApp, a map that loads on tap.
 
 Sections with no real content yet (photos, testimonials, results by year) stay hidden; no placeholders. Contact
-details (WhatsApp, address, hours) are entered once in Site settings.
+details (WhatsApp, address, hours) are entered once in the "Partner institute" record (admin Settings menu, translated; slice 016).
 
 Performance rules: no third-party scripts above the fold, images are AVIF/WebP with `sizes`,
 carousels use CSS scroll-snap rather than a JS library, and below-the-fold sections are lazy-loaded.
