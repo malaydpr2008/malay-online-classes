@@ -36,7 +36,12 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
       <main id="main" tabIndex={-1} className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0">
         {children}
       </main>
-      <Footer footer={chrome?.footer ?? null} settings={chrome?.settings ?? null} navItems={navItems} />
+      <Footer
+        footer={chrome?.footer ?? null}
+        settings={chrome?.settings ?? null}
+        institute={chrome?.institute ?? null}
+        navItems={navItems}
+      />
       <MobileTabBar navItems={navItems} />
     </>
   );

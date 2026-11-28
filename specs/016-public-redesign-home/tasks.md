@@ -35,13 +35,12 @@
 
 **Checkpoint**: US1 works on its own. `just verify` (has E2E). Commit `feat: Shreeji Tutorials band on the home page (016 US1)`.
 
-> **Not yet verified (2026-11-28).** Setup, Foundational and US1 were written on the Linux laptop, which has no
-> Docker, `just`, uv or Node, so nothing has run yet. Before US2, on the dev PC or the CI stack:
-> 1. `just makemigrations`: replaces the placeholder `body` definition in `institute/0001_initial` (keep the
->    generated `alter_institutepage_body`) and picks up the `LinkBlock.whatsapp` and `PathShowcase` (`min_num=0`)
->    block changes in every app's StreamFields.
-> 2. `just gen-client` (`SiteChrome.institute`, `PathShowcaseBlock.paths` without `minItems`), then `just fmt`.
-> 3. `just verify`, then `just seed-cms --force` and look at `/`, `/hi` and `/dev/blocks` (band section).
+> **Verified on the Linux laptop (2026-11-28)** with a local toolchain (uv + Python 3.13, Node 24 + pnpm, `just`,
+> a private Postgres 17 + pgvector on port 55432; no Docker, so no Caddy, Redis or video worker). Migrations
+> regenerated with `makemigrations` (cms 0014, courses 0013, donations 0006, qa 0006, institute 0001), client
+> regenerated. Fixes found by running: `HomePage.subpage_types` lists `InstitutePage`; `seed_cms` refreshes the home
+> after adding `/institute` under it (stale tree fields). E2E (desktop Chromium, `next start` against `runserver`):
+> `home-band`, `cms-home`, `cms-blocks` green. Mobile WebKit, Lighthouse and the CI stack are still owed to CI.
 >
 > Additions made while implementing: `CtaBannerBlock` drops hidden buttons from its API value (a draft page link
 > was `null` inside `buttons`); empty block sections are hidden by CSS (`section[data-block]:has(> div:empty)`);
@@ -51,11 +50,11 @@
 
 **Goal**: one translatable "Partner institute" record drives the band and the footer. **Independent test**: edit the record in `/cms-admin/`, see the footer change in en and hi within a minute.
 
-- [ ] T013 [US2] Register `PartnerInstitute` in `apps/api/institute/wagtail_hooks.py` with a `SnippetViewSet` (`add_to_settings_menu = True`, menu label "Partner institute", icon `site`, panels grouped "Institute" (name, address), "Contact" (whatsapp with the validator's help text, phone), "Opening hours" (opens_at, closes_at, open_days as checkboxes), "WhatsApp message"); make it translatable through wagtail-localize like `Footer`; confirm `apps/api/workspace/tests/test_menu.py::test_every_item_is_grouped` still passes (it sits inside "settings"); test in `apps/api/institute/tests/test_admin.py` that an Admin can edit it and a Content Editor can't (docs/04 roles)
-- [ ] T014 [US2] Create `apps/api/institute/signals.py`: `post_save` and `post_delete` of `PartnerInstitute` call `cms.revalidate.schedule()`; test in `apps/api/institute/tests/test_signals.py` (schedule called on save and delete; mock `cms.revalidate.schedule` the way the existing `cms` signal tests do)
-- [ ] T015 [P] [US2] Write `apps/web/tests/unit/hours.test.ts`, then implement `apps/web/src/lib/hours.ts` (server only, contracts/ui.md § Hours formatter): `formatHours(hours, locale)` with `Intl.DateTimeFormat` for `en-IN`/`hi-IN`; minutes only when not `:00`; consecutive ISO days collapse to ranges, gaps give lists, all seven → `footer.everyDay` label passed in, `[]` → times only. Cases: en and hi; Mon–Sat; Mon–Wed, Fri; all days; no days; 10:30 opening
-- [ ] T016 [US2] Add the partner group to `apps/web/src/components/shell/Footer.tsx` (server component; contracts/ui.md § Footer): shown when `chrome.institute` isn't null, beside the site's contact; lines for label, name, address, `formatHours`, WhatsApp (`whatsapp_href`, plain `<a>`) and phone (`tel:`), each only when set; pass `chrome.institute` from `apps/web/src/components/shell/SiteShell.tsx`; tokens only; no change to `contactLinks()` for the site's own contact (FR-012)
-- [ ] T017 [US2] Write `apps/web/e2e/footer-institute.spec.ts`: footer on `/` shows "Our partner institute", "Shreeji Tutorials", the address, "10 am – 8 pm", WhatsApp href `https://wa.me/919468739118?text=…`; `/hi` shows the Hindi label and name; the site's own contact links are unchanged
+- [X] T013 [US2] Register `PartnerInstitute` in `apps/api/institute/wagtail_hooks.py` with a `SnippetViewSet` (`add_to_settings_menu = True`, menu label "Partner institute", icon `site`, panels grouped "Institute" (name, address), "Contact" (whatsapp with the validator's help text, phone), "Opening hours" (opens_at, closes_at, open_days as checkboxes), "WhatsApp message"); make it translatable through wagtail-localize like `Footer`; confirm `apps/api/workspace/tests/test_menu.py::test_every_item_is_grouped` still passes (it sits inside "settings"); test in `apps/api/institute/tests/test_admin.py` that an Admin can edit it and a Content Editor can't (docs/04 roles)
+- [X] T014 [US2] Create `apps/api/institute/signals.py`: `post_save` and `post_delete` of `PartnerInstitute` call `cms.revalidate.schedule()`; test in `apps/api/institute/tests/test_signals.py` (schedule called on save and delete; mock `cms.revalidate.schedule` the way the existing `cms` signal tests do)
+- [X] T015 [P] [US2] Write `apps/web/tests/unit/hours.test.ts`, then implement `apps/web/src/lib/hours.ts` (server only, contracts/ui.md § Hours formatter): `formatHours(hours, locale)` with `Intl.DateTimeFormat` for `en-IN`/`hi-IN`; minutes only when not `:00`; consecutive ISO days collapse to ranges, gaps give lists, all seven → `footer.everyDay` label passed in, `[]` → times only. Cases: en and hi; Mon–Sat; Mon–Wed, Fri; all days; no days; 10:30 opening
+- [X] T016 [US2] Add the partner group to `apps/web/src/components/shell/Footer.tsx` (server component; contracts/ui.md § Footer): shown when `chrome.institute` isn't null, beside the site's contact; lines for label, name, address, `formatHours`, WhatsApp (`whatsapp_href`, plain `<a>`) and phone (`tel:`), each only when set; pass `chrome.institute` from `apps/web/src/components/shell/SiteShell.tsx`; tokens only; no change to `contactLinks()` for the site's own contact (FR-012)
+- [X] T017 [US2] Write `apps/web/e2e/footer-institute.spec.ts`: footer on `/` shows "Our partner institute", "Shreeji Tutorials", the address, "10 am – 8 pm", WhatsApp href `https://wa.me/919468739118?text=…`; `/hi` shows the Hindi label and name; the site's own contact links are unchanged
 
 **Checkpoint**: commit `feat: partner institute contact in settings and footer (016 US2)`.
 

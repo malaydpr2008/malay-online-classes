@@ -1,14 +1,17 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CmsLink } from "@/components/cms/CmsLink";
 import type { NavItem } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import type { SiteChrome } from "@/lib/cms";
+import { formatHours } from "@/lib/hours";
 import { DevStatus } from "@moc/dev-status";
 import { LocaleSwitchLink } from "./LanguageToggle";
 import { Wordmark } from "./Wordmark";
 
 type Footer = NonNullable<SiteChrome["footer"]>;
 type Settings = SiteChrome["settings"];
+type Institute = NonNullable<SiteChrome["institute"]>;
 
 const linkClass = "inline-flex min-h-11 items-center text-muted hover:text-text md:min-h-8";
 
@@ -28,23 +31,90 @@ function contactLinks(settings: Settings | null) {
   return links;
 }
 
+// The about cell is wider; the others share the rest (static classes, so Tailwind sees them).
+const GRID: Record<number, string> = {
+  2: "md:grid-cols-[2fr_1fr]",
+  3: "md:grid-cols-[2fr_repeat(2,1fr)]",
+  4: "md:grid-cols-[2fr_repeat(3,1fr)]",
+  5: "md:grid-cols-2 lg:grid-cols-[2fr_repeat(4,1fr)]",
+  6: "md:grid-cols-3 lg:grid-cols-[2fr_repeat(5,1fr)]",
+};
+
+/** "+91 94687 39118" for an Indian number in a wa.me link; other numbers keep their digits. */
+function whatsappNumber(href: string): string | null {
+  const digits = /wa\.me\/(\d+)/.exec(href)?.[1];
+  if (!digits) return null;
+  const indian = /^91(\d{5})(\d{5})$/.exec(digits);
+  return indian ? `+91 ${indian[1]} ${indian[2]}` : `+${digits}`;
+}
+
+/** The partner institute's contact (slice 016, contracts/ui.md § Footer), apart from the site's own. */
+function PartnerInstitute({ institute }: { institute: Institute }) {
+  const t = useTranslations();
+  const locale = useLocale() as Locale;
+  const number = institute.whatsapp_href ? whatsappNumber(institute.whatsapp_href) : null;
+  return (
+    <div data-testid="footer-institute">
+      <h2 className="mb-3 text-sm font-semibold text-text">{t("footer.partnerInstitute")}</h2>
+      <div className="space-y-1 text-sm text-muted">
+        <p className="font-semibold text-text">{institute.name}</p>
+        {institute.address && <p className="whitespace-pre-line">{institute.address}</p>}
+        {institute.hours && <p>{formatHours(institute.hours, locale, t("footer.everyDay"))}</p>}
+      </div>
+      {(institute.whatsapp_href || institute.phone) && (
+        <ul className="mt-2 space-y-1 text-sm">
+          {institute.whatsapp_href && (
+            <li>
+              <a href={institute.whatsapp_href} rel="noopener noreferrer" className={linkClass}>
+                <span>
+                  {t("footer.whatsapp")}
+                  {number && (
+                    <>
+                      {" · "}
+                      <span className="whitespace-nowrap">{number}</span>
+                    </>
+                  )}
+                </span>
+              </a>
+            </li>
+          )}
+          {institute.phone && (
+            <li>
+              <a href={`tel:${institute.phone.replace(/\s+/g, "")}`} className={linkClass}>
+                <span>
+                  {t("footer.call")}
+                  {" · "}
+                  <span className="whitespace-nowrap">{institute.phone}</span>
+                </span>
+              </a>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Footer({
   footer,
   settings,
+  institute = null,
   navItems,
 }: {
   footer: Footer | null;
   settings: Settings | null;
+  institute?: Institute | null;
   navItems: NavItem[];
 }) {
   const t = useTranslations();
   const year = new Date().getFullYear();
   const columns = footer?.columns.length ? footer.columns : [{ title: t("footer.explore"), links: navItems }];
   const contact = contactLinks(settings);
+  const cells = 2 + columns.length + (institute ? 1 : 0);
 
   return (
     <footer className="mt-16 border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_repeat(3,1fr)]">
+      <div className={`mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 ${GRID[cells] ?? GRID[4]}`}>
         <div className="space-y-3">
           <Wordmark />
           <p className="max-w-sm text-sm text-muted">{footer?.about || t("footer.about")}</p>
@@ -83,6 +153,7 @@ export function Footer({
             </ul>
           )}
         </div>
+        {institute && <PartnerInstitute institute={institute} />}
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
