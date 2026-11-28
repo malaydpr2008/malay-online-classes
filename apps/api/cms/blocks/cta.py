@@ -1,3 +1,5 @@
+from typing import Any
+
 from wagtail import blocks
 
 from .common import CtaBlock, ImageBlock, LibraryBlock
@@ -22,3 +24,9 @@ class CtaBannerBlock(LibraryBlock):
     class Meta:
         icon = "link"
         label = "CTA banner"
+
+    def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any]:
+        data = super().get_api_representation(value, context)
+        # a button whose target is hidden (a draft page, no WhatsApp number) is left out (016 R1)
+        data["buttons"] = [button for button in data.get("buttons") or [] if button]
+        return data

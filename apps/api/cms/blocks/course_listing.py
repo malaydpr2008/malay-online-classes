@@ -155,7 +155,13 @@ class PathShowcaseBlock(LibraryBlock):
     variant = blocks.ChoiceBlock(
         choices=[("stepper", "Stepper"), ("cards", "Cards")], default="cards"
     )
-    paths = blocks.ListBlock(SnippetChooserBlock("courses.LearningPath"), min_num=1, max_num=6)
+    # may be empty (renders nothing): the default home places it before any path exists (016 R10)
+    paths = blocks.ListBlock(
+        SnippetChooserBlock("courses.LearningPath"),
+        min_num=0,
+        max_num=6,
+        help_text="Shown in this order; the section is hidden while none is public",
+    )
 
     class Meta:
         icon = "list-ol"

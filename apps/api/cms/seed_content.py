@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from institute.content import BAND
+
 Raw = dict[str, Any]
 
 
@@ -23,7 +25,7 @@ def options(**overrides: str) -> Raw:
 
 
 def link(label: str = "", url: str = "") -> Raw:
-    return {"label": label, "page": None, "url": url}
+    return {"label": label, "page": None, "url": url, "whatsapp": False}
 
 
 def cta(label: str = "", url: str = "", style: str = "primary") -> Raw:
@@ -33,7 +35,76 @@ def cta(label: str = "", url: str = "", style: str = "primary") -> Raw:
 NO_IMAGE: Raw = {"image": None, "alt": "", "decorative": False}
 
 
-def home_body(t: dict[str, Any]) -> list[Raw]:
+def page_link(label: str, page: int | None) -> Raw:
+    """A link to a CMS page; hidden by the API while that page is a draft (016 research R1)."""
+    return {"label": label, "page": page, "url": "", "whatsapp": False}
+
+
+def whatsapp_link(label: str) -> Raw:
+    """A link that opens WhatsApp with the partner institute (016 research R3)."""
+    return {"label": label, "page": None, "url": "", "whatsapp": True}
+
+
+def band(t: dict[str, Any], institute_page: int | None, teachers: list[int]) -> list[Raw]:
+    """The Shreeji Tutorials band: four accent sections that read as one (016 research R4)."""
+    b = t["band"]
+    return [
+        {
+            "type": "heading",
+            "value": {
+                "eyebrow": b["eyebrow"],
+                "title": b["title"],
+                "subtitle": b["subtitle"],
+                "align": "start",
+                "level": "h2",
+                "options": options(theme="accent", spacing="sm"),
+            },
+        },
+        {
+            "type": "stats",
+            "value": {
+                "heading": "",
+                "items": [
+                    {"value": value, "prefix": "", "suffix": suffix, "label": label}
+                    for value, suffix, label in b["stats"]
+                ],
+                "options": options(theme="accent", spacing="none"),
+            },
+        },
+        {
+            "type": "instructor_spotlight",
+            "value": {
+                "variant": "grid",
+                "heading": "",
+                "source": "chosen",
+                "instructors": teachers,
+                "options": options(theme="accent", spacing="none"),
+            },
+        },
+        {
+            "type": "cta_banner",
+            "value": {
+                "variant": "simple",
+                "title": b["batches"],
+                "body": "",
+                "buttons": [
+                    {"link": page_link(b["see"], institute_page), "style": "primary"},
+                    {"link": whatsapp_link(b["whatsapp"]), "style": "secondary"},
+                ],
+                "image": NO_IMAGE,
+                "options": options(theme="accent", spacing="sm"),
+            },
+        },
+    ]
+
+
+def home_body(
+    t: dict[str, Any], institute_page: int | None = None, teachers: list[int] | None = None
+) -> list[Raw]:
+    """The default home (docs/05 § Home page, 016 contracts/home-composition.md).
+
+    `institute_page` is the English InstitutePage's id; `teachers` are the English Instructor ids.
+    """
     return [
         {
             "type": "hero",
@@ -43,7 +114,10 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "title": t["hero_title"],
                 "subtitle": t["hero_subtitle"],
                 "primary_cta": cta(t["cta_browse"], "/courses"),
-                "secondary_cta": cta(t["cta_institute"], "/institute", "secondary"),
+                "secondary_cta": {
+                    "link": page_link(t["cta_institute"], institute_page),
+                    "style": "secondary",
+                },
                 "image": NO_IMAGE,
                 "options": options(spacing="lg"),
             },
@@ -59,28 +133,35 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(theme="muted", spacing="md"),
             },
         },
-        # docs/05 § Home, row 4: hidden until a signed-in Learner has a course in progress
+        # renders nothing until a signed-in Learner has a course in progress
         {"type": "continue_learning", "value": {"heading": "", "options": options(spacing="md")}},
+        # renders nothing until courses are featured
         {
-            "type": "feature_grid",
+            "type": "course_carousel",
             "value": {
-                "heading": t["why_heading"],
-                "columns": "3",
-                "style": "icon",
-                "items": [
-                    {
-                        "icon": icon,
-                        "image": NO_IMAGE,
-                        "title": title,
-                        "body": body,
-                        "link": link(),
-                    }
-                    for icon, title, body in t["why"]
-                ],
-                "options": options(spacing="lg"),
+                "heading": t["featured_heading"],
+                "source": "featured",
+                "subject": None,
+                "tag": None,
+                "courses": [],
+                "limit": 8,
+                "card_size": "m",
+                "see_all": True,
+                "options": options(spacing="md"),
             },
         },
-        # docs/05 § Home, row 6: renders nothing until Questions are published (slice 007)
+        *band(t, institute_page, teachers or []),
+        # renders nothing until an Editor chooses public paths
+        {
+            "type": "path_showcase",
+            "value": {
+                "heading": t["paths_heading"],
+                "variant": "cards",
+                "paths": [],
+                "options": options(spacing="md"),
+            },
+        },
+        # renders nothing until Questions are published (slice 007)
         {
             "type": "qa_highlights",
             "value": {
@@ -92,19 +173,20 @@ def home_body(t: dict[str, Any]) -> list[Raw]:
                 "options": options(spacing="md"),
             },
         },
+        # renders nothing until testimonials are approved (never invented)
         {
-            "type": "cta_banner",
+            "type": "testimonials",
             "value": {
-                "variant": "gradient",
-                "title": t["institute_title"],
-                "body": t["institute_body"],
-                "buttons": [cta(t["cta_institute"], "/institute")],
-                "image": NO_IMAGE,
+                "variant": "carousel",
+                "heading": t["testimonials_heading"],
+                "source": "latest",
+                "count": 6,
+                "items": [],
                 "options": options(spacing="md"),
             },
         },
-        # docs/05 § Home, row 9: compact donation card (no QR, no script; slice 009)
-        upi_card(t, "compact"),
+        # compact donation strip (no QR, no script; slice 009)
+        upi_card(t, "compact", spacing="sm"),
         {
             "type": "faq",
             "value": {
@@ -132,7 +214,11 @@ HOME: dict[str, dict[str, Any]] = {
             "No fees, no sign-up needed to start."
         ),
         "cta_browse": "Browse free courses",
-        "cta_institute": "Visit our institute",
+        "cta_institute": "Visit Shreeji Tutorials",
+        "featured_heading": "Featured courses",
+        "paths_heading": "Learning paths",
+        "testimonials_heading": "What learners say",
+        "band": BAND["en"],
         "stats": [
             (100, "%", "free, every course"),
             (2, "", "languages: English and Hindi"),
@@ -141,20 +227,6 @@ HOME: dict[str, dict[str, Any]] = {
         ],
         "upi_heading": "Support free learning",
         "upi_appeal": "Every course here is free. A small UPI donation keeps it that way.",
-        "why_heading": "Why learn with us",
-        "why": [
-            ("heart-handshake", "Always free",
-             "Every course is free to watch and read. Donations keep it that way."),
-            ("languages", "English and Hindi",
-             "Switch language any time — the whole site follows you."),
-            ("layout-list", "Well structured",
-             "Chapters, notes and masterclasses designed by experienced teachers."),
-        ],
-        "institute_title": "Prefer a classroom?",
-        "institute_body": (
-            "Our institute runs offline classes with experienced teachers. "
-            "Visit us or send an enquiry."
-        ),
         "answers_heading": "Latest video answers",
         "faq_heading": "Frequently asked questions",
         "faq": [
@@ -181,7 +253,11 @@ HOME: dict[str, dict[str, Any]] = {
             "कोई फ़ीस नहीं, शुरू करने के लिए साइन-अप भी ज़रूरी नहीं।"
         ),
         "cta_browse": "मुफ़्त कोर्स देखें",
-        "cta_institute": "हमारे संस्थान में आइए",
+        "cta_institute": "श्रीजी ट्यूटोरियल्स में आइए",
+        "featured_heading": "चुने हुए कोर्स",
+        "paths_heading": "सीखने के रास्ते",
+        "testimonials_heading": "सीखने वाले क्या कहते हैं",
+        "band": BAND["hi"],
         "stats": [
             (100, "%", "मुफ़्त, हर कोर्स"),
             (2, "", "भाषाएँ: हिन्दी और अंग्रेज़ी"),
@@ -190,20 +266,6 @@ HOME: dict[str, dict[str, Any]] = {
         ],
         "upi_heading": "मुफ़्त पढ़ाई में सहयोग करें",
         "upi_appeal": "यहाँ हर कोर्स मुफ़्त है। UPI से छोटा-सा दान इसे मुफ़्त बनाए रखता है।",
-        "why_heading": "हमारे साथ क्यों सीखें",
-        "why": [
-            ("heart-handshake", "हमेशा मुफ़्त",
-             "हर कोर्स देखने और पढ़ने के लिए मुफ़्त है। आपका सहयोग इसे ऐसा ही बनाए रखता है।"),
-            ("languages", "हिन्दी और English",
-             "कभी भी भाषा बदलिए — पूरी साइट आपके साथ बदल जाएगी।"),
-            ("layout-list", "सुव्यवस्थित पढ़ाई",
-             "अनुभवी शिक्षकों द्वारा तैयार अध्याय, नोट्स और मास्टरक्लास।"),
-        ],
-        "institute_title": "कक्षा में पढ़ना पसंद है?",
-        "institute_body": (
-            "हमारा संस्थान अनुभवी शिक्षकों के साथ ऑफ़लाइन कक्षाएँ चलाता है। "
-            "हमसे मिलने आइए या पूछताछ भेजिए।"
-        ),
         "answers_heading": "नए वीडियो उत्तर",
         "faq_heading": "अक्सर पूछे जाने वाले सवाल",
         "faq": [
@@ -316,7 +378,7 @@ def footer_columns(language: str) -> list[Raw]:
 # ── Our goals & donate (slice 009, research R1) ──────────────────────────────────────────────
 
 
-def upi_card(t: dict[str, Any], variant: str = "full") -> Raw:
+def upi_card(t: dict[str, Any], variant: str = "full", spacing: str = "md") -> Raw:
     return {
         "type": "upi_donation",
         "value": {
@@ -324,7 +386,7 @@ def upi_card(t: dict[str, Any], variant: str = "full") -> Raw:
             "heading": t["upi_heading"],
             "appeal": t["upi_appeal"],
             "amounts": [100, 500, 1000] if variant == "full" else [],
-            "options": options(spacing="md"),
+            "options": options(spacing=spacing),
         },
     }
 

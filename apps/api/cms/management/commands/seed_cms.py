@@ -37,26 +37,39 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("CMS seed complete."))
 
     def seed_home(self, force: bool) -> HomePage:
+        from institute import content as institute
+
         en, hi = content.HOME["en"], content.HOME["hi"]
         existed = HomePage.objects.filter(locale__language_code="en").exists()
         home = ensure_home(
             en["title"],
-            content.home_body(en),
+            [],  # the default body links to the institute page, created under home below
             seo_title=en["seo_title"],
             search_description=en["search_description"],
         )
+        # the owner's facts (016 research R9): partner record, the two teachers, /institute draft
+        institute.ensure_partner()
+        teachers = [person.pk for person in institute.ensure_teachers()]
+        page = institute.ensure_institute_page().pk
+
+        def body(texts: dict[str, Any]) -> list[Any]:
+            return content.home_body(texts, institute_page=page, teachers=teachers)
+
+        if not existed:
+            home.body = body(en)
+            home.save_revision().publish()
         hi_home = ensure_translation(
             home,
             "hi",
             title=hi["title"],
-            body=content.home_body(hi),
+            body=body(hi),
             seo_title=hi["seo_title"],
             search_description=hi["search_description"],
         )
         if existed and force:
-            for page, texts in ((home, en), (hi_home, hi)):
-                page.body = content.home_body(texts)
-                page.save_revision().publish()
+            for translated, texts in ((home, en), (hi_home, hi)):
+                translated.body = body(texts)
+                translated.save_revision().publish()
             self.stdout.write("Home page reset to the default composition.")
         return home
 

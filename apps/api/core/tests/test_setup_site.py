@@ -61,3 +61,29 @@ def test_demo_seeds_refuse_production(settings, command):
     settings.MOC_ENFORCE_PROD_CHECKS = True
     with pytest.raises(CommandError, match="production"):
         call_command(command)
+
+
+def test_setup_site_carries_the_partner_institute_and_the_band():
+    """Slice 016 research R9: the owner's facts reach production; /institute stays a draft."""
+    from institute.models import InstitutePage, PartnerInstitute
+
+    call_command("setup_site")
+    call_command("setup_site")
+
+    page = InstitutePage.objects.get()
+    assert not page.live and page.slug == "institute"
+    assert PartnerInstitute.objects.count() == 2
+    assert PartnerInstitute.objects.get(locale__language_code="en").whatsapp == "919468739118"
+    home = HomePage.objects.get(locale__language_code="en")
+    types = [block["type"] for block in home.body.raw_data]
+    assert types[4:8] == ["heading", "stats", "instructor_spotlight", "cta_banner"]
+
+
+def test_setup_site_never_overwrites_an_existing_home():
+    call_command("setup_site")
+    home = HomePage.objects.get(locale__language_code="en")
+    home.body = []
+    home.save_revision().publish()
+    call_command("setup_site")
+    home.refresh_from_db()
+    assert list(home.body.raw_data) == []
