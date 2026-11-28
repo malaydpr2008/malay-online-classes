@@ -127,3 +127,7 @@ MVP = Setup + Foundational + US1: the home page introduces Shreeji Tutorials wit
 owner's main request. Then US2 (contact in one place), US3 (navigation), US4 (donations), US5 (Mantine record; can start
 any time on the CI stack), Polish. Commit per story, `just verify --fast` while iterating and `just verify` at each
 checkpoint, then `/slice-wrapup`.
+
+## Phase 9: Convergence
+
+- [X] T033 Correct `contracts/site-api.md` § resolve: a live `InstitutePage` is served with `page_type: "standard"` (the existing enum and catch-all route), not `"institute.InstitutePage"` per contracts/site-api.md (contradicts)

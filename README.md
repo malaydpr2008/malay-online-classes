@@ -49,6 +49,11 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   the whole E2E suite enforces, private paths closed, a bilingual "back shortly" page), build/start/migrate/rollback
   recipes, `just gate` for the server's own deploy gate, a read-only backup restore check, and Brevo email. The
   server side (tunnel, backups, alerts) follows in the home-cloud repo.
+- **Slice 016 (Public redesign & home page):** the home page introduces the partner institute, Shreeji Tutorials,
+  in one band (what is taught, three numbers, the two teachers, next batches, a "WhatsApp us" button with a message
+  in the page's language). Its contact is one translated "Partner institute" record shown in the footer; menu,
+  hero and band links to `/institute` stay hidden until that page is published. Donations stay small (compact
+  strip, one line at the end of a course). A measurement script for the Mantine decision (ADR-0015 pending).
 
 ## Getting started
 

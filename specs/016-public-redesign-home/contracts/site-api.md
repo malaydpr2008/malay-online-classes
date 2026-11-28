@@ -34,7 +34,7 @@ is no partner record or number. Blocks that drop an omitted link already handle 
 ## `GET /api/v1/cms/pages/resolve/?path=/institute&locale=…`
 
 Unchanged endpoint. Returns 404 while the `InstitutePage` is a draft; once live, returns it like any `BasePage`
-(`page_type: "institute.InstitutePage"`), with `translations` and `fallback` as usual.
+(`page_type: "standard"`: the existing enum, rendered by the catch-all CMS route; no new page type in the API), with `translations` and `fallback` as usual.
 
 ## `GET /api/v1/cms/pages/paths/`
 
