@@ -26,7 +26,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
-| 016 | Public redesign & home page (Mantine ADR, Shreeji Tutorials band) | 002, 009 | 🟦 in progress (PR; ADR-0015 owed) |
+| 016 | Public redesign & home page (Mantine ADR, Shreeji Tutorials band) | 002, 009 | 🟦 merged, full CI green (ADR-0015 owed: T028) |
 | 017 | Shreeji Tutorials page (`/institute`) | 016 | ⬜ |
 
 ---

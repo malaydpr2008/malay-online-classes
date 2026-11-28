@@ -77,5 +77,21 @@ CLAUDE.md the backup gate was used:
 
 Scripts stay under the 153,600 B home budget and drop 155 B; LCP differences are within noise (< 400 ms); CLS ≤ 0.1.
 
-**Owed on `main`:** the full workflow once `dev-pc` is back (E2E incl. mobile WebKit and the CI-stack-only specs,
-Lighthouse jobs), and T028 (`just mantine-measure` on the CI stack, then ADR-0015).
+**Full CI, owed on `main` (2026-11-28/29).** PR #52's run `46135280085` came back when `dev-pc` did: API (rerun after a
+runner dropout), Web and Contract green; all 11 Lighthouse gates passed (the jobs went red only at **Upload reports**,
+artifact quota, fixed by #54: 7-day retention, uploads never fail a job). E2E found four real failures, fixed in **#55**:
+
+| Failure | Fix |
+|---|---|
+| `share.spec` ×2: the footer's "WhatsApp · +91 …" link also matched `name: "WhatsApp"` | scoped to the share sheet |
+| `donations-placement` (mobile WebKit, 360 px): the iOS app list made the strip 464 px vs a 308 px card (FR-015) | the compact strip's iOS button opens `/donate` (owner's choice); 295.75 px measured as iPhone 13 |
+| `donations-placement` (mobile WebKit): `mouse.wheel` unsupported | `window.scrollBy` |
+
+PR #55's run `46179746978` (`full-ci`): **all 16 checks green** — API, Web, Contract, E2E (174 + 307 passed, 149
+skipped by design), 11 Lighthouse legs (masterclass rerun after a runner dropout). The tree merged to `main` as `34cabc0`.
+
+**Runner note:** the API job grew from 22 min to 30–35 min over one day on `dev-pc` (one run hit the 35 min limit;
+raised to 45 min in #55), and the runner dropped mid-job three times. The PC, not the suite: restart the `moc-ci` WSL
+distro and prune Docker when it slows.
+
+**Still owed:** T028 (`just mantine-measure` on the CI stack, then ADR-0015).
