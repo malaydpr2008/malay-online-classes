@@ -59,5 +59,23 @@ for all three. ADR-0015 waits for `just mantine-measure` on the CI stack (T028).
 
 ## CI
 
-Not run yet: the branch hasn't been pushed. Owed: the full GitHub workflow with the `full-ci` label (E2E incl. mobile
-WebKit, Lighthouse home/catalog budgets), and T028 (`just mantine-measure` on the CI stack, then ADR-0015).
+**This slice merged on the backup gate, not green CI.** PR #52 (`full-ci`) was pushed on 2026-11-28; its run
+`46128001635` stayed queued because the self-hosted runner `dev-pc` was offline (the owner's PC was off). Per
+CLAUDE.md the backup gate was used:
+
+- `just verify --fast` (= `just ci`): **ALL PASSED** (1,284 s): API 1,590 passed, web 459, lint, types, i18n,
+  client up to date. Local E2E as in the table above.
+- `lcp-compare` without Docker (same steps on this laptop: `origin/main` vs this tree, one local API, Lighthouse real
+  throttling with `lighthouserc.lcp.json`, median of 3, Chromium 1248):
+
+| Page | LCP `main` | LCP 016 | Scripts `main` | Scripts 016 | CLS 016 |
+|---|---|---|---|---|---|
+| `/` | 856 ms | 871 ms | 152,613 B | **152,458 B** | 0.003 |
+| `/hi` | 913 ms | 860 ms | 152,613 B | 152,458 B | 0.003 |
+| `/courses` | 828 ms | 838 ms | 152,613 B | 152,458 B | 0.006 |
+| last lesson of `algebra-basics` | 835 ms | 841 ms | 186,188 B | 186,048 B | 0.000 |
+
+Scripts stay under the 153,600 B home budget and drop 155 B; LCP differences are within noise (< 400 ms); CLS ≤ 0.1.
+
+**Owed on `main`:** the full workflow once `dev-pc` is back (E2E incl. mobile WebKit and the CI-stack-only specs,
+Lighthouse jobs), and T028 (`just mantine-measure` on the CI stack, then ADR-0015).
