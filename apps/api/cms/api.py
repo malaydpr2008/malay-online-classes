@@ -179,6 +179,8 @@ def site_cards(language: str) -> dict[str, dict[str, Any]]:
 
 
 def paths_payload() -> list[dict[str, Any]]:
+    from institute.models import InstitutePage
+
     from .paths import site_root
 
     root = site_root()
@@ -188,7 +190,7 @@ def paths_payload() -> list[dict[str, Any]]:
         Page.objects.live()
         .descendant_of(root, inclusive=True)
         .filter(locale__language_code=DEFAULT_LANGUAGE)
-        .type(HomePage, StandardPage, LegalPage)
+        .type(HomePage, StandardPage, LegalPage, InstitutePage)
         .specific()
     )
     languages: dict[Any, set[str]] = {}

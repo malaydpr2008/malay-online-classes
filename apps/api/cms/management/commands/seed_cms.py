@@ -123,21 +123,65 @@ class Command(BaseCommand):
             )
 
     def seed_chrome(self) -> None:
+        from institute.content import ensure_institute_page
+
+        page = ensure_institute_page().pk
         en, hi = Locale.objects.get(language_code="en"), Locale.objects.get(language_code="hi")
         menu, _ = NavigationMenu.objects.get_or_create(
-            key=NavigationMenu.Key.HEADER, locale=en, defaults={"items": content.nav_items("en")}
+            key=NavigationMenu.Key.HEADER,
+            locale=en,
+            defaults={"items": content.nav_items("en", page)},
         )
-        self.translate(menu, hi, items=content.nav_items("hi"))
-        footer, _ = Footer.objects.get_or_create(locale=en, defaults=self.footer_fields("en"))
-        self.translate(footer, hi, **self.footer_fields("hi"))
+        self.translate(menu, hi, items=content.nav_items("hi", page))
+        footer, _ = Footer.objects.get_or_create(locale=en, defaults=self.footer_fields("en", page))
+        self.translate(footer, hi, **self.footer_fields("hi", page))
+        self.upgrade_institute_links(page)
+
+    def upgrade_institute_links(self, page: int) -> None:
+        """Turn the URL `/institute` in older menus and footers into a page link (slice 016).
+
+        That URL is a 404 until the institute page is published; a page link hides itself until
+        then. Idempotent; every other link an Editor made is left alone.
+        """
+        labels = {
+            language: next(label for label, url in items if url == content.INSTITUTE)
+            for language, items in content.NAVIGATION.items()
+        }
+
+        def upgrade(value: dict[str, Any], language: str) -> bool:
+            if value.get("url") != content.INSTITUTE or value.get("page") or value.get("whatsapp"):
+                return False
+            value.update(page=page, url="", label=labels.get(language, value.get("label")))
+            return True
+
+        changed = 0
+        for menu in NavigationMenu.objects.select_related("locale"):
+            raw = [dict(item) for item in menu.items.raw_data]
+            if sum(upgrade(item["value"], menu.locale.language_code) for item in raw):
+                menu.items = raw
+                menu.save()
+                changed += 1
+        for footer in Footer.objects.select_related("locale"):
+            raw = [dict(column) for column in footer.columns.raw_data]
+            hits = sum(
+                upgrade(link, footer.locale.language_code)
+                for column in raw
+                for link in column["value"].get("links", [])
+            )
+            if hits:
+                footer.columns = raw
+                footer.save()
+                changed += 1
+        if changed:
+            self.stdout.write(f"Linked the institute page in {changed} menu(s) and footer(s).")
 
     @staticmethod
-    def footer_fields(language: str) -> dict[str, Any]:
+    def footer_fields(language: str, institute_page: int | None = None) -> dict[str, Any]:
         footer = content.FOOTER[language]
         return {
             "about": footer["about"],
             "copyright": footer["copyright"],
-            "columns": content.footer_columns(language),
+            "columns": content.footer_columns(language, institute_page),
         }
 
     @staticmethod

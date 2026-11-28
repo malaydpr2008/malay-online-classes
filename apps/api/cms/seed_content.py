@@ -342,9 +342,13 @@ def legal_body(draft: str, paragraphs: list[str]) -> list[Raw]:
     ]
 
 
+# The Shreeji Tutorials entry links to the InstitutePage with the page chooser, so it hides itself while that page
+# is a draft (016 research R1). `INSTITUTE` marks it; `entry()` turns it into a page link (or drops it).
+INSTITUTE = "/institute"
+
 NAVIGATION: dict[str, list[tuple[str, str]]] = {
-    "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Institute", "/institute"), ("Donate", "/donate")],
-    "hi": [("कोर्स", "/courses"), ("जवाब", "/answers"), ("संस्थान", "/institute"), ("सहयोग करें", "/donate")],
+    "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Shreeji Tutorials", INSTITUTE), ("Donate", "/donate")],
+    "hi": [("कोर्स", "/courses"), ("जवाब", "/answers"), ("श्रीजी ट्यूटोरियल्स", INSTITUTE), ("सहयोग करें", "/donate")],
 }  # fmt: skip
 
 FOOTER: dict[str, dict[str, Any]] = {
@@ -361,15 +365,30 @@ FOOTER: dict[str, dict[str, Any]] = {
 }  # fmt: skip
 
 
-def nav_items(language: str) -> list[Raw]:
-    return [{"type": "link", "value": link(label, url)} for label, url in NAVIGATION[language]]
+def entry(label: str, url: str, institute_page: int | None) -> Raw | None:
+    """A menu or footer link; the institute entry is a page link, or nothing without the page."""
+    if url == INSTITUTE:
+        return page_link(label, institute_page) if institute_page else None
+    return link(label, url)
 
 
-def footer_columns(language: str) -> list[Raw]:
+def nav_items(language: str, institute_page: int | None = None) -> list[Raw]:
+    links = (entry(label, url, institute_page) for label, url in NAVIGATION[language])
+    return [{"type": "link", "value": value} for value in links if value]
+
+
+def footer_columns(language: str, institute_page: int | None = None) -> list[Raw]:
     return [
         {
             "type": "column",
-            "value": {"title": title, "links": [link(label, url) for label, url in links]},
+            "value": {
+                "title": title,
+                "links": [
+                    value
+                    for label, url in links
+                    if (value := entry(label, url, institute_page)) is not None
+                ],
+            },
         }
         for title, links in FOOTER[language]["columns"]
     ]

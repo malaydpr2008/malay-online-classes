@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/blocks/AnnouncementBar";
-import { type NavItem, PRIMARY_NAV } from "@/config/nav";
+import { menuOrder, type NavItem, PRIMARY_NAV } from "@/config/nav";
 import type { SiteChrome } from "@/lib/cms";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -42,7 +42,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
         institute={chrome?.institute ?? null}
         navItems={navItems}
       />
-      <MobileTabBar navItems={navItems} />
+      {/* the tab bar only hands these to the phone Menu, which leads with Shreeji Tutorials and Donate */}
+      <MobileTabBar navItems={menuOrder(navItems)} />
     </>
   );
 }
