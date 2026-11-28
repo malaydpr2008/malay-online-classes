@@ -13,6 +13,7 @@ import { ResourceList } from "@/components/courses/ResourceList";
 import { LessonAnswers } from "@/components/qa/LessonAnswers";
 import { CompleteButton } from "@/components/progress/CompleteButton";
 import { CourseProgressLine } from "@/components/progress/CourseProgressLine";
+import { SupportLine } from "@/components/donations/SupportLine";
 import { DiscussionLoader } from "@/components/engagement/DiscussionLoader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LikeButton } from "@/components/engagement/LikeButton";
@@ -315,6 +316,8 @@ export default async function LessonReader({ params }: Props) {
               </Link>
             )}
           </nav>
+          {/* the end of a course: one quiet line, where Learners finish (016 research R7) */}
+          {!next && <SupportLine />}
           <LessonAnswers items={body.related_questions} />
           <div className="mt-12 hidden lg:block">
             <DiscussionLoader

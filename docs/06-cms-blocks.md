@@ -4,6 +4,14 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 016)
+`LinkBlock` has a third target, **WhatsApp chat with the partner institute** (exactly one of page, URL, WhatsApp):
+the API resolves it to the Partner institute's `wa.me` link in the request language, or drops it without a number.
+CTA banners leave hidden buttons out of their API value. The default home places the Shreeji Tutorials **band**: four
+consecutive `accent` sections (3 Heading, 5 Stats, 9 Instructor spotlight `chosen`, 23 CTA banner `simple`) with
+spacing `sm`/`none`/`none`/`sm`; unspaced accent sections get an even gap and blocks with nothing to show take no
+space (globals.css). Path showcase may be empty. Composition: `specs/016-public-redesign-home/contracts/home-composition.md`.
+
 ## Status (slice 009)
 Built: 24 UPI donation card (`full` | `compact`), 25 Impact / goal progress, 9 Instructor spotlight (`single` | `grid`),
 30 Logo / partner strip and new block 35 Supporters wall (`specs/009-donations-goals-about/contracts/blocks.md`). The UPI

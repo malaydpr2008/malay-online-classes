@@ -75,6 +75,96 @@ function block<T extends BlockType>(type: T, value: Omit<BlockValue<T>, "options
   return { type, id: `${type}`, value: { ...value, options: OPTIONS } } as unknown as PageBlock;
 }
 
+const BAND_TEXT = {
+  en: {
+    eyebrow: "Our partner institute",
+    title: "Sample institute",
+    subtitle: "English, art, animation and game development, taught in person.",
+    stats: ["years of teaching", "students taught", "results so far"],
+    batches: "New batches from April",
+    see: "See the institute",
+    whatsapp: "WhatsApp us",
+  },
+  hi: {
+    eyebrow: "हमारा सहयोगी संस्थान",
+    title: "नमूना संस्थान",
+    subtitle: "अंग्रेज़ी, कला, एनिमेशन और गेम डेवलपमेंट: आमने-सामने कक्षाएँ।",
+    stats: ["वर्षों का अध्यापन", "विद्यार्थियों को पढ़ाया", "अब तक का परिणाम"],
+    batches: "नए बैच अप्रैल से",
+    see: "संस्थान देखें",
+    whatsapp: "WhatsApp पर संदेश भेजें",
+  },
+} as const;
+
+/**
+ * The partner-institute band of the home page (016 research R4): four consecutive accent sections
+ * that read as one. Teachers have no photos, like the seeded ones; the WhatsApp link is a sample.
+ */
+export function bandSample(locale: Locale): PageBlock[] {
+  const t = BAND_TEXT[locale];
+  const person = TEXT[locale];
+  const banded = (spacing: Schemas["CommonOptions"]["spacing"]) => ({ ...OPTIONS, theme: "accent" as const, spacing });
+  const blocks = [
+    {
+      type: "heading",
+      value: {
+        eyebrow: t.eyebrow,
+        title: t.title,
+        subtitle: t.subtitle,
+        align: "start",
+        level: "h2",
+        options: banded("sm"),
+      },
+    },
+    {
+      type: "stats",
+      value: {
+        heading: "",
+        items: [25, 1000, 100].map((value, i) => ({
+          value,
+          prefix: "",
+          suffix: ["", "+", "%"][i]!,
+          label: t.stats[i]!,
+        })),
+        options: banded("none"),
+      },
+    },
+    {
+      type: "instructor_spotlight",
+      value: {
+        variant: "grid",
+        heading: "",
+        source: "chosen",
+        instructors: [0, 1].map((i) => ({
+          name: `${person.person} ${i + 1}`,
+          title: person.role,
+          bio: "",
+          photo: null,
+        })),
+        options: banded("none"),
+      },
+    },
+    {
+      type: "cta_banner",
+      value: {
+        variant: "simple",
+        title: t.batches,
+        body: "",
+        buttons: [
+          { link: link(t.see, "/institute"), style: "primary" },
+          {
+            link: { label: t.whatsapp, href: "https://wa.me/910000000000?text=Hello", external: true },
+            style: "secondary",
+          },
+        ],
+        image: null,
+        options: banded("sm"),
+      },
+    },
+  ];
+  return blocks.map((item) => ({ ...item, id: `band-${item.type}` }) as unknown as PageBlock);
+}
+
 /** Every block type with each of its variants (themes are applied by the gallery page). */
 export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[]> {
   const t = TEXT[locale];

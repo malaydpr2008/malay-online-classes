@@ -1808,6 +1808,14 @@ export interface components {
             /** @enum {string} */
             variant: "centered" | "split-image" | "gradient-mesh";
         };
+        Hours: {
+            /** @description 24 h, Indian time (e.g. 20:00) */
+            closes: string;
+            /** @description ISO weekdays (Monday = 1), ascending; empty when not set */
+            days: number[];
+            /** @description 24 h, Indian time (e.g. 10:00) */
+            opens: string;
+        };
         /**
          * @description * `gpay` - gpay
          *     * `phonepe` - phonepe
@@ -2320,6 +2328,16 @@ export interface components {
          * @enum {string}
          */
         PageTypeEnum: "home" | "standard" | "legal" | "donate";
+        /** @description The partner institute's contact (slice 016), apart from the site's own (`settings`). */
+        PartnerInstitute: {
+            address: string;
+            /** @description Null unless both times are set */
+            hours: components["schemas"]["Hours"] | null;
+            name: string;
+            phone: string;
+            /** @description wa.me link with the message in this language */
+            whatsapp_href: string | null;
+        };
         PatchedCommentEditRequest: {
             text?: string;
         };
@@ -2682,6 +2700,8 @@ export interface components {
             announcement: components["schemas"]["Announcement"] | null;
             cards: components["schemas"]["SiteCards"];
             footer: components["schemas"]["Footer"] | null;
+            /** @description Null when no partner institute is recorded */
+            institute: components["schemas"]["PartnerInstitute"] | null;
             navigation: components["schemas"]["Link"][];
             settings: components["schemas"]["SiteSettings"];
         };

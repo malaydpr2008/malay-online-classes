@@ -8,6 +8,24 @@ from cms.models import Footer, HomePage, LegalPage, NavigationMenu
 
 pytestmark = pytest.mark.django_db
 
+# 016 contracts/home-composition.md: rows 2 to 11, the band is 6a to 6d
+HOME_ORDER = [
+    "hero",
+    "stats",
+    "continue_learning",
+    "course_carousel",
+    "heading",
+    "stats",
+    "instructor_spotlight",
+    "cta_banner",
+    "path_showcase",
+    "qa_highlights",
+    "testimonials",
+    "upi_donation",
+    "faq",
+]
+BAND = slice(4, 8)
+
 
 def resolve(path, locale="en"):
     return Client().get("/api/v1/cms/pages/resolve/", {"path": path, "locale": locale}).json()
@@ -23,16 +41,7 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
     assert nav[0].translation_key == nav[1].translation_key  # linked translations
 
     en = resolve("/")
-    assert [b["type"] for b in en["body"]] == [
-        "hero",
-        "stats",
-        "continue_learning",
-        "feature_grid",
-        "qa_highlights",
-        "cta_banner",
-        "upi_donation",
-        "faq",
-    ]
+    assert [b["type"] for b in en["body"]] == HOME_ORDER
     assert en["body"][-2]["value"]["variant"] == "compact"
     assert en["seo"]["title"].startswith("Free video and text courses")
     hi = resolve("/", "hi")
@@ -106,3 +115,72 @@ def test_seed_creates_about_in_both_languages_and_links_it_in_the_footer():
     footer = Client().get("/api/v1/cms/site/", {"locale": "hi"}).json()["footer"]
     hrefs = [link["href"] for column in footer["columns"] for link in column["links"]]
     assert "/about" in hrefs and "/donate" in hrefs
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_home_has_the_shreeji_tutorials_band(language):
+    """016 FR-001, FR-004: the band follows the featured courses and carries the owner's facts."""
+    from courses.models import Instructor
+    from institute import content
+    from institute.models import InstitutePage
+
+    call_command("seed_cms")
+    home = HomePage.objects.get(locale__language_code=language)
+    raw = list(home.body.raw_data)
+    assert [block["type"] for block in raw] == HOME_ORDER
+    band = raw[BAND]
+    assert {block["value"]["options"]["theme"] for block in band} == {"accent"}
+    assert [block["value"]["options"]["spacing"] for block in band] == ["sm", "none", "none", "sm"]
+
+    texts = content.BAND[language]
+    heading, stats, people, cta = (block["value"] for block in band)
+    assert (heading["eyebrow"], heading["title"]) == (texts["eyebrow"], texts["title"])
+    assert [(i["value"], i["suffix"], i["label"]) for i in stats["items"]] == texts["stats"]
+    teachers = Instructor.objects.filter(locale__language_code="en", pk__in=people["instructors"])
+    assert people["source"] == "chosen" and len(people["instructors"]) == 2
+    assert [teachers.get(pk=pk).name for pk in people["instructors"]] == [
+        "Padmja Dixit",
+        "Malay Dixit",
+    ]
+    assert cta["title"] == texts["batches"]
+
+    institute = InstitutePage.objects.get()
+    see, whatsapp = (button["link"] for button in cta["buttons"])
+    assert (see["label"], see["page"], see["whatsapp"]) == (texts["see"], institute.pk, False)
+    assert (whatsapp["label"], whatsapp["whatsapp"], whatsapp["page"]) == (
+        texts["whatsapp"],
+        True,
+        None,
+    )
+    secondary = raw[0]["value"]["secondary_cta"]["link"]
+    assert secondary["page"] == institute.pk and not secondary["url"]
+    assert "feature_grid" not in [block["type"] for block in raw]  # 016 research R10
+
+
+def test_band_links_in_the_api_while_the_institute_page_is_a_draft():
+    """The WhatsApp button is live; links to the draft /institute page are omitted (research R1)."""
+    call_command("seed_cms")
+    for language in ("en", "hi"):
+        body = resolve("/", language)["body"]
+        cta = body[BAND][-1]["value"]
+        assert [button["link"]["label"] for button in cta["buttons"]] == [
+            "WhatsApp us" if language == "en" else "WhatsApp पर संदेश भेजें"
+        ]
+        href = cta["buttons"][0]["link"]["href"]
+        assert href.startswith("https://wa.me/919468739118?text=")
+        assert cta["buttons"][0]["link"]["external"] is True
+        assert body[0]["value"]["secondary_cta"] is None
+        assert [person["name"] for person in body[BAND][2]["value"]["instructors"]] == [
+            "Padmja Dixit",
+            "Malay Dixit",
+        ]
+        assert all(person["photo"] is None for person in body[BAND][2]["value"]["instructors"])
+
+
+def test_seed_keeps_the_institute_page_a_draft_and_the_partner_record():
+    from institute.models import InstitutePage, PartnerInstitute
+
+    call_command("seed_cms")
+    call_command("seed_cms", "--force")
+    assert InstitutePage.objects.count() == 1 and not InstitutePage.objects.get().live
+    assert PartnerInstitute.objects.count() == 2

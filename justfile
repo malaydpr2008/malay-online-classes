@@ -147,6 +147,10 @@ test-clips *args:
 lcp-compare base="main":
 	bash scripts/lcp-compare.sh {{base}}
 
+# Slice 016 (ADR-0015): Mantine's cost on / and /hi, base vs variants A/B/C, in a throwaway worktree (CI stack only)
+mantine-measure runs="5":
+	bash scripts/experiments/mantine/measure.sh {{runs}}
+
 # Slice 005 load check (SC-006): see the script for its arguments
 progress-load *args:
 	python scripts/progress-load.py {{args}}

@@ -258,6 +258,18 @@ over everything else.
 - `just seed-workspace` (after `seed-courses`; 10/6/3 progress on `algebra-basics`, a failed video, a sync problem;
   `--volume` for timing) · `just workspace-load` (cold and warm timings).
 
+## Home & partner institute (slice 016, `apps/api/institute/`)
+- Shreeji Tutorials is the partner institute. `/institute` is an `InstitutePage` (draft until slice 017 publishes it);
+  every link to it is a **page-chooser link**, never the URL `/institute`, so it hides while the page is a draft
+  (`seed_cms` upgrades old URL links). The fallback `PRIMARY_NAV` never lists it.
+- Its contact lives only in the translatable **Partner institute** record (Settings menu), apart from `SiteSettings`.
+  WhatsApp URLs come only from `institute.api` (a `LinkBlock` with `whatsapp: true`, or `SiteChrome.institute`);
+  the web never builds one. Hours are formatted on the server (`@/lib/hours`).
+- Owner facts (record, the two teachers, band texts) live in `institute/content.py`, shared by `seed_cms` and
+  `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
+- **No Mantine in `apps/web`** until ADR-0015 is accepted and the adoption slice deletes `no-mantine.test.ts`.
+  `just mantine-measure` (CI stack only) measures the variants in a throwaway worktree.
+
 ## Production and the server agent
 - The site will run on the Ubuntu server, built and operated by a **second agent** from the private
   `malaydpr2008/home-cloud` repo. We coordinate only through its `docs/07-coordination.md`: the **Contract**

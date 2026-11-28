@@ -240,11 +240,12 @@ def resolve_card(kind: str, key: str, locale: str) -> Card | None:
 def _page_card(key: UUID, locale: str) -> Card | None:
     from cms.models import LegalPage, StandardPage
     from donations.models import DonatePage
+    from institute.models import InstitutePage
 
     pages = (
         Page.objects.live()
         .public()
-        .type(StandardPage, LegalPage, DonatePage)
+        .type(StandardPage, LegalPage, DonatePage, InstitutePage)
         .filter(translation_key=key)
     )
     found = pages.filter(locale__language_code=locale).first() or pages.first()

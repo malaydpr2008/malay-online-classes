@@ -16,7 +16,7 @@ from wagtail import blocks
 from wagtail.blocks import StructBlockValidationError
 from wagtail.images.blocks import ImageChooserBlock
 
-from ..paths import canonical_path
+from ..paths import DEFAULT_LANGUAGE, canonical_path
 from ..richtext import render_rich_text
 
 logger = logging.getLogger(__name__)
@@ -91,7 +91,11 @@ def _validate_href(value: str) -> None:
 
 
 class LinkBlock(blocks.StructBlock):
-    """A label plus exactly one target: a CMS page or a URL/path. Empty = no link (if optional)."""
+    """A label plus exactly one target: a CMS page, a URL/path or the partner institute's WhatsApp.
+
+    Empty = no link (if optional). The WhatsApp target's number and message come from the
+    "Partner institute" record in the request language (slice 016, research R3).
+    """
 
     api_component = "Link"
 
@@ -104,6 +108,11 @@ class LinkBlock(blocks.StructBlock):
         validators=[_validate_href],
         help_text="/path or https://…",
     )
+    whatsapp = blocks.BooleanBlock(
+        required=False,
+        label="WhatsApp chat with the partner institute",
+        help_text="Opens WhatsApp with the number and message from Settings → Partner institute",
+    )
 
     class Meta:
         label = "Link"
@@ -115,20 +124,25 @@ class LinkBlock(blocks.StructBlock):
 
     def clean(self, value: Any) -> Any:
         value = super().clean(value)
-        empty = not (value.get("label") or value.get("page") or value.get("url"))
+        targets = [bool(value.get("page")), bool(value.get("url")), bool(value.get("whatsapp"))]
+        empty = not (value.get("label") or any(targets))
         if empty and self.optional:
             return value
         errors: dict[str, ValidationError] = {}
         if not value.get("label"):
             errors["label"] = ValidationError(_("A link needs a label."))
-        if bool(value.get("page")) == bool(value.get("url")):
-            errors["url"] = ValidationError(_("Choose a page or enter a URL (exactly one)."))
+        if sum(targets) != 1:
+            errors["url"] = ValidationError(
+                _("Choose a page, enter a URL or tick WhatsApp (exactly one).")
+            )
         if errors:
             raise StructBlockValidationError(block_errors=errors)
         return value
 
     def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any] | None:
-        return link_payload(value.get("label"), value.get("page"), value.get("url"))
+        return link_payload(
+            value.get("label"), value.get("page"), value.get("url"), bool(value.get("whatsapp"))
+        )
 
     @classmethod
     def api_schema(cls, components: dict[str, Schema]) -> Schema:
@@ -143,10 +157,19 @@ class LinkBlock(blocks.StructBlock):
         }
 
 
-def link_payload(label: str | None, page: Any, url: str | None) -> dict[str, Any] | None:
+def link_payload(
+    label: str | None, page: Any, url: str | None, whatsapp: bool = False
+) -> dict[str, Any] | None:
     """The API's Link shape; internal hrefs are canonical paths without the locale prefix."""
     if not label:
         return None
+    if whatsapp:
+        from django.utils.translation import get_language
+
+        from institute.api import partner, whatsapp_href
+
+        href = whatsapp_href(partner(get_language() or DEFAULT_LANGUAGE))
+        return {"label": label, "href": href, "external": True} if href else None
     if page is not None:
         if not page.live:
             return None

@@ -2,8 +2,8 @@
 
 ## Mission
 **Malay Online Classes** makes high-quality education free for anyone, in English and Hindi. It
-offers well-structured video and text courses, and it also runs the institute's offline classes
-from the same platform.
+offers well-structured video and text courses, and it also runs the offline classes of our partner
+institute, **Shreeji Tutorials** in Dungarpur, from the same platform (`docs/07-institute.md`).
 
 ## Goals
 1. **Learners:** a premium, distraction-free experience that is easy to use on low-end phones.

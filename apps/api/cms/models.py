@@ -25,7 +25,10 @@ from .blocks.common import LinkBlock, link_payload
 from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
 
 # Reserved slugs that one page type may take: its web route renders that page (009 research R1).
-RESERVED_SLUG_OWNERS = {"donate": "donations.DonatePage"}
+RESERVED_SLUG_OWNERS = {
+    "donate": "donations.DonatePage",
+    "institute": "institute.InstitutePage",
+}
 
 
 def reserved_slug_error(slug: str, parent: Page | None, page: Page | None = None) -> str | None:
@@ -94,6 +97,7 @@ class HomePage(BasePage):
         "courses.CoursesIndexPage",
         "qa.AnswersIndexPage",
         "donations.DonatePage",
+        "institute.InstitutePage",
     ]
     max_count = len(LANGUAGES)  # one per language
 
