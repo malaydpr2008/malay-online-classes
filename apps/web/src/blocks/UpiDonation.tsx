@@ -47,6 +47,34 @@ function PayControls({ upi }: { upi: Upi }) {
   );
 }
 
+/**
+ * The compact strip's pay link (slice 016 FR-015): one button everywhere, so the strip stays no taller than a
+ * course card. On iOS the shell script swaps in a link to `/donate`, whose full card lists the per-app buttons.
+ */
+function CompactPay({ upi, donateHref }: { upi: Upi; donateHref: string }) {
+  const t = useTranslations("blocks.upi");
+  const label = (
+    <>
+      <Smartphone aria-hidden="true" className="size-5" />
+      {t("pay")}
+    </>
+  );
+  return (
+    <div className="hidden touch:block">
+      <div data-upi-generic="" suppressHydrationWarning>
+        <a href={upi.link} className={`${PRIMARY} w-full sm:w-auto`}>
+          {label}
+        </a>
+      </div>
+      <div data-upi-ios="" hidden suppressHydrationWarning>
+        <Link href={donateHref} prefetch={false} className={`${PRIMARY} w-full sm:w-auto`}>
+          {label}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /** The UPI ID with a copy button wired by the shell script's `copy` handler (research R6). */
 function UpiId({ upi }: { upi: Upi }) {
   const t = useTranslations("blocks.upi");
@@ -166,7 +194,7 @@ export function UpiDonation({ value, preview, locale }: BlockProps<"upi_donation
           </div>
         </div>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-          {upi && <PayControls upi={upi} />}
+          {upi && <CompactPay upi={upi} donateHref={value.donate_href} />}
           <Link href={value.donate_href} prefetch={false} className={SECONDARY}>
             {t("waysToGive")}
           </Link>

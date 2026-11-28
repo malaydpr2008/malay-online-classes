@@ -104,9 +104,9 @@ test.describe("desktop", () => {
   test("Hindi pages share Hindi text and /hi/ links", async ({ page }) => {
     await page.goto(`/hi${COURSE}`);
     await openShare(page, "शेयर करें");
-    const text = new URL((await page.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!).searchParams.get(
-      "text",
-    )!;
+    const text = new URL(
+      (await page.getByTestId("share-sheet").getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!,
+    ).searchParams.get("text")!;
     expect(text).toContain("का निःशुल्क कोर्स");
     expect(text).toContain(`/hi${COURSE}?`);
   });
@@ -116,7 +116,7 @@ test.describe("desktop", () => {
     await openShare(page);
     const recorded = page.waitForRequest((r) => r.url().endsWith("/api/v1/share-events/") && r.method() === "POST");
     const popup = context.waitForEvent("page");
-    await page.getByRole("link", { name: "WhatsApp" }).click();
+    await page.getByTestId("share-sheet").getByRole("link", { name: "WhatsApp" }).click();
     const request = await recorded;
     expect(request.postDataJSON()).toMatchObject({ kind: "course", channel: "whatsapp", language: "en" });
     expect((await request.response())?.status()).toBe(204);

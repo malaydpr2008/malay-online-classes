@@ -132,6 +132,14 @@ describe("UPI donation card", () => {
     expect(screen.queryByText("₹500")).toBeNull();
     expect(screen.getByRole("link", { name: "Pay with UPI app" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ways to give" })).toHaveAttribute("href", "/donate");
+    // iOS (slice 016 FR-015): one button to /donate instead of the per-app list, so the strip stays small
+    const ios = document.querySelector("[data-testid=upi-compact] [data-upi-ios]")!;
+    expect(ios).toHaveAttribute("hidden");
+    expect(
+      within(ios as HTMLElement)
+        .getAllByRole("link", { hidden: true })
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/donate"]);
     unmount();
     renderBlock(sample("en", "compact, no UPI ID"));
     expect(screen.queryByRole("link", { name: "Pay with UPI app" })).toBeNull();

@@ -18,7 +18,7 @@ Every block adds the shared fields (`theme`, `spacing`, `width`, `anchor_id`, `v
 - `full`: heading, appeal, amounts (links or hints), pay controls (`touch:` only; generic link + hidden iOS list inside
   `data-enhance="upi"`), QR (open on non-touch, `<details>` on touch), UPI ID with copy (`data-enhance="copy"`), hint for
   phones without a UPI app, "I donated — tell us" link (`data-keep-utm`).
-- `compact`: heading, appeal, generic pay link on touch (iOS list too), "Ways to give" → `/donate`. No QR, no amounts.
+- `compact`: heading, appeal, generic pay link on touch (on iOS one button to `/donate` instead of the app list, slice 016 FR-015), "Ways to give" → `/donate`. No QR, no amounts.
 
 ## #25 `GoalProgressBlock` → `GoalProgress.tsx`
 

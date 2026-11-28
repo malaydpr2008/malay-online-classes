@@ -75,7 +75,7 @@ test("phone: Donate is in the Menu, and nothing pops up on load or while scrolli
   await gotoReady(page, "/");
   const openDialogs = page.locator("dialog[open], [role=dialog]:visible");
   await expect(openDialogs).toHaveCount(0);
-  await page.mouse.wheel(0, 4000);
+  await page.evaluate(() => window.scrollBy(0, 4000)); // mobile WebKit has no mouse wheel
   await page.waitForTimeout(500);
   await expect(openDialogs).toHaveCount(0);
 

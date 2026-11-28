@@ -32,7 +32,7 @@ jobs:
   api:
     name: API · lint, types, migrations, tests, schema
     runs-on: [self-hosted, linux, x64, dev-pc]
-    timeout-minutes: 35 # ffmpeg processing tests make this slow: 14-18 min on dev-pc, and over 20 min on a busy day
+    timeout-minutes: 45 # ffmpeg processing tests make this slow: 22-30 min on dev-pc (Nov 2026), slower as WSL ages
     services:
       postgres:
         image: pgvector/pgvector:pg17
