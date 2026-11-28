@@ -8,7 +8,7 @@ from cms.models import Footer, HomePage, LegalPage, NavigationMenu
 
 pytestmark = pytest.mark.django_db
 
-# 016 contracts/home-composition.md: rows 2–11, the band is 6a–6d
+# 016 contracts/home-composition.md: rows 2 to 11, the band is 6a to 6d
 HOME_ORDER = [
     "hero",
     "stats",

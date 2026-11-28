@@ -51,6 +51,7 @@ class Command(BaseCommand):
         institute.ensure_partner()
         teachers = [person.pk for person in institute.ensure_teachers()]
         page = institute.ensure_institute_page().pk
+        home.refresh_from_db()  # the new child changed the tree fields (numchild)
 
         def body(texts: dict[str, Any]) -> list[Any]:
             return content.home_body(texts, institute_page=page, teachers=teachers)

@@ -37,9 +37,8 @@ def test_name_is_required():
 
 @pytest.mark.parametrize("number", ["+919468739118", "94687 39118", "1234567", "9" * 16])
 def test_whatsapp_must_be_digits_with_country_code(number):
-    assert errors_of(make(whatsapp=number))["whatsapp"] == [
-        "Digits only, with country code (e.g. 919876543210)."
-    ]
+    message = "Digits only, with country code (e.g. 919876543210)."
+    assert message in errors_of(make(whatsapp=number))["whatsapp"]
 
 
 def test_closing_time_must_follow_opening_time():

@@ -49,7 +49,9 @@ def test_whatsapp_link_uses_the_record_in_the_request_language(partner):
             "external": True,
         }
     with translation.override("hi"):
-        assert block.get_api_representation(link)["href"] == (
+        hindi = block.get_api_representation(link)
+        assert hindi is not None
+        assert hindi["href"] == (
             "https://wa.me/919468739118?text=" + quote(HI_MESSAGE, safe="")
         )
 

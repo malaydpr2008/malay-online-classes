@@ -1,6 +1,7 @@
 """Slice 016 contracts/site-api.md: the partner institute payload and its WhatsApp link."""
 
 import datetime
+from typing import Any
 from urllib.parse import quote, unquote
 
 import pytest
@@ -12,6 +13,12 @@ from institute.models import PartnerInstitute
 pytestmark = pytest.mark.django_db
 
 HINDI_MESSAGE = "नमस्ते श्रीजी ट्यूटोरियल्स, मुझे आपकी कक्षाओं के बारे में जानना है।"
+
+
+def payload(language: str) -> dict[str, Any]:
+    data = institute_payload(language)
+    assert data is not None
+    return data
 
 
 def locale(language: str) -> Locale:
@@ -61,22 +68,23 @@ def test_english_shape(english):
 
 
 def test_hindi_falls_back_to_english_without_a_translation(english):
-    assert institute_payload("hi")["name"] == "Shreeji Tutorials"
+    assert payload("hi")["name"] == "Shreeji Tutorials"
 
 
 def test_hindi_shape_uses_translated_text_and_shared_contact(hindi):
-    payload = institute_payload("hi")
-    assert payload["name"] == "श्रीजी ट्यूटोरियल्स"
-    assert payload["address"].startswith("बीएम70")
-    assert payload["phone"] == "+91 94687 39118"
-    assert payload["hours"] == {"opens": "10:00", "closes": "20:00", "days": [1, 2, 3, 4, 5, 6]}
-    href = payload["whatsapp_href"]
+    data = payload("hi")
+    assert data["name"] == "श्रीजी ट्यूटोरियल्स"
+    assert data["address"].startswith("बीएम70")
+    assert data["phone"] == "+91 94687 39118"
+    assert data["hours"] == {"opens": "10:00", "closes": "20:00", "days": [1, 2, 3, 4, 5, 6]}
+    href = data["whatsapp_href"]
     assert href.startswith("https://wa.me/919468739118?text=")
-    assert institute_payload("en")["whatsapp_href"] != href  # each language has its own message
+    assert payload("en")["whatsapp_href"] != href  # each language has its own message
 
 
 def test_hindi_message_is_percent_encoded_as_utf8(hindi):
     href = whatsapp_href(hindi)
+    assert href is not None
     text = href.split("?text=", 1)[1]
     assert text.isascii() and " " not in text and "," not in text
     assert text.startswith("%E0%A4%A8")  # "न" in UTF-8
@@ -86,18 +94,18 @@ def test_hindi_message_is_percent_encoded_as_utf8(hindi):
 def test_no_link_without_a_number(english):
     english.whatsapp = ""
     english.save()
-    assert institute_payload("en")["whatsapp_href"] is None
+    assert payload("en")["whatsapp_href"] is None
 
 
 @pytest.mark.parametrize("missing", ["opens_at", "closes_at"])
 def test_hours_need_both_times(english, missing):
     setattr(english, missing, None)
     english.save()
-    assert institute_payload("en")["hours"] is None
+    assert payload("en")["hours"] is None
 
 
 def test_hours_without_days_and_with_minutes(english):
     english.open_days = []
     english.opens_at = datetime.time(10, 30)
     english.save()
-    assert institute_payload("en")["hours"] == {"opens": "10:30", "closes": "20:00", "days": []}
+    assert payload("en")["hours"] == {"opens": "10:30", "closes": "20:00", "days": []}

@@ -90,9 +90,7 @@ class PartnerInstitute(TranslatableMixin, models.Model):
     class Meta(TranslatableMixin.Meta):
         verbose_name = "Partner institute"
         verbose_name_plural = "Partner institute"
-        constraints = [
-            models.UniqueConstraint(fields=["locale"], name="institute_partner_locale")
-        ]
+        constraints = [models.UniqueConstraint(fields=["locale"], name="institute_partner_locale")]
 
     def __str__(self) -> str:
         return f"{self.name} ({self.locale})"

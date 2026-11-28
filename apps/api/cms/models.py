@@ -97,6 +97,7 @@ class HomePage(BasePage):
         "courses.CoursesIndexPage",
         "qa.AnswersIndexPage",
         "donations.DonatePage",
+        "institute.InstitutePage",
     ]
     max_count = len(LANGUAGES)  # one per language
 
