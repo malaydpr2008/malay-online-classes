@@ -29,7 +29,11 @@ def test_seeded_home_blocks_match_their_schema():
         "hero": "HeroBlock",
         "stats": "StatsBlock",
         "continue_learning": "ContinueLearningBlock",
-        "feature_grid": "FeatureGridBlock",
+        "course_carousel": "CourseCarouselBlock",
+        "heading": "HeadingBlock",
+        "instructor_spotlight": "InstructorSpotlightBlock",
+        "path_showcase": "PathShowcaseBlock",
+        "testimonials": "TestimonialsBlock",
         "qa_highlights": "QaHighlightsBlock",
         "upi_donation": "UpiDonationBlock",
         "cta_banner": "CtaBannerBlock",
@@ -48,19 +52,18 @@ def test_seeded_home_blocks_match_their_schema():
 
 
 def test_home_block_values():
-    body = {block["type"]: block["value"] for block in seeded_body()}
-    hero = body["hero"]
-    assert hero["secondary_cta"]["style"] == "secondary"
-    assert hero["secondary_cta"]["link"] == {
-        "label": "Visit our institute",
-        "href": "/institute",
-        "external": False,
-    }
-    assert [s["value"] for s in body["stats"]["items"]] == [100, 2, 0, 24]
-    assert body["feature_grid"]["items"][0]["icon"] == "heart-handshake"
-    assert body["feature_grid"]["items"][0]["link"] is None
-    assert body["cta_banner"]["buttons"][0]["link"]["href"] == "/institute"
-    faq = body["faq"]
+    body = seeded_body()
+    hero = body[0]["value"]
+    # links to the /institute draft hide themselves (016 research R1)
+    assert body[0]["type"] == "hero" and hero["secondary_cta"] is None
+    assert hero["primary_cta"]["link"] == {"label": "Browse free courses", "href": "/courses",
+                                           "external": False}  # fmt: skip
+    assert [s["value"] for s in body[1]["value"]["items"]] == [100, 2, 0, 24]
+    assert [s["value"] for s in body[5]["value"]["items"]] == [25, 1000, 100]
+    buttons = body[7]["value"]["buttons"]
+    assert [button["style"] for button in buttons] == ["secondary"]
+    assert buttons[0]["link"]["href"].startswith("https://wa.me/919468739118?text=")
+    faq = body[-1]["value"]
     assert faq["faq_schema"] is True and faq["items"][0]["answer"].startswith("<p>")
 
 
