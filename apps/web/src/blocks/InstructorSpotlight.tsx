@@ -23,7 +23,8 @@ function Photo({ photo, large }: { photo: Schemas["Image"] | null; large: boolea
 
 /**
  * #9 Instructor spotlight (slice 009, research R12): one teacher large, or a grid. People come from the
- * API in the page's language. Photos are decorative (the name is right next to them).
+ * API in the page's language. Photos are decorative (the name is right next to them). In the grid, two people
+ * fill the row on desktop instead of leaving a third column empty (slice 016 UI review).
  */
 export function InstructorSpotlight({ value }: BlockProps<"instructor_spotlight">) {
   if (!value.instructors.length) return null;
@@ -34,7 +35,7 @@ export function InstructorSpotlight({ value }: BlockProps<"instructor_spotlight"
       {single ? (
         <Single person={value.instructors[0]!} />
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`grid gap-5 sm:grid-cols-2 ${value.instructors.length >= 3 ? "lg:grid-cols-3" : ""}`.trim()}>
           {value.instructors.map((person, i) => (
             <li key={i} className="flex gap-4 rounded-xl border border-border bg-surface p-5 text-text shadow-sm">
               <Photo photo={person.photo} large={false} />

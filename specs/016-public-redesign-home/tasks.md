@@ -98,7 +98,7 @@
 ## Phase 8: Polish & cross-cutting
 
 - [X] T029 [P] Docs: `docs/03-domain-model.md` (§ Institute: `InstitutePage`, `PartnerInstitute`), `docs/06-cms-blocks.md` ("Status (slice 016)": `LinkBlock` WhatsApp target, the band composition), `CLAUDE.md` new § "Home & partner institute (slice 016)" (rules: institute links point at the `InstitutePage` and hide while it's a draft; WhatsApp URLs only from `institute.api`; contact only in the Partner institute record; no Mantine until ADR-0015 is accepted and the adoption slice removes the guard)
-- [ ] T030 Run `/ui-review /` in en and hi (light and dark, 360 and 1280 px); if the four band blocks don't read as one band, replace them with one `PartnerBand` block via `/new-cms-block PartnerBand` (research R4 fallback) and update T009's composition and tests
+- [X] T030 Run `/ui-review /` in en and hi (light and dark, 360 and 1280 px); if the four band blocks don't read as one band, replace them with one `PartnerBand` block via `/new-cms-block PartnerBand` (research R4 fallback) and update T009's composition and tests
 - [ ] T031 Run `just verify` and `just lcp-compare` (home `/` and `/hi`); record home script bytes (target: unchanged from ~153,563 B), LCP and CLS in `specs/016-public-redesign-home/validation.md` (format: `specs/005-learner-progress/validation.md` § CI); if script bytes grew, find and remove the cause rather than raising the budget
 - [ ] T032 Set slice 016 to ✅ in `docs/08-slice-roadmap.md` once CI (or the backup gate) is green; then `/slice-wrapup`
 
