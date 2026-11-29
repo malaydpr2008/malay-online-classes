@@ -39,9 +39,7 @@ describe("campaign, messages and links", () => {
 
   it("fills the localized templates", () => {
     expect(shareText(en.share.textCourse, "Algebra", "U")).toBe("Algebra — free course by Malay Online Classes U");
-    expect(shareText(hi.share.textQuestion, "भिन्न", "U")).toBe(
-      "भिन्न — Malay Online Classes का निःशुल्क वीडियो उत्तर U",
-    );
+    expect(shareText(hi.share.textQuestion, "भिन्न", "U")).toBe("भिन्न — Malay Online Classes का निःशुल्क वीडियो उत्तर U");
   });
 
   it("builds WhatsApp and Facebook links", () => {
