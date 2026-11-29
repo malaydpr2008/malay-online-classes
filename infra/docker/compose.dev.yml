@@ -125,7 +125,7 @@ services:
 
   # Catches every email in dev (no real mail is ever sent). UI: http://127.0.0.1:8025
   mailpit:
-    image: axllent/mailpit:v1.33
+    image: axllent/mailpit:v1.34
     ports:
       - "127.0.0.1:${MAILPIT_HTTP_PORT:-8025}:8025"
     healthcheck:
