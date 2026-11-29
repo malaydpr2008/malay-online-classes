@@ -49,8 +49,9 @@ test("filters go into the URL and the URL reproduces the results", async ({ page
 });
 
 test("OR within a facet, AND across facets", async ({ page }) => {
-  // series include the seeded video course and the YouTube-synced course (seed_ytsync, slice 007a)
-  await page.goto("/courses?format=text&format=series");
+  // series include the seeded video course and the YouTube-synced course (seed_ytsync, slice 007a).
+  // level=beginner keeps out courses-author.spec.ts's intermediate text course, published while this runs in parallel.
+  await page.goto("/courses?format=text&format=series&level=beginner");
   await expect(page.getByRole("heading", { name: "4 courses" })).toBeVisible();
   await page.goto("/courses?format=series&subject=mathematics");
   await expect(page.getByRole("heading", { name: "2 courses" })).toBeVisible();
