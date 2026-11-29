@@ -4,15 +4,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/test";
 
-// qa_highlights renders because the CI stack seeds Questions (`seed_qa`); upi_donation is the compact
-// donation card (slice 009; the CI stack seeds a test UPI ID)
+// The default composition (slice 016 contracts/home-composition.md). Sections of blocks with nothing to show
+// (no paths chosen, no testimonials) stay in the document but are hidden by CSS. qa_highlights renders because
+// the CI stack seeds Questions (`seed_qa`); upi_donation is the compact donation card (slice 009).
 const HOME_BLOCKS = [
   "hero",
   "stats",
   "continue_learning",
-  "feature_grid",
-  "qa_highlights",
+  "course_carousel",
+  "heading",
+  "stats",
+  "instructor_spotlight",
   "cta_banner",
+  "path_showcase",
+  "qa_highlights",
+  "testimonials",
   "upi_donation",
   "faq",
 ];
@@ -44,7 +50,7 @@ test("Hindi home: every block in Hindi, Hindi document language and Devanagari f
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   const h1 = page.locator('[data-block="hero"] h1');
   await expect(h1).toHaveText(DEVANAGARI);
-  for (const type of ["stats", "feature_grid", "cta_banner", "upi_donation", "faq"]) {
+  for (const type of ["stats", "heading", "cta_banner", "upi_donation", "faq"]) {
     await expect(page.locator(`[data-block="${type}"] h2, [data-block="${type}"] dt`).first()).toHaveText(DEVANAGARI);
   }
   const fontFamily = await h1.evaluate((el) => getComputedStyle(el).fontFamily);

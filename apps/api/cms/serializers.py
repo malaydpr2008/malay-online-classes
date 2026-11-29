@@ -151,9 +151,33 @@ class SiteCardsSerializer(serializers.Serializer):
     answers = ImageField()
 
 
+class HoursSerializer(serializers.Serializer):
+    opens = serializers.CharField(help_text="24 h, Indian time (e.g. 10:00)")
+    closes = serializers.CharField(help_text="24 h, Indian time (e.g. 20:00)")
+    days = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7),
+        help_text="ISO weekdays (Monday = 1), ascending; empty when not set",
+    )
+
+
+class PartnerInstituteSerializer(serializers.Serializer):
+    """The partner institute's contact (slice 016), apart from the site's own (`settings`)."""
+
+    name = serializers.CharField()
+    address = serializers.CharField(allow_blank=True)
+    phone = serializers.CharField(allow_blank=True)
+    whatsapp_href = serializers.CharField(
+        allow_null=True, help_text="wa.me link with the message in this language"
+    )
+    hours = HoursSerializer(allow_null=True, help_text="Null unless both times are set")
+
+
 class SiteChromeSerializer(serializers.Serializer):
     settings = SiteSettingsSerializer()
     navigation = serializers.ListField(child=LinkField())
     footer = FooterSerializer(allow_null=True)
     announcement = AnnouncementSerializer(allow_null=True)
     cards = SiteCardsSerializer()
+    institute = PartnerInstituteSerializer(
+        allow_null=True, help_text="Null when no partner institute is recorded"
+    )

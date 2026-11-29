@@ -21,6 +21,7 @@ const card = (name: string) => ({ src: `/og/site/${name}/en-0.jpg`, width: 1200,
 
 const CHROME: SiteChrome = {
   cards: { home: card("home"), courses: card("courses"), paths: card("paths"), answers: card("answers") },
+  institute: null,
   settings: {
     contact_email: "hello@example.org",
     phone: "+91 98765 43210",
@@ -91,6 +92,47 @@ describe("CMS site chrome", () => {
       "mailto:hello@example.org",
     );
     expect(within(footer).getByText(`© ${new Date().getFullYear()} MOC`)).toBeInTheDocument();
+  });
+
+  it("shows the partner institute's contact beside the site's own (slice 016 US2)", () => {
+    renderShell({
+      ...CHROME,
+      institute: {
+        name: "Shreeji Tutorials",
+        address: "BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan",
+        phone: "+91 94687 39118",
+        whatsapp_href: "https://wa.me/919468739118?text=Hello",
+        hours: { opens: "10:00", closes: "20:00", days: [1, 2, 3, 4, 5, 6] },
+      },
+    });
+    const group = within(screen.getByTestId("footer-institute"));
+    expect(group.getByRole("heading", { name: en.footer.partnerInstitute })).toBeInTheDocument();
+    expect(group.getByText("Shreeji Tutorials")).toBeInTheDocument();
+    expect(group.getByText(/^BM70, Brahmsthali/)).toBeInTheDocument();
+    expect(group.getByText("10 am – 8 pm · Mon–Sat")).toBeInTheDocument();
+    expect(group.getByRole("link", { name: "WhatsApp · +91 94687 39118" })).toHaveAttribute(
+      "href",
+      "https://wa.me/919468739118?text=Hello",
+    );
+    expect(group.getByRole("link", { name: "Call · +91 94687 39118" })).toHaveAttribute("href", "tel:+919468739118");
+    // the site's own contact is unchanged (FR-012)
+    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+      "href",
+      "https://wa.me/919876543210",
+    );
+  });
+
+  it("shows only the lines that are set, and nothing without a record", () => {
+    const { unmount } = renderShell({
+      ...CHROME,
+      institute: { name: "Shreeji Tutorials", address: "", phone: "", whatsapp_href: null, hours: null },
+    });
+    const group = within(screen.getByTestId("footer-institute"));
+    expect(group.getByText("Shreeji Tutorials")).toBeInTheDocument();
+    expect(group.queryAllByRole("link")).toHaveLength(0);
+    unmount();
+    renderShell(CHROME);
+    expect(screen.queryByTestId("footer-institute")).toBeNull();
   });
 
   it("puts the site-wide announcement right after the skip link, before the header", () => {

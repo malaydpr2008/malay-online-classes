@@ -3537,6 +3537,26 @@ components:
       - cache
       - database
       - worker
+    Hours:
+      type: object
+      properties:
+        opens:
+          type: string
+          description: 24 h, Indian time (e.g. 10:00)
+        closes:
+          type: string
+          description: 24 h, Indian time (e.g. 20:00)
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          description: ISO weekdays (Monday = 1), ascending; empty when not set
+      required:
+      - closes
+      - days
+      - opens
     IdEnum:
       enum:
       - gpay
@@ -4128,6 +4148,33 @@ components:
         * `standard` - standard
         * `legal` - legal
         * `donate` - donate
+    PartnerInstitute:
+      type: object
+      description: The partner institute's contact (slice 016), apart from the site's
+        own (`settings`).
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        whatsapp_href:
+          type:
+          - string
+          - 'null'
+          description: wa.me link with the message in this language
+        hours:
+          oneOf:
+          - $ref: '#/components/schemas/Hours'
+          - type: 'null'
+          description: Null unless both times are set
+      required:
+      - address
+      - hours
+      - name
+      - phone
+      - whatsapp_href
     PatchedCommentEditRequest:
       type: object
       properties:
@@ -4938,10 +4985,16 @@ components:
           - type: 'null'
         cards:
           $ref: '#/components/schemas/SiteCards'
+        institute:
+          oneOf:
+          - $ref: '#/components/schemas/PartnerInstitute'
+          - type: 'null'
+          description: Null when no partner institute is recorded
       required:
       - announcement
       - cards
       - footer
+      - institute
       - navigation
       - settings
     SiteSettings:

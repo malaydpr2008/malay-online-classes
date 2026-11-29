@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ComponentType } from "react";
 import { BlockFrame } from "@/blocks/BlockFrame";
-import { gallerySamples, THEMES } from "@/blocks/fixtures";
+import { BlockStream } from "@/blocks/BlockStream";
+import { bandSample, gallerySamples, THEMES } from "@/blocks/fixtures";
 import { BLOCKS, FRAME_CLASS } from "@/blocks/registry";
 import type { BlockProps, BlockType } from "@/blocks/types";
 import type { Locale } from "@/i18n/routing";
@@ -44,6 +45,13 @@ export default async function BlockGalleryPage({ params }: Props) {
           </ul>
         </nav>
       </header>
+      {/* a composition of consecutive sections (016: the home page's partner-institute band) */}
+      <section id="dev-band" aria-label="band" className="mt-12 scroll-mt-20" data-gallery-band>
+        <p className="mx-auto max-w-6xl px-4 font-mono text-sm font-semibold text-muted sm:px-6">band</p>
+        <div className="mt-4">
+          <BlockStream blocks={bandSample(locale)} locale={locale} />
+        </div>
+      </section>
       {types.map((type) => {
         const Component = BLOCKS[type] as ComponentType<BlockProps<BlockType>>;
         const frameClass = FRAME_CLASS[type] as ((value: unknown) => string) | undefined;

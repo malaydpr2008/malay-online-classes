@@ -21,7 +21,7 @@ OPTIONS = {
 
 
 def link(label: str = "", url: str = "", page: int | None = None) -> dict[str, Any]:
-    return {"label": label, "page": page, "url": url}
+    return {"label": label, "page": page, "url": url, "whatsapp": False}
 
 
 def cta(label: str = "", url: str = "", style: str = "primary") -> dict[str, Any]:

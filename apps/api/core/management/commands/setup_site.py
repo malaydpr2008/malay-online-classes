@@ -3,6 +3,9 @@
 The site's own pages (home, legal, donate, about, menus, footer) plus the courses and Answers
 sections, with no demo course, Question, user, like, donation report or UPI ID. Idempotent:
 existing content is left alone.
+
+`seed_cms` also writes the owner's facts about the partner institute (slice 016, research R9):
+the Partner institute record, the two teachers and the `/institute` page as a draft.
 """
 
 from typing import Any

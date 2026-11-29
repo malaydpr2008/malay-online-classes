@@ -153,18 +153,8 @@ test.describe("layout & accessibility", () => {
 });
 
 test.describe("routes", () => {
-  test("upcoming sections show a coming-soon page with status 200", async ({ page }) => {
-    // /courses is live since slice 003, /answers since slice 007, /donate since slice 009
-    for (const path of ["/institute", "/hi/institute"]) {
-      const response = await page.goto(path);
-      expect(response?.status(), path).toBe(200);
-      await expect(page.getByTestId("coming-soon")).toBeVisible();
-      await expect(
-        page.getByRole("link", { name: path.startsWith("/hi") ? hi.comingSoon.backHome : en.comingSoon.backHome }),
-      ).toBeVisible();
-    }
-  });
-
+  // No section is "coming soon" any more: /institute left that list in slice 016 (a 404 until the page is
+  // published; institute-links.spec.ts).
   test("unknown paths return a branded 404", async ({ page }) => {
     for (const path of ["/random-xyz", "/hi/random-xyz", "/fr/courses"]) {
       const response = await page.goto(path);

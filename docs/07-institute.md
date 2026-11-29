@@ -1,5 +1,42 @@
 # 07 · Institute Management (offline courses)
 
+## The institute: Shreeji Tutorials (owner, 2026-11-27)
+The offline institute is **Shreeji Tutorials**, the partner institute of Malay Online Classes. The website keeps
+its name and domain; the institute is introduced on the home page and has its own page, `/institute`
+(`docs/05-information-architecture.md`). Slices 011–013 run its day-to-day work with the model below.
+
+| | |
+|---|---|
+| Address | BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan |
+| WhatsApp | +91 94687 39118 |
+| Opening hours | 10 am to 8 pm (days to confirm) |
+| Teaching experience | 25 years |
+| Students taught | Over 1,000 |
+| Results | 100% so far (scope to confirm) |
+| Next batches | From April 2027 |
+| Demo classes, workshops | Announced later |
+| Logo, photos | Provided later by the owner |
+
+**Teachers**
+- **Padmja Dixit:** 25 years of teaching English. English compulsory and English literature, Class 9 to 12 and
+  college.
+- **Malay Dixit:** artist, digital artist and filmmaker. Sketching and painting, colour theory, basic animation and
+  the full game development pipeline.
+
+**Programs** (two areas; ages, timings and fees to confirm)
+| Program | Area | Teacher | For |
+|---|---|---|---|
+| School English (compulsory + literature) | English | Padmja Dixit | Class 9 to 12 |
+| College English (compulsory + literature) | English | Padmja Dixit | College students |
+| Sketching, painting and colour theory | Art, Animation and Game Development | Malay Dixit | to confirm |
+| Basic animation | Art, Animation and Game Development | Malay Dixit | to confirm |
+| Game development (full pipeline) | Art, Animation and Game Development | Malay Dixit | to confirm |
+
+**Filmmaking is not a class.** Malay Dixit's films are a showcase on `/institute` only.
+
+Until slice 011 exists, enquiries come by WhatsApp and phone and are noted by hand; the web enquiry form
+(block 27) arrives with 011. Photos of children appear only with a guardian's recorded consent (DPDP).
+
 ## Flow
 ```mermaid
 flowchart LR

@@ -269,6 +269,21 @@
   .continue-row {
     min-height: 21rem;
   }
+  /* A block with nothing to show yet (no featured courses, paths, Questions or testimonials)
+     renders null: its section takes no space either (016 research R10). */
+  section[data-block]:has(> div:empty) {
+    display: none !important; /* also over visible_on's `md:block` utility */
+  }
+  /* Consecutive accent sections read as one band (016 research R4: the Shreeji Tutorials band).
+     An unspaced section after another keeps an even gap instead of touching it. */
+  section[data-theme="accent"][data-spacing="none"] + section[data-theme="accent"][data-spacing="none"] {
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    section[data-theme="accent"][data-spacing="none"] + section[data-theme="accent"][data-spacing="none"] {
+      padding-top: 2rem;
+    }
+  }
 
   /* a Learner's progress on a course card (005 research R10); absolute, so nothing moves */
   .progress-ring {

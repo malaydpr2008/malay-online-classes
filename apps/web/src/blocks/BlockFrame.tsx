@@ -57,6 +57,7 @@ export function BlockFrame({
     <section
       data-block={type}
       data-theme={options.theme}
+      data-spacing={options.spacing}
       id={id}
       className={`scroll-mt-24 ${THEME[options.theme]} ${SPACING[options.spacing]} ${VISIBLE[options.visible_on]} ${className}`.trim()}
     >

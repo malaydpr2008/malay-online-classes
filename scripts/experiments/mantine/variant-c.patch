@@ -1,0 +1,74 @@
+diff --git a/apps/web/src/app/[locale]/(site)/answers/ask/layout.tsx b/apps/web/src/app/[locale]/(site)/answers/ask/layout.tsx
+new file mode 100644
+index 0000000..8e92d3d
+--- /dev/null
++++ b/apps/web/src/app/[locale]/(site)/answers/ask/layout.tsx
+@@ -0,0 +1,7 @@
++import "@mantine/core/styles.layer.css";
++import type { ReactNode } from "react";
++import { MantineShell } from "@/components/mantine/MantineShell";
++
++export default function MantineScope({ children }: { children: ReactNode }) {
++  return <MantineShell>{children}</MantineShell>;
++}
+diff --git a/apps/web/src/app/[locale]/(site)/auth/layout.tsx b/apps/web/src/app/[locale]/(site)/auth/layout.tsx
+new file mode 100644
+index 0000000..8e92d3d
+--- /dev/null
++++ b/apps/web/src/app/[locale]/(site)/auth/layout.tsx
+@@ -0,0 +1,7 @@
++import "@mantine/core/styles.layer.css";
++import type { ReactNode } from "react";
++import { MantineShell } from "@/components/mantine/MantineShell";
++
++export default function MantineScope({ children }: { children: ReactNode }) {
++  return <MantineShell>{children}</MantineShell>;
++}
+diff --git a/apps/web/src/app/[locale]/(site)/donate/tell-us/layout.tsx b/apps/web/src/app/[locale]/(site)/donate/tell-us/layout.tsx
+new file mode 100644
+index 0000000..8e92d3d
+--- /dev/null
++++ b/apps/web/src/app/[locale]/(site)/donate/tell-us/layout.tsx
+@@ -0,0 +1,7 @@
++import "@mantine/core/styles.layer.css";
++import type { ReactNode } from "react";
++import { MantineShell } from "@/components/mantine/MantineShell";
++
++export default function MantineScope({ children }: { children: ReactNode }) {
++  return <MantineShell>{children}</MantineShell>;
++}
+diff --git a/apps/web/src/app/[locale]/(site)/me/layout.tsx b/apps/web/src/app/[locale]/(site)/me/layout.tsx
+new file mode 100644
+index 0000000..8e92d3d
+--- /dev/null
++++ b/apps/web/src/app/[locale]/(site)/me/layout.tsx
+@@ -0,0 +1,7 @@
++import "@mantine/core/styles.layer.css";
++import type { ReactNode } from "react";
++import { MantineShell } from "@/components/mantine/MantineShell";
++
++export default function MantineScope({ children }: { children: ReactNode }) {
++  return <MantineShell>{children}</MantineShell>;
++}
+diff --git a/apps/web/src/components/mantine/MantineShell.tsx b/apps/web/src/components/mantine/MantineShell.tsx
+new file mode 100644
+index 0000000..5576b0e
+--- /dev/null
++++ b/apps/web/src/components/mantine/MantineShell.tsx
+@@ -0,0 +1,16 @@
++"use client";
++// Mantine measurement only (scripts/experiments/mantine, slice 016 research R8): never merged into the app.
++import { Button, MantineProvider } from "@mantine/core";
++import type { ReactNode } from "react";
++
++export function MantineShell({ children }: { children: ReactNode }) {
++  return (
++    <MantineProvider>
++      {children}
++      {/* one real component, so the measured bundle isn't tree-shaken to nothing */}
++      <Button variant="light" size="xs" style={{ position: "fixed", insetInlineEnd: 8, insetBlockStart: 8 }}>
++        Mantine
++      </Button>
++    </MantineProvider>
++  );
++}
