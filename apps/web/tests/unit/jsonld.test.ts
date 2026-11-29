@@ -151,4 +151,20 @@ describe("JSON-LD", () => {
     ]);
     expect(blocks[0]!.value).toEqual({ faq_schema: true, items: [] }); // not mutated
   });
+
+  it("keeps FAQPage output on the first FAQ block of a body only", () => {
+    const blocks = [
+      { type: "faq", value: { faq_schema: false, items: [] } },
+      { type: "faq", value: { faq_schema: true, items: [] } },
+      { type: "rich_text", value: "<p>x</p>" },
+      { type: "faq", value: { faq_schema: true, items: [] } },
+    ];
+    expect(ld.firstFaqSchemaOnly(blocks).map((b) => (b.value as { faq_schema?: boolean }).faq_schema)).toEqual([
+      false,
+      true,
+      undefined,
+      false,
+    ]);
+    expect(blocks[3]!.value).toEqual({ faq_schema: true, items: [] }); // not mutated
+  });
 });

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { PageBlock } from "@/lib/cms";
+import { firstFaqSchemaOnly } from "@/lib/jsonld";
 import { BlockFrame } from "./BlockFrame";
 import { BLOCKS, FRAME_CLASS } from "./registry";
 import type { BlockProps, BlockType } from "./types";
@@ -21,7 +22,7 @@ export function BlockStream({
   nested?: boolean;
   preview?: boolean;
 }) {
-  const known = blocks.filter((block) => {
+  const known = firstFaqSchemaOnly(blocks).filter((block) => {
     if (block.type in BLOCKS) return true;
     if (!warned.has(block.type)) {
       warned.add(block.type);

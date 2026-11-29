@@ -138,6 +138,23 @@ export function withoutFaqSchema<T extends { type: string; value: unknown }>(blo
 }
 
 /**
+ * The same rule inside one body (FR-025): only the first FAQ block that asks for FAQPage output keeps it, so a
+ * page with two FAQ blocks never publishes two FAQPage items (Google reports that as an error). FAQ blocks are
+ * top-level only (Tabs and Columns can't hold them), so one pass over the stream is enough.
+ */
+export function firstFaqSchemaOnly<T extends { type: string; value: unknown }>(blocks: T[]): T[] {
+  let kept = false;
+  return blocks.map((block) => {
+    if (block.type !== "faq" || !(block.value as { faq_schema?: boolean }).faq_schema) return block;
+    if (!kept) {
+      kept = true;
+      return block;
+    }
+    return { ...block, value: { ...(block.value as object), faq_schema: false } } as T;
+  });
+}
+
+/**
  * VideoObject for a lesson, masterclass or Question. Null when Google's required fields
  * (thumbnail, upload date) are missing, rather than publishing invalid data.
  */
