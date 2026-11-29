@@ -208,12 +208,13 @@ jobs:
         if: failure()
         run: docker compose -p moc-ci -f infra/docker/compose.ci.yml logs --tail 200
       - name: Upload reports
-        if: always()
+        if: failure()
         # Reports help debugging but are not a check: a full artifact store must not fail a passed gate.
+        # Failures only, 3 days: the free plan's artifact storage (0.5 GB, billed per hour) ran out in Nov 2026.
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          retention-days: 7
+          retention-days: 3
           name: e2e-reports-${{ matrix.shard }}
           path: apps/web/playwright-report
           if-no-files-found: ignore
@@ -325,12 +326,13 @@ jobs:
         if: failure()
         run: tail -100 /tmp/api.log
       - name: Upload reports
-        if: always()
+        if: failure()
         # Reports help debugging but are not a check: a full artifact store must not fail a passed gate.
+        # Failures only, 3 days: the free plan's artifact storage (0.5 GB, billed per hour) ran out in Nov 2026.
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          retention-days: 7
+          retention-days: 3
           name: lighthouse-${{ matrix.name }}
           path: |
             apps/web/.lighthouseci
