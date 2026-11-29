@@ -154,8 +154,7 @@ test("every sitemap URL is a public, indexable page that is canonical to itself"
     expect.arrayContaining(["/sitemaps/pages.xml", "/sitemaps/courses.xml", "/sitemaps/lessons.xml"]),
   );
   expect(urls.size).toBeGreaterThan(10);
-  const problems: string[] = [];
-  for (const url of urls) {
+  const isBad = async (url: string) => {
     const path = new URL(url).pathname;
     const response = await request.get(local(url), { headers: { "user-agent": BOTS[0]! } });
     test.skip(
@@ -165,15 +164,18 @@ test("every sitemap URL is a public, indexable page that is canonical to itself"
     const html = await response.text();
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
-    if (response.status() !== 200 || !canonical || new URL(canonical).pathname !== path || noindex) {
-      problems.push(url);
-    }
-  }
-  // other tests rename and unpublish content in parallel: a URL that changed meanwhile must have
-  // left the sitemap too; anything still listed is a real error
+    return response.status() !== 200 || !canonical || new URL(canonical).pathname !== path || noindex;
+  };
+  const problems: string[] = [];
+  for (const url of urls) if (await isBad(url)) problems.push(url);
+  // other tests rename and unpublish content in parallel, and may change it back (courses-redirects
+  // renames a lesson, then restores it): a URL that changed meanwhile must have left the sitemap, or
+  // work again when checked once more. Anything still listed and still broken is a real error.
   if (problems.length) {
     const { urls: now } = await listed();
-    expect(problems.filter((url) => now.has(url))).toEqual([]);
+    const still: string[] = [];
+    for (const url of problems) if (now.has(url) && (await isBad(url))) still.push(url);
+    expect(still).toEqual([]);
   }
 });
 
