@@ -44,9 +44,7 @@ describe("formatHours", () => {
 
   it("minutes only when not on the hour", () => {
     expect(formatHours({ opens: "10:30", closes: "20:00", days: [] }, "en", "Every day")).toBe("10:30 am – 8 pm");
-    expect(formatHours({ opens: "10:30", closes: "20:00", days: [] }, "hi", "हर दिन")).toBe(
-      "सुबह 10:30 बजे – रात 8 बजे",
-    );
+    expect(formatHours({ opens: "10:30", closes: "20:00", days: [] }, "hi", "हर दिन")).toBe("सुबह 10:30 बजे – रात 8 बजे");
   });
 
   it("days arrive in any order and are not repeated", () => {

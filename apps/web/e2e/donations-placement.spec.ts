@@ -55,9 +55,10 @@ test("the last lesson ends with one support line; other lessons and the course p
 
 test("the last lesson's support line is in Hindi on /hi", async ({ page }) => {
   await page.goto(`/hi${LAST_LESSON}`);
-  await expect(
-    page.getByTestId("support-line").getByRole("link", { name: "मुफ़्त कक्षाओं का साथ दें" }),
-  ).toHaveAttribute("href", "/hi/donate");
+  await expect(page.getByTestId("support-line").getByRole("link", { name: "मुफ़्त कक्षाओं का साथ दें" })).toHaveAttribute(
+    "href",
+    "/hi/donate",
+  );
 });
 
 test("desktop: Donate is in the header and the footer", async ({ page }) => {
