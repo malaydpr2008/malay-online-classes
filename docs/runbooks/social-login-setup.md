@@ -30,7 +30,7 @@ Redirect URIs (use your real site URL in production):
 2. **Facebook Login → Settings**:
    - Valid OAuth Redirect URIs: the Facebook URI above.
    - Enforce HTTPS is required in production; localhost works for development.
-3. **App settings → Basic**: add the privacy policy URL (`<site>/legal/privacy`), the terms URL (`<site>/legal/terms`) and a user data deletion URL (`<site>/me/privacy`). Copy the **App ID** and **App secret** into `.env`:
+3. **App settings → Basic**: add the privacy policy URL (`<site>/legal/privacy`), the terms URL (`<site>/legal/terms`) and a user data deletion instructions URL (`<site>/legal/privacy`: Facebook wants a public page; it refused the signed-in `/me/privacy` on 2026-11-16). Copy the **App ID** and **App secret** into `.env`:
    ```
    FACEBOOK_APP_ID=...
    FACEBOOK_APP_SECRET=...
@@ -46,8 +46,9 @@ Production keys are separate apps (or separate OAuth clients) from the dev ones,
   - Authorized redirect URIs: `https://<domain>/accounts/google/login/callback/`
   - then **OAuth consent screen → Publish app** (basic scopes need no Google review).
 - **Facebook:** Valid OAuth Redirect URIs `https://<domain>/accounts/facebook/login/callback/`; privacy
-  `https://<domain>/legal/privacy`, terms `https://<domain>/legal/terms`, data deletion
-  `https://<domain>/me/privacy`; then switch the app to **Live**.
+  `https://<domain>/legal/privacy`, terms `https://<domain>/legal/terms`, data deletion instructions
+  `https://<domain>/legal/privacy` (a public page; `/me/privacy` is refused); then **Publish**. On 2026-11-16 Meta
+  kept Publish disabled until **Business verification** was done for the Owner's app.
 - **Server:** put `GOOGLE_CLIENT_ID/SECRET` and `FACEBOOK_APP_ID/SECRET` in `/etc/moc/prod.env`, then
   `just up-prod <current tag>`. Empty values simply hide the buttons, so the site can launch without them.
 - **Check on the live site:** both buttons on `/auth/login`; a first sign-in with each creates an account.
