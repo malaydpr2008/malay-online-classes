@@ -4,6 +4,12 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 016a)
+Blocks are built from the component kit (`apps/web/src/components/ui/`, ADR-0015): block headings use
+`SectionHeading` (one size scale; heading rows with "See all" use its `action`), cards use `cardClasses()`, buttons
+`buttonClasses()`. Blocks stay server-only: never import `ui/client/*` (ESLint). Colours only from tokens
+(`ui-tokens-guard.test.ts`).
+
 ## Status (slice 016)
 `LinkBlock` has a third target, **WhatsApp chat with the partner institute** (exactly one of page, URL, WhatsApp):
 the API resolves it to the Partner institute's `wa.me` link in the request language, or drops it without a number.

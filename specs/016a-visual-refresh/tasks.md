@@ -147,7 +147,7 @@ All paths are relative to `apps/web/` unless they start with `specs/`, `docs/`, 
 
 - [X] T048 Write `e2e/ui-a11y.spec.ts` (R8): every route of `ALL_ROUTES` (except `preview`) in en and hi, light and dark, axe WCAG 2.2 AA tags, 0 violations; for hi, assert no kit text element is clipped (`scrollWidth <= clientWidth` on buttons, badges, labels)
 - [X] T049 Allow-lists in `tests/unit/ui-tokens-guard.test.ts` and `ui-kit-guard.test.ts` contain only documented permanent exceptions (no `// 016a: remove` left)
-- [ ] T050 [P] Docs: `docs/05-information-architecture.md` § Visual language (the kit, `/dev/ui`, the native-first rule, empty-state drawings), `docs/06-cms-blocks.md` (blocks use the kit), `CLAUDE.md` § "Visual refresh (slice 016a)" (kit location and rules, `cn()` not `tailwind-merge`, guards, `just ui-shots`), `docs/08-slice-roadmap.md` status
+- [X] T050 [P] Docs: `docs/05-information-architecture.md` § Visual language (the kit, `/dev/ui`, the native-first rule, empty-state drawings), `docs/06-cms-blocks.md` (blocks use the kit), `CLAUDE.md` § "Visual refresh (slice 016a)" (kit location and rules, `cn()` not `tailwind-merge`, guards, `just ui-shots`), `docs/08-slice-roadmap.md` status
 - [ ] T051 `just verify` (full, with E2E), `just gen-client` (no diff), `git diff main -- apps/api` empty; complete the `/ui-review` table for every route in `validation.md`
 - [ ] T052 Run `/slice-wrapup`: PR with label `full-ci` once; CI Lighthouse home JS ≤ 153,600 B (target ≤ 152,824 B), LCP ≤ 2.0 s, CLS ≤ 0.1 recorded in `validation.md`; Owner's final sign-off (SC-001)
 

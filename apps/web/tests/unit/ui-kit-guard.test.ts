@@ -93,6 +93,10 @@ describe("component kit", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("no temporary allow-list entry is left (016a T049)", () => {
+    expect(Object.entries(RAW_CONTROLS_ALLOWED).filter(([, [, why]]) => why.startsWith("016a:"))).toEqual([]);
+  });
+
   it("only CourseCard renders the course card", () => {
     const owners = files(SRC)
       .filter((path) => readFileSync(path, "utf8").includes('data-ui="course-card"'))

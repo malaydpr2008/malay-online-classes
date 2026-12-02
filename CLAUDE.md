@@ -268,8 +268,23 @@ over everything else.
 - Owner facts (record, the two teachers, band texts) live in `institute/content.py`, shared by `seed_cms` and
   `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
 - **UI library: shadcn/ui on our tokens** (ADR-0015, accepted 2026-12-02; Mantine rejected, `no-mantine.test.ts` stays).
-  Static `components/ui/*` stay server-renderable; Radix-based ones are route-local client islands, never in blocks or
-  the shell. Slice 016a applies it to every public page.
+
+## Component kit (slice 016a, `apps/web/src/components/ui/`)
+- Every public page is built from the kit: `Button`/`buttonClasses`, `Card`/`cardClasses` (the look only: layout is
+  the caller's), `Badge`, `Alert`, `Field`+`Label`/`Help`/`ErrorText`, `Input`/`Textarea`/`Select`, `Checkbox`/
+  `Radio`/`Switch`, `Tabs`, `Table`, `Progress`/`ProgressRing`, `Skeleton`, `EmptyState` + `illustrations`,
+  `SectionHeading`, `Dialog` (native `<dialog>`), `Popover`. Preview: `/dev/ui` (dev/CI builds).
+- **No runtime dependency.** `cn()` only joins strings: it does not resolve conflicting utilities, so pass
+  `className` for layout only and choose alternative classes in the component (never append a conflicting one).
+- Kit files in `ui/` are server components (no `"use client"`, no hooks). **Shell client components never import
+  the kit**: the server `Header`/`SiteShell` compute kit classes and pass strings (importing `ui/button` into
+  `AccountMenu` cost every page ~600 B). Radix-type pieces would go in `ui/client/`, route-local only (ESLint).
+- Guards: `ui-tokens-guard.test.ts` (no colour literals or palette classes outside `tokens.css`),
+  `ui-kit-guard.test.ts` (server-only kit, every component on `/dev/ui`, no raw form controls outside the kit, one
+  `CourseCard`, shell client components kit-free). Allow-lists hold only permanent, explained exceptions.
+- One course card (`components/courses/CourseCard.tsx`, `data-ui="course-card"`) everywhere courses are listed.
+- Owner reviews: `just ui-shots <group>` (CI stack; groups in `e2e/helpers/routes.ts`) writes screenshots to
+  `.verify/ui-shots/`. `e2e/ui-a11y.spec.ts` runs axe on every route in en/hi × light/dark.
 
 ## Production and the server agent
 - The site will run on the Ubuntu server, built and operated by a **second agent** from the private

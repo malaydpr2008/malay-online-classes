@@ -57,6 +57,10 @@ describe("colours only from the design tokens", () => {
     expect(found.filter((key) => !(key in ALLOWED))).toEqual([]);
   });
 
+  it("no temporary allow-list entry is left (016a T049)", () => {
+    expect(Object.entries(ALLOWED).filter(([, why]) => why.startsWith("016a:"))).toEqual([]);
+  });
+
   it("every allow-list entry is still needed", () => {
     expect(Object.keys(ALLOWED).filter((key) => !found.includes(key))).toEqual([]);
   });
