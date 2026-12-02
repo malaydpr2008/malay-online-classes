@@ -26,8 +26,9 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
-| 016 | Public redesign & home page (Mantine ADR, Shreeji Tutorials band) | 002, 009 | 🟦 merged, full CI green (ADR-0015 owed: T028) |
-| 017 | Shreeji Tutorials page (`/institute`) | 016 | ⬜ |
+| 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
+| 016a | Site-wide visual refresh (shadcn/ui) | 016 | ⬜ |
+| 017 | Shreeji Tutorials page (`/institute`) | 016a | ⬜ |
 
 ---
 
@@ -177,12 +178,25 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   links, one line at the end of a course); a translatable "Partner institute" record (name, address, WhatsApp, phone, opening hours) in the Settings menu, apart from the site's own contact.
 - **Acceptance:** the new home page passes `/ui-review` in en and hi, and CI holds the budgets (home JS, LCP, CLS).
 
+- **Owner, 2026-12-02:** after the measurement (Mantine everywhere is 15.8 KB over the home budget), the UI library is
+  **shadcn/ui on our tokens** (ADR-0015). Mantine is not used.
+
+### 016a · Site-wide visual refresh (shadcn/ui)
+- **Owner, 2026-12-02:** "a good looking website look for every page".
+- **Scope:** the visual foundation (type scale, spacing, radius, shadows, refined tokens for light and dark); shared
+  shadcn/ui components in `components/ui/` on our tokens (static ones server-renderable, Radix ones route-local client
+  islands, ADR-0015 rules); applied to every public page: shell (header, tab bar, Menu, footer), home and CMS blocks,
+  catalog and cards, course, lesson and player chrome, paths, masterclasses, Q&A, search, donate, auth and account pages.
+- **Out:** the staff workspace (Wagtail), new features or content.
+- **Acceptance:** every public route passes `/ui-review` in en and hi (light and dark); CI holds the budgets (home JS
+  153,600 B, LCP, CLS) and AA contrast.
+
 ### 017 · Shreeji Tutorials page
 - **Scope:** the `/institute` CMS page (`docs/05-information-architecture.md` § Shreeji Tutorials page): hero,
   achievements, teachers, programs as CMS content, results and testimonials, galleries with a student-work filter
   and the films showcase, upcoming batches, FAQ, block 28 (Contact & map, map on tap), `/institute/gallery`.
   Content comes from the owner (logo, photos with consent); sections without content stay hidden.
-- **Depends on:** 016 (shared design). Blocks 26–27 and live program data stay in 011.
+- **Depends on:** 016a (shared design). Blocks 26–27 and live program data stay in 011.
 - **Acceptance:** a parent on a phone finds the teachers, programs, address and WhatsApp in under a minute, in
   en and hi; the page passes `/ui-review`.
 

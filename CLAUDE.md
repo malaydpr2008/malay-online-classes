@@ -267,8 +267,9 @@ over everything else.
   the web never builds one. Hours are formatted on the server (`@/lib/hours`).
 - Owner facts (record, the two teachers, band texts) live in `institute/content.py`, shared by `seed_cms` and
   `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
-- **No Mantine in `apps/web`** until ADR-0015 is accepted and the adoption slice deletes `no-mantine.test.ts`.
-  `just mantine-measure` (CI stack only) measures the variants in a throwaway worktree.
+- **UI library: shadcn/ui on our tokens** (ADR-0015, accepted 2026-12-02; Mantine rejected, `no-mantine.test.ts` stays).
+  Static `components/ui/*` stay server-renderable; Radix-based ones are route-local client islands, never in blocks or
+  the shell. Slice 016a applies it to every public page.
 
 ## Production and the server agent
 - The site will run on the Ubuntu server, built and operated by a **second agent** from the private
