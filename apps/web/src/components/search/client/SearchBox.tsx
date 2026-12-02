@@ -7,6 +7,7 @@ import { ResultBody } from "@/components/search/ResultBody";
 import { useRouter } from "@/i18n/navigation";
 import { type Locale, MIN_QUERY, type SearchPreview, type SearchResult, searchPreview } from "@/lib/search/api";
 import { clearRecent, readRecent, remember } from "@/lib/search/recent";
+import { Input } from "@/components/ui/input";
 
 const DEBOUNCE_MS = 150;
 const GROUP_LABEL = {
@@ -161,10 +162,14 @@ export function SearchBox({
       <label htmlFor={inputId} className="sr-only">
         {t("label")}
       </label>
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-focus">
-        <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-muted" />
-        <input
+      <div className="relative">
+        <SearchIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-muted"
+        />
+        <Input
           ref={input}
+          controlSize="lg"
           id={inputId}
           name="q"
           type="search"
@@ -189,7 +194,7 @@ export function SearchBox({
           }}
           onBlur={() => mode === "page" && setOpen(false)}
           onKeyDown={onKeyDown}
-          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          className="ps-12 [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
       <p className="sr-only" role="status" aria-live="polite">

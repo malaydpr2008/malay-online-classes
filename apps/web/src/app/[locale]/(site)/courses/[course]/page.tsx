@@ -29,6 +29,7 @@ import type { Locale } from "@/i18n/routing";
 import { getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/courses";
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
+import { cardClasses } from "@/components/ui/card";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="mb-5 text-2xl font-bold text-text">
+      <h2 id={id} className="mb-5 text-2xl font-bold tracking-heading text-text">
         {title}
       </h2>
       {children}
@@ -120,7 +121,7 @@ export default async function CourseLanding({ params }: Props) {
                 <LevelBadge level={course.level} />
                 <LanguageBadge language={course.content_language} />
               </div>
-              <h1 className="text-3xl font-bold text-text md:text-5xl">{course.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-heading text-text md:text-5xl">{course.title}</h1>
               {course.subtitle && <p className="mt-3 text-lg text-muted md:text-xl">{course.subtitle}</p>}
               <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
                 <span>{t("lessons", { count: course.lesson_count })}</span>
@@ -201,7 +202,7 @@ export default async function CourseLanding({ params }: Props) {
             <Section id="outcomes" title={t("outcomes")}>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {course.outcomes.map((outcome) => (
-                  <li key={outcome} className="flex gap-3 rounded-lg border border-border bg-surface p-4 text-text">
+                  <li key={outcome} className={cardClasses({ className: "flex gap-3 p-4" })}>
                     <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
                     {outcome}
                   </li>
@@ -247,7 +248,7 @@ export default async function CourseLanding({ params }: Props) {
             <Section id="instructors" title={t("instructors")}>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {course.instructors_full.map((person) => (
-                  <li key={person.name} className="flex gap-4 rounded-lg border border-border bg-surface p-4">
+                  <li key={person.name} className={cardClasses({ className: "flex gap-4 p-4" })}>
                     {person.photo && (
                       <Picture
                         image={person.photo}
@@ -276,7 +277,7 @@ export default async function CourseLanding({ params }: Props) {
             <Section id="faq" title={t("faq")}>
               <div className="space-y-3">
                 {course.faq.map((item) => (
-                  <details key={item.question} className="rounded-lg border border-border bg-surface text-text">
+                  <details key={item.question} className={cardClasses()}>
                     <summary className="min-h-11 cursor-pointer px-5 py-4 font-semibold">{item.question}</summary>
                     <div className="px-5 pb-5">
                       <RichText html={item.answer_html} className="text-muted" />

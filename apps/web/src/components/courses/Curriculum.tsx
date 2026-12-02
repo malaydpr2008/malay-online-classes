@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Chapter, LessonRef } from "@/lib/courses";
 import { formatDuration } from "./format";
+import { cardClasses } from "@/components/ui/card";
 
 const KIND_ICON = { article: FileText, resource: Download, video: PlayCircle } as const;
 
@@ -62,7 +63,7 @@ export function Curriculum({
           key={chapter.slug}
           id={compact ? undefined : chapter.slug}
           open={index === openIndex}
-          className="group rounded-lg border border-border bg-surface"
+          className={cardClasses({ className: "group" })}
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
             <span className="flex-1">

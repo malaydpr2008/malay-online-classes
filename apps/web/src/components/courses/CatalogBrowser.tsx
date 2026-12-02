@@ -1,5 +1,12 @@
-import { Search, SearchX, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { buttonClasses } from "@/components/ui/button";
+import { cardClasses } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/choice";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Label } from "@/components/ui/field";
+import { SearchArt } from "@/components/ui/illustrations";
+import { Input, Select } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { Catalog } from "@/lib/courses";
 import { CourseCard } from "./CourseCard";
@@ -50,17 +57,18 @@ function FacetFieldset({
       <ul className="space-y-1">
         {options.map((option) => (
           <li key={option.value}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-text hover:bg-surface-2">
-              <input
-                type="checkbox"
-                name={facet}
-                value={option.value}
-                defaultChecked={selected.includes(option.value)}
-                className="size-4 accent-[var(--moc-accent)]"
-              />
-              <span className="flex-1">{label(option.value, option.label)}</span>
-              <span className="text-xs text-muted">{option.count}</span>
-            </label>
+            <Checkbox
+              name={facet}
+              value={option.value}
+              defaultChecked={selected.includes(option.value)}
+              className="rounded-md px-2 py-2 text-sm hover:bg-surface-2"
+              label={
+                <span className="flex items-baseline justify-between gap-3 font-normal">
+                  <span>{label(option.value, option.label)}</span>
+                  <span className="text-xs text-muted tabular-nums">{option.count}</span>
+                </span>
+              }
+            />
           </li>
         ))}
       </ul>
@@ -108,9 +116,12 @@ export function CatalogBrowser({
       <label htmlFor="catalog-q" className="sr-only">
         {t("searchLabel")}
       </label>
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-focus">
-        <Search aria-hidden="true" className="size-5 shrink-0 text-muted" />
-        <input
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-muted"
+        />
+        <Input
           id="catalog-q"
           type="search"
           name="q"
@@ -119,7 +130,8 @@ export function CatalogBrowser({
           maxLength={200}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none"
+          controlSize="lg"
+          className="ps-12"
         />
       </div>
       {FACETS.filter((facet) => !fixed.includes(facet)).flatMap((facet) =>
@@ -136,36 +148,25 @@ export function CatalogBrowser({
   const form = (
     <form method="get" action={formAction} className="space-y-4" data-catalog-form="" data-enhance="catalog">
       {data.applied.q && <input type="hidden" name="q" value={data.applied.q} />}
-      <label className="block text-sm font-semibold text-text">
-        {t("sortBy")}
-        <select
-          name="sort"
-          defaultValue={data.applied.sort}
-          className="mt-2 block min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
-        >
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="catalog-sort">{t("sortBy")}</Label>
+        <Select id="catalog-sort" name="sort" defaultValue={data.applied.sort}>
           {sorts.map((sort) => (
             <option key={sort} value={sort}>
               {t(`sort.${sort}`)}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </div>
       {FACETS.filter((facet) => !fixed.includes(facet)).map((facet) => (
         <FacetFieldset key={facet} facet={facet} options={data.facets[facet]} selected={data.applied[facet]} />
       ))}
       <div className="flex flex-wrap gap-3 border-t border-border pt-4">
-        <button
-          type="submit"
-          data-apply=""
-          className="min-h-11 rounded-md bg-primary px-4 font-semibold text-on-primary hover:opacity-90"
-        >
+        <button type="submit" data-apply="" className={buttonClasses({ variant: "primary" })}>
           {t("apply")}
         </button>
         {anyApplied && (
-          <Link
-            href={basePath}
-            className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-text underline underline-offset-4"
-          >
+          <Link href={basePath} className={buttonClasses({ variant: "link", className: "px-2" })}>
             {t("clear")}
           </Link>
         )}
@@ -176,7 +177,7 @@ export function CatalogBrowser({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
-        <details className="rounded-lg border border-border bg-surface lg:hidden">
+        <details className={cardClasses({ className: "lg:hidden" })}>
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-3 font-semibold text-text">
             <SlidersHorizontal aria-hidden="true" className="size-4" />
             {t("filters")}
@@ -199,17 +200,18 @@ export function CatalogBrowser({
                 {t("results", { count: data.count })}
               </h2>
               {data.results.length === 0 ? (
-                <div className="mt-6 rounded-lg border border-dashed border-border p-10 text-center">
-                  <SearchX aria-hidden="true" className="mx-auto size-10 text-muted" />
-                  <p className="mt-4 text-lg font-semibold text-text">{t("emptyTitle")}</p>
-                  <p className="mt-1 text-muted">{t("emptyBody")}</p>
-                  <Link
-                    href={basePath}
-                    className="mt-6 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary"
-                  >
-                    {t("clear")}
-                  </Link>
-                </div>
+                <EmptyState
+                  className="mt-6"
+                  level={3}
+                  art={<SearchArt />}
+                  title={t("emptyTitle")}
+                  body={t("emptyBody")}
+                  action={
+                    <Link href={basePath} className={buttonClasses({ variant: "primary" })}>
+                      {t("clear")}
+                    </Link>
+                  }
+                />
               ) : (
                 <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {data.results.map((course, index) => (
@@ -224,7 +226,7 @@ export function CatalogBrowser({
                   <Link
                     href={nextPageHref(basePath, data.applied, data.next_page, fixed)}
                     scroll={false}
-                    className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-5 font-semibold text-text hover:bg-surface-2"
+                    className={buttonClasses({ variant: "outline", size: "lg" })}
                   >
                     {t("loadMore")}
                   </Link>

@@ -27,10 +27,6 @@ const ALLOWED: Record<string, string> = {
   "blocks/UpiDonation.tsx|#000": "QR modules",
   "components/account/TwoFactor.tsx|bg-white": "QR quiet zone",
   "components/account/TwoFactor.tsx|#000": "QR modules",
-  // 016a debt: dialog backdrops and a hover tint move to the overlay token
-  "components/engagement/ReportDialog.tsx|backdrop:bg-black/50": "016a: remove in US4",
-  "components/search/client/SearchDialog.tsx|backdrop:bg-black/40": "016a: remove in US4",
-  "components/sharing/ShareBar.tsx|backdrop:bg-black/50": "016a: remove in US4",
 };
 
 function files(dir: string): string[] {

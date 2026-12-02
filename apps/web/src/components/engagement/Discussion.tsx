@@ -16,6 +16,7 @@ import {
 import { CommentForm } from "./CommentForm";
 import { CommentItem, problemMessage } from "./CommentItem";
 import { type EngagementLabels, fill } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
 
 /**
  * The discussion below a course, lesson or masterclass (US2). Loaded on demand by DiscussionLoader. It
@@ -225,7 +226,7 @@ export function Discussion({
           disabled={loadingMore}
           onClick={() => void loadMore()}
           data-testid="comments-more"
-          className="mt-6 min-h-11 rounded-md border border-border px-4 py-2 text-sm font-semibold text-text hover:bg-surface-2 disabled:opacity-60"
+          className={buttonClasses({ variant: "outline", className: "mt-6" })}
         >
           {labels.loadMore}
         </button>

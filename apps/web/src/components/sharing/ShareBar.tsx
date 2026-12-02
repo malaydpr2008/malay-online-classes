@@ -5,6 +5,7 @@ import { campaignOf, facebookHref, shareText, shareUrl, whatsappHref } from "@/l
 import { ShareEnhancer } from "./client/ShareEnhancer";
 import { fill, type ShareKind } from "./labels";
 import { shareLabels } from "./server-labels";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   kind: ShareKind;
@@ -53,7 +54,7 @@ export async function ShareBar({ kind, itemKey, title, path, locale, startAt = f
         role="dialog"
         aria-labelledby={`${id}-title`}
         data-testid="share-sheet"
-        className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface p-5 text-text shadow-xl backdrop:bg-black/50"
+        className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-5 text-text shadow-lg backdrop:bg-overlay/60"
       >
         <div className="mb-3 flex items-center justify-between gap-4">
           {/* a dialog title, not a section of the page outline */}
@@ -106,18 +107,13 @@ export async function ShareBar({ kind, itemKey, title, path, locale, startAt = f
         </ul>
         {startAt && (
           <label data-share-start hidden className="mt-3 flex min-h-11 items-center gap-3 px-3 text-sm">
-            <input type="checkbox" className="size-5 accent-accent" />
+            <input type="checkbox" className="size-5 accent-primary" />
             <span data-share-start-label>{fill(labels.startAt, { time: "0:00" })}</span>
           </label>
         )}
         <label className="mt-3 block text-sm text-muted">
           {labels.linkLabel}
-          <input
-            readOnly
-            value={copyUrl}
-            data-share-url
-            className="mt-1 block min-h-11 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text"
-          />
+          <Input readOnly value={copyUrl} data-share-url className="mt-1.5 text-sm" />
         </label>
         <p role="status" aria-live="polite" data-share-status className="mt-2 min-h-5 text-sm font-semibold" />
       </div>

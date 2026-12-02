@@ -5,6 +5,10 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { SimilarQuestions } from "./SimilarQuestions";
 import { listSuggestions, type SubjectChoice, submitSuggestion } from "@/lib/qa/api";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/choice";
+import { Label } from "@/components/ui/field";
+import { buttonClasses } from "@/components/ui/button";
 
 const TITLE_MIN = 10;
 const TITLE_MAX = 150;
@@ -150,13 +154,13 @@ export function SuggestionForm() {
     <form onSubmit={onSubmit} noValidate className="space-y-6" data-testid="ask-form">
       <p className="text-muted">{t("formIntro")}</p>
       <div>
-        <label htmlFor={`${id}-title`} className="block font-semibold text-text">
+        <Label htmlFor={`${id}-title`} className="block text-base">
           {t("fieldTitle")}
-        </label>
+        </Label>
         <p id={`${id}-title-hint`} className="mt-1 text-sm text-muted">
           {t("fieldTitleHint")}
         </p>
-        <input
+        <Input
           id={`${id}-title`}
           name="title"
           required
@@ -165,7 +169,7 @@ export function SuggestionForm() {
           onChange={(event) => update({ title: event.target.value })}
           aria-describedby={`${id}-title-hint ${id}-title-count`}
           aria-invalid={error === t("tooShort") ? true : undefined}
-          className="mt-2 min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text"
+          className="mt-2"
         />
         <p id={`${id}-title-count`} className="mt-1 text-xs text-muted" aria-live={titleLeft <= 20 ? "polite" : "off"}>
           {t("charsLeft", { count: titleLeft })}
@@ -173,13 +177,13 @@ export function SuggestionForm() {
         <SimilarQuestions text={`${draft.title} ${draft.details}`} locale={locale} title={t("similarTitle")} />
       </div>
       <div>
-        <label htmlFor={`${id}-details`} className="block font-semibold text-text">
+        <Label htmlFor={`${id}-details`} className="block text-base">
           {t("fieldDetails")}
-        </label>
+        </Label>
         <p id={`${id}-details-hint`} className="mt-1 text-sm text-muted">
           {t("fieldDetailsHint")}
         </p>
-        <textarea
+        <Textarea
           id={`${id}-details`}
           name="details"
           rows={5}
@@ -187,7 +191,7 @@ export function SuggestionForm() {
           value={draft.details}
           onChange={(event) => update({ details: event.target.value })}
           aria-describedby={`${id}-details-hint ${id}-details-count`}
-          className="mt-2 w-full rounded-md border border-border bg-surface p-3 text-text"
+          className="mt-2"
         />
         <p
           id={`${id}-details-count`}
@@ -199,15 +203,15 @@ export function SuggestionForm() {
       </div>
       {subjects.length > 0 && (
         <div>
-          <label htmlFor={`${id}-subject`} className="block font-semibold text-text">
+          <Label htmlFor={`${id}-subject`} className="block text-base">
             {t("fieldSubject")}
-          </label>
-          <select
+          </Label>
+          <Select
             id={`${id}-subject`}
             name="subject"
             value={draft.subject}
             onChange={(event) => update({ subject: event.target.value })}
-            className="mt-2 min-h-11 w-full rounded-md border border-border bg-surface px-3 text-text sm:w-auto"
+            className="mt-2 sm:max-w-sm"
           >
             <option value="">{t("noSubject")}</option>
             {subjects.map((subject) => (
@@ -215,27 +219,22 @@ export function SuggestionForm() {
                 {subject.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
       {name && (
-        <div className="flex gap-3">
-          <input
+        <div>
+          <Checkbox
             id={`${id}-credit`}
-            type="checkbox"
             checked={draft.credit}
             onChange={(event) => update({ credit: event.target.checked })}
             aria-describedby={`${id}-credit-hint`}
-            className="mt-1 size-5 accent-[var(--moc-accent)]"
+            label={t("creditConsent", { name })}
+            className="py-0"
           />
-          <div>
-            <label htmlFor={`${id}-credit`} className="font-semibold text-text">
-              {t("creditConsent", { name })}
-            </label>
-            <p id={`${id}-credit-hint`} className="text-sm text-muted">
-              {t("creditConsentHint")}
-            </p>
-          </div>
+          <p id={`${id}-credit-hint`} className="ms-8 text-sm text-muted">
+            {t("creditConsentHint")}
+          </p>
         </div>
       )}
       {error && (
@@ -246,7 +245,7 @@ export function SuggestionForm() {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="min-h-11 rounded-md bg-primary px-6 font-semibold text-on-primary disabled:opacity-60"
+        className={buttonClasses({ variant: "primary", size: "lg" })}
       >
         {state === "sending" ? t("sending") : t("submit")}
       </button>

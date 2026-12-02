@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type Page } from "@playwright/test";
 import en from "../../messages/en.json" with { type: "json" };
+import hi from "../../messages/hi.json" with { type: "json" };
 import { signUpAndVerify } from "../helpers/account";
 import { GROUPS, localized, routesFor, slug, type Group, type Route } from "../helpers/routes";
 
@@ -20,13 +21,14 @@ test.describe.configure({ mode: "serial" });
 
 const shots: { route: string; file: string; lang: string; theme: string; width: number }[] = [];
 
-async function prepare(page: Page, route: Route, width: number) {
+async function prepare(page: Page, route: Route, width: number, lang: "en" | "hi") {
+  const m = lang === "en" ? en : hi;
   switch (route.prepare) {
     case "menu":
-      if (width < 768) await page.getByRole("button", { name: en.common.menu, exact: true }).click();
+      if (width < 768) await page.getByRole("button", { name: m.common.menu, exact: true }).click();
       break;
     case "accountMenu":
-      await page.getByRole("button", { name: en.common.accountMenu }).first().click();
+      await page.getByRole("button", { name: m.common.accountMenu }).first().click();
       break;
     case "search":
       await page.locator("[data-search-trigger]").first().click();
@@ -58,6 +60,7 @@ test(`ui shots: ${group}`, async ({ browser, baseURL }) => {
           });
           await context.addInitScript((value) => localStorage.setItem("theme", value), theme);
           const page = await context.newPage();
+          page.setDefaultTimeout(30_000); // a missing control fails fast instead of hanging the run
           if (needsAccount && (route.needs === "newAccount" || !learnerState)) {
             await signUpAndVerify(page, "shots");
             if (route.needs === "learner") learnerState = await context.storageState();
@@ -71,7 +74,7 @@ test(`ui shots: ${group}`, async ({ browser, baseURL }) => {
           await page.goto(localized(route.path, lang));
           await page.locator("html[data-hydrated]").waitFor({ state: "attached", timeout: 45_000 });
           await page.waitForLoadState("networkidle").catch(() => null);
-          await prepare(page, route, width);
+          await prepare(page, route, width, lang);
           const file = `${slug(route)}.${lang}.${theme}.${width}.png`;
           await page.screenshot({
             path: join(OUT, file),

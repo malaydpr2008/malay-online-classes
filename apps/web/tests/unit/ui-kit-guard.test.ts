@@ -32,20 +32,13 @@ const kitFiles = () => [
  */
 const RAW_CONTROLS_ALLOWED: Record<string, [number, string]> = {
   "components/video/Player.tsx": [2, "range sliders of the always-dark player chrome"],
-  "components/donations/client/TellUsForm.tsx": [5, "016a: remove in US4"],
+  "components/donations/client/TellUsForm.tsx": [1, "the off-screen bot-trap field (never seen or focused)"],
   "components/account/PrivacyPanel.tsx": [1, "016a: remove in US5"],
   "components/account/ProfileForm.tsx": [2, "016a: remove in US5"],
   "components/auth/fields.tsx": [2, "016a: remove in US5"],
   "components/auth/forms.tsx": [1, "016a: remove in US5"],
   "components/auth/social.tsx": [1, "016a: remove in US5"],
-  "components/courses/CatalogBrowser.tsx": [3, "016a: remove in US3"],
-  "components/engagement/CommentForm.tsx": [1, "016a: remove in US4"],
-  "components/engagement/ReportDialog.tsx": [2, "016a: remove in US4"],
-  "components/qa/client/MySuggestions.tsx": [1, "016a: remove in US4"],
-  "components/qa/client/SuggestionForm.tsx": [4, "016a: remove in US4"],
-  "components/qa/QuestionFilters.tsx": [1, "016a: remove in US4"],
-  "components/search/client/SearchBox.tsx": [1, "016a: remove in US4"],
-  "components/sharing/ShareBar.tsx": [2, "016a: remove in US4"],
+  "components/sharing/ShareBar.tsx": [1, "the start-at checkbox the share enhancer owns (data-share-start)"],
   "components/shell/ThemeToggle.tsx": [
     1,
     "invisible radios inside the segmented theme control (each covers its option)",

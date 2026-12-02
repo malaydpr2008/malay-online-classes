@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { listSuggestions, setCredit, type Suggestion, withdraw } from "@/lib/qa/api";
+import { Checkbox } from "@/components/ui/choice";
 
 const STATUS_STYLE: Record<Suggestion["status"], string> = {
   new: "bg-surface-2 text-text",
@@ -95,15 +96,12 @@ export function MySuggestions() {
               )}
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 {row.status !== "withdrawn" && (
-                  <label className="inline-flex min-h-11 items-center gap-2 text-sm text-text">
-                    <input
-                      type="checkbox"
-                      checked={row.credit_consent}
-                      onChange={async (event) => replace(await setCredit(locale, row.id, event.target.checked))}
-                      className="size-5 accent-[var(--moc-accent)]"
-                    />
-                    {t("showMyName")}
-                  </label>
+                  <Checkbox
+                    checked={row.credit_consent}
+                    onChange={async (event) => replace(await setCredit(locale, row.id, event.target.checked))}
+                    label={t("showMyName")}
+                    className="text-sm"
+                  />
                 )}
                 {row.status === "new" && (
                   <button

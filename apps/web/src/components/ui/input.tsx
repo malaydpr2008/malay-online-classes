@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
 // Text controls (slice 016a): native elements, 44 px minimum height, a 3:1 border (WCAG 1.4.11) and an
@@ -20,13 +20,13 @@ export function Input({
   className,
   type = "text",
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { controlSize?: ControlSize }) {
+}: ComponentProps<"input"> & { controlSize?: ControlSize }) {
   return (
     <input data-ui="control" type={type} className={controlClasses({ size: controlSize, className })} {...props} />
   );
 }
 
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       data-ui="control"
@@ -41,7 +41,7 @@ export function Select({
   className,
   children,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { controlSize?: ControlSize }) {
+}: ComponentProps<"select"> & { controlSize?: ControlSize }) {
   return (
     <span className={cn("relative block", className)}>
       <select

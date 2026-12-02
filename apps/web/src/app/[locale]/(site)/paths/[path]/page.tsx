@@ -65,7 +65,7 @@ export default async function PathPage({ params }: Props) {
         </nav>
         <header>
           <p className="text-sm font-semibold tracking-wide text-muted uppercase">{t("eyebrow")}</p>
-          <h1 className="mt-2 text-3xl font-bold text-text md:text-5xl">{path.title}</h1>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-heading text-text md:text-5xl">{path.title}</h1>
           {path.description && <p className="mt-4 max-w-2xl text-lg text-muted">{path.description}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
             <LevelBadge level={path.level} />
@@ -85,7 +85,7 @@ export default async function PathPage({ params }: Props) {
         </header>
 
         <section aria-labelledby="path-steps" className="mt-12">
-          <h2 id="path-steps" className="mb-6 text-2xl font-bold text-text">
+          <h2 id="path-steps" className="mb-6 text-2xl font-bold tracking-heading text-text">
             {t("steps")}
           </h2>
           <ol className="relative space-y-8 border-s-2 border-border ps-8">

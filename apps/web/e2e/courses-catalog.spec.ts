@@ -56,7 +56,7 @@ test("OR within a facet, AND across facets", async ({ page }) => {
   await page.goto("/courses?format=series&subject=mathematics");
   await expect(page.getByRole("heading", { name: "2 courses" })).toBeVisible();
   await page.goto("/courses?format=text&subject=computer");
-  await expect(page.getByRole("heading", { name: "No courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No courses", exact: true })).toBeVisible();
 });
 
 test("no match: empty state with clear filters", async ({ page }) => {

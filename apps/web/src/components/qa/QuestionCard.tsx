@@ -5,6 +5,7 @@ import { LikeCount } from "@/components/courses/LikeCount";
 import { Link } from "@/i18n/navigation";
 import type { QuestionCard as Card } from "@/lib/qa";
 import { formatClock } from "@/lib/video/time";
+import { cardClasses } from "@/components/ui/card";
 
 const SIZES = "(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw";
 
@@ -31,7 +32,10 @@ export function QuestionCard({
     <article
       data-testid="question-card"
       lang={question.fallback ? "en" : undefined}
-      className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-shadow duration-[var(--duration-base)] focus-within:ring-2 focus-within:ring-focus hover:shadow-md"
+      className={cardClasses({
+        variant: "interactive",
+        className: "group flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-focus",
+      })}
     >
       <div className="relative aspect-video overflow-hidden bg-surface-2">
         {question.thumbnail ? (
@@ -39,10 +43,13 @@ export function QuestionCard({
             image={{ ...question.thumbnail, alt: "" }}
             sizes={SIZES}
             priority={priority}
-            className="size-full object-cover"
+            className="size-full object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-standard)] group-hover:scale-[1.03]"
           />
         ) : (
-          <div aria-hidden="true" className="flex size-full items-center justify-center bg-primary text-on-primary">
+          <div
+            aria-hidden="true"
+            className="block-brand block-gradient flex size-full items-center justify-center text-text"
+          >
             <CirclePlay className="size-12 opacity-80" />
           </div>
         )}
@@ -53,8 +60,8 @@ export function QuestionCard({
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xs font-semibold tracking-wide text-muted uppercase">{question.subject.name}</p>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <p className="text-sm font-medium text-muted">{question.subject.name}</p>
         <Heading className="text-lg leading-snug font-semibold text-text">
           <Link
             href={question.path}
@@ -64,7 +71,7 @@ export function QuestionCard({
             {question.title}
           </Link>
         </Heading>
-        <p className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-2 text-sm text-muted">
+        <p className="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-3 text-sm text-muted">
           <span>{t("published", { date })}</span>
           <LikeCount count={question.like_count} />
         </p>

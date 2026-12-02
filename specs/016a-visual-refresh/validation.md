@@ -17,7 +17,7 @@
 | Group | Sent | Owner's verdict | Changes made |
 |---|---|---|---|
 | preview (US1) | 2026-12-02 (gallery of `/dev/ui`, en/hi × light/dark × 360/1280) | **approved** 2026-12-02 | centred heading alignment and in-card progress ring fixed before sending |
-| home-shell (US2) | — | — | — |
+| home-shell (US2) | 2026-12-02 (gallery: home, About, Contact, Privacy, Menu, account menu) | no objection so far | footer cleared the phone tab bar |
 | learning (US3) | — | — | — |
 | engage (US4) | — | — | — |
 | account (US5) | — | — | — |
