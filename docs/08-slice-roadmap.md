@@ -27,7 +27,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
 | 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
-| 016a | Site-wide visual refresh (shadcn/ui) | 016 | ⬜ |
+| 016a | Site-wide visual refresh (shadcn/ui) | 016 | 🟨 spec (`specs/016a-visual-refresh/`) |
 | 017 | Shreeji Tutorials page (`/institute`) | 016a | ⬜ |
 
 ---
