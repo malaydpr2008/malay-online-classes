@@ -47,5 +47,8 @@
   (+633 B measured in US1).
 - **Tab bar clearance moved to the footer:** `main`'s bottom padding never protected the footer, whose last links sat
   under the phone tab bar. `shell.spec.ts` now checks the real requirement (last footer item ends above the bar).
+- **Search open time (slice 010 SC-005):** one failure (open > 1 s) while two E2E workers ran beside the stack on the
+  dev PC; three solo reruns: medians 804 / 809 / 837 ms (010 measured 843 ms). The search box now uses the kit's
+  input: no regression. Results 411–496 ms (< 500 ms).
 - **Checkbox and radio** keep the native mark coloured with `accent-color` (no image or icon needed); the switch is a
   styled checkbox with `role="switch"`.

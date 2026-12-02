@@ -33,11 +33,7 @@ const kitFiles = () => [
 const RAW_CONTROLS_ALLOWED: Record<string, [number, string]> = {
   "components/video/Player.tsx": [2, "range sliders of the always-dark player chrome"],
   "components/donations/client/TellUsForm.tsx": [1, "the off-screen bot-trap field (never seen or focused)"],
-  "components/account/PrivacyPanel.tsx": [1, "016a: remove in US5"],
-  "components/account/ProfileForm.tsx": [2, "016a: remove in US5"],
-  "components/auth/fields.tsx": [2, "016a: remove in US5"],
-  "components/auth/forms.tsx": [1, "016a: remove in US5"],
-  "components/auth/social.tsx": [1, "016a: remove in US5"],
+  "components/account/ProfileForm.tsx": [1, "the hidden file input behind the Upload photo button"],
   "components/sharing/ShareBar.tsx": [1, "the start-at checkbox the share enhancer owns (data-share-start)"],
   "components/shell/ThemeToggle.tsx": [
     1,
