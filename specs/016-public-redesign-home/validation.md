@@ -39,7 +39,9 @@ Next.js 16.4.6 security patch accounts for the small drop. LCP and CLS with real
 (`just lighthouse` / the Lighthouse job): `lcp-compare` needs the CI stack.
 
 **Mantine (US5), advisory only.** Script bytes as above: variant A `/` +15,331 B; B and C `/` +0 B; `/me` +22.6 KB
-for all three. ADR-0015 waits for `just mantine-measure` on the CI stack (T028).
+for all three. On the CI stack (`moc-ci`, 2026-11-30, `ea68271`, 5 runs): base 152,824 B; A 168,584 B (over the
+153,600 B budget); B 152,830 B with LCP +~240 ms; C 152,830 B, LCP unchanged. The Owner chose shadcn/ui instead
+(ADR-0015, accepted 2026-12-02).
 
 ## Known issues and decisions
 
@@ -94,4 +96,4 @@ skipped by design), 11 Lighthouse legs (masterclass rerun after a runner dropout
 raised to 45 min in #55), and the runner dropped mid-job three times. The PC, not the suite: restart the `moc-ci` WSL
 distro and prune Docker when it slows.
 
-**Still owed:** T028 (`just mantine-measure` on the CI stack, then ADR-0015).
+**Still owed:** nothing. T028 done 2026-12-02 (ADR-0015: shadcn/ui, accepted).

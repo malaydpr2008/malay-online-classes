@@ -86,9 +86,12 @@
 - [X] T025 [P] [US5] Write `apps/web/tests/unit/no-mantine.test.ts` (contracts/mantine-measurement.md § Guard): fails if `apps/web/package.json` lists any `@mantine/` package or any file under `apps/web/src` imports one
 - [X] T026 [US5] Create `scripts/experiments/mantine/variant-a.patch`, `variant-b.patch`, `variant-c.patch` (research R8: A = `MantineProvider` in the locale layout and `@mantine/core/styles.css` on every page; B = layered base styles on every page, provider only in route layouts that would use Mantine; C = provider and styles only in the route groups `/me`, `/auth`, `/answers/ask`, `/donate/tell-us`), each also rendering one Mantine `Button` on a page of its scope so the code isn't tree-shaken away; keep them applying cleanly to `HEAD`
 - [X] T027 [US5] Create `scripts/experiments/mantine/measure.sh` and the `just mantine-measure runs="5"` recipe in `justfile` (contracts/mantine-measurement.md § Command): refuse to run outside the CI stack; throwaway worktree outside the repo; exact pinned `@mantine/core` and `@mantine/hooks` versions (current stable at the time of writing, recorded in the script); base + A/B/C; Lighthouse real throttling via `apps/web/lighthouserc.lcp.json` on `/` and `/hi`; print and write `.verify/mantine-measure.tsv` (variant, page, script_B, style_B, lcp_median_ms, cls_max, runs); remove the worktree on exit (trap)
-- [ ] T028 [US5] Run `just mantine-measure` on the CI stack (dev PC `moc-ci` WSL or the gate toolbox) and write `docs/adr/0015-mantine-public-site.md` (status Proposed; sections of contracts/mantine-measurement.md § ADR-0015: context, measurements with date/commit/version/runs, options A/B/C against the 153,600 B home budget, recommendation and proposed budget, consequences for the adoption slice)
+- [X] T028 [US5] Run `just mantine-measure` on the CI stack (dev PC `moc-ci` WSL or the gate toolbox) and write `docs/adr/0015-mantine-public-site.md` (status Proposed; sections of contracts/mantine-measurement.md § ADR-0015: context, measurements with date/commit/version/runs, options A/B/C against the 153,600 B home budget, recommendation and proposed budget, consequences for the adoption slice)
 
 **Checkpoint**: commit `docs: measure Mantine and propose ADR-0015 (016 US5)`.
+
+> **Done 2026-12-02.** Measured on `moc-ci` 2026-11-30 (`ea68271`, Mantine 9.8.2). The Owner then chose shadcn/ui, so the
+> ADR is `docs/adr/0015-public-ui-library.md`, status **Accepted** (not "Mantine on the public site", Proposed).
 
 > **T028 is owed on the dev PC (2026-11-28).** The Linux laptop has no Docker, so `just mantine-measure` refuses
 > to run there (by design). All three patches apply to `HEAD` and build with Mantine 9.8.2, and the guard fails on

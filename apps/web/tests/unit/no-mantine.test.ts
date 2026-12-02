@@ -1,5 +1,5 @@
-// Slice 016 FR-022 (contracts/mantine-measurement.md § Guard): Mantine is measured in a throwaway worktree only and
-// never enters the web app until the Owner decides (ADR-0015). The adoption slice deletes this test.
+// Slice 016 FR-022 (contracts/mantine-measurement.md § Guard). ADR-0015 (2026-12-02) rejected Mantine for shadcn/ui on
+// our tokens: this guard keeps Mantine from coming back by accident.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
