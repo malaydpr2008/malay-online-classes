@@ -97,6 +97,21 @@
     letter-spacing: 0;
   }
 
+  /* kit labels, badges and buttons (016a FR-003): small Devanagari keeps room for matras */
+  :lang(hi) :is([data-ui], .ui-button) {
+    line-height: 1.5;
+  }
+
+  /* forced colours (Windows high contrast): kit controls keep visible edges */
+  @media (forced-colors: active) {
+    .ui-button,
+    [data-ui="control"],
+    [data-ui="card"],
+    [data-ui="badge"] {
+      border: 1px solid CanvasText;
+    }
+  }
+
   /* one visible focus style everywhere (WCAG 2.4.7 / 2.4.11) */
   :focus-visible {
     outline: 3px solid var(--moc-focus); /* --moc-*: follows block theme scopes */
@@ -494,4 +509,28 @@
 }
 .masterclass-rail button[aria-current] span {
   color: inherit;
+}
+
+/* Skeleton shimmer (slice 016a R12): stops when --duration-shimmer is 0 (prefers-reduced-motion) */
+@keyframes ui-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@layer components {
+  .ui-skeleton {
+    background-color: var(--color-skeleton);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-surface) 55%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: ui-shimmer var(--duration-shimmer) linear infinite;
+  }
 }

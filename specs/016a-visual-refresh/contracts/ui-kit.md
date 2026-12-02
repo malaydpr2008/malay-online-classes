@@ -14,7 +14,8 @@ Location `apps/web/src/components/ui/`. Rules from ADR-0015 and research R1–R2
 4. **API shape.** `variant` and `size` props select from plain objects; `className` is appended for layout only
    (margin, width, grid/flex placement); never for colour, radius or type. A `*Classes()` helper is exported where a
    non-`<button>` element needs the look (e.g. `buttonClasses()` for `Link`).
-5. **Accessibility.** Visible `focus-visible` ring (`ring-2 ring-ring ring-offset-2 ring-offset-bg`); touch targets
+5. **Accessibility.** Focus uses the site-wide `:focus-visible` outline in `globals.css` (follows block themes), so
+   components add no ring classes; touch targets
    ≥ 44 px for `md` and up (`sm` only in dense desktop tables, with a 44 px hit area); disabled uses `disabled`/
    `aria-disabled`; icon-only controls require `label` (rendered as `aria-label`); motion uses duration tokens.
 6. **Hindi.** No fixed heights on text containers; labels and buttons wrap (`whitespace-normal` allowed via size

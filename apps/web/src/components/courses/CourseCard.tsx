@@ -33,6 +33,7 @@ export function CourseCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
+      data-ui="course-card"
       data-testid="course-card"
       data-course-key={course.key}
       data-progress-label={t("percentComplete", { percent: "{percent}" })}

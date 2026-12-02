@@ -53,6 +53,10 @@ const config = [
               ],
               message: "Route-local only: a client component here lands in the home bundle (005 research R1).",
             },
+            {
+              group: ["@/components/ui/client/*", "**/ui/client/*"],
+              message: "ADR-0015: interactive kit pieces are route-local, never in blocks or the shell.",
+            },
           ],
         },
       ],
