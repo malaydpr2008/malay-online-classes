@@ -16,7 +16,7 @@
 
 | Group | Sent | Owner's verdict | Changes made |
 |---|---|---|---|
-| preview (US1) | — | — | — |
+| preview (US1) | 2026-12-02 (gallery of `/dev/ui`, en/hi × light/dark × 360/1280) | awaiting | centred heading alignment and in-card progress ring fixed before sending |
 | home-shell (US2) | — | — | — |
 | learning (US3) | — | — | — |
 | engage (US4) | — | — | — |

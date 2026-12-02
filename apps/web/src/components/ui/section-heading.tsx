@@ -26,8 +26,9 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-end justify-between gap-x-6 gap-y-3",
-        align === "center" && "flex-col items-center text-center",
+        "flex gap-x-6 gap-y-3",
+        // one alignment set per case: cn() doesn't resolve conflicting utilities (research R1)
+        align === "center" ? "flex-col items-center text-center" : "flex-wrap items-end justify-between",
         className,
       )}
     >

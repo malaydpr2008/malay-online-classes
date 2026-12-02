@@ -310,7 +310,9 @@ export default async function DesignSystemPage({ params }: Props) {
           <SkeletonCard />
           <Card>
             <CardBody>
-              <ProgressRing value={65} label={s("progressLabel")} className="static" />
+              <div className="relative h-12">
+                <ProgressRing value={65} label={s("progressLabel")} className="start-0 end-auto top-0" />
+              </div>
               <p className="text-sm text-muted">{s("progressLabel")}</p>
             </CardBody>
           </Card>

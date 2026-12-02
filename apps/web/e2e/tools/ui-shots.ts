@@ -3,6 +3,7 @@
 // CI-like production stack. Output: .verify/ui-shots/<group>/<route>.<lang>.<theme>.<width>.png + index.html.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test, type Page } from "@playwright/test";
 import en from "../../messages/en.json" with { type: "json" };
 import { signUpAndVerify } from "../helpers/account";
@@ -10,7 +11,7 @@ import { GROUPS, localized, routesFor, slug, type Group, type Route } from "../h
 
 const group = (process.env.UI_SHOTS_GROUP ?? "preview") as Group;
 if (!GROUPS.includes(group)) throw new Error(`Unknown group ${group}; one of ${GROUPS.join(", ")}`);
-const OUT = join(__dirname, "../../../../.verify/ui-shots", group);
+const OUT = join(fileURLToPath(new URL("../../../../.verify/ui-shots", import.meta.url)), group);
 const WIDTHS = [360, 1280] as const;
 const LOCALES = ["en", "hi"] as const;
 const THEMES = ["light", "dark"] as const;
@@ -40,7 +41,8 @@ async function prepare(page: Page, route: Route, width: number) {
 test(`ui shots: ${group}`, async ({ browser, baseURL }) => {
   test.setTimeout(30 * 60_000);
   mkdirSync(OUT, { recursive: true });
-  const routes = routesFor(group);
+  // UI_SHOTS_ONLY=/dev/ui retakes one route of the group
+  const routes = routesFor(group).filter((r) => !process.env.UI_SHOTS_ONLY || r.path === process.env.UI_SHOTS_ONLY);
   let learnerState: Awaited<ReturnType<Awaited<ReturnType<typeof browser.newContext>>["storageState"]>> | undefined;
 
   for (const route of routes) {
