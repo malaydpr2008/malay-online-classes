@@ -5,7 +5,7 @@ import { cn } from "./cn";
 // the shell's client components import it, so whatever it imports lands on every page (research R1).
 const base =
   "ui-button inline-flex items-center justify-center gap-2 rounded-md text-center font-semibold leading-tight " +
-  "transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--duration-fast)] " +
+  "transition-[background-color,border-color,color,box-shadow] duration-[var(--duration-fast)] " +
   "ease-[var(--ease-standard)] select-none disabled:pointer-events-none disabled:opacity-50 " +
   "aria-disabled:pointer-events-none aria-disabled:opacity-50";
 

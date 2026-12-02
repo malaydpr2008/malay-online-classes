@@ -123,4 +123,15 @@ existing E2E specs pass.
 
 ## CI
 
-_Filled in from the PR run._
+PR #65 (`full-ci`), first full run `46924325841` (2026-12-02):
+
+- **Green:** Web (lint, types, unit, i18n, build), API, Contract, and **all 11 Lighthouse legs** (en, hi,
+  catalog-en/hi, catalog-search, course-landing, video-lesson, masterclass, answers, question, search): home JS
+  ≤ 153,600 B, LCP ≤ 2.0 s with real throttling, CLS ≤ 0.1 asserted by the jobs.
+- **Red: 3 axe tests per E2E shard** (`courses-reader` landing/reader, `ytsync-lesson`, `video-player`, and
+  `progress-save` on WebKit): `color-contrast` ≈ 3.4:1 on the unpressed Like and Save buttons. Cause: they start
+  `disabled` (opacity 50 %) until the session is known, and the kit button **transitioned `opacity`**, so axe read
+  them mid-fade once enabled. Fix: `opacity` removed from the kit button's transition list (enabled buttons are at
+  full contrast from the first frame; colour and border transitions unchanged). Local CI stack: the four tests
+  24/24 with `--repeat-each=3`; the five a11y spec files ×2: 340 passed, 2 load flakes that passed on rerun.
+- Second run: see the PR checks (merged only on green).
