@@ -33,6 +33,7 @@ import type { Locale } from "@/i18n/routing";
 import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirect } from "@/lib/courses";
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
+import { cardClasses } from "@/components/ui/card";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
 
@@ -139,7 +140,7 @@ export default async function LessonReader({ params }: Props) {
             <p className="text-sm font-semibold text-muted">
               {data.chapter.title} · {t("position", { position: data.position, total: data.total })}
             </p>
-            <h1 className="mt-2 text-3xl font-bold text-text md:text-4xl">{body.title}</h1>
+            <h1 className="mt-2 text-4xl font-extrabold tracking-heading text-text md:text-5xl">{body.title}</h1>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <p className="text-sm text-muted">
                 {t(video ? "watchTime" : "readingTime", {
@@ -151,7 +152,7 @@ export default async function LessonReader({ params }: Props) {
           </header>
 
           {toc.length > 1 && (
-            <details className="mt-6 rounded-lg border border-border bg-surface lg:hidden">
+            <details className={cardClasses({ className: "mt-6 lg:hidden" })}>
               <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-3 font-semibold text-text">
                 <ListTree aria-hidden="true" className="size-4" />
                 {t("contents")}

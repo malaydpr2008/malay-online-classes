@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { htmlToText, RichText } from "@/components/cms/RichText";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
 
 /** #20 Accordion / FAQ — native <details> (keyboard and screen-reader support with no JS) + FAQPage JSON-LD. */
 export function Accordion({ value }: BlockProps<"faq">) {
@@ -18,7 +19,7 @@ export function Accordion({ value }: BlockProps<"faq">) {
 
   return (
     <div>
-      {value.heading && <h2 className="mb-8 text-3xl font-bold text-text md:text-4xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       <div className="space-y-3">
         {value.items.map((item, i) => (
           <details key={i} className="group rounded-lg border border-border bg-surface text-text shadow-sm">

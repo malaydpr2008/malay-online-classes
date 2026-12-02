@@ -44,6 +44,19 @@ const PAIRS: [string, string, number][] = [
   ["text-muted", "surface-2", 4.5],
   ["text", "accent-soft", 4.5],
   ["text-muted", "accent-soft", 4.5],
+  // slice 016a kit (research R3): alerts and badges (status text on its soft background, page text on it too),
+  // status icons and borders on surfaces, field borders and focus rings (WCAG 1.4.11, 3:1)
+  ...(["success", "warning", "danger", "info"] as const).flatMap((status): [string, string, number][] => [
+    [status, `${status}-soft`, 4.5],
+    ["text", `${status}-soft`, 4.5],
+    ["text-muted", `${status}-soft`, 4.5],
+    [status, "surface", 3],
+    [status, "bg", 3],
+  ]),
+  ["border-strong", "bg", 3],
+  ["border-strong", "surface", 3],
+  ["ring", "bg", 3],
+  ["ring", "surface", 3],
 ];
 
 describe.each([

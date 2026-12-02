@@ -113,7 +113,10 @@ export function Footer({
   const cells = 2 + columns.length + (institute ? 1 : 0);
 
   return (
-    <footer className="mt-16 border-t border-border bg-surface">
+    <footer
+      // bottom room for the fixed mobile tab bar (4rem + 1px border + safe area), with a little to spare (016a FR-010)
+      className="mt-16 border-t border-border bg-surface pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
+    >
       <div className={`mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 ${GRID[cells] ?? GRID[4]}`}>
         <div className="space-y-3">
           <Wordmark />

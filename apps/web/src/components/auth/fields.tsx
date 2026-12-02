@@ -3,14 +3,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type InputHTMLAttributes, type ReactNode, type Ref, useId, useState } from "react";
-
-const inputClass =
-  "block min-h-12 w-full rounded-md border border-border bg-surface px-3 text-base text-text " +
-  "placeholder:text-muted aria-[invalid=true]:border-danger focus-visible:outline-3 focus-visible:outline-focus";
+import { Alert } from "@/components/ui/alert";
+import { ErrorText, Help, Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
-  ref?: Ref<HTMLInputElement>; // React 19: ref is a plain prop, passed through to <input>
+  ref?: Ref<HTMLInputElement>; // React 19: ref is a plain prop, passed through to the input element
   hint?: string;
   error?: string;
   trailing?: ReactNode;
@@ -24,29 +23,22 @@ export function TextField({ label, hint, error, trailing, id, className = "", ..
   const errorId = error ? `${fieldId}-error` : undefined;
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <label htmlFor={fieldId} className="block text-sm font-semibold text-text">
+      <Label htmlFor={fieldId} className="block">
         {label}
-      </label>
+      </Label>
       <div className="relative">
-        <input
+        <Input
           id={fieldId}
+          controlSize="lg"
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-          className={`${inputClass} ${trailing ? "pr-12" : ""}`}
+          className={trailing ? "pe-12" : undefined}
           {...input}
         />
-        {trailing ? <div className="absolute inset-y-0 right-0 flex items-center pr-1">{trailing}</div> : null}
+        {trailing ? <div className="absolute inset-y-0 end-0 flex items-center pe-1">{trailing}</div> : null}
       </div>
-      {hint ? (
-        <p id={hintId} className="text-sm text-muted">
-          {hint}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={errorId} className="text-sm font-medium text-danger">
-          {error}
-        </p>
-      ) : null}
+      {hint ? <Help id={hintId!}>{hint}</Help> : null}
+      {error ? <ErrorText id={errorId!}>{error}</ErrorText> : null}
     </div>
   );
 }
@@ -93,21 +85,16 @@ export function ErrorSummary({ errors }: { errors: string[] }) {
   const t = useTranslations("auth.common");
   if (!errors.length) return null;
   return (
-    <div role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-text">
-      <p className="font-semibold">{t("errorSummary")}</p>
-      <ul className="mt-1 list-disc pl-5">
+    <Alert variant="danger" title={t("errorSummary")}>
+      <ul className="list-disc ps-5">
         {errors.map((e) => (
           <li key={e}>{e}</li>
         ))}
       </ul>
-    </div>
+    </Alert>
   );
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return (
-    <p role="status" className="rounded-md border border-success/40 bg-success/10 px-4 py-3 text-sm text-text">
-      {children}
-    </p>
-  );
+  return <Alert variant="success">{children}</Alert>;
 }

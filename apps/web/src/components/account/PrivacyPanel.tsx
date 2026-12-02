@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { type ConsentRecord, type DataExport, getExport, listConsents, requestDeletion, requestExport } from "@/lib/me";
 import { useMe } from "./AccountShell";
 import { ReauthForm } from "./Reauth";
+import { Checkbox } from "@/components/ui/choice";
 
 export function ConsentHistory() {
   const t = useTranslations();
@@ -168,16 +169,12 @@ export function DeleteAccountSection() {
           {t("me.privacy.deleteStart")}
         </Button>
       ) : (
-        <div className="space-y-4 rounded-lg border border-danger/40 p-4">
-          <label className="flex min-h-11 items-start gap-3 text-text">
-            <input
-              type="checkbox"
-              className="mt-1 size-5 accent-[var(--color-danger)]"
-              checked={understood}
-              onChange={(e) => setUnderstood(e.target.checked)}
-            />
-            <span>{t("me.privacy.deleteUnderstand")}</span>
-          </label>
+        <div className="space-y-4 rounded-lg border border-danger/40 bg-danger-soft/40 p-4">
+          <Checkbox
+            checked={understood}
+            onChange={(e) => setUnderstood(e.target.checked)}
+            label={t("me.privacy.deleteUnderstand")}
+          />
           {needsReauth ? (
             <ReauthForm
               onCancel={() => setNeedsReauth(false)}

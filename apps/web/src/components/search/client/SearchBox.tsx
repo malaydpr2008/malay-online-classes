@@ -7,6 +7,8 @@ import { ResultBody } from "@/components/search/ResultBody";
 import { useRouter } from "@/i18n/navigation";
 import { type Locale, MIN_QUERY, type SearchPreview, type SearchResult, searchPreview } from "@/lib/search/api";
 import { clearRecent, readRecent, remember } from "@/lib/search/recent";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DEBOUNCE_MS = 150;
 const GROUP_LABEL = {
@@ -161,10 +163,14 @@ export function SearchBox({
       <label htmlFor={inputId} className="sr-only">
         {t("label")}
       </label>
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-focus">
-        <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-muted" />
-        <input
+      <div className="relative">
+        <SearchIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-muted"
+        />
+        <Input
           ref={input}
+          controlSize="lg"
           id={inputId}
           name="q"
           type="search"
@@ -189,7 +195,7 @@ export function SearchBox({
           }}
           onBlur={() => mode === "page" && setOpen(false)}
           onKeyDown={onKeyDown}
-          className="h-12 w-full min-w-0 bg-transparent text-base text-text placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          className="ps-12 [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
@@ -260,7 +266,22 @@ export function SearchBox({
           </div>
         )}
       </div>
-      {shown && total === 0 && !showFailure && (
+      {/* first results on their way: result-shaped placeholders (016a FR-015) */}
+      {mode === "dialog" && searching && !shown && !showFailure && (
+        <ul aria-hidden="true" className="mt-4 space-y-3 px-1">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex items-center gap-3">
+              <Skeleton className="h-9 w-16 shrink-0 rounded-md" />
+              <span className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="w-3/4" />
+                <Skeleton className="h-3 w-1/3" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {/* on /search the page shows its own drawn empty state (016a) */}
+      {mode === "dialog" && shown && total === 0 && !showFailure && (
         <div className="mt-4 px-1 text-sm text-muted">
           <p>{t("empty", { query: trimmed })}</p>
           <p className="mt-1">

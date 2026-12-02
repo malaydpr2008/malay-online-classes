@@ -3,6 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { CourseCard } from "@/components/courses/CourseCard";
+import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { BookmarksArt, LearningArt } from "@/components/ui/illustrations";
+import { SkeletonCard } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import {
   fetchLearningCourses,
@@ -20,12 +24,14 @@ function Section<T>({
   id,
   title,
   empty,
+  art,
   load,
   list,
 }: {
   id: string;
   title: string;
   empty: string;
+  art: ReactNode;
   load: (page: number) => Promise<Page<T>>;
   list: (rows: T[]) => ReactNode;
 }) {
@@ -58,8 +64,8 @@ function Section<T>({
   }, [fetchPage]);
 
   return (
-    <section aria-labelledby={id} data-testid={id} className="mb-12">
-      <h2 id={id} className="mb-4 text-xl font-bold text-text">
+    <section aria-labelledby={id} data-testid={id} aria-busy={rows === null && !failed} className="mb-12">
+      <h2 id={id} className="mb-4 text-xl font-bold tracking-heading text-text">
         {title}
       </h2>
       {failed && (
@@ -67,13 +73,25 @@ function Section<T>({
           {t("loadFailed")}
         </p>
       )}
-      {rows?.length === 0 && (
-        <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border p-6">
-          <p className="text-muted">{empty}</p>
-          <Link href="/courses" className="font-semibold text-text underline underline-offset-4">
-            {t("browseCourses")}
-          </Link>
+      {rows === null && !failed && (
+        // card-sized placeholders, so the grid doesn't jump when the first page arrives (016a R12)
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <SkeletonCard />
+          <SkeletonCard className="hidden sm:flex" />
+          <SkeletonCard className="hidden lg:flex" />
         </div>
+      )}
+      {rows?.length === 0 && (
+        <EmptyState
+          level={3}
+          art={art}
+          title={empty}
+          action={
+            <Link href="/courses" className={buttonClasses({ variant: "outline" })}>
+              {t("browseCourses")}
+            </Link>
+          }
+        />
       )}
       {rows && rows.length > 0 && list(rows)}
       {next !== null && (
@@ -81,7 +99,7 @@ function Section<T>({
           type="button"
           disabled={busy}
           onClick={() => void fetchPage(next)}
-          className="mt-6 min-h-11 rounded-md border border-border px-5 font-semibold text-text hover:bg-surface-2 disabled:opacity-60"
+          className={buttonClasses({ variant: "outline", className: "mt-6" })}
         >
           {t("loadMore")}
         </button>
@@ -180,6 +198,7 @@ export function MyLearning() {
         id="learning-in-progress"
         title={t("inProgress")}
         empty={t("empty.inProgress")}
+        art={<LearningArt />}
         load={inProgress}
         list={(rows) => <CourseGrid rows={rows} />}
       />
@@ -187,6 +206,7 @@ export function MyLearning() {
         id="learning-completed"
         title={t("completedSection")}
         empty={t("empty.completed")}
+        art={<LearningArt />}
         load={completed}
         list={(rows) => <CourseGrid rows={rows} />}
       />
@@ -194,6 +214,7 @@ export function MyLearning() {
         id="learning-saved"
         title={t("savedSection")}
         empty={t("empty.saved")}
+        art={<BookmarksArt />}
         load={savedItems}
         list={(rows) => <SavedList rows={rows} />}
       />
@@ -201,6 +222,7 @@ export function MyLearning() {
         id="learning-paths"
         title={t("paths")}
         empty={t("empty.paths")}
+        art={<LearningArt />}
         load={paths}
         list={(rows) => <PathList rows={rows} />}
       />

@@ -2,6 +2,11 @@
 
 import { type FormEvent, useId, useRef, useState } from "react";
 import { reportDonation } from "@/lib/donations";
+import { Input, Textarea } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/choice";
+import { Label } from "@/components/ui/field";
+import { buttonClasses } from "@/components/ui/button";
+import { cardClasses } from "@/components/ui/card";
 
 const NAME_MAX = 60;
 const MESSAGE_MAX = 280;
@@ -82,26 +87,23 @@ export function TellUsForm({ labels, backHref }: { labels: TellUsLabels; backHre
     );
   }
 
-  const field = "mt-1 block w-full rounded-md border border-border bg-surface px-3 py-2 text-text";
   return (
     <form
       onSubmit={onSubmit}
       noValidate
       data-testid="tell-us-form"
-      className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 text-text"
+      className={cardClasses({ className: "flex flex-col gap-5 p-6" })}
     >
       <div>
-        <label htmlFor={`${id}-amount`} className="font-semibold text-text">
-          {labels.amount}
-        </label>
-        <input
+        <Label htmlFor={`${id}-amount`}>{labels.amount}</Label>
+        <Input
           id={`${id}-amount`}
           name="amount"
           inputMode="decimal"
           autoComplete="off"
           aria-invalid={amountError || undefined}
           aria-describedby={amountError ? `${id}-amount-error` : undefined}
-          className={`${field} max-w-48`}
+          className="mt-1.5 max-w-48"
         />
         {amountError && (
           <p id={`${id}-amount-error`} className="mt-1 text-sm text-danger">
@@ -110,33 +112,24 @@ export function TellUsForm({ labels, backHref }: { labels: TellUsLabels; backHre
         )}
       </div>
       <div>
-        <label htmlFor={`${id}-name`} className="font-semibold text-text">
-          {labels.name}
-        </label>
-        <input id={`${id}-name`} name="name" maxLength={NAME_MAX} autoComplete="name" className={field} />
+        <Label htmlFor={`${id}-name`}>{labels.name}</Label>
+        <Input id={`${id}-name`} name="name" maxLength={NAME_MAX} autoComplete="name" className="mt-1.5" />
       </div>
       <div>
-        <label htmlFor={`${id}-message`} className="font-semibold text-text">
-          {labels.message}
-        </label>
-        <textarea id={`${id}-message`} name="message" maxLength={MESSAGE_MAX} rows={3} className={field} />
+        <Label htmlFor={`${id}-message`}>{labels.message}</Label>
+        <Textarea id={`${id}-message`} name="message" maxLength={MESSAGE_MAX} rows={3} className="mt-1.5" />
       </div>
-      <div className="flex items-start gap-3">
-        <input
+      <div>
+        <Checkbox
           id={`${id}-wall`}
           name="show_on_wall"
-          type="checkbox"
           aria-describedby={`${id}-wall-note`}
-          className="mt-1 size-5 accent-accent"
+          label={labels.wall}
+          className="py-0"
         />
-        <div>
-          <label htmlFor={`${id}-wall`} className="text-text">
-            {labels.wall}
-          </label>
-          <p id={`${id}-wall-note`} className="text-sm text-muted">
-            {labels.wallNote}
-          </p>
-        </div>
+        <p id={`${id}-wall-note`} className="ms-8 text-sm text-muted">
+          {labels.wallNote}
+        </p>
       </div>
       {/* bot trap: off-screen, out of the tab order, ignored by assistive tech and autofill */}
       <div aria-hidden="true" className="absolute -start-[9999px] size-px overflow-hidden">
@@ -151,7 +144,7 @@ export function TellUsForm({ labels, backHref }: { labels: TellUsLabels; backHre
       <button
         type="submit"
         disabled={state === "sending"}
-        className="inline-flex min-h-12 items-center justify-center self-start rounded-md bg-accent px-6 font-semibold text-on-accent shadow-sm hover:opacity-90 disabled:opacity-60"
+        className={buttonClasses({ variant: "accent", size: "lg", className: "self-start" })}
       >
         {labels.submit}
       </button>

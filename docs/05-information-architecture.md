@@ -95,8 +95,14 @@ carousels use CSS scroll-snap rather than a JS library, and below-the-fold secti
 - **Motion:** subtle 150–250 ms transitions, off under `prefers-reduced-motion`.
 - **Imagery:** consistent 16:9 covers with a template (subject colour band + title) generated
   automatically when no cover is uploaded.
-- **Components:** shadcn/ui primitives, restyled with our tokens. Skeleton loaders everywhere.
-  Empty states with illustrations.
+- **Components (slice 016a, ADR-0015):** shadcn/ui-style components copied into `apps/web/src/components/ui/`
+  and restyled with our tokens, with no runtime dependency (no `cva`/`tailwind-merge`: `ui/cn.ts` only joins).
+  Display components are server-rendered and usable in blocks and the shell; interactive needs use native HTML first
+  (`<dialog>`, `popover`, `<details>`, the shell script's tabs); Radix is allowed only in `ui/client/`, route-local.
+  The whole kit, in every variant and state, is on `/dev/ui` (dev and CI builds only).
+- **States:** skeletons sized like their content (`ui/skeleton`), empty states with one of seven original line
+  drawings in the site colours (`ui/illustrations`), a static bilingual 404 and a static 502/503/504 page in the same
+  look.
 
 ## Sharing UX
 - Share sheet: WhatsApp (`https://wa.me/?text=`), Facebook (`sharer.php`), Copy link, and the

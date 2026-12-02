@@ -19,8 +19,8 @@ export function Hero({ value, index }: BlockProps<"hero">) {
             {value.eyebrow}
           </p>
         )}
-        <Heading className="mt-6 text-4xl font-extrabold text-text md:text-5xl">{value.title}</Heading>
-        {value.subtitle && <p className="mt-5 text-lg text-muted">{value.subtitle}</p>}
+        <Heading className="mt-6 text-4xl font-extrabold tracking-heading text-text md:text-5xl">{value.title}</Heading>
+        {value.subtitle && <p className="mt-5 text-lg text-muted md:text-xl">{value.subtitle}</p>}
         {buttons.length > 0 && (
           <div className={`mt-8 flex flex-col gap-3 sm:flex-row ${centered ? "sm:justify-center" : ""}`}>
             {buttons.map((cta) => (

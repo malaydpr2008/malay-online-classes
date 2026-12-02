@@ -45,7 +45,7 @@ function Row({
   return (
     <section className="mt-10" aria-label={title}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl font-bold text-text">{title}</h2>
+        <h2 className="text-2xl font-bold tracking-heading text-text">{title}</h2>
         {href && linkLabel && (
           <Link href={href} className="text-sm font-semibold text-text underline underline-offset-4">
             {linkLabel}
@@ -74,7 +74,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-bold text-text md:text-4xl">{t("title")}</h1>
+        <h1 className="text-4xl font-extrabold tracking-heading text-text md:text-5xl">{t("title")}</h1>
         <p className="mt-3 text-lg text-muted">{t("intro")}</p>
       </header>
       <CatalogBrowser

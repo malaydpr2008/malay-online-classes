@@ -21,6 +21,7 @@ import {
   verifyEmail,
 } from "@/lib/auth";
 import { CodeField, ErrorSummary, Notice, PasswordField, TextField } from "./fields";
+import { Checkbox } from "@/components/ui/choice";
 
 type FieldErrors = Record<string, string>;
 
@@ -129,29 +130,28 @@ export function SignupForm() {
         error={fields.password}
       />
       <div className="space-y-1">
-        <label className="flex items-start gap-3 text-sm text-text">
-          <input
-            type="checkbox"
-            name="accept_terms"
-            required
-            aria-invalid={fields.accept_terms ? true : undefined}
-            className="mt-0.5 size-5 shrink-0 accent-[var(--color-primary)]"
-          />
-          <span>
-            {t.rich("signup.acceptTerms", {
-              terms: (chunks) => (
-                <Link href="/legal/terms" className="font-semibold underline">
-                  {chunks}
-                </Link>
-              ),
-              privacy: (chunks) => (
-                <Link href="/legal/privacy" className="font-semibold underline">
-                  {chunks}
-                </Link>
-              ),
-            })}
-          </span>
-        </label>
+        <Checkbox
+          name="accept_terms"
+          required
+          aria-invalid={fields.accept_terms ? true : undefined}
+          className="py-0 text-sm"
+          label={
+            <span>
+              {t.rich("signup.acceptTerms", {
+                terms: (chunks) => (
+                  <Link href="/legal/terms" className="font-semibold underline">
+                    {chunks}
+                  </Link>
+                ),
+                privacy: (chunks) => (
+                  <Link href="/legal/privacy" className="font-semibold underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </span>
+          }
+        />
         {fields.accept_terms ? <p className="text-sm font-medium text-danger">{fields.accept_terms}</p> : null}
       </div>
       <Submit pending={pending}>{t("signup.submit")}</Submit>

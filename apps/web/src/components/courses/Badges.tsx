@@ -1,6 +1,7 @@
 import { FileText, Layers, PlayCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CourseCard } from "@/lib/courses";
+import { Badge } from "@/components/ui/badge";
 
 const FORMAT_ICON = { series: Layers, masterclass: PlayCircle, text: FileText } as const;
 
@@ -9,7 +10,7 @@ export function FormatBadge({ format, className = "" }: { format: CourseCard["fo
   const Icon = FORMAT_ICON[format];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-on-primary ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-on-primary shadow-sm ${className}`.trim()}
     >
       <Icon aria-hidden="true" className="size-3.5" />
       {t(format)}
@@ -18,11 +19,7 @@ export function FormatBadge({ format, className = "" }: { format: CourseCard["fo
 }
 
 export function MetaBadge({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text">
-      {children}
-    </span>
-  );
+  return <Badge>{children}</Badge>;
 }
 
 export function LevelBadge({ level }: { level: CourseCard["level"] }) {

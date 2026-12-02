@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { toggleComplete, useProgress } from "@/lib/progress/store";
 import type { ProgressLabels } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
 
 /** Mark complete, with undo (FR-008). A real toggle: its state is exposed to assistive technology. */
 export function CompleteButton({
@@ -18,7 +19,7 @@ export function CompleteButton({
   const { lessons } = useProgress();
   const [busy, setBusy] = useState(false);
   const complete = Boolean(lessons[lessonKey]?.completed_at);
-  const colours = tone === "video" ? "border-on-video text-on-video" : "border-border text-text hover:bg-surface-2";
+  const variant = tone === "video" ? "onVideo" : "outline";
 
   async function toggle() {
     setBusy(true);
@@ -33,7 +34,7 @@ export function CompleteButton({
       disabled={busy}
       onClick={() => void toggle()}
       data-testid="mark-complete"
-      className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-60 ${colours}`}
+      className={buttonClasses({ variant })}
     >
       <Check aria-hidden="true" className={`size-4 ${complete ? "" : "opacity-40"}`} />
       {complete ? labels.completedUndo : labels.markComplete}

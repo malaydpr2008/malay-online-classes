@@ -2,6 +2,8 @@ import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { answersHref, type QuestionList, type QuestionParams } from "@/lib/qa";
+import { buttonClasses } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
@@ -10,7 +12,9 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       prefetch={false}
       aria-current={active ? "true" : undefined}
       className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap ${
-        active ? "border-accent bg-accent-soft text-text" : "border-border bg-surface text-muted hover:text-text"
+        active
+          ? "border-accent bg-accent-soft text-text shadow-xs"
+          : "border-border bg-surface text-muted hover:border-border-strong hover:text-text"
       }`}
     >
       {children}
@@ -46,19 +50,19 @@ export function QuestionFilters({
         <div className="relative flex-1">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-muted"
           />
-          <input
+          <Input
             id="answers-q"
             type="search"
             name="q"
             defaultValue={params.q ?? ""}
             maxLength={100}
             placeholder={t("searchPlaceholder")}
-            className="min-h-11 w-full rounded-md border border-border bg-surface ps-9 pe-3 text-text placeholder:text-muted"
+            className="ps-10"
           />
         </div>
-        <button type="submit" className="min-h-11 rounded-md bg-primary px-4 font-semibold text-on-primary">
+        <button type="submit" className={buttonClasses({ variant: "primary" })}>
           {t("searchSubmit")}
         </button>
       </form>
@@ -67,7 +71,7 @@ export function QuestionFilters({
           <Link
             href={answersHref(params, { q: undefined, ...reset })}
             prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-text underline underline-offset-4"
+            className={buttonClasses({ variant: "link" })}
           >
             <X aria-hidden="true" className="size-4" />
             {t("clearSearch")}

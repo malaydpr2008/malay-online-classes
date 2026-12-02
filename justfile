@@ -203,6 +203,16 @@ e2e-ci:
 	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
 	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e --workers=2; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
 
+# Screenshots of one page group for the Owner (016a): preview|home-shell|learning|engage|account|states.
+# Builds and starts the CI-like stack (left running for the next group; `just ui-shots-down` stops it).
+ui-shots group="preview":
+	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
+	UI_SHOTS_GROUP={{group}} E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web exec playwright test --config e2e/tools/playwright.shots.config.ts
+	@echo "Screenshots: .verify/ui-shots/{{group}}/index.html"
+
+ui-shots-down:
+	{{dc_ci}} down -v
+
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
 	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build

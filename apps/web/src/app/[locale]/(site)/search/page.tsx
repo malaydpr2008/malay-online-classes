@@ -7,6 +7,9 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { KINDS, MIN_QUERY, type SearchKind, type SearchResult, serverSearch } from "@/lib/search/api";
 import { pageMetadata } from "@/lib/seo";
+import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchArt } from "@/components/ui/illustrations";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<Params> };
@@ -86,10 +89,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
           </SearchMessages>
         </div>
         {kind && <input type="hidden" name="kind" value={kind} />}
-        <button
-          type="submit"
-          className="h-12 shrink-0 rounded-lg bg-accent px-4 font-semibold text-on-accent hover:opacity-90"
-        >
+        <button type="submit" className={buttonClasses({ variant: "accent", size: "lg", className: "shrink-0" })}>
           {t("submit")}
         </button>
       </form>
@@ -128,19 +128,23 @@ export default async function SearchPage({ params, searchParams }: Props) {
           </p>
 
           {found && total === 0 && (
-            <div className="mt-4 text-muted">
-              <p>{t("empty", { query: q })}</p>
-              <p className="mt-1">
-                {t("emptyHint")}{" "}
-                <Link href="/courses" className="text-text underline underline-offset-4">
-                  {t("browseCourses")}
-                </Link>{" "}
-                ·{" "}
-                <Link href="/answers" className="text-text underline underline-offset-4">
-                  {t("browseAnswers")}
-                </Link>
-              </p>
-            </div>
+            <EmptyState
+              className="mt-6"
+              level={2}
+              art={<SearchArt />}
+              title={t("empty", { query: q })}
+              body={t("emptyHint")}
+              action={
+                <>
+                  <Link href="/courses" className={buttonClasses({ variant: "primary" })}>
+                    {t("browseCourses")}
+                  </Link>
+                  <Link href="/answers" className={buttonClasses({ variant: "outline" })}>
+                    {t("browseAnswers")}
+                  </Link>
+                </>
+              }
+            />
           )}
 
           {groups.map((group) => (

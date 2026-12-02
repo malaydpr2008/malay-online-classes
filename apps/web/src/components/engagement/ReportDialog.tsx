@@ -3,6 +3,10 @@
 import { useId, useRef, useState } from "react";
 import { type ReportReason, reportComment } from "@/lib/engagement/api";
 import type { EngagementLabels } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
+import { Radio } from "@/components/ui/choice";
+import { Label } from "@/components/ui/field";
 
 const REASONS: { value: ReportReason; label: keyof EngagementLabels }[] = [
   { value: "spam", label: "reasonSpam" },
@@ -67,7 +71,7 @@ export function ReportButton({
         ref={dialog}
         aria-labelledby={`${noteId}-title`}
         data-testid="report-dialog"
-        className="m-auto w-full max-w-md rounded-lg border border-border bg-surface p-5 text-text backdrop:bg-black/50"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-6 text-text shadow-lg backdrop:bg-overlay/60"
       >
         <form onSubmit={(event) => void submit(event)} className="space-y-4">
           <h3 id={`${noteId}-title`} className="text-lg font-semibold">
@@ -76,24 +80,21 @@ export function ReportButton({
           <fieldset className="space-y-2">
             <legend className="sr-only">{labels.reportTitle}</legend>
             {REASONS.map(({ value, label }, index) => (
-              <label key={value} className="flex min-h-11 items-center gap-2">
-                <input type="radio" name="reason" value={value} defaultChecked={index === 0} required />
-                {labels[label]}
-              </label>
+              <Radio
+                key={value}
+                name="reason"
+                value={value}
+                defaultChecked={index === 0}
+                required
+                label={labels[label]}
+              />
             ))}
           </fieldset>
           <div>
-            <label htmlFor={noteId} className="mb-1 block text-sm font-medium">
+            <Label htmlFor={noteId} className="mb-1.5 block">
               {labels.reportNote}
-            </label>
-            <textarea
-              id={noteId}
-              name="note"
-              rows={2}
-              maxLength={300}
-              dir="auto"
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-text"
-            />
+            </Label>
+            <Textarea id={noteId} name="note" rows={2} maxLength={300} dir="auto" className="min-h-20" />
           </div>
           {failed && (
             <p role="alert" className="text-sm text-danger">
@@ -104,15 +105,11 @@ export function ReportButton({
             <button
               type="button"
               onClick={() => dialog.current?.close()}
-              className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-semibold hover:bg-surface-2"
+              className={buttonClasses({ variant: "outline" })}
             >
               {labels.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-11 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-60"
-            >
+            <button type="submit" disabled={busy} className={buttonClasses({ variant: "accent" })}>
               {labels.reportSend}
             </button>
           </div>

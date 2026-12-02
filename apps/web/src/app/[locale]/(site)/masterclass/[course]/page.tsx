@@ -99,7 +99,7 @@ export default async function MasterclassPage({ params }: Props) {
                   {tCourse("breadcrumb")}
                 </Link>
               </nav>
-              <h1 id="masterclass-title" className="text-2xl font-bold md:text-3xl">
+              <h1 id="masterclass-title" className="text-2xl font-bold tracking-heading md:text-3xl">
                 {course.title}
               </h1>
               {course.subtitle && <p className="mt-2 text-video-muted">{course.subtitle}</p>}
@@ -140,7 +140,7 @@ export default async function MasterclassPage({ params }: Props) {
             </div>
             {lesson.body.length > 0 && (
               <section aria-labelledby="masterclass-notes" className="reader-body">
-                <h2 id="masterclass-notes" className="mb-4 text-2xl font-bold text-text">
+                <h2 id="masterclass-notes" className="mb-4 text-2xl font-bold tracking-heading text-text">
                   {t("notes")}
                 </h2>
                 <BlockStream blocks={lesson.body} locale={locale} nested />
@@ -148,7 +148,7 @@ export default async function MasterclassPage({ params }: Props) {
             )}
             {video.transcript && (
               <section aria-labelledby="masterclass-transcript">
-                <h2 id="masterclass-transcript" className="mb-4 text-2xl font-bold text-text">
+                <h2 id="masterclass-transcript" className="mb-4 text-2xl font-bold tracking-heading text-text">
                   {t("transcript")}
                 </h2>
                 <TranscriptPanel transcript={video.transcript} labels={labels} lang={video.transcript.language} />

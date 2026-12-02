@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { type EngagementLabels, fill } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
 
 const MAX = 2000;
 const SHOW_COUNTER_FROM = 1800;
@@ -57,7 +59,7 @@ export function CommentForm({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <textarea
+      <Textarea
         id={id}
         value={text}
         rows={3}
@@ -67,7 +69,7 @@ export function CommentForm({
         placeholder={placeholder}
         data-testid="comment-input"
         onChange={(event) => setText(event.target.value)}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+        className="min-h-24"
       />
       {left <= MAX - SHOW_COUNTER_FROM && (
         <p aria-live="polite" className="text-sm text-muted">
@@ -85,16 +87,12 @@ export function CommentForm({
           type="submit"
           disabled={busy || !text.trim()}
           data-testid="comment-submit"
-          className="min-h-11 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-60"
+          className={buttonClasses({ variant: "accent" })}
         >
           {submitLabel}
         </button>
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-semibold text-text hover:bg-surface-2"
-          >
+          <button type="button" onClick={onCancel} className={buttonClasses({ variant: "outline" })}>
             {labels.cancel}
           </button>
         )}

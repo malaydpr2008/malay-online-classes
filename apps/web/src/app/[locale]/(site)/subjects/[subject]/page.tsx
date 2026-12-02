@@ -60,7 +60,7 @@ export default async function SubjectPage({ params, searchParams }: Props) {
           </Link>
         </nav>
         <header className="mb-8 max-w-3xl" lang={subject.fallback ? "en" : undefined}>
-          <h1 className="text-3xl font-bold text-text md:text-4xl">{subject.name}</h1>
+          <h1 className="text-4xl font-extrabold tracking-heading text-text md:text-5xl">{subject.name}</h1>
           {subject.short_description && <p className="mt-3 text-lg text-muted">{subject.short_description}</p>}
         </header>
         {subject.intro.length > 0 && (

@@ -8,6 +8,7 @@ import { bandSample, gallerySamples, THEMES } from "@/blocks/fixtures";
 import { BLOCKS, FRAME_CLASS } from "@/blocks/registry";
 import type { BlockProps, BlockType } from "@/blocks/types";
 import type { Locale } from "@/i18n/routing";
+import { buttonClasses } from "@/components/ui/button";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -36,7 +37,7 @@ export default async function BlockGalleryPage({ params }: Props) {
               <li key={type}>
                 <a
                   href={`#gallery-${type}`}
-                  className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-3 text-text"
+                  className={buttonClasses({ variant: "outline", size: "sm", className: "min-h-11" })}
                 >
                   {type}
                 </a>

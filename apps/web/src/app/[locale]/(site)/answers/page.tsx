@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/routing";
 import { answersHref, getQuestions, questionParams } from "@/lib/qa";
 import { getSiteChrome } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
+import { buttonClasses } from "@/components/ui/button";
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -54,7 +55,7 @@ export default async function AnswersPage({ params, searchParams }: Props) {
         <Link
           href="/answers/ask"
           prefetch={false}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-md bg-accent px-4 font-semibold text-on-accent sm:self-auto"
+          className={buttonClasses({ variant: "accent", className: "shrink-0 self-start" })}
         >
           <MessageCircleQuestion aria-hidden="true" className="size-5" />
           {t("ask")}
@@ -95,7 +96,7 @@ export default async function AnswersPage({ params, searchParams }: Props) {
               href={`${answersHref(query, { page: String(data.next_page) })}#result-${(data.next_page - 1) * PAGE_SIZE + 1}`}
               prefetch={false}
               scroll={false}
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-6 font-semibold text-text hover:bg-surface-2"
+              className={buttonClasses({ variant: "outline", size: "lg" })}
             >
               {t("loadMore")}
             </Link>

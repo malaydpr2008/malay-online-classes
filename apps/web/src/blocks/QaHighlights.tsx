@@ -2,6 +2,8 @@ import { useTranslations } from "next-intl";
 import { QuestionCard } from "@/components/qa/QuestionCard";
 import { Link } from "@/i18n/navigation";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { buttonClasses } from "@/components/ui/button";
 
 /**
  * #8 Q&A highlights (007 research R12): 3–6 video answers as cards, newest or chosen. Cards come
@@ -14,14 +16,17 @@ export function QaHighlights({ value }: BlockProps<"qa_highlights">) {
   return (
     <div>
       {(value.heading || value.see_all_href) && (
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          {value.heading && <h2 className="text-2xl font-bold text-text md:text-3xl">{value.heading}</h2>}
-          {value.see_all_href && (
-            <Link href={value.see_all_href} className="shrink-0 text-sm font-semibold underline underline-offset-4">
-              {t("seeAll")}
-            </Link>
-          )}
-        </div>
+        <SectionHeading
+          className="mb-6"
+          title={value.heading}
+          action={
+            value.see_all_href && (
+              <Link href={value.see_all_href} className={buttonClasses({ variant: "link" })}>
+                {t("seeAll")}
+              </Link>
+            )
+          }
+        />
       )}
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {value.cards.map((question) => (

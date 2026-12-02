@@ -1,6 +1,7 @@
 import { CtaButton } from "@/components/cms/CmsLink";
 import { Picture } from "@/components/cms/Picture";
 import { RichText } from "@/components/cms/RichText";
+import { SectionHeading } from "@/components/ui/section-heading";
 import type { BlockProps } from "./types";
 
 /** #12 Image + text split — image left or right on desktop, stacked on mobile. */
@@ -15,8 +16,7 @@ export function ImageTextSplit({ value, nested }: BlockProps<"image_text">) {
         />
       )}
       <div>
-        {value.eyebrow && <p className="text-sm font-semibold tracking-wide text-muted uppercase">{value.eyebrow}</p>}
-        <h2 className={`${value.eyebrow ? "mt-2" : ""} text-2xl font-bold text-text md:text-3xl`}>{value.title}</h2>
+        <SectionHeading eyebrow={value.eyebrow || undefined} title={value.title} />
         {value.body && <RichText html={value.body} className="mt-4 text-muted" />}
         {value.cta && (
           <div className="mt-6">

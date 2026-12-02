@@ -4,6 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { listSuggestions, setCredit, type Suggestion, withdraw } from "@/lib/qa/api";
+import { Checkbox } from "@/components/ui/choice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { buttonClasses } from "@/components/ui/button";
+import { cardClasses } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QuestionsArt } from "@/components/ui/illustrations";
 
 const STATUS_STYLE: Record<Suggestion["status"], string> = {
   new: "bg-surface-2 text-text",
@@ -40,7 +46,13 @@ export function MySuggestions() {
     if (updated) setRows((current) => (current ?? []).map((row) => (row.id === updated.id ? updated : row)));
   }
 
-  if (rows === null) return <div className="h-48 animate-pulse rounded-lg bg-surface-2" aria-hidden="true" />;
+  if (rows === null)
+    return (
+      <div aria-hidden="true" className="space-y-4">
+        <Skeleton shape="block" />
+        <Skeleton shape="block" />
+      </div>
+    );
 
   const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   return (
@@ -65,11 +77,21 @@ export function MySuggestions() {
         </p>
       )}
       {rows.length === 0 ? (
-        <p className="mt-6 text-text">{t("noSuggestions")}</p>
+        <EmptyState
+          className="mt-6"
+          level={3}
+          art={<QuestionsArt />}
+          title={t("noSuggestions")}
+          action={
+            <Link href="/answers/ask" className={buttonClasses({ variant: "accent" })}>
+              {t("ask")}
+            </Link>
+          }
+        />
       ) : (
         <ul className="mt-6 space-y-4">
           {rows.map((row) => (
-            <li key={row.id} className="rounded-lg border border-border bg-surface p-4" data-testid="my-question">
+            <li key={row.id} className={cardClasses({ className: "p-5" })} data-testid="my-question">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="font-semibold text-text">{row.title}</h3>
                 <span
@@ -95,15 +117,12 @@ export function MySuggestions() {
               )}
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 {row.status !== "withdrawn" && (
-                  <label className="inline-flex min-h-11 items-center gap-2 text-sm text-text">
-                    <input
-                      type="checkbox"
-                      checked={row.credit_consent}
-                      onChange={async (event) => replace(await setCredit(locale, row.id, event.target.checked))}
-                      className="size-5 accent-[var(--moc-accent)]"
-                    />
-                    {t("showMyName")}
-                  </label>
+                  <Checkbox
+                    checked={row.credit_consent}
+                    onChange={async (event) => replace(await setCredit(locale, row.id, event.target.checked))}
+                    label={t("showMyName")}
+                    className="text-sm"
+                  />
                 )}
                 {row.status === "new" && (
                   <button
@@ -122,11 +141,7 @@ export function MySuggestions() {
         </ul>
       )}
       {next && (
-        <button
-          type="button"
-          onClick={more}
-          className="mt-6 inline-flex min-h-11 items-center rounded-md border border-border px-5 font-semibold text-text"
-        >
+        <button type="button" onClick={more} className={buttonClasses({ variant: "outline", className: "mt-6" })}>
           {t("loadMore")}
         </button>
       )}

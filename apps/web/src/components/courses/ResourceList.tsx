@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { DocumentRef } from "@/lib/courses";
 import { formatFileSize } from "./format";
+import { cardClasses } from "@/components/ui/card";
 
 /** Document cards with type and size (block 22 and course/lesson downloads). */
 export function ResourceList({ items }: { items: DocumentRef[] }) {
@@ -15,7 +16,7 @@ export function ResourceList({ items }: { items: DocumentRef[] }) {
           <a
             href={item.url}
             download
-            className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-surface p-4 text-text hover:bg-surface-2"
+            className={cardClasses({ variant: "interactive", className: "flex min-h-11 items-center gap-3 p-4" })}
           >
             <Download aria-hidden="true" className="size-5 shrink-0 text-accent" />
             <span className="flex-1">

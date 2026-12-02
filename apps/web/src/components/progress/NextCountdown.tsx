@@ -5,6 +5,7 @@ import { STATE_EVENT, type StateDetail } from "@/components/video/events";
 import { AUTOPLAY_NEXT_KEY } from "@/components/video/VideoStage";
 import { useRouter } from "@/i18n/navigation";
 import { fill, type ProgressLabels } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
 
 const SECONDS = 5;
 
@@ -67,7 +68,7 @@ export function NextCountdown({ nextPath, labels }: { nextPath: string; labels: 
             ref={cancel}
             type="button"
             onClick={() => setLeft(null)}
-            className="min-h-11 rounded-md border border-border px-4 font-semibold hover:bg-surface-2"
+            className={buttonClasses({ variant: "outline" })}
           >
             {labels.cancelNext}
           </button>

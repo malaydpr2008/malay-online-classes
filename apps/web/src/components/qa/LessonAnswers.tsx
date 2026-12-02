@@ -2,6 +2,7 @@ import { CircleHelp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Schemas } from "@moc/api-client";
+import { cardClasses } from "@/components/ui/card";
 
 type Item = Schemas["LessonQuestion"];
 
@@ -13,7 +14,7 @@ export function LessonAnswers({ items }: { items: Item[] }) {
   const t = useTranslations("qa");
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="lesson-answers-title" className="mt-10 rounded-lg border border-border bg-surface p-5">
+    <section aria-labelledby="lesson-answers-title" className={cardClasses({ className: "mt-10 p-5" })}>
       <h2 id="lesson-answers-title" className="text-lg font-semibold text-text">
         {t("lessonAnswers")}
       </h2>

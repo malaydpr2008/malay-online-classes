@@ -58,7 +58,7 @@ export function AnnouncementBar({ dismissKey, message, link, level, dismissible 
               hidden
               suppressHydrationWarning
               aria-label={t("dismiss")}
-              className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-black/5"
+              className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-text/5"
             >
               <X aria-hidden="true" className="size-4" />
             </button>

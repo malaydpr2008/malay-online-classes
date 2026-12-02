@@ -8,6 +8,8 @@ import type { Locale } from "@/i18n/routing";
 import { syncLocaleCookie } from "@/lib/auth";
 import { deleteAvatar, updateMe, uploadAvatar } from "@/lib/me";
 import { useMe } from "./AccountShell";
+import { Label } from "@/components/ui/field";
+import { Select } from "@/components/ui/input";
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -141,21 +143,21 @@ export function ProfileForm() {
           error={errors.phone}
         />
         <div className="space-y-1.5">
-          <label htmlFor="preferred_language" className="block text-sm font-semibold text-text">
+          <Label htmlFor="preferred_language" className="block">
             {t("profile.language")}
-          </label>
-          <select
+          </Label>
+          <Select
             id="preferred_language"
             name="preferred_language"
             defaultValue={me.preferred_language}
             aria-describedby="language-hint"
-            className="block min-h-12 w-full rounded-md border border-border bg-surface px-3 text-base text-text"
+            controlSize="lg"
           >
             <option value="en">English</option>
             <option value="hi" lang="hi">
               हिन्दी
             </option>
-          </select>
+          </Select>
           <p id="language-hint" className="text-sm text-muted">
             {t("profile.languageHint")}
           </p>

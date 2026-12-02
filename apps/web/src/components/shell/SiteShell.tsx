@@ -32,8 +32,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
         />
       )}
       <Header navItems={navItems} />
-      {/* bottom padding keeps content clear of the fixed mobile tab bar (4rem + 1px border + safe area), with room to spare */}
-      <main id="main" tabIndex={-1} className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0">
+      {/* the footer (always last) carries the room for the fixed mobile tab bar, so nothing ends under it (016a) */}
+      <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
       <Footer
