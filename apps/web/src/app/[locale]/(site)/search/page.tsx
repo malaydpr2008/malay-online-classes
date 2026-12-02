@@ -89,10 +89,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
           </SearchMessages>
         </div>
         {kind && <input type="hidden" name="kind" value={kind} />}
-        <button
-          type="submit"
-          className="h-12 shrink-0 rounded-lg bg-accent px-4 font-semibold text-on-accent hover:opacity-90"
-        >
+        <button type="submit" className={buttonClasses({ variant: "accent", size: "lg", className: "shrink-0" })}>
           {t("submit")}
         </button>
       </form>

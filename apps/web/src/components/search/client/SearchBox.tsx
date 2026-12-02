@@ -265,7 +265,8 @@ export function SearchBox({
           </div>
         )}
       </div>
-      {shown && total === 0 && !showFailure && (
+      {/* on /search the page shows its own drawn empty state (016a) */}
+      {mode === "dialog" && shown && total === 0 && !showFailure && (
         <div className="mt-4 px-1 text-sm text-muted">
           <p>{t("empty", { query: trimmed })}</p>
           <p className="mt-1">
