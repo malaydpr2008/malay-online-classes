@@ -19,7 +19,7 @@ import { type EngagementLabels, fill } from "./labels";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DiscussionArt } from "@/components/ui/illustrations";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ACTION_SLOT, BODY_SLOT, DiscussionSkeleton } from "./DiscussionSkeleton";
 
 /**
  * The discussion below a course, lesson or masterclass (US2). Loaded on demand by DiscussionLoader. It
@@ -162,7 +162,7 @@ export function Discussion({
       <h2 className="text-xl font-semibold text-text">
         {fill(labels.comments, { count: summary?.comment_count ?? 0 })}
       </h2>
-      <div className="mt-4">
+      <div className={ACTION_SLOT}>
         {!open ? (
           <p className="text-sm text-muted">{labels.commentsClosed}</p>
         ) : state !== "ready" ? null : signedIn ? (
@@ -185,63 +185,55 @@ export function Discussion({
         )}
       </div>
 
-      {state === "failed" && (
-        <p role="alert" className="mt-4 text-sm text-danger">
-          {labels.loadFailed}{" "}
-          <button
-            type="button"
-            className="font-semibold underline"
-            onClick={() => {
-              setState("loading");
-              setAttempt((value) => value + 1);
-            }}
-          >
-            {labels.retry}
-          </button>
-        </p>
-      )}
-      {state === "loading" && (
-        <ul aria-hidden="true" className="mt-6 space-y-6">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="flex gap-3">
-              <Skeleton shape="circle" className="size-8" />
-              <span className="flex flex-1 flex-col gap-2">
-                <Skeleton className="w-40" />
-                <Skeleton className={i === 1 ? "w-2/3" : "w-full"} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {state === "ready" && items.length === 0 && (
-        <EmptyState
-          className="mt-6 py-8"
-          level={3}
-          art={<DiscussionArt className="h-20" />}
-          title={labels.commentsEmpty}
-        />
-      )}
+      <div className={BODY_SLOT}>
+        {state === "failed" && (
+          <p role="alert" className="text-sm text-danger">
+            {labels.loadFailed}{" "}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => {
+                setState("loading");
+                setAttempt((value) => value + 1);
+              }}
+            >
+              {labels.retry}
+            </button>
+          </p>
+        )}
+        {state === "loading" && <DiscussionSkeleton />}
+        {state === "ready" && items.length === 0 && (
+          <EmptyState
+            className="py-8"
+            level={3}
+            art={<DiscussionArt className="h-20" />}
+            title={labels.commentsEmpty}
+          />
+        )}
 
-      <ul className="mt-6 space-y-6">
-        {items.map((item) => (
-          <li key={item.id}>
-            <CommentItem
-              kind={kind}
-              itemKey={itemKey}
-              comment={item}
-              labels={labels}
-              locale={locale}
-              open={open}
-              signedIn={signedIn}
-              highlighted={linked !== null && item.id === linked}
-              linked={linked}
-              onChange={change}
-              onRemove={remove}
-              onReply={addReply}
-            />
-          </li>
-        ))}
-      </ul>
+        {items.length > 0 && (
+          <ul className="space-y-6">
+            {items.map((item) => (
+              <li key={item.id}>
+                <CommentItem
+                  kind={kind}
+                  itemKey={itemKey}
+                  comment={item}
+                  labels={labels}
+                  locale={locale}
+                  open={open}
+                  signedIn={signedIn}
+                  highlighted={linked !== null && item.id === linked}
+                  linked={linked}
+                  onChange={change}
+                  onRemove={remove}
+                  onReply={addReply}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {next && (
         <button

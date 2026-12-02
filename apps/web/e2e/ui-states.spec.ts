@@ -35,34 +35,32 @@ for (const path of ["/no-such-page", "/hi/no-such-page"]) {
   });
 }
 
-test("a slow discussion shows a comment-shaped skeleton, and the skeleton itself moves nothing", async ({ page }) => {
+test("a slow, empty discussion shows a comment-shaped skeleton and moves nothing when it arrives", async ({ page }) => {
+  // Other specs comment on lessons in parallel: answer with an empty first page so the result is deterministic.
   await page.route("**/api/v1/engagement/lesson/*/comments/**", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2500));
-    await route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), results: [], pinned: null, next: null } });
   });
   await page.addInitScript(() => {
-    const w = window as unknown as { __shifts: { value: number; time: number }[] };
+    const w = window as unknown as { __shifts: number[] };
     w.__shifts = [];
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-        if (!entry.hadRecentInput) w.__shifts.push({ value: entry.value, time: entry.startTime });
+        if (!entry.hadRecentInput) w.__shifts.push(entry.value);
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/courses/algebra-basics/what-is-a-variable");
   const discussion = page.getByTestId("discussion").locator("visible=true");
-  await discussion.scrollIntoViewIfNeeded();
+  // jump straight to it, with the footer in view: the case where a growing discussion used to push it (0.16)
+  await discussion.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await expect(discussion.locator("ul[aria-hidden=true] .ui-skeleton").first()).toBeVisible();
-  const arrived = await page.evaluate(() => performance.now());
   await expect(discussion.locator("ul[aria-hidden=true] .ui-skeleton")).toHaveCount(0, { timeout: 15_000 });
-  // Shifts while the skeleton stands in must be zero. The comments themselves have no known length, so their
-  // arrival can still push what follows (validation.md § Known issues).
-  const before = await page.evaluate(
-    (until) =>
-      (window as unknown as { __shifts: { value: number; time: number }[] }).__shifts
-        .filter((s) => s.time <= until)
-        .reduce((sum, s) => sum + s.value, 0),
-    arrived,
+  await expect(discussion.getByRole("heading", { level: 3 })).toBeVisible();
+  // loader, skeleton and the drawn empty state share one shape (DiscussionSkeleton slots)
+  const total = await page.evaluate(() =>
+    (window as unknown as { __shifts: number[] }).__shifts.reduce((sum, value) => sum + value, 0),
   );
-  expect(before).toBe(0);
+  expect(total).toBeLessThan(0.01);
 });
