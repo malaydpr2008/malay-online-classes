@@ -28,9 +28,6 @@ const ALLOWED: Record<string, string> = {
   "components/account/TwoFactor.tsx|bg-white": "QR quiet zone",
   "components/account/TwoFactor.tsx|#000": "QR modules",
   // 016a debt: dialog backdrops and a hover tint move to the overlay token
-  "blocks/AnnouncementBar.tsx|bg-black/5": "016a: remove in US2",
-  "blocks/Gallery.tsx|backdrop:bg-black/80": "016a: remove in US2",
-  "components/shell/MenuSheet.tsx|backdrop:bg-black/40": "016a: remove in US2",
   "components/engagement/ReportDialog.tsx|backdrop:bg-black/50": "016a: remove in US4",
   "components/search/client/SearchDialog.tsx|backdrop:bg-black/40": "016a: remove in US4",
   "components/sharing/ShareBar.tsx|backdrop:bg-black/50": "016a: remove in US4",

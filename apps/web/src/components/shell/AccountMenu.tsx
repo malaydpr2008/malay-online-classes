@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { buttonClasses } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
 
 // Kept deliberately tiny (home JS budget, research R12): plain fetch, native popover, no libraries.
+// Kit classes arrive as strings from the server Header (016a): importing the kit here would ship every
+// button variant to every page.
 type SessionUser = { full_name?: string; email?: string; avatar_url?: string | null };
 const SESSION = "/_allauth/browser/v1/auth/session";
 
@@ -22,7 +23,9 @@ function csrf() {
   return document.cookie.match(/(?:^|; )csrftoken=([^;]*)/)?.[1] ?? "";
 }
 
-export function AccountMenu() {
+export type AccountMenuClasses = { signIn: string; panel: string; item: string };
+
+export function AccountMenu({ classes }: { classes: AccountMenuClasses }) {
   const t = useTranslations("common");
   const pathname = usePathname();
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -49,7 +52,7 @@ export function AccountMenu() {
             type="button"
             popoverTarget="account-menu"
             aria-label={t("accountMenu")}
-            className="grid size-11 place-items-center overflow-hidden rounded-full bg-primary text-sm font-bold text-on-primary"
+            className="grid size-11 place-items-center overflow-hidden rounded-full bg-accent-soft text-sm font-bold text-text ring-1 ring-border hover:ring-border-strong"
           >
             {user.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- tiny avatar, avoids next/image runtime here
@@ -58,20 +61,12 @@ export function AccountMenu() {
               initials(user)
             )}
           </button>
-          <div
-            id="account-menu"
-            popover="auto"
-            className="mt-2 min-w-56 rounded-lg border border-border bg-surface p-2 text-text shadow-lg [position-area:bottom_span-left]"
-          >
+          <div id="account-menu" popover="auto" className={classes.panel}>
             <p className="truncate px-3 py-2 text-sm text-muted">{user.full_name || user.email}</p>
-            <Link href="/me" className="flex min-h-11 items-center rounded-md px-3 hover:bg-surface-2">
+            <Link href="/me" className={classes.item}>
               {t("myAccount")}
             </Link>
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex min-h-11 w-full items-center rounded-md px-3 text-left hover:bg-surface-2"
-            >
+            <button type="button" onClick={signOut} className={classes.item}>
               {t("signOut")}
             </button>
           </div>
@@ -82,7 +77,7 @@ export function AccountMenu() {
         <Link
           prefetch={false}
           href={{ pathname: "/auth/login", query: pathname.startsWith("/auth") ? {} : { next: pathname } }}
-          className={buttonClasses({ variant: "primary", size: "sm", className: "min-h-11" })}
+          className={classes.signIn}
         >
           {t("signIn")}
         </Link>

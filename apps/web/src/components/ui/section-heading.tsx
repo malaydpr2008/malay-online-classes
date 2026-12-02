@@ -12,7 +12,8 @@ export function SectionHeading({
   align = "start",
   className,
 }: {
-  title: ReactNode;
+  /** Optional: a row can hold only an action (a block with "see all" but no heading). */
+  title?: ReactNode;
   eyebrow?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
@@ -22,7 +23,7 @@ export function SectionHeading({
   className?: string;
 }) {
   const Heading = `h${level}` as const;
-  const size = level === 1 ? "text-4xl md:text-5xl" : level === 2 ? "text-2xl md:text-3xl" : "text-xl md:text-2xl";
+  const size = level === 1 ? "text-4xl md:text-5xl" : level === 2 ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl";
   return (
     <div
       className={cn(
@@ -34,9 +35,11 @@ export function SectionHeading({
     >
       <div className={cn("flex max-w-3xl flex-col gap-2", align === "center" && "items-center")}>
         {eyebrow ? <p className="text-sm font-semibold tracking-wide text-muted uppercase">{eyebrow}</p> : null}
-        <Heading id={id} className={cn("font-heading tracking-heading text-text", size)}>
-          {title}
-        </Heading>
+        {title ? (
+          <Heading id={id} className={cn("font-heading tracking-heading text-text", size)}>
+            {title}
+          </Heading>
+        ) : null}
         {description ? <p className="text-lg text-muted">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

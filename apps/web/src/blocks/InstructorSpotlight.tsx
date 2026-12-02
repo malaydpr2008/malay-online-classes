@@ -2,6 +2,8 @@ import { UserRound } from "lucide-react";
 import type { Schemas } from "@moc/api-client";
 import { Picture } from "@/components/cms/Picture";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { cardClasses } from "@/components/ui/card";
 
 type Person = BlockProps<"instructor_spotlight">["value"]["instructors"][number];
 
@@ -31,13 +33,13 @@ export function InstructorSpotlight({ value }: BlockProps<"instructor_spotlight"
   const single = value.variant === "single";
   return (
     <div>
-      {value.heading && <h2 className="mb-6 text-2xl font-bold text-text md:text-3xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       {single ? (
         <Single person={value.instructors[0]!} />
       ) : (
         <ul className={`grid gap-5 sm:grid-cols-2 ${value.instructors.length >= 3 ? "lg:grid-cols-3" : ""}`.trim()}>
           {value.instructors.map((person, i) => (
-            <li key={i} className="flex gap-4 rounded-xl border border-border bg-surface p-5 text-text shadow-sm">
+            <li key={i} className={cardClasses({ className: "flex gap-4 p-5" })}>
               <Photo photo={person.photo} large={false} />
               <div>
                 <h3 className="text-lg font-semibold text-text">{person.name}</h3>

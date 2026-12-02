@@ -34,7 +34,7 @@ export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose:
       onClick={(event) => {
         if (event.target === ref.current) ref.current?.close(); // backdrop click
       }}
-      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-xl border border-border bg-surface p-0 text-text shadow-lg backdrop:bg-black/40 open:flex open:flex-col"
+      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-xl border border-border bg-surface p-0 text-text shadow-lg backdrop:bg-overlay/60 open:flex open:flex-col"
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <span className="font-semibold">{t("common.menu")}</span>

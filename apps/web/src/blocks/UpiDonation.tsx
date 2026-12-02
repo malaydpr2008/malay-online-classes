@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { formatRupees } from "@/lib/money";
 import { qrPath } from "@/lib/qr";
 import type { BlockProps } from "./types";
+import { buttonClasses } from "@/components/ui/button";
 
 type Upi = Schemas["UpiPayload"];
 
@@ -14,10 +15,8 @@ const APP_NAMES: Record<Exclude<Schemas["UpiApp"]["id"], "other">, string> = {
   paytm: "Paytm",
 };
 
-const BUTTON =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2";
-const PRIMARY = `${BUTTON} bg-accent text-on-accent shadow-sm hover:opacity-90`;
-const SECONDARY = `${BUTTON} border border-border bg-surface text-text hover:bg-surface-2`;
+const PRIMARY = buttonClasses({ variant: "accent", size: "lg" });
+const SECONDARY = buttonClasses({ variant: "outline", size: "lg" });
 
 /**
  * Pay controls for touch devices (research R3, R4): one generic `upi://` button (Android shows its app

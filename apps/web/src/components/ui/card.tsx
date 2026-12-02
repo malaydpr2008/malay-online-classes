@@ -16,7 +16,8 @@ export function cardClasses({
   variant = "default",
   className = "",
 }: { variant?: CardVariant; className?: string } = {}) {
-  return cn("relative flex flex-col rounded-lg text-text", variants[variant], className);
+  // the look only: layout (flex, grid, padding) is the caller's, so classes never conflict (cn() doesn't merge)
+  return cn("relative rounded-lg text-text", variants[variant], className);
 }
 
 type As = "div" | "article" | "li" | "section" | "aside";
@@ -27,7 +28,9 @@ export function Card({
   className,
   ...props
 }: HTMLAttributes<HTMLElement> & { as?: As; variant?: CardVariant }) {
-  return <Tag data-ui="card" className={cardClasses({ variant, className })} {...props} />;
+  return (
+    <Tag data-ui="card" className={cardClasses({ variant, className: cn("flex flex-col", className) })} {...props} />
+  );
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

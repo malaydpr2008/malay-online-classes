@@ -46,7 +46,10 @@ const RAW_CONTROLS_ALLOWED: Record<string, [number, string]> = {
   "components/qa/QuestionFilters.tsx": [1, "016a: remove in US4"],
   "components/search/client/SearchBox.tsx": [1, "016a: remove in US4"],
   "components/sharing/ShareBar.tsx": [2, "016a: remove in US4"],
-  "components/shell/ThemeToggle.tsx": [1, "016a: remove in US2"],
+  "components/shell/ThemeToggle.tsx": [
+    1,
+    "invisible radios inside the segmented theme control (each covers its option)",
+  ],
 };
 
 function rawControls(text: string): number {
@@ -89,6 +92,16 @@ describe("component kit", () => {
     }
     const allowed = Object.fromEntries(Object.entries(RAW_CONTROLS_ALLOWED).map(([key, [n]]) => [key, n]));
     expect(counts).toEqual(allowed);
+  });
+
+  it("shell client components take kit classes as props instead of importing the kit (home JS budget)", () => {
+    const offenders = files(join(SRC, "components/shell"))
+      .filter((path) => {
+        const text = readFileSync(path, "utf8");
+        return /^\s*["']use client["']/m.test(text) && /from ["']@\/components\/ui\//.test(text);
+      })
+      .map(rel);
+    expect(offenders).toEqual([]);
   });
 
   it("only CourseCard renders the course card", () => {

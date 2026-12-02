@@ -98,12 +98,15 @@ test.describe("layout & accessibility", () => {
     await expect(tabBar).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    const [barHeight, paddingBottom] = await page.evaluate(() => {
+    // scrolled to the very end, the last thing in the footer ends above the tab bar (016a FR-010)
+    const [barTop, lastBottom] = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
       const bar = document.querySelector('[data-testid="mobile-tab-bar"]') as HTMLElement;
-      const main = document.getElementById("main") as HTMLElement;
-      return [bar.getBoundingClientRect().height, parseFloat(getComputedStyle(main).paddingBottom)];
+      const items = document.querySelectorAll("footer a, footer p");
+      const last = items[items.length - 1] as HTMLElement;
+      return [bar.getBoundingClientRect().top, last.getBoundingClientRect().bottom];
     });
-    expect(paddingBottom).toBeGreaterThanOrEqual(barHeight);
+    expect(lastBottom).toBeLessThanOrEqual(barTop);
     for (const item of await tabBar.getByRole("link").all()) {
       const box = await item.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);

@@ -6,7 +6,16 @@ import { AccountMenu } from "./AccountMenu";
 import { LanguageToggle } from "./LanguageToggle";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
+import { buttonClasses } from "@/components/ui/button";
+import { menuItemClasses, popoverClasses } from "@/components/ui/popover";
 import { Wordmark } from "./Wordmark";
+
+// Computed here (server) and passed as strings, so the kit never enters the shell's client chunk (016a).
+const ACCOUNT_MENU = {
+  signIn: buttonClasses({ variant: "primary", size: "sm", className: "min-h-11 whitespace-nowrap" }),
+  panel: popoverClasses("mt-2 [position-area:bottom_span-left]"),
+  item: menuItemClasses(),
+};
 
 export function Header({ navItems }: { navItems: NavItem[] }) {
   const t = useTranslations();
@@ -37,7 +46,7 @@ export function Header({ navItems }: { navItems: NavItem[] }) {
             <LanguageToggle />
             <ThemeToggle />
           </div>
-          <AccountMenu />
+          <AccountMenu classes={ACCOUNT_MENU} />
         </div>
       </div>
     </header>

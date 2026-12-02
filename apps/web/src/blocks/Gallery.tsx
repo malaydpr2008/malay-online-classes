@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Picture } from "@/components/cms/Picture";
 import type { BlockProps, BlockValue } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
 
 type GalleryItem = BlockValue<"gallery">["items"][number];
 type Item = GalleryItem & { image: NonNullable<GalleryItem["image"]> };
@@ -46,7 +47,7 @@ function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
           popover="auto"
           role="dialog"
           aria-label={item.image.alt || item.caption || t("counter", { index: i + 1, total })}
-          className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] rounded-xl bg-surface p-0 text-text shadow-lg backdrop:bg-black/80"
+          className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] rounded-xl bg-surface p-0 text-text shadow-lg backdrop:bg-overlay/80"
         >
           <figure className="relative">
             <Picture image={item.image} sizes="94vw" className="max-h-[80dvh] w-full object-contain" />
@@ -99,7 +100,7 @@ export function Gallery({ value, id }: BlockProps<"gallery">) {
   const items = value.items.filter((item): item is Item => item.image !== null);
   return (
     <div>
-      {value.heading && <h2 className="mb-8 text-3xl font-bold text-text md:text-4xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       {value.variant === "lightbox" ? (
         <Lightbox items={items} prefix={`lightbox-${id.replace(/[^\w-]/g, "-")}`} />
       ) : (

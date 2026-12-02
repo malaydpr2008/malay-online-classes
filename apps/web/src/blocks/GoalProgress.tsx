@@ -2,6 +2,8 @@ import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { formatPaise } from "@/lib/money";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { cardClasses } from "@/components/ui/card";
 
 /**
  * #25 Impact / goal progress (slice 009, research R11). Amounts and the percentage come from the API;
@@ -11,7 +13,7 @@ export function GoalProgress({ value }: BlockProps<"goal_progress">) {
   const t = useTranslations("blocks.goals");
   return (
     <div>
-      {value.heading && <h2 className="mb-6 text-2xl font-bold text-text md:text-3xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       <ul className={`grid gap-5 ${value.goals.length > 1 ? "md:grid-cols-2" : ""}`}>
         {value.goals.map((goal, i) => {
           const raised = t("raised", {
@@ -20,7 +22,7 @@ export function GoalProgress({ value }: BlockProps<"goal_progress">) {
           });
           const percent = t("percent", { percent: goal.percent });
           return (
-            <li key={i} className="rounded-xl border border-border bg-surface p-6 text-text shadow-sm">
+            <li key={i} className={cardClasses({ className: "p-6" })}>
               <h3 className="text-lg font-semibold text-text">{goal.title}</h3>
               {goal.description && <p className="mt-1 text-muted">{goal.description}</p>}
               <div

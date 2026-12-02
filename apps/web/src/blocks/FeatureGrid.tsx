@@ -3,6 +3,8 @@ import { CmsLink } from "@/components/cms/CmsLink";
 import { Picture } from "@/components/cms/Picture";
 import { FEATURE_ICONS } from "./icons";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { cardClasses } from "@/components/ui/card";
 
 const COLUMNS = { "2": "md:grid-cols-2", "3": "md:grid-cols-3", "4": "sm:grid-cols-2 lg:grid-cols-4" } as const;
 
@@ -12,12 +14,12 @@ export function FeatureGrid({ value }: BlockProps<"feature_grid">) {
   const ItemHeading = value.heading ? "h3" : "h2";
   return (
     <div>
-      {value.heading && <h2 className="mb-8 text-3xl font-bold text-text md:text-4xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       <ul className={`grid gap-4 ${COLUMNS[value.columns]}`}>
         {value.items.map((item, i) => {
           const Icon = item.icon ? FEATURE_ICONS[item.icon] : undefined;
           return (
-            <li key={i} className="flex flex-col rounded-lg border border-border bg-surface p-6 text-text shadow-sm">
+            <li key={i} className={cardClasses({ className: "flex flex-col p-6" })}>
               {value.style === "image" && item.image && (
                 <Picture
                   image={item.image}

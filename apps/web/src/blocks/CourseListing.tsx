@@ -3,6 +3,8 @@ import { CourseCard } from "@/components/courses/CourseCard";
 import { PathCard } from "@/components/courses/PathCard";
 import { Link } from "@/i18n/navigation";
 import type { BlockProps } from "./types";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { buttonClasses } from "@/components/ui/button";
 
 const CARD_WIDTH = { s: "w-60", m: "w-72", l: "w-96 max-w-[85vw]" } as const;
 
@@ -16,14 +18,17 @@ export function CourseCarousel({ value }: BlockProps<"course_carousel">) {
   return (
     <div>
       {(value.heading || value.see_all_href) && (
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          {value.heading && <h2 className="text-2xl font-bold text-text md:text-3xl">{value.heading}</h2>}
-          {value.see_all_href && (
-            <Link href={value.see_all_href} className="shrink-0 text-sm font-semibold underline underline-offset-4">
-              {t("seeAll")}
-            </Link>
-          )}
-        </div>
+        <SectionHeading
+          className="mb-6"
+          title={value.heading}
+          action={
+            value.see_all_href && (
+              <Link href={value.see_all_href} className={buttonClasses({ variant: "link" })}>
+                {t("seeAll")}
+              </Link>
+            )
+          }
+        />
       )}
       <ul
         aria-label={value.heading || t("label")}
@@ -45,7 +50,7 @@ export function PathShowcase({ value }: BlockProps<"path_showcase">) {
   if (!value.paths.length) return null;
   return (
     <div>
-      {value.heading && <h2 className="mb-6 text-2xl font-bold text-text md:text-3xl">{value.heading}</h2>}
+      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       {value.variant === "cards" ? (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {value.paths.map((path) => (

@@ -16,7 +16,7 @@
 
 | Group | Sent | Owner's verdict | Changes made |
 |---|---|---|---|
-| preview (US1) | 2026-12-02 (gallery of `/dev/ui`, en/hi × light/dark × 360/1280) | awaiting | centred heading alignment and in-card progress ring fixed before sending |
+| preview (US1) | 2026-12-02 (gallery of `/dev/ui`, en/hi × light/dark × 360/1280) | **approved** 2026-12-02 | centred heading alignment and in-card progress ring fixed before sending |
 | home-shell (US2) | — | — | — |
 | learning (US3) | — | — | — |
 | engage (US4) | — | — | — |
@@ -34,7 +34,7 @@
 | Measure | Base (`main`) | This slice | Where |
 |---|---|---|---|
 | Home JS (CI, Lighthouse) | 152,824 B (2026-11-30, `ea68271`) | — | CI |
-| Home JS (local, `scripts/home-js.mjs`, advisory) | — | — | US2 T028 |
+| Home JS (local gzip, `scripts/home-js.mjs`, advisory) | 189,241 B (016 note, Linux) | US1 189,874 B → **US2 189,323 B** (shell client components take kit classes as props; the button module left the every-page chunk) | CI stack on the dev PC |
 
 ## Decisions and known issues
 
@@ -42,5 +42,10 @@
   enforced by `tokens-contrast.test.ts` instead (T019 adjusted).
 - **Focus:** the kit relies on the site-wide `:focus-visible` outline (`globals.css`), so components carry no ring
   classes; `ui-kit.test.tsx` fails if a kit component suppresses it.
+- **Shell client components never import the kit** (guard in `ui-kit-guard.test.ts`): the server `Header` computes
+  kit classes and passes strings, because importing `ui/button` from `AccountMenu` shipped every variant to every page
+  (+633 B measured in US1).
+- **Tab bar clearance moved to the footer:** `main`'s bottom padding never protected the footer, whose last links sat
+  under the phone tab bar. `shell.spec.ts` now checks the real requirement (last footer item ends above the bar).
 - **Checkbox and radio** keep the native mark coloured with `accent-color` (no image or icon needed); the switch is a
   styled checkbox with `role="switch"`.
