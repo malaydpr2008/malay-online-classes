@@ -12,7 +12,11 @@ const base =
 const variants = {
   primary: "bg-primary text-on-primary shadow-xs hover:bg-primary/90",
   accent: "bg-accent text-on-accent shadow-xs hover:bg-accent/90",
-  outline: "border border-border bg-surface text-text shadow-xs hover:border-border-strong hover:bg-surface-2",
+  outline:
+    "border border-border bg-surface text-text shadow-xs hover:border-border-strong hover:bg-surface-2 " +
+    "aria-pressed:border-accent aria-pressed:bg-accent-soft",
+  // on the always-dark video band (lesson and masterclass player chrome)
+  onVideo: "border border-on-video/70 text-on-video hover:bg-on-video/10 aria-pressed:bg-on-video/15",
   ghost: "text-text hover:bg-surface-2",
   link: "text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-text",
   danger: "bg-danger text-on-primary shadow-xs hover:bg-danger/90",

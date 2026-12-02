@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { type EngagementKind, fetchSummary, session, setLiked } from "@/lib/engagement/api";
 import { type EngagementLabels, fill } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
 
 const PENDING = "moc-pending-like";
 
@@ -114,7 +115,7 @@ export function LikeButton({
     void send();
   }
 
-  const colours = tone === "video" ? "border-on-video text-on-video" : "border-border text-text hover:bg-surface-2";
+  const variant = tone === "video" ? "onVideo" : "outline";
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <button
@@ -123,7 +124,7 @@ export function LikeButton({
         disabled={!ready}
         onClick={press}
         data-testid={`like-${kind}`}
-        className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-60 ${colours}`}
+        className={buttonClasses({ variant, className: "min-w-28" })}
       >
         <Heart aria-hidden="true" className={`size-4 ${liked ? "fill-current" : ""}`} />
         {liked ? labels.liked : labels.like}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { changeSaved, useProgress } from "@/lib/progress/store";
 import type { ProgressLabels } from "./labels";
+import { buttonClasses } from "@/components/ui/button";
 
 const PENDING = "moc-pending-save";
 
@@ -29,7 +30,7 @@ export function SaveButton({
   const router = useRouter();
   const [failed, setFailed] = useState(false);
   const pressed = saved.includes(itemKey);
-  const colours = tone === "video" ? "border-on-video text-on-video" : "border-border text-text hover:bg-surface-2";
+  const variant = tone === "video" ? "onVideo" : "outline";
 
   useEffect(() => {
     if (!ready || !signedIn) return;
@@ -65,7 +66,7 @@ export function SaveButton({
         disabled={!ready}
         onClick={() => void toggle()}
         data-testid={`save-${kind}`}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-60 ${colours}`}
+        className={buttonClasses({ variant })}
       >
         <Bookmark aria-hidden="true" className={`size-4 ${pressed ? "fill-current" : ""}`} />
         {pressed ? labels.saved : labels.save}

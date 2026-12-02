@@ -56,3 +56,18 @@ for (const route of ROUTES) {
     }
   }
 }
+
+// Windows high contrast / forced colours (spec Edge Cases): fields keep a visible edge and focus stays visible.
+test("forced colours: fields keep their border and focus stays visible", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/auth/login");
+  const field = page.locator("input[data-ui=control]").first();
+  await field.focus();
+  const style = await field.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { border: parseFloat(s.borderTopWidth), outline: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth) };
+  });
+  expect(style.border).toBeGreaterThan(0);
+  expect(style.outline).not.toBe("none");
+  expect(style.outlineWidth).toBeGreaterThan(0);
+});

@@ -810,14 +810,8 @@
   },
   "ui": {
     "close": "Close",
-    "loading": "Loading…",
     "required": "required",
-    "optional": "optional",
-    "clearFilters": "Clear filters",
-    "showMore": "Show more",
-    "previous": "Previous",
-    "next": "Next",
-    "menu": "Menu"
+    "optional": "optional"
   },
   "empty": {
     "learning": {
@@ -825,29 +819,9 @@
       "body": "Courses you start will appear here, so you can pick up where you left off.",
       "action": "Browse courses"
     },
-    "bookmarks": {
-      "title": "No saved lessons",
-      "body": "Press Save on any lesson to keep it here for later.",
-      "action": "Browse courses"
-    },
-    "questions": {
-      "title": "You have not suggested a question yet",
-      "body": "Ask about anything you would like explained in a short video.",
-      "action": "Suggest a question"
-    },
-    "discussion": {
-      "title": "No comments yet",
-      "body": "Be the first to ask or share something about this lesson."
-    },
     "search": {
       "title": "No results",
-      "body": "Try another word or a shorter search, or browse all courses.",
-      "action": "Browse courses"
-    },
-    "catalogFilters": {
-      "title": "No courses match these filters",
-      "body": "Remove a filter to see more courses.",
-      "action": "Clear filters"
+      "body": "Try another word or a shorter search, or browse all courses."
     }
   },
   "devUi": {

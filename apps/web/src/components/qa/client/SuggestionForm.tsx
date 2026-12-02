@@ -109,7 +109,7 @@ export function SuggestionForm() {
         <p className="text-text">{t("formIntro")}</p>
         <Link
           href={loginHref}
-          className="mt-4 inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-semibold text-on-primary"
+          className={buttonClasses({ variant: "primary", className: "mt-4" })}
           data-testid="ask-sign-in"
         >
           {t("signInToAsk")}

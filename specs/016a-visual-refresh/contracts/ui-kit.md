@@ -50,6 +50,8 @@ form layouts in `components/auth` and `components/account`, block layouts in `sr
 
 ## Strings
 
+> **Converged (T057):** pages reuse their own namespaces (`learning.empty.*`, `catalog.empty*`, `search.empty`, `qa.noSuggestions`); only the keys `/dev/ui` reads remain: `ui.{close,required,optional}`, `empty.learning.*`, `empty.search.{title,body}`. `error` was removed with `error.tsx` (R9).
+
 | Namespace | Keys (en; hi required for each) |
 |---|---|
 | `ui` | `close`, `loading`, `required`, `optional`, `clearFilters`, `showMore`, `previous`, `next`, `menu` |

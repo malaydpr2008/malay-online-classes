@@ -6,6 +6,7 @@ import { ShareEnhancer } from "./client/ShareEnhancer";
 import { fill, type ShareKind } from "./labels";
 import { shareLabels } from "./server-labels";
 import { Input } from "@/components/ui/input";
+import { buttonClasses } from "@/components/ui/button";
 
 type Props = {
   kind: ShareKind;
@@ -32,7 +33,7 @@ export async function ShareBar({ kind, itemKey, title, path, locale, startAt = f
   const id = `share-${itemKey}`;
   const whatsappUrl = shareUrl(canonical, "whatsapp", campaign);
   const copyUrl = shareUrl(canonical, "copy", campaign);
-  const colours = tone === "video" ? "border-on-video text-on-video" : "border-border text-text hover:bg-surface-2";
+  const variant = tone === "video" ? "onVideo" : "outline";
   const option =
     "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left font-semibold hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-focus";
 
@@ -43,7 +44,7 @@ export async function ShareBar({ kind, itemKey, title, path, locale, startAt = f
         popoverTarget={id}
         data-share-open
         data-testid="share-button"
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold ${colours}`}
+        className={buttonClasses({ variant })}
       >
         <Share2 aria-hidden="true" className="size-4" />
         {labels.share}

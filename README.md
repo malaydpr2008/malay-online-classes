@@ -53,7 +53,12 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   in one band (what is taught, three numbers, the two teachers, next batches, a "WhatsApp us" button with a message
   in the page's language). Its contact is one translated "Partner institute" record shown in the footer; menu,
   hero and band links to `/institute` stay hidden until that page is published. Donations stay small (compact
-  strip, one line at the end of a course). A measurement script for the Mantine decision (ADR-0015 pending).
+  strip, one line at the end of a course). The Mantine measurement led to ADR-0015 (shadcn/ui on our tokens).
+- **Slice 016a (Site-wide visual refresh):** every public page is built from one component kit
+  (`apps/web/src/components/ui/`, shadcn/ui-style on our design tokens, no new dependency): buttons, cards, fields,
+  notices, tabs, tables, progress, skeletons, empty states with original line drawings, dialogs. Preview at
+  `/dev/ui` (dev/CI builds). Guards keep colours in the tokens and forms on the kit; an axe sweep covers every route
+  in English and Hindi, light and dark. Home JS stayed within budget (the shell takes kit classes as strings).
 
 ## Getting started
 

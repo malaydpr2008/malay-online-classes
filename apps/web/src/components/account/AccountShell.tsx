@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { getMe, type Me } from "@/lib/me";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const MeContext = createContext<{ me: Me; setMe: (me: Me) => void } | null>(null);
 
@@ -59,9 +60,21 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {me ? (
           <MeContext.Provider value={{ me, setMe }}>{children}</MeContext.Provider>
         ) : (
-          <p role="status" className="text-muted">
-            {t("loading")}
-          </p>
+          <div aria-busy="true">
+            {/* the status text stays for screen readers; the form-shaped placeholder is for everyone else */}
+            <p role="status" className="sr-only">
+              {t("loading")}
+            </p>
+            <div aria-hidden="true" className="max-w-xl space-y-5">
+              <Skeleton className="h-6 w-48" />
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="w-32" />
+                  <Skeleton className="h-12 rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </section>

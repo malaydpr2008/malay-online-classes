@@ -8,6 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { type Locale, MIN_QUERY, type SearchPreview, type SearchResult, searchPreview } from "@/lib/search/api";
 import { clearRecent, readRecent, remember } from "@/lib/search/recent";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DEBOUNCE_MS = 150;
 const GROUP_LABEL = {
@@ -265,6 +266,20 @@ export function SearchBox({
           </div>
         )}
       </div>
+      {/* first results on their way: result-shaped placeholders (016a FR-015) */}
+      {mode === "dialog" && searching && !shown && !showFailure && (
+        <ul aria-hidden="true" className="mt-4 space-y-3 px-1">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex items-center gap-3">
+              <Skeleton className="h-9 w-16 shrink-0 rounded-md" />
+              <span className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="w-3/4" />
+                <Skeleton className="h-3 w-1/3" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       {/* on /search the page shows its own drawn empty state (016a) */}
       {mode === "dialog" && shown && total === 0 && !showFailure && (
         <div className="mt-4 px-1 text-sm text-muted">

@@ -141,11 +141,7 @@ export function MySuggestions() {
         </ul>
       )}
       {next && (
-        <button
-          type="button"
-          onClick={more}
-          className="mt-6 inline-flex min-h-11 items-center rounded-md border border-border px-5 font-semibold text-text"
-        >
+        <button type="button" onClick={more} className={buttonClasses({ variant: "outline", className: "mt-6" })}>
           {t("loadMore")}
         </button>
       )}

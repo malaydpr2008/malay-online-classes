@@ -78,7 +78,7 @@ All paths are relative to `apps/web/` unless they start with `specs/`, `docs/`, 
 - [X] T025 [P] [US2] Restyle the people, donation and course blocks: `src/blocks/Testimonials.tsx`, `InstructorSpotlight.tsx`, `GoalProgress.tsx` (on `ui/progress`), `SupportersWall.tsx`, `UpiDonation.tsx`, `QaHighlights.tsx`, `ContinueLearning.tsx`, `CourseListing.tsx` (cards wait for `CourseCard` in US3: use the current card until then)
 - [X] T026 [P] [US2] Restyle `src/components/cms/CmsPageView.tsx`, `ComingSoon.tsx`, `CmsLink.tsx`, `Picture.tsx` and the CMS page route `src/app/[locale]/(site)/[[...slug]]/page.tsx` wrappers (page header, fallback notice)
 - [X] T027 [US2] Remove the US2 entries from the allow-lists in `tests/unit/ui-tokens-guard.test.ts` and `ui-kit-guard.test.ts`; check `tests/unit/blocks-*.test.tsx`, `shell*.test.tsx` and `e2e/cms-*.spec.ts`, `home-band.spec.ts`, `donations-placement.spec.ts` (selectors only, never expectations of behaviour)
-- [ ] T028 [US2] `just verify --fast`; advisory home bytes with `scripts/home-js.mjs` (must not exceed the base measured on `main`); `/ui-review` on `/`, `/about`, `/legal/privacy`, `/dev/blocks` in en/hi, light/dark, recorded in `validation.md`; `just ui-shots home-shell` and send the gallery to the Owner
+- [X] T028 [US2] `just verify --fast`; advisory home bytes with `scripts/home-js.mjs` (must not exceed the base measured on `main`); `/ui-review` on `/`, `/about`, `/legal/privacy`, `/dev/blocks` in en/hi, light/dark, recorded in `validation.md`; `just ui-shots home-shell` and send the gallery to the Owner
 
 **Checkpoint**: commit `feat(web): shell, home and CMS blocks on the kit (016a US2)`.
 
@@ -148,7 +148,7 @@ All paths are relative to `apps/web/` unless they start with `specs/`, `docs/`, 
 - [X] T048 Write `e2e/ui-a11y.spec.ts` (R8): every route of `ALL_ROUTES` (except `preview`) in en and hi, light and dark, axe WCAG 2.2 AA tags, 0 violations; for hi, assert no kit text element is clipped (`scrollWidth <= clientWidth` on buttons, badges, labels)
 - [X] T049 Allow-lists in `tests/unit/ui-tokens-guard.test.ts` and `ui-kit-guard.test.ts` contain only documented permanent exceptions (no `// 016a: remove` left)
 - [X] T050 [P] Docs: `docs/05-information-architecture.md` § Visual language (the kit, `/dev/ui`, the native-first rule, empty-state drawings), `docs/06-cms-blocks.md` (blocks use the kit), `CLAUDE.md` § "Visual refresh (slice 016a)" (kit location and rules, `cn()` not `tailwind-merge`, guards, `just ui-shots`), `docs/08-slice-roadmap.md` status
-- [ ] T051 `just verify` (full, with E2E), `just gen-client` (no diff), `git diff main -- apps/api` empty; complete the `/ui-review` table for every route in `validation.md`
+- [X] T051 `just verify` (full, with E2E), `just gen-client` (no diff), `git diff main -- apps/api` empty; complete the `/ui-review` table for every route in `validation.md`
 - [ ] T052 Run `/slice-wrapup`: PR with label `full-ci` once; CI Lighthouse home JS ≤ 153,600 B (target ≤ 152,824 B), LCP ≤ 2.0 s, CLS ≤ 0.1 recorded in `validation.md`; Owner's final sign-off (SC-001)
 
 ---
@@ -175,3 +175,12 @@ All paths are relative to `apps/web/` unless they start with `specs/`, `docs/`, 
 2. Then one story per commit, each followed by `just verify --fast`, `/ui-review` for its routes and a screenshot
    gallery for the Owner; continue without waiting unless the Owner objects.
 3. Finish with the axe sweep, docs, full `just verify` and `/slice-wrapup` (one PR, `full-ci` once).
+
+## Phase 10: Convergence
+
+- [X] T053 Move the lesson and learning controls onto the kit: `components/progress/CompleteButton.tsx`, `SaveButton.tsx`, `NextCountdown.tsx` on `buttonClasses` (toggle state from `aria-pressed`), and check `components/video/*` and `components/courses/client/*` chrome for hand-rolled controls per FR-012 / T031–T033 (partial)
+- [X] T054 Move the remaining hand-styled buttons onto `buttonClasses`: `components/engagement/LikeButton.tsx`, `components/sharing/ShareBar.tsx`, `app/[locale]/(site)/answers/page.tsx` (two CTAs), `components/qa/client/MySuggestions.tsx`, `components/qa/client/SuggestionForm.tsx`; add a pressed-toggle style to the kit button (`aria-pressed`) per FR-013 / SC-005 (partial)
+- [X] T055 Replace the "Loading…" text in `components/account/AccountShell.tsx` and add a result-shaped skeleton to the search dialog results in `components/search/client/SearchBox.tsx` per FR-015 / T044 (partial)
+- [X] T056 Record the route-by-route `/ui-review` table (en/hi × light/dark, axe) in `specs/016a-visual-refresh/validation.md` per SC-002 / T028 / T051 (partial)
+- [X] T057 Remove the unused `ui.*` and `empty.*` message keys (pages reuse their own namespaces; keep only what `/dev/ui` reads) per FR-017 / contracts/ui-kit.md § Strings (unrequested)
+- [X] T058 Add one forced-colours check (focus ring and field borders visible) to `e2e/ui-a11y.spec.ts` per spec Edge Cases (partial)
