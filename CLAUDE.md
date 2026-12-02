@@ -164,6 +164,8 @@ over everything else.
 - Route-local UI: `components/engagement/*` and `lib/engagement/*` (ESLint keeps them out of blocks and the shell).
   `DiscussionLoader` calls `import("./Discussion")` in an effect, so nothing else may import the discussion statically (a
   unit test checks). A lesson has two loaders, its mobile tab and desktop; only the showing one wakes.
+  Loader, loading state and loaded discussion share the `DiscussionSkeleton` slots (action, body min-height), so
+  an empty or short discussion arrives without moving the footer: keep new states inside them.
 - `just seed-engagement` (after `seed-courses`): `algebra-basics` has 24 likes, `python-for-beginners` 25. `--comments N`
   adds a long discussion, `--link-instructor EMAIL` links the seeded instructor. E2E presses Like on a lesson, never on
   those two courses, because tests run in parallel.

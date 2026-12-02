@@ -4,7 +4,7 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| SC-001 Owner approvals | Preview approved before pages; a review per group; final sign-off | Preview **approved** 2026-12-02; all 5 page-group galleries sent the same day, no objection so far (§ Owner reviews). Final sign-off asked with the PR | ⏳ final sign-off |
+| SC-001 Owner approvals | Preview approved before pages; a review per group; final sign-off | Preview **approved** 2026-12-02; all 5 page-group galleries **approved** 2026-12-03 (§ Owner reviews) | ✅ |
 | SC-002 `/ui-review` on every route | 100% of routes, en/hi, light/dark, 360/1280 | 39 route views captured at 360 and 1280 px in en/hi × light/dark and reviewed (§ Route review) | ✅ |
 | SC-003 budgets | Home JS ≤ 153,600 B (target ≤ 152,824 B), LCP ≤ 2.0 s, CLS ≤ 0.1 | Local advisory home JS **189,323 B**, below the US1 build and within 82 B of the 016 note (§ Budgets). CI Lighthouse: § CI | ⏳ CI |
 | SC-004 AA contrast | 0 failures | `tokens-contrast.test.ts`: 197 checks over 4 palettes (22 new kit pairs per palette), 0 failures | ✅ |
@@ -31,18 +31,18 @@ packages/api-client`: 0 lines).
 | VIII. Simplicity | No new dependency (no `cva`, `tailwind-merge`, Radix); native `<dialog>`/`popover` |
 | IX. Automate | `just ui-shots <group>`; guard tests instead of manual checks |
 
-**PASS**, with CI Lighthouse and the Owner's final sign-off pending.
+**PASS** (CI green on PR #65; Owner approved every gallery 2026-12-03).
 
 ## Owner reviews
 
 | Group | Sent | Owner's verdict | Changes made |
 |---|---|---|---|
 | preview (US1) | 2026-12-02 (gallery of `/dev/ui`, en/hi × light/dark × 360/1280) | **approved** 2026-12-02 | centred heading alignment and in-card progress ring fixed before sending |
-| home-shell (US2) | 2026-12-02 (gallery: home, About, Contact, Privacy, Menu, account menu) | no objection so far | footer cleared the phone tab bar |
-| learning (US3) | 2026-12-02 (gallery: catalog, subject, paths, course, masterclass, lessons, My Learning) | no objection so far | designed cover fallback |
-| engage (US4) | 2026-12-02 (gallery: Answers, a video answer, ask, My questions, search dialog and results, Donate, I donated) | no objection so far | search-dialog shot retaken with a real query |
-| account (US5) | 2026-12-02 (gallery: login, signup, verify, reset, error, profile, security, privacy) | no objection so far | — |
-| states (US6) | 2026-12-02 (gallery: empty My Learning, empty search, empty catalog, loading, not-found) | no objection so far | one empty message on `/search` (was shown twice) |
+| home-shell (US2) | 2026-12-02 (gallery: home, About, Contact, Privacy, Menu, account menu) | **approved** 2026-12-03 | footer cleared the phone tab bar |
+| learning (US3) | 2026-12-02 (gallery: catalog, subject, paths, course, masterclass, lessons, My Learning) | **approved** 2026-12-03 | designed cover fallback |
+| engage (US4) | 2026-12-02 (gallery: Answers, a video answer, ask, My questions, search dialog and results, Donate, I donated) | **approved** 2026-12-03 | search-dialog shot retaken with a real query |
+| account (US5) | 2026-12-02 (gallery: login, signup, verify, reset, error, profile, security, privacy) | **approved** 2026-12-03 | — |
+| states (US6) | 2026-12-02 (gallery: empty My Learning, empty search, empty catalog, loading, not-found) | **approved** 2026-12-03 | one empty message on `/search` (was shown twice) |
 
 ## Route review (`/ui-review`)
 
@@ -87,12 +87,20 @@ existing E2E specs pass.
 
 ## Decisions and known issues
 
-- **Known issue (not fixed here): comments arriving on a short lesson page push the footer.** Measured on
+- **Fixed after merge (2026-12-03, branch `fix/lesson-comments-shift`): comments arriving pushed the footer.** Measured on
   `/courses/algebra-basics/what-is-a-variable` at 1280×800: one shift of **0.16**, with or without a delayed comments
   request, all from the `<footer>`. The skeleton phase adds no shift (`ui-states.spec.ts` asserts 0 before arrival);
   the comments' length is unknown until they load. Very likely present since slice 006 (not re-measured on `main`).
   Lighthouse's CLS budget covers home and catalog, not lessons. A fix needs the comment count before load (e.g. a
   server-rendered count reserving height): proposed as a follow-up, not part of this restyle.
+  **Fix:** the loader, the loading skeleton and the loaded discussion now share one shape
+  (`engagement/DiscussionSkeleton.tsx`: a 44 px action slot and a body that reserves the drawn empty state's
+  height). The section was 160 px (heading only) → 225 px (skeleton) → 356 px (sign-in link and empty state); it is
+  now 357 px throughout. Measured at 1280×800 with the section jumped into view: no comments **0.16 → 0**; 3 comments
+  0.0024. Scrolling down normally (wheel steps of 60–250 px, desktop and phone): **0** even with 20 comments, because
+  they arrive before the footer is reached. Remaining: jumping straight to a long discussion (20 comments: 0.17–0.39)
+  still pushes what is below, since its length is unknown until it loads; a link to one comment scrolls anyway.
+  `ui-states.spec.ts` now asserts total shift < 0.01 through the empty discussion's arrival.
 - **No `app/[locale]/error.tsx` (R9):** measured +1,313 B home JS (189,323 → 190,636 B, one extra script) because
   the boundary and its messages join every page. Dropped; the router's static 502/503/504 page got the new look
   (error drawing, kit buttons) instead. The not-found pages stay static and bilingual (Next 16 only server-renders a

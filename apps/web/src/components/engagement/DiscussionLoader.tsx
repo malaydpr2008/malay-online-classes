@@ -2,6 +2,7 @@
 
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { type EngagementKind, fetchSummary, primeComments } from "@/lib/engagement/api";
+import { ACTION_SLOT, BODY_SLOT, DiscussionSkeleton } from "./DiscussionSkeleton";
 import type { EngagementLabels } from "./labels";
 
 type Props = { kind: EngagementKind; itemKey: string; labels: EngagementLabels; heading: string };
@@ -48,27 +49,33 @@ export function DiscussionLoader({ kind, itemKey, labels, heading }: Props) {
   }, [attempt, kind, itemKey]);
 
   return (
-    <section ref={section} data-testid="discussion" className="min-h-40 scroll-mt-20">
+    <section ref={section} data-testid="discussion" className="scroll-mt-20">
       {Discussion ? (
         <Discussion kind={kind} itemKey={itemKey} labels={labels} />
       ) : (
         <>
           <h2 className="text-xl font-semibold text-text">{heading}</h2>
-          {failed && (
-            <p role="alert" className="mt-3 text-sm text-danger">
-              {labels.loadFailed}{" "}
-              <button
-                type="button"
-                className="font-semibold underline"
-                onClick={() => {
-                  setFailed(false);
-                  setAttempt((value) => value + 1);
-                }}
-              >
-                {labels.retry}
-              </button>
-            </p>
-          )}
+          {/* the same slots as the loaded discussion, so its arrival moves nothing below */}
+          <div className={ACTION_SLOT} />
+          <div className={BODY_SLOT}>
+            {failed ? (
+              <p role="alert" className="text-sm text-danger">
+                {labels.loadFailed}{" "}
+                <button
+                  type="button"
+                  className="font-semibold underline"
+                  onClick={() => {
+                    setFailed(false);
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  {labels.retry}
+                </button>
+              </p>
+            ) : (
+              <DiscussionSkeleton />
+            )}
+          </div>
         </>
       )}
     </section>
