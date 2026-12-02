@@ -120,9 +120,9 @@ All paths are relative to `apps/web/` unless they start with `specs/`, `docs/`, 
 **Goal**: every form uses `ui/field`, buttons, alerts and panels.
 **Independent test**: routes of group `account`; sign-up → verify → sign-in → 2FA → privacy flows pass unchanged.
 
-- [ ] T040 [P] [US5] Restyle auth: `src/components/auth/AuthCard.tsx` (on `ui/card`), `fields.tsx` (re-export or wrap `ui/field` + `ui/input`), `forms.tsx`, `social.tsx`, routes `auth/login|signup|verify|reset|callback|error/page.tsx`
-- [ ] T041 [P] [US5] Restyle account: `src/components/account/AccountShell.tsx`, `ProfileForm.tsx`, `SecurityPanel.tsx`, `TwoFactor.tsx` (QR panel keeps its black-on-white allow-list entry with reason), `PrivacyPanel.tsx`, `Reauth.tsx` (on `ui/alert` + `ui/field`), routes `me/page.tsx`, `me/security/page.tsx`, `me/privacy/page.tsx`
-- [ ] T042 [US5] Remove US5 allow-list entries (raw form controls must now be zero outside `ui/` except the documented exceptions); selectors in `e2e/auth-*.spec.ts`, `me.spec.ts`, `privacy.spec.ts`, `account-a11y.spec.ts` only where markup changed; `just verify --fast`; `/ui-review` for `account` routes; `just ui-shots account` and send the gallery
+- [X] T040 [P] [US5] Restyle auth: `src/components/auth/AuthCard.tsx` (on `ui/card`), `fields.tsx` (re-export or wrap `ui/field` + `ui/input`), `forms.tsx`, `social.tsx`, routes `auth/login|signup|verify|reset|callback|error/page.tsx`
+- [X] T041 [P] [US5] Restyle account: `src/components/account/AccountShell.tsx`, `ProfileForm.tsx`, `SecurityPanel.tsx`, `TwoFactor.tsx` (QR panel keeps its black-on-white allow-list entry with reason), `PrivacyPanel.tsx`, `Reauth.tsx` (on `ui/alert` + `ui/field`), routes `me/page.tsx`, `me/security/page.tsx`, `me/privacy/page.tsx`
+- [X] T042 [US5] Remove US5 allow-list entries (raw form controls must now be zero outside `ui/` except the documented exceptions); selectors in `e2e/auth-*.spec.ts`, `me.spec.ts`, `privacy.spec.ts`, `account-a11y.spec.ts` only where markup changed; `just verify --fast`; `/ui-review` for `account` routes; `just ui-shots account` and send the gallery
 
 **Checkpoint**: commit `feat(web): auth and account forms on the kit (016a US5)`.
 

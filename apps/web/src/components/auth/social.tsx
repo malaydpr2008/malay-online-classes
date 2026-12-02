@@ -16,6 +16,7 @@ import {
   syncLocaleCookie,
 } from "@/lib/auth";
 import { ErrorSummary, TextField } from "./fields";
+import { Checkbox } from "@/components/ui/choice";
 
 const REDIRECT = "/_allauth/browser/v1/auth/provider/redirect";
 
@@ -131,23 +132,27 @@ export function SocialCallback() {
       <ErrorSummary errors={summary} />
       <TextField label={t("signup.fullName")} name="full_name" autoComplete="name" required maxLength={150} />
       <TextField label={t("signup.email")} name="email" type="email" autoComplete="email" required />
-      <label className="flex items-start gap-3 text-sm text-text">
-        <input type="checkbox" name="accept_terms" required className="mt-0.5 size-5 shrink-0" />
-        <span>
-          {t.rich("signup.acceptTerms", {
-            terms: (c) => (
-              <Link href="/legal/terms" className="font-semibold underline">
-                {c}
-              </Link>
-            ),
-            privacy: (c) => (
-              <Link href="/legal/privacy" className="font-semibold underline">
-                {c}
-              </Link>
-            ),
-          })}
-        </span>
-      </label>
+      <Checkbox
+        name="accept_terms"
+        required
+        className="py-0 text-sm"
+        label={
+          <span>
+            {t.rich("signup.acceptTerms", {
+              terms: (c) => (
+                <Link href="/legal/terms" className="font-semibold underline">
+                  {c}
+                </Link>
+              ),
+              privacy: (c) => (
+                <Link href="/legal/privacy" className="font-semibold underline">
+                  {c}
+                </Link>
+              ),
+            })}
+          </span>
+        }
+      />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {t("social.continue")}
       </Button>
