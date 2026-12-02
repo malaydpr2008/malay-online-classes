@@ -51,14 +51,15 @@ export function AccountMenu({ classes }: { classes: AccountMenuClasses }) {
           <button
             type="button"
             popoverTarget="account-menu"
-            aria-label={t("accountMenu")}
             className="grid size-11 place-items-center overflow-hidden rounded-full bg-accent-soft text-sm font-bold text-text ring-1 ring-border hover:ring-border-strong"
           >
+            {/* the name is the sr-only text: initials are decoration (WCAG 2.5.3, 016a axe sweep) */}
+            <span className="sr-only">{t("accountMenu")}</span>
             {user.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- tiny avatar, avoids next/image runtime here
               <img src={user.avatar_url} alt="" width={44} height={44} className="size-11 object-cover" />
             ) : (
-              initials(user)
+              <span aria-hidden="true">{initials(user)}</span>
             )}
           </button>
           <div id="account-menu" popover="auto" className={classes.panel}>

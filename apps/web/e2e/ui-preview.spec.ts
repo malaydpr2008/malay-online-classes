@@ -20,7 +20,7 @@ for (const [path, messages] of [
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: messages.devUi.title })).toBeVisible();
-      await expect(page.locator("section[aria-labelledby^='ui-']")).toHaveCount(SECTIONS);
+      await expect(page.locator("section[aria-labelledby^='ui-'][aria-labelledby$='-title']")).toHaveCount(SECTIONS);
       await expect(page.getByRole("heading", { level: 2, name: messages.devUi.illustrations })).toBeVisible();
       if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

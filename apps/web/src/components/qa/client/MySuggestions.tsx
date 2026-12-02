@@ -5,6 +5,11 @@ import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { listSuggestions, setCredit, type Suggestion, withdraw } from "@/lib/qa/api";
 import { Checkbox } from "@/components/ui/choice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { buttonClasses } from "@/components/ui/button";
+import { cardClasses } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QuestionsArt } from "@/components/ui/illustrations";
 
 const STATUS_STYLE: Record<Suggestion["status"], string> = {
   new: "bg-surface-2 text-text",
@@ -41,7 +46,13 @@ export function MySuggestions() {
     if (updated) setRows((current) => (current ?? []).map((row) => (row.id === updated.id ? updated : row)));
   }
 
-  if (rows === null) return <div className="h-48 animate-pulse rounded-lg bg-surface-2" aria-hidden="true" />;
+  if (rows === null)
+    return (
+      <div aria-hidden="true" className="space-y-4">
+        <Skeleton shape="block" />
+        <Skeleton shape="block" />
+      </div>
+    );
 
   const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   return (
@@ -66,11 +77,21 @@ export function MySuggestions() {
         </p>
       )}
       {rows.length === 0 ? (
-        <p className="mt-6 text-text">{t("noSuggestions")}</p>
+        <EmptyState
+          className="mt-6"
+          level={3}
+          art={<QuestionsArt />}
+          title={t("noSuggestions")}
+          action={
+            <Link href="/answers/ask" className={buttonClasses({ variant: "accent" })}>
+              {t("ask")}
+            </Link>
+          }
+        />
       ) : (
         <ul className="mt-6 space-y-4">
           {rows.map((row) => (
-            <li key={row.id} className="rounded-lg border border-border bg-surface p-4" data-testid="my-question">
+            <li key={row.id} className={cardClasses({ className: "p-5" })} data-testid="my-question">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="font-semibold text-text">{row.title}</h3>
                 <span

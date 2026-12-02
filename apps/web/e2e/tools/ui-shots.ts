@@ -32,8 +32,10 @@ async function prepare(page: Page, route: Route, width: number, lang: "en" | "hi
       break;
     case "search":
       await page.locator("[data-search-trigger]").first().click();
-      await page.keyboard.type("algebra");
-      await page.waitForTimeout(800);
+      // wait for the dialog's own field (its chunk loads on first use), then type into it
+      await page.getByRole("combobox").last().waitFor();
+      await page.getByRole("combobox").last().fill("algebra");
+      await page.waitForTimeout(1200);
       break;
     default:
       break;

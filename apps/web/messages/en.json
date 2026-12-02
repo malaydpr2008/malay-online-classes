@@ -850,12 +850,6 @@
       "action": "Clear filters"
     }
   },
-  "error": {
-    "title": "Something went wrong",
-    "body": "This page could not be loaded. Please try again in a moment.",
-    "retry": "Try again",
-    "home": "Back to home"
-  },
   "devUi": {
     "title": "Design system",
     "intro": "The foundation and every shared component, in both languages and themes (development only).",

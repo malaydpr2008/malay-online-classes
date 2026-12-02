@@ -8,7 +8,7 @@ export type Group = "preview" | "home-shell" | "learning" | "engage" | "account"
 export type Needs = "none" | "learner" | "newAccount" | "devRoutes";
 
 /** An interaction to perform before capturing (open a menu, a dialog…). */
-export type Prepare = "menu" | "accountMenu" | "search" | "reauth" | "slowNetwork";
+export type Prepare = "menu" | "accountMenu" | "search" | "slowNetwork";
 
 export type Route = { path: string; group: Group; needs: Needs; prepare?: Prepare; name?: string };
 
@@ -50,7 +50,6 @@ export const ALL_ROUTES: Route[] = [
   { path: "/auth/error", group: "account", needs: "none" },
   { path: "/me", group: "account", needs: "learner" },
   { path: "/me/security", group: "account", needs: "learner" },
-  { path: "/me/security", group: "account", needs: "learner", prepare: "reauth", name: "reauth" },
   { path: "/me/privacy", group: "account", needs: "learner" },
 
   { path: "/me/learning", group: "states", needs: "newAccount", name: "learning-empty" },

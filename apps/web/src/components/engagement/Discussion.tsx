@@ -17,6 +17,9 @@ import { CommentForm } from "./CommentForm";
 import { CommentItem, problemMessage } from "./CommentItem";
 import { type EngagementLabels, fill } from "./labels";
 import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { DiscussionArt } from "@/components/ui/illustrations";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * The discussion below a course, lesson or masterclass (US2). Loaded on demand by DiscussionLoader. It
@@ -197,7 +200,27 @@ export function Discussion({
           </button>
         </p>
       )}
-      {state === "ready" && items.length === 0 && <p className="mt-6 text-sm text-muted">{labels.commentsEmpty}</p>}
+      {state === "loading" && (
+        <ul aria-hidden="true" className="mt-6 space-y-6">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex gap-3">
+              <Skeleton shape="circle" className="size-8" />
+              <span className="flex flex-1 flex-col gap-2">
+                <Skeleton className="w-40" />
+                <Skeleton className={i === 1 ? "w-2/3" : "w-full"} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {state === "ready" && items.length === 0 && (
+        <EmptyState
+          className="mt-6 py-8"
+          level={3}
+          art={<DiscussionArt className="h-20" />}
+          title={labels.commentsEmpty}
+        />
+      )}
 
       <ul className="mt-6 space-y-6">
         {items.map((item) => (

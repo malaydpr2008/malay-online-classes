@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
+import { NotFoundArt } from "@/components/ui/illustrations";
 
 /**
  * The bilingual 404 content. Deliberately static (reads no request data) so Next 16 server-renders
@@ -39,8 +40,9 @@ export async function NotFoundContent({ standalone = false }: { standalone?: boo
           </span>
         </a>
       )}
-      <p className="mt-10 text-6xl font-extrabold text-accent">{en("code")}</p>
-      <h1 className="mt-4 text-3xl font-bold md:text-4xl">{en("title")}</h1>
+      <NotFoundArt className="mt-10 h-32" />
+      <p className="mt-4 text-sm font-semibold text-muted">{en("code")}</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-heading md:text-4xl">{en("title")}</h1>
       <p className="mt-3 text-lg text-muted">{en("body")}</p>
       <div lang="hi" className="mt-6 w-full border-t border-border pt-6">
         <h2 className="text-2xl font-bold">{hi("title")}</h2>
@@ -52,6 +54,9 @@ export async function NotFoundContent({ standalone = false }: { standalone?: boo
         </a>
         <a href="/hi" lang="hi" hrefLang="hi" className={buttonClasses({ variant: "outline", size: "lg" })}>
           {hi("backHome")}
+        </a>
+        <a href="/courses" className={buttonClasses({ variant: "ghost", size: "lg" })}>
+          {en("courses")}
         </a>
       </div>
     </Wrapper>
