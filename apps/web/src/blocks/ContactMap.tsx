@@ -28,23 +28,23 @@ export function ContactMap({ value, locale }: BlockProps<"contact_map">) {
         <p className="text-xl font-semibold text-text">{institute.name}</p>
         <dl className="grid gap-4 text-base md:grid-cols-2">
           {institute.address && (
-            <div className="flex gap-3">
-              <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
-              <div>
-                <dt className="text-sm font-semibold text-muted">{t("address")}</dt>
-                <dd>
-                  <address className="whitespace-pre-line text-text not-italic">{institute.address}</address>
-                </dd>
-              </div>
+            <div>
+              <dt className="flex items-center gap-3 text-sm font-semibold text-muted">
+                <MapPin aria-hidden="true" className="size-5 shrink-0" />
+                {t("address")}
+              </dt>
+              <dd className="mt-1 ps-8">
+                <address className="whitespace-pre-line text-text not-italic">{institute.address}</address>
+              </dd>
             </div>
           )}
           {hours && (
-            <div className="flex gap-3">
-              <Clock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
-              <div>
-                <dt className="text-sm font-semibold text-muted">{t("hours")}</dt>
-                <dd className="text-text">{hours}</dd>
-              </div>
+            <div>
+              <dt className="flex items-center gap-3 text-sm font-semibold text-muted">
+                <Clock aria-hidden="true" className="size-5 shrink-0" />
+                {t("hours")}
+              </dt>
+              <dd className="mt-1 ps-8 text-text">{hours}</dd>
             </div>
           )}
         </dl>

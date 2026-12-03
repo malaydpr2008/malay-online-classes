@@ -81,7 +81,7 @@ export function InstituteGallery({ value, id, locale }: BlockProps<"institute_ga
   const t = useTranslations("blocks.instituteGallery");
   const collections = value.collections;
   if (collections.length === 0) return null;
-  const prefix = `gallery-${domId(id)}`;
+  const prefix = `institute-gallery-${domId(id)}`;
   const action = value.gallery_href ? (
     <Link href={value.gallery_href} prefetch={false} className={buttonClasses({ variant: "outline" })}>
       {t("fullGallery")}
