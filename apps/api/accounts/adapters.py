@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import re
 from typing import Any
 
 from allauth.account.adapter import DefaultAccountAdapter
@@ -25,6 +27,12 @@ def _language_for(email: str | list[str]) -> str:
     if user is not None:
         return user.preferred_language
     return "hi" if (translation.get_language() or "").startswith("hi") else "en"
+
+
+social_log = logging.getLogger("accounts.social")
+# A provider's own short error word in a refused token exchange,
+# e.g. {"error": "invalid_client"} from Google.
+_PROVIDER_ERROR = re.compile(r'"error"\s*:\s*"([a-z_]{1,40})"')
 
 
 def _six_digit_code() -> str:
@@ -86,6 +94,37 @@ class AccountAdapter(DefaultAccountAdapter):
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
+    def on_authentication_error(
+        self,
+        request: HttpRequest,
+        provider: Any,
+        error: str | None = None,
+        exception: BaseException | None = None,
+        extra_context: dict | None = None,
+    ) -> None:
+        """One console line per failed provider sign-in (home-cloud R21).
+
+        Only the provider, allauth's error word, the exception's class and the provider's own
+        short error word (e.g. ``invalid_client``). Never the ``code``, the ``state`` (it is in
+        extra_context), tokens or secrets: the exception text is only searched for that one
+        word, never logged.
+        """
+        provider_error = None
+        if exception is not None:
+            found = _PROVIDER_ERROR.search(str(exception)[:4000])
+            provider_error = found.group(1) if found else None
+        social_log.log(
+            logging.INFO if error == "cancelled" else logging.WARNING,
+            "social sign-in failed: provider=%s error=%s exception=%s provider_error=%s",
+            getattr(provider, "id", None) or "?",
+            error or "unknown",
+            type(exception).__name__ if exception is not None else "-",
+            provider_error or "-",
+        )
+        super().on_authentication_error(
+            request, provider, error=error, exception=exception, extra_context=extra_context
+        )
+
     KEEP_EXTRA = (
         "id",
         "sub",

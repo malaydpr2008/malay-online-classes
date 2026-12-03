@@ -72,6 +72,9 @@ export function SocialCallback() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const failed = params.has("error");
+  // allauth: "cancelled" = the visitor pressed Cancel at the provider; anything else failed between us and the
+  // provider (e.g. a refused token exchange, home-cloud R21), which is not the visitor's doing.
+  const cancelled = params.get("error") === "cancelled";
   const [state, setState] = useState<"checking" | "needEmail" | "error">(failed ? "error" : "checking");
   const [summary, setSummary] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
@@ -110,7 +113,7 @@ export function SocialCallback() {
     return (
       <div className="space-y-4">
         <h2 className="text-lg font-semibold text-text">{t("social.errorTitle")}</h2>
-        <p className="text-muted">{t("social.errorBody")}</p>
+        <p className="text-muted">{t(cancelled ? "social.errorBodyCancelled" : "social.errorBodySite")}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href={{ pathname: "/auth/login", query: { next } }} className={buttonClasses({ variant: "primary" })}>
             {t("social.tryAgain")}

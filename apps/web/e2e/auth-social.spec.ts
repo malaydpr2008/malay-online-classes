@@ -50,3 +50,11 @@ test("a failed provider sign-in shows the error page with ways forward", async (
   await expect(page.getByText(en.auth.social.errorBody)).toBeVisible();
   await expect(page.getByRole("link", { name: en.auth.social.useEmail })).toBeVisible();
 });
+
+test("the callback tells a cancel apart from a fault on our side (home-cloud R21)", async ({ page }) => {
+  await ready(page, "/auth/callback?error=cancelled&error_process=login");
+  await expect(page.getByText(en.auth.social.errorBodyCancelled)).toBeVisible();
+  await ready(page, "/auth/callback?error=unknown&error_process=login");
+  await expect(page.getByText(en.auth.social.errorBodySite)).toBeVisible();
+  await expect(page.getByRole("link", { name: en.auth.social.useEmail })).toBeVisible();
+});

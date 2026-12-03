@@ -118,6 +118,53 @@ def test_provider_error_redirects_to_web_error_page():
     assert not User.objects.filter(email="e@x.com").exists()
 
 
+# ── home-cloud R21: one log line per failed provider sign-in, never a secret ────────────
+
+
+def run_error_hook(caplog, error, exception):
+    request = RequestFactory().get(
+        "/accounts/google/login/callback/?code=SECRET-CODE&state=SECRET-STATE"
+    )
+    provider = SimpleNamespace(id="google")
+    with caplog.at_level("INFO", logger="accounts.social"):
+        SocialAccountAdapter(request).on_authentication_error(
+            request,
+            provider,
+            error=error,
+            exception=exception,
+            extra_context={"state": "SECRET-STATE"},
+        )
+    return [r for r in caplog.records if r.name == "accounts.social"]
+
+
+def test_refused_token_exchange_is_logged_with_the_providers_error_word(caplog):
+    from allauth.socialaccount.providers.oauth2.client import OAuth2Error
+
+    refused = OAuth2Error(
+        'Error retrieving access token: b\'{"error": "invalid_client", '
+        '"error_description": "The provided client secret is invalid.", "code": "SECRET-CODE"}\''
+    )
+    [record] = run_error_hook(caplog, "unknown", refused)
+    assert record.levelname == "WARNING"
+    line = record.getMessage()
+    assert "provider=google" in line and "error=unknown" in line
+    assert "exception=OAuth2Error" in line and "provider_error=invalid_client" in line
+
+
+def test_the_log_line_never_carries_code_state_or_provider_text(caplog):
+    leaky = ValueError("access_token=SECRET-TOKEN client_secret=SECRET-KEY code=SECRET-CODE")
+    [record] = run_error_hook(caplog, "unknown", leaky)
+    line = record.getMessage()
+    for secret in ("SECRET-TOKEN", "SECRET-KEY", "SECRET-CODE", "SECRET-STATE", "client secret"):
+        assert secret not in line
+    assert "provider_error=-" in line
+
+
+def test_a_visitor_cancelling_is_logged_as_info_only(caplog):
+    [record] = run_error_hook(caplog, "cancelled", None)
+    assert record.levelname == "INFO" and "error=cancelled exception=-" in record.getMessage()
+
+
 # ── Google / Facebook adapter specifics (no network) ──────────────────────────────────────
 
 
