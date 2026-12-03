@@ -11,14 +11,29 @@ function hasMediaSource(): boolean {
   return typeof window !== "undefined" && ("MediaSource" in window || "ManagedMediaSource" in window);
 }
 
-function wireMediaEvents(video: HTMLVideoElement, callbacks: ProviderCallbacks): () => void {
+export function wireMediaEvents(video: HTMLVideoElement, callbacks: ProviderCallbacks): () => void {
+  // WebKit can resume after `waiting` without firing `playing` (seen in CI, home-cloud R22): the time moves on while
+  // the spinner stays. So while buffering, time moving forward in an unpaused video means it is playing again.
+  let buffering = false;
+  let bufferedAt = 0;
+  const setState = (state: "playing" | "paused" | "buffering" | "ended") => {
+    buffering = state === "buffering";
+    if (buffering) bufferedAt = video.currentTime;
+    callbacks.state(state);
+  };
   const handlers: [string, () => void][] = [
-    ["timeupdate", () => callbacks.time(video.currentTime)],
+    [
+      "timeupdate",
+      () => {
+        callbacks.time(video.currentTime);
+        if (buffering && !video.paused && !video.seeking && video.currentTime > bufferedAt) setState("playing");
+      },
+    ],
     ["durationchange", () => Number.isFinite(video.duration) && callbacks.duration(video.duration)],
-    ["playing", () => callbacks.state("playing")],
-    ["pause", () => callbacks.state(video.ended ? "ended" : "paused")],
-    ["waiting", () => callbacks.state("buffering")],
-    ["ended", () => callbacks.state("ended")],
+    ["playing", () => setState("playing")],
+    ["pause", () => setState(video.ended ? "ended" : "paused")],
+    ["waiting", () => setState("buffering")],
+    ["ended", () => setState("ended")],
     ["error", () => callbacks.error(video.error?.code === 2 ? "network" : "media")],
   ];
   handlers.forEach(([name, handler]) => video.addEventListener(name, handler));
