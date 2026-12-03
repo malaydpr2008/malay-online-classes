@@ -6,7 +6,7 @@
 |---|---|---|---|
 | SC-001 a parent finds teachers, programs, address, WhatsApp | < 60 s on a phone, en and hi | E2E `institute-page`: all four on the page in the docs/05 order; name, place, subjects, April 2027, WhatsApp and Call on the first 390×844 screen in both languages. The owner's timed check is part of the sign-off | ⏳ Owner |
 | SC-002 first screen | name, location, subjects, WhatsApp without scrolling | E2E asserts both hero buttons end within 844 px (en, hi) | ✅ |
-| SC-003 budgets | `/institute` LCP ≤ 2.0 s, CLS ≤ 0.1; home JS unchanged | No client code added (server blocks, no shell handler, CSS filter); new Lighthouse leg `institute` in CI. Numbers: § CI | ⏳ CI |
+| SC-003 budgets | `/institute` LCP ≤ 2.0 s, CLS ≤ 0.1; home JS unchanged | No client code added (server blocks, no shell handler, CSS filter). CI Lighthouse: the new `institute` leg and `en`/`hi` (home JS budget) pass both gates, 3 runs each (§ CI) | ✅ |
 | SC-004 no third-party requests | 0 map requests; no player before a tap | E2E request logs: 0 requests to map hosts on `/institute` (en, hi); 0 YouTube requests before Play, nocookie player after | ✅ |
 | SC-005 axe | 0 violations, en/hi × light/dark | `ui-a11y` group `institute` (`/institute`, menu open, `/institute/gallery`): passes after one fix (contact `<dl>` structure) | ✅ |
 | SC-006 facts only | 0 claims outside docs/07 | `test_composition`: every English text in an allow-list taken from the contract; numbers limited to 25 / 1000 / 100; Hindi has the same blocks and numbers | ✅ |
@@ -87,4 +87,8 @@ the spelling श्रीजी ट्यूटोरियल्स, and signs 
 
 ## CI
 
-_Filled after the PR's `full-ci` run._
+- PR #10 run 47208928864 (`pull_request`): API 32 m 7 s, Web 1 m 30 s, Contract 43 s, all pass; E2E and Lighthouse
+  skipped because the `full-ci` label landed after the run started.
+- Manual run 47214839236 (`workflow_dispatch` on `017-institute-page`): **every job passed**: API, Web, Contract,
+  E2E shards 1–3 (desktop Chromium, Chrome H.264, mobile WebKit) and all 13 Lighthouse legs, including the new
+  `institute` leg (simulated gate + real-throttling LCP gate, 3 runs each) and the home `en`/`hi` JS budget.
