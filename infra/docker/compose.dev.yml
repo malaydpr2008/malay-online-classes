@@ -3,6 +3,9 @@
 name: moc
 
 x-api-common: &api-common
+  # Root in the container, like web and tusd: with rootless Docker (the server's dev VM) only root maps to the
+  # developer's account, the one user that may write the bind-mounted code (makemigrations, lint caches).
+  user: "0:0"
   build:
     context: ../../apps/api
     target: dev
@@ -68,6 +71,9 @@ services:
     command: ["celery", "-A", "config", "beat", "-l", "INFO", "--schedule", "/tmp/celerybeat-schedule"]
 
   web:
+    # Root in the container: with rootless Docker (the server's dev VM) that is the developer's own account, the only
+    # user that may write the bind-mounted apps/web (next dev writes next-env.d.ts there). Same as Story Studio.
+    user: "0:0"
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
@@ -104,7 +110,7 @@ services:
 
   tusd:
     image: tusproject/tusd:v2
-    user: "999:999" # the api's app user: both write the shared uploads volume (004)
+    user: "0:0" # same user as the api (dev): both write the shared uploads volume (004)
     command:
       - -host=0.0.0.0
       - -port=8080
