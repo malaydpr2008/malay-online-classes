@@ -26,6 +26,9 @@ institute: Shreeji Tutorials, `docs/06-cms-blocks.md` blocks 1, 5, 9, 10, 11, 13
   touches it again; the Owner can still edit or unpublish it in the CMS.
 - Q: Where does "Get directions" point? → A: To the exact pin once an Editor enters one in the Partner institute
   record; until then, to a Google Maps search for the record's address. Absent only when there is neither.
+- Q: Production's home page predates the Shreeji Tutorials band; may the setup replace it with the current default?
+  → A: Yes. Nobody has edited it (owner, 2026-12-04). The rule: the setup upgrades a home page that no person ever
+  saved; a home page a person saved is left alone.
 - Q: Which number does "Call" use? → A: The same number as WhatsApp, +91 94687 39118 (owner, 2026-12-04).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -222,6 +225,9 @@ contact.
   how to enquire); questions with unconfirmed answers (fees, ages, days) are answered "Ask us on WhatsApp" or left
   out.
 - **FR-011**: The page MUST NOT show donation blocks (the shared footer link stays).
+
+- **FR-003a**: The site setup MUST upgrade the home page (en + hi) to the current default composition when no person
+  has ever saved it, and MUST leave a home page a person saved untouched.
 
 **Contact and WhatsApp**
 

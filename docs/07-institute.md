@@ -8,14 +8,15 @@ its name and domain; the institute is introduced on the home page and has its ow
 | | |
 |---|---|
 | Address | BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan |
-| WhatsApp | +91 94687 39118 |
+| WhatsApp | +91 94687 39118 (also takes calls: the site's "Call" button, owner 2026-12-04) |
+| Map | "Get directions" searches the address until a Google Maps share link is entered (Settings → Partner institute) |
 | Opening hours | 10 am to 8 pm (days to confirm) |
 | Teaching experience | 25 years |
 | Students taught | Over 1,000 |
 | Results | 100% so far (scope to confirm) |
 | Next batches | From April 2027 |
 | Demo classes, workshops | Announced later |
-| Logo, photos | Provided later by the owner |
+| Logo, photos | Provided later by the owner (photos go on `/institute/gallery`; photos of students only with a guardian's consent) |
 
 **Teachers**
 - **Padmja Dixit:** 25 years of teaching English. English compulsory and English literature, Class 9 to 12 and

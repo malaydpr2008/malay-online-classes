@@ -4,6 +4,15 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 017)
+Built: **28 Contact & map** (`contact_map`: the Partner institute's address, hours, WhatsApp, Call and "Get directions";
+**no embedded map**: directions open Google Maps, owner 2026-12-04) and new **36 Institute gallery**
+(`institute_gallery`: tabs for institute photos, student work with a CSS-only program filter, and films that load on
+tap, read from the live `/institute/gallery` page; renders nothing until that page is live with items). `LinkBlock`
+gains a fourth target, **Call the partner institute** (`tel:` from the record). Feature grid gains `heading_level`
+(`h3` for a group inside a section; cards one level below). Gallery photos showing students need a ticked "guardian's
+consent is recorded" before they save. Contract: `specs/017-institute-page/contracts/blocks.md`.
+
 ## Status (slice 016a)
 Blocks are built from the component kit (`apps/web/src/components/ui/`, ADR-0015): block headings use
 `SectionHeading` (one size scale; heading rows with "See all" use its `action`), cards use `cardClasses()`, buttons
@@ -88,7 +97,7 @@ and **require alt text**.
 | 25 | **Impact / goal progress** | goal title, target, current (manual), progress bar | Donate page |
 | 26 | **Program card(s)** | offline programs with fees, timings, "Enquire" / WhatsApp | Institute page |
 | 27 | **Enquiry form** | fields configurable; creates an `Enquiry` | Institute, contact |
-| 28 | **Contact & map** | address, hours, phone, WhatsApp, embedded map (click to load) | Contact |
+| 28 | **Contact & map** | address, hours, phone, WhatsApp, "Get directions" link to Google Maps (no embedded map, slice 017) | Contact, institute |
 | 29 | **Announcement bar** | info / success / urgent; dismissible; date range | Site-wide (snippet) |
 | 30 | **Logo / partner strip** | grayscale → colour on hover | About |
 | 31 | **Newsletter signup** | inline · card | Footer, articles |
@@ -96,6 +105,7 @@ and **require alt text**.
 | 33 | **Columns** | 2/3 columns of nested simple blocks | Layout |
 | 34 | **Continue learning** | optional heading; empty for Visitors, filled in the browser for Learners with a course in progress (slice 005) | Home |
 | 35 | **Supporters wall** | donors who asked to be shown and an Admin approved: name, message, month (never an amount) | Donate page |
+| 36 | **Institute gallery** | tabs: institute photos, student work (filter by program), films (play on tap); from `/institute/gallery` | Institute page |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.

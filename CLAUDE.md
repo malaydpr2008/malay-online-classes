@@ -271,6 +271,23 @@ over everything else.
   `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
 - **UI library: shadcn/ui on our tokens** (ADR-0015, accepted 2026-12-02; Mantine rejected, `no-mantine.test.ts` stays).
 
+## Shreeji Tutorials page (slice 017)
+- `/institute` is composed from library blocks by `institute.content.institute_body()` (owner facts only; a test holds
+  every text against an allow-list). `ensure_institute_pages()` publishes it **once** (en + hi) while it has never been
+  published (`first_published_at`); after that only people change it (`seed_cms --force` resets, dev only).
+  `seed_cms` also upgrades a home page that **no person ever saved** to the current default (production's pre-016 home).
+- Production runs `setup_site` only when the server does (coordination R28): new default content reaches production
+  through it, not through deploys.
+- Block #28 Contact & map and `LinkBlock` `call` read the Partner institute record (`tel_href`, `directions_href` from
+  `institute.api`). **No embedded map** (no map origin in the CSP): "Get directions" links to Google Maps.
+- `/institute/gallery` (`InstituteGalleryPage`, draft until the owner publishes it) holds the photos, student work
+  (with a `program` from `INSTITUTE_PROGRAMS`) and films; block #36 on `/institute` shows its live collections. The
+  program filter is radios + CSS in `globals.css` (one rule per program key; a unit test checks them). A photo marked
+  "shows students" can't be saved without the guardian-consent tick; the API never returns those flags.
+- A live page under an unpublished page is not public (`cms.paths.find_live_page`, sitemap). The floating WhatsApp
+  button (`components/institute/InstituteWhatsApp`) renders only for the two institute page types.
+- `seed_cms --gallery-sample` (dev/CI only; the CI stack runs it) publishes generated sample photos and a film.
+
 ## Component kit (slice 016a, `apps/web/src/components/ui/`)
 - Every public page is built from the kit: `Button`/`buttonClasses`, `Card`/`cardClasses` (the look only: layout is
   the caller's), `Badge`, `Alert`, `Field`+`Label`/`Help`/`ErrorText`, `Input`/`Textarea`/`Select`, `Checkbox`/
