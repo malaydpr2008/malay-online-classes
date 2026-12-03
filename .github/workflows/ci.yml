@@ -253,6 +253,8 @@ jobs:
           # slice 010: search results (noindex by design, so the SEO category can't pass: reported)
           - { name: search, path: "/search?q=algebra", advisory: true }
           - { name: catalog-search, path: "/courses?q=python", advisory: true }
+          # slice 017: the Shreeji Tutorials page has the home budgets (LCP is the hero headline)
+          - { name: institute, path: /institute }
     services:
       postgres:
         image: pgvector/pgvector:pg17

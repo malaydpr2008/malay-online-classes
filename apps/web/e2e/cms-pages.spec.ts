@@ -54,8 +54,6 @@ test("a page without a Hindi translation: English content with a Hindi notice, m
 
 test("unknown paths are 404", async ({ page }) => {
   expect((await page.goto("/no-such-page-e2e"))?.status()).toBe(404);
-  // /institute is a draft CMS page until slice 017 publishes it: a 404 too (institute-links.spec.ts)
-  expect((await page.goto("/institute"))?.status()).toBe(404);
 });
 
 test("legal pages come from the CMS with their version, in both languages", async ({ page }) => {

@@ -1,5 +1,5 @@
 // Slice 016 US1: the home page introduces Shreeji Tutorials in one accent band, with a working "WhatsApp us".
-// Needs the CI stack's seeded site (`seed_cms`: partner record, two teachers, /institute as a draft).
+// Needs the CI stack's seeded site (`seed_cms`: partner record, two teachers, /institute live since slice 017).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./helpers/test";
 
@@ -53,8 +53,11 @@ for (const path of ["/", "/hi"] as const) {
 
     const whatsapp = sections.nth(3).getByRole("link", { name: t.whatsapp });
     await expect(whatsapp).toHaveAttribute("href", WHATSAPP);
-    // the institute page is still a draft: links to it hide themselves (research R1)
-    await expect(page.getByRole("link", { name: t.see })).toHaveCount(0);
+    // the seed publishes /institute (slice 017): the band links to it
+    await expect(sections.nth(3).getByRole("link", { name: t.see })).toHaveAttribute(
+      "href",
+      path === "/" ? "/institute" : "/hi/institute",
+    );
   });
 
   test(`home ${path} on a phone: band near the top, no sideways scroll, big buttons`, async ({ page }) => {
