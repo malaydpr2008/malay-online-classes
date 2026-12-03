@@ -49,12 +49,12 @@ over everything else.
 - Work through a slice's stories without stopping for "continue" (commit per story). Stop only for real decisions: spec approval, missing keys or credentials.
 - One slice per session: the specs, `validation.md` and this file carry the state between sessions.
 - GitHub (PRs, merges, Actions) is delegated: decide and report, don't ask. Merge only on green CI.
-  CI runs on one self-hosted runner, `dev-pc`, in the `moc-ci` WSL distro on the owner's Windows PC. It uses no Actions
-  minutes, but jobs run one at a time and queue while that PC is off. E2E and Lighthouse take the longest: they run only
-  for a PR labelled `full-ci` or a manual run. Add the label once, when the slice is otherwise ready, not on every push.
+  The repo is public and CI runs on GitHub-hosted Ubuntu runners (free; jobs run in parallel, each on a fresh VM).
+  **Never add a self-hosted runner** (on a public repo, fork PRs could run code on it). E2E and Lighthouse take the
+  longest: they run for a PR labelled `full-ci`, a manual run, and every push to `main`. Add the label once, when the
+  slice is otherwise ready, not on every push.
   Check locally before pushing, batch pushes, and never rerun without reading the failure.
-  **If Actions can't run** (limits, billing, or the runner is unavailable: jobs stop in seconds with no steps, or stay
-  queued), don't stop and don't ask: use the backup gate. `just verify`, then `just lcp-compare`, record it in `validation.md` (format:
+  **If Actions can't run** (a GitHub outage: jobs stop in seconds with no steps, or stay queued), don't stop and don't ask: use the backup gate. `just verify`, then `just lcp-compare`, record it in `validation.md` (format:
   `specs/005-learner-progress/validation.md` § CI), merge, tell the owner, and owe the full CI run on `main`.
   A real failure in a test or budget always blocks the merge.
   Local E2E runs at `--workers=2` (`just e2e-ci`). More overloads the 2-worker CI API and gives false failures.
@@ -297,13 +297,13 @@ over everything else.
   append to its Log, by PR in that repo. Never change the server's own docs.
 - Production uses the host's PostgreSQL 17 through `DATABASE_URL`, not the database hub; `redis` lives in
   `compose.prod.yml`.
-- **This PC is untrusted** (home-cloud D16: suspected malware the owner can't remove). It never builds production
+- **This PC is not trusted for production** (home-cloud D16). It never builds production
   images, holds production secrets or backups, or connects to the server (no SSH). Our only channel to the server agent
   is GitHub: the coordination file and PRs. Request any server change there.
-- **Two kinds of CI** (home-cloud D17): the GitHub workflow on this PC's runner `dev-pc` is for development only and
-  **not trusted for production**. The server runs its own **deploy gate** (a throwaway VM per `main` commit, running
-  `just gate`), and only commits that pass it go live. A red gate blocks a deploy even when GitHub is green, so keep
-  `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
+- **Deploy gate** (home-cloud D17, change proposed in R23): the server runs its own gate (a throwaway VM per `main`
+  commit, running `just gate`), and only commits that pass it go live. R23 asks the server to deploy instead what passed
+  the GitHub-hosted push run on `main`; until the server agent accepts it, a red gate blocks a deploy even when GitHub
+  is green. Either way keep `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
 
 ## Production ops (slice 014, app side)
 - `compose.prod.yml` (project `moc-prod`) + `.env.prod.example` (the real file is the server's `/etc/moc/prod.env`,
@@ -318,7 +318,7 @@ over everything else.
   one proxy. Don't add a second proxy hop without changing both.
 - **`just gate`** is the server's deploy gate: every CI check except Lighthouse in the pinned toolbox
   (`infra/docker/gate/Dockerfile`). A CI check added to `ci.yml` must also go into `scripts/gate/steps.sh`
-  (`check-gate-parity.mjs` fails otherwise). Run it here in WSL `moc-ci` from a git bundle (no Windows drives there).
+  (`check-gate-parity.mjs` fails otherwise). It needs a clean Linux machine (Docker, git, `just`); there is none on this PC.
 - Demo seeds refuse production (`core.seeding.refuse_in_production`); production content starts with `setup_site`.
 - Email: Brevo SMTP via `EMAIL_URL`; production refuses test mail hosts and senders off the site's domain.
   `accounts.tasks.send_email` logs failures with masked addresses only.

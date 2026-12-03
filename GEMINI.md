@@ -37,9 +37,9 @@ A free bilingual (en/hi) course platform plus offline institute management, live
 - Check work with `just verify` (`--fast` while iterating); read printed summaries first and open `.verify/*.log` only when needed. Read docs/files by section (`bash scripts/slice-brief.sh NNN`), not whole. Run long checks in one background command.
 - Work through a slice's stories without pausing for "continue" (commit per story); stop only for spec approval or missing keys/credentials.
 - GitHub PRs/merges are delegated: decide and report, merge only on green CI.
-  - On the Windows PC, GitHub Actions runs on self-hosted runner `dev-pc` (WSL `moc-ci`, one job at a time). Add label `full-ci` once before merging for E2E + Lighthouse.
-  - If Actions can't run (limits/billing/offline runner), use the backup gate: `just verify`, `just lcp-compare` (or server `hc-gate` on the Ubuntu server), record in `validation.md`, merge, and report. A real test/budget failure always blocks merge. Local E2E runs at `--workers=2`.
-  - **Two kinds of CI (home-cloud D17):** `dev-pc` GitHub CI is for development feedback only. The Ubuntu server's **deploy gate** (`hc-gate`, throwaway VM per `main` commit running `just gate`) decides what goes live. Keep `just gate` passing on clean Linux (no database hub, no Windows paths).
+  - The repo is public; GitHub Actions runs on GitHub-hosted Ubuntu runners (never add a self-hosted runner). Add label `full-ci` once before merging for E2E + Lighthouse; every push to `main` runs them too.
+  - If Actions can't run (a GitHub outage), use the backup gate: `just verify`, `just lcp-compare` (or server `hc-gate` on the Ubuntu server), record in `validation.md`, merge, and report. A real test/budget failure always blocks merge. Local E2E runs at `--workers=2`.
+  - **Deploy gate (home-cloud D17; R23 proposes deploying what passed the GitHub push run on `main` instead):** until the server agent accepts R23, the Ubuntu server's **deploy gate** (`hc-gate`, throwaway VM per `main` commit running `just gate`) decides what goes live. Keep `just gate` passing on clean Linux (no database hub, no Windows paths).
 
 ## Core Conventions
 - Business rules live in the backend (permissions, like threshold, fee math); UI never re-implements them.

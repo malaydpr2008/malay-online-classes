@@ -1,9 +1,9 @@
 # Quality gate for every push and pull request (constitution: CI must be green to merge).
-# Every job runs on the self-hosted `dev-pc` runner (WSL distro `moc-ci` on the owner's PC): no Actions minutes,
-# one job at a time, and jobs queue while that PC is off. Fixed ports and the `moc-ci` Compose project rely on
-# that one-at-a-time rule, so a second runner on the same machine would need its own network.
-# The slow jobs run only for a PR labelled `full-ci` (added just before merging) or a manual run
-# (`gh workflow run ci.yml --ref <branch>`), not on every push.
+# Every job runs on GitHub-hosted Ubuntu runners (public repo: free; owner decision 2026-12-03, home-cloud R22).
+# Each job gets a fresh VM, so fixed ports and the `moc-ci` Compose project can't collide.
+# The slow jobs (E2E, Lighthouse) run for a PR labelled `full-ci` (added just before merging), a manual run
+# (`gh workflow run ci.yml --ref <branch>`) and every push to main: the server deploys a main commit only when
+# that push run passed in full (home-cloud R23). No secrets are used, so fork PRs run with read-only access.
 # Jobs: api · web · contract (client drift) · e2e (Playwright on the production-like stack) ·
 # lighthouse (one leg per URL).
 name: CI
@@ -31,8 +31,8 @@ env:
 jobs:
   api:
     name: API · lint, types, migrations, tests, schema
-    runs-on: [self-hosted, linux, x64, dev-pc]
-    timeout-minutes: 45 # ffmpeg processing tests make this slow: 22-30 min on dev-pc (Nov 2026), slower as WSL ages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60 # ffmpeg processing tests make this slow: 22-30 min on the 16-thread dev PC (Nov 2026)
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -66,7 +66,12 @@ jobs:
       - run: uv sync --frozen --group dev
       - name: ffmpeg + libraqm0 (video pipeline tests process generated clips, slice 004; Hindi cards, slice 008)
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg libraqm0
-      - name: Search model (slice 010; pinned, sha256-checked, kept in the runner's cache between runs)
+      - name: Cache the search model (about 135 MB; the key changes when the pinned revision does)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/moc-models
+          key: search-model-${{ hashFiles('apps/api/search/fetch_model.sh') }}
+      - name: Search model (slice 010; pinned, sha256-checked; skips the download when the cache has it)
         run: sh search/fetch_model.sh "$HOME/.cache/moc-models/e5-small"
       - name: Ruff (lint + format)
         run: uv run ruff check . && uv run ruff format --check .
@@ -84,7 +89,7 @@ jobs:
 
   web:
     name: Web · lint, format, types, unit tests, i18n, build
-    runs-on: [self-hosted, linux, x64, dev-pc]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -111,7 +116,7 @@ jobs:
 
   contract:
     name: Contract · generated client is up to date
-    runs-on: [self-hosted, linux, x64, dev-pc]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret-0123456789-abcdefghijklmnopqrstuvwxyz
@@ -149,11 +154,11 @@ jobs:
   e2e:
     name: E2E · Playwright (${{ matrix.shard }}/2)
     needs: [api, web]
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
-    runs-on: [self-hosted, linux, x64, dev-pc]
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # WSL distros on one PC share a network, so these ports must differ from the dev stack (8080, 8025)
-    # and `just e2e-ci` (8090, 8026), or a job fails while either of those is running.
+    # ports differ from the dev stack (8080, 8025) and `just e2e-ci` (8090, 8026), so the same commands also
+    # work beside them on a developer machine
     env:
       CI_HTTP_PORT: "18080"
       CI_MAILPIT_PORT: "18025"
@@ -199,7 +204,7 @@ jobs:
           done
           exit 1
       - name: Playwright
-        # by default Playwright uses half the CPU threads, 8 on this runner, which overloads the 2-worker CI API
+        # by default Playwright uses half the CPU threads; more than 2 workers overload the 2-worker CI API
         run: pnpm --filter web e2e --workers=2 --shard=${{ matrix.shard }}/2
         env:
           CI: "true"
@@ -224,8 +229,8 @@ jobs:
     # in this job, so `next build` prerenders the home page from it exactly like production.
     name: Lighthouse · ${{ matrix.name }} (simulated gate + real-throttling LCP gate)
     needs: [web]
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-ci')
-    runs-on: [self-hosted, linux, x64, dev-pc]
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false

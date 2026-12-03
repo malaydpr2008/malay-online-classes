@@ -233,7 +233,7 @@ ci: lint test i18n-check
 
 # Deploy gate (slice 014, home-cloud R7): every CI check except Lighthouse on the committed HEAD, in a
 # pinned toolbox container with throwaway services. Needs only Docker (with compose), git and just (Linux;
-# on this PC run it in WSL `moc-ci`). Exit 0 pass, 1 a check failed, 2 setup error.
+# not on the Windows dev PC). Exit 0 pass, 1 a check failed, 2 setup error.
 gate:
 	@bash scripts/gate/gate.sh
 

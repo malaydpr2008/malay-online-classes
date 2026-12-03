@@ -5,9 +5,10 @@ PostgreSQL 17 runs natively on the host. The server is built and run by a second
 `malaydpr2008/home-cloud` repo. **The interface between the two (versions, variables, paths, deploy rules) is the
 Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it only through a request there.
 
-**Two kinds of CI** (home-cloud D17): the GitHub workflow runs on the first PC (runner `dev-pc`, `infra/ci-runner/`)
-for development and is not trusted for production. The server runs its own **deploy gate**: a throwaway VM per
-`main` commit runs `just gate` (slice 014), with no GitHub runner on the server.
+**CI** (home-cloud D17, R22, R23): the repo is public and the GitHub workflow runs on GitHub-hosted runners (no
+self-hosted runner anywhere). The server runs its own **deploy gate**: a throwaway VM per `main` commit runs
+`just gate` (slice 014), with no GitHub runner on the server. R23 (2026-12-03) proposes that the server deploy
+instead a `main` commit whose GitHub push run passed in full; the server agent decides.
 
 ## Resource budget (prod, approximate)
 | Service | RAM | Notes |
