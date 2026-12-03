@@ -177,9 +177,16 @@ test("video lesson has no serious accessibility violations", async ({ page }) =>
   await page.goto(LESSON);
   if (await canPlayH264(page)) {
     await page.getByRole("button", { name: `Play video: ${TITLE}` }).click();
-    await expect(page.locator(".video-player")).toHaveAttribute("data-state", /playing|paused/, {
+    const player = page.locator(".video-player");
+    await expect(player).toHaveAttribute("data-state", /playing|paused/, {
       timeout: slow(20_000),
     });
+    // Scan the started player's controls while paused: in WebKit a scan during playback sometimes never returned
+    // (3 of 40 runs in home-cloud's dev VM, G5). Pausing with our own button also checks that control.
+    if ((await player.getAttribute("data-state")) === "playing") {
+      await player.getByRole("button", { name: "Pause", exact: true }).first().click();
+      await expect(player).toHaveAttribute("data-state", "paused");
+    }
     const results = await new AxeBuilder({ page }).include(".video-player").analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, serious.map((v) => v.id).join(", ")).toEqual([]);
