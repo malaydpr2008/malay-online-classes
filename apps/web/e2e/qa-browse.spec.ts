@@ -6,6 +6,7 @@ import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import hi from "../messages/hi.json" with { type: "json" };
 import { ready } from "./helpers/account";
+import { stubYouTube } from "./helpers/progress";
 
 /** WCAG 2.x A/AA, serious or critical: the project's convention (account-a11y.spec.ts). */
 async function seriousViolations(page: import("@playwright/test").Page) {
@@ -18,6 +19,9 @@ async function seriousViolations(page: import("@playwright/test").Page) {
 const QUESTION = "/answers/demo-q01";
 
 test("a video answer plays in both languages, with its likes and related questions", async ({ page }) => {
+  // The seeded answer's YouTube ID is made up: real YouTube says "not found" (fast on GitHub's runners), so it
+  // is stubbed like the other playback specs and the test proves our player starts, not YouTube's catalogue.
+  await stubYouTube(page);
   await ready(page, QUESTION);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a fraction, really?");
   await expect(page.getByTestId("like-count")).toContainText("25");
@@ -25,7 +29,10 @@ test("a video answer plays in both languages, with its likes and related questio
   const related = page.getByRole("region", { name: en.qa.related }).getByTestId("question-card");
   await expect(related).toHaveCount(4);
   await page.getByRole("button", { name: /play/i }).first().click();
-  await expect(page.locator("video, iframe").first()).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => Boolean((window as unknown as { __yt?: { player?: object } }).__yt?.player)))
+    .toBe(true);
+  await expect(page.getByText(en.video.unavailable)).toHaveCount(0);
 
   await ready(page, `/hi${QUESTION}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("भिन्न असल में क्या है?");
