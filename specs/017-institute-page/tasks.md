@@ -107,3 +107,8 @@ switching to the branch. Use `/new-cms-block` for blocks #28 and #36.
 MVP = Phases 1–4 (US1 + US2): a live, fact-only `/institute` with WhatsApp, Call, directions and the visit-us block,
 published by setup. US3 (gallery) ships in the same slice but renders nothing until the owner sends photos. Commit per
 story (`feat: … (017 USx)`), `just verify --fast` after each, full `just verify` before pushing.
+
+## Phase 9: Convergence
+
+- [X] T035 Write `apps/api/institute/tests/test_gallery.py` for `institute.gallery.gallery_payload` (live page only, English fallback, per-collection `count`, order photos → work → films, `programs` only with ≥ 2 programs, unplayable films dropped, `gallery_href` null on the gallery page) per T019, FR-017, FR-018 (missing)
+- [X] T036 Update `data-model.md`, `contracts/site-api.md` and `contracts/blocks.md` to the built shape (gallery block first in the gallery page body instead of `intro`/`gallery` fields; blocks in `cms/blocks/institute_gallery.py`; messages under `blocks.contactMap`, `blocks.instituteGallery`, `institute.fab`) per plan: project structure (partial)

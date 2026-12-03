@@ -23,10 +23,10 @@ Institute = {
 - `page_type` enum gains `institute` (`/institute`) and `institute_gallery` (`/institute/gallery`).
 - For those two types only, the payload gains `institute: Institute | null` (request language, English fallback),
   used by the floating WhatsApp button and the structured data.
-- For `institute_gallery`, the payload gains `gallery: InstituteGallery` (all items, see blocks.md § #36 value shape,
-  with `gallery_href: null`) and `intro: string`.
-- `/institute/gallery` answers 404 unless both it and `/institute` are live (Wagtail's live tree already guarantees
-  a live child under a non-live parent is unreachable via the public rules; a test checks it).
+- For `institute_gallery`, the body starts with an `institute_gallery` block holding every item (blocks.md § #36,
+  `gallery_href: null`), followed by the page's own body; no extra payload fields.
+- `/institute/gallery` answers 404 unless both it and `/institute` are live: Wagtail would serve a live child of an
+  unpublished page, so `cms.paths.find_live_page` (and the sitemap) refuse any page with an unpublished ancestor.
 
 ## `Link` — new `call` target
 

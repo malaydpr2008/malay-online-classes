@@ -31,7 +31,7 @@ InstituteGallery = {
   collections: Array<
     | { kind: "photos"; items: { image: Image; caption: string }[] }
     | { kind: "work"; items: { image: Image; caption: string; program: string | null; program_label: string | null }[] }
-    | { kind: "films"; items: VideoEmbedValue[] }        // same shape as block #14's value
+    | { kind: "films"; items: VideoBlock[] }             // block #14's value
   >;                                                      // non-empty collections only, this order
   programs: { key: string; label: string; count: number }[];  // programs in the shown work; [] if fewer than 2
   gallery_href: string | null;                            // live gallery page path; null on the gallery page itself
@@ -41,7 +41,7 @@ InstituteGallery = {
 `collections: []` (gallery page not live, or empty) → nothing renders, including the heading.
 
 Renders (`blocks/InstituteGallery.tsx`):
-- Heading (default localised "Gallery").
+- Heading (default localised "Gallery"; none on the gallery page itself, whose title already says it).
 - ≥ 2 collections: block #21's tab markup (`data-enhance="tabs"`), tab titles "Institute", "Student work", "Films by
   Malay Dixit"; 1 collection: its title as a sub-heading, no tab list. Without JS the panels stack with titles.
 - Photos and work: CSS grid of kit cards, `next/image`-equivalent renditions from the API (`srcset`, `sizes`), lazy,
@@ -55,11 +55,12 @@ Renders (`blocks/InstituteGallery.tsx`):
 
 New boolean `call` ("Call the partner institute"), mutually exclusive with page / URL / WhatsApp.
 
-## Messages (en / hi), namespace `institute`
+## Messages (en / hi), as built
 
-`visitUs` Visit us / हमसे मिलें · `whatsapp` WhatsApp us / WhatsApp पर संदेश भेजें · `call` Call / कॉल करें ·
-`directions` Get directions / रास्ता देखें · `newTab` (opens in a new tab) / (नए टैब में खुलता है) · `hours`
-Open {opens}–{closes} / खुला {opens}–{closes} (existing footer formatter reused) · `gallery` Gallery / गैलरी ·
-`tabPhotos` Institute / संस्थान · `tabWork` Student work / विद्यार्थियों का काम · `tabFilms` Films by Malay Dixit /
-मलय दीक्षित की फ़िल्में · `filter` Filter by program / कोर्स के अनुसार देखें · `all` All / सभी · `fullGallery` See full
-gallery / पूरी गैलरी देखें · `fab` WhatsApp Shreeji Tutorials / श्रीजी ट्यूटोरियल्स को WhatsApp करें.
+`blocks.contactMap`: `visitUs` Visit us / हमसे मिलें · `whatsapp` WhatsApp us / WhatsApp पर संदेश भेजें · `call` Call /
+कॉल करें · `directions` Get directions / रास्ता देखें · `newTab` (opens in a new tab) / (नए टैब में खुलता है) · `address`
+Address / पता · `hours` Opening hours / खुलने का समय (the line itself uses the footer's formatter).
+`blocks.instituteGallery`: `heading` Gallery / गैलरी · `tabs` · `photos` Institute / संस्थान · `work` Student work /
+विद्यार्थियों का काम · `films` Films by Malay Dixit / मलय दीक्षित की फ़िल्में · `filter` Filter by program / कोर्स के अनुसार
+देखें · `all` All / सभी · `fullGallery` See full gallery / पूरी गैलरी देखें.
+`institute.fab`: WhatsApp Shreeji Tutorials / श्रीजी ट्यूटोरियल्स को WhatsApp करें.

@@ -25,13 +25,15 @@ search for the address, else None).
 | Field | Type | Rules |
 |---|---|---|
 | (BasePage) | title, slug, `body`, social image, noindex | slug must be `gallery`; parent `InstitutePage`; max one; no children |
-| `intro` | `TextField(blank=True, max_length=300)` | translated |
 | `photos` | `StreamField([("photo", GalleryPhotoBlock)])` | institute photos; ≤ 60 |
 | `student_work` | `StreamField([("work", StudentWorkBlock)])` | ≤ 120 |
 | `films` | `StreamField([("film", FilmBlock)])` | ≤ 24 |
 
 Created empty as a **draft** by the setup; the Owner publishes it when there is content. `page_type` =
 `institute_gallery`.
+
+The page's own `body` (editors may add an intro) follows the full gallery: the API puts block #36 with every item
+first in the body (`institute.gallery.gallery_block`). The item blocks live in `cms/blocks/institute_gallery.py`.
 
 ### GalleryPhotoBlock (StructBlock, `api_component = "InstitutePhoto"`)
 `image` (ImageBlock, required, widths 480/800/1200/1600; alt text required, translated), `caption` (Char ≤160,
@@ -42,9 +44,9 @@ optional, translated), `shows_students` (bool, synchronised), `guardian_consent`
 + `program` (ChoiceBlock over `INSTITUTE_PROGRAMS` keys, optional; synchronised). API adds `program` (key) and
 `program_label` (localised).
 
-### FilmBlock (StructBlock, `api_component = "InstituteFilm"`)
-Same fields and API shape as block #14 Video embed (provider, library video or YouTube URL, title, caption, poster);
-an unavailable video is dropped from the API list (existing Playable rules).
+### Films
+Block #14 `VideoBlock` itself (provider, library video or YouTube URL, title, caption, poster); a film that can't
+play (library video not ready, no YouTube id) is dropped from the API list.
 
 ## INSTITUTE_PROGRAMS (constant, `institute/content.py`)
 
@@ -64,7 +66,7 @@ Replaced by Program records in slice 011 (keys kept as slugs).
   (bool, default true), `show_directions` (bool, default true) + common options. API value adds the resolved
   `institute` object (name, address, hours, whatsapp_href, tel_href, directions_href) in the request language;
   `institute: null` → the web renders nothing.
-- **#36 InstituteGalleryBlock** (`institute/blocks.py`, registered in the page body library, pages only): `heading`
+- **#36 InstituteGalleryBlock** (`cms/blocks/institute_gallery.py`, registered in the page body library, pages only): `heading`
   (Char, default ""), `count` (int 3–12, default 6). API value: `collections` (non-empty only, order photos → work →
   films), each `{kind, items[≤count]}`, `programs` (keys present in the shown work with localised labels and counts),
   `gallery_href` (the live gallery page's path, or null). Gallery page not live → `collections: []`.
