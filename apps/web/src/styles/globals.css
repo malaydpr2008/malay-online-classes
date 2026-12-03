@@ -534,3 +534,14 @@
     animation: ui-shimmer var(--duration-shimmer) linear infinite;
   }
 }
+
+/* Block #36 student work: the program filter is radios plus these rules, no script (slice 017
+   research R5). One rule per key of institute/content.py INSTITUTE_PROGRAMS (a pytest keeps them in
+   step); "all" shows everything, and work without a program shows only under "all". */
+[data-gallery-filter]:has(input[value="school-english"]:checked) [data-program]:not([data-program="school-english"]),
+[data-gallery-filter]:has(input[value="college-english"]:checked) [data-program]:not([data-program="college-english"]),
+[data-gallery-filter]:has(input[value="art"]:checked) [data-program]:not([data-program="art"]),
+[data-gallery-filter]:has(input[value="animation"]:checked) [data-program]:not([data-program="animation"]),
+[data-gallery-filter]:has(input[value="game-dev"]:checked) [data-program]:not([data-program="game-dev"]) {
+  display: none;
+}

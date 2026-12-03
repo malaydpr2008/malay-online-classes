@@ -63,6 +63,9 @@ def test_english_shape(english):
         "phone": "+91 94687 39118",
         "whatsapp_href": "https://wa.me/919468739118?text="
         + quote(english.whatsapp_message, safe=""),
+        "tel_href": "tel:+919468739118",
+        "directions_href": "https://www.google.com/maps/search/?api=1&query="
+        + quote(english.address, safe=""),
         "hours": {"opens": "10:00", "closes": "20:00", "days": [1, 2, 3, 4, 5, 6]},
     }
 

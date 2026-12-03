@@ -51,11 +51,11 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
     assert privacy["page_type"] == "legal" and privacy["legal"]["version"] == "0.1"
 
 
-def test_force_resets_an_edited_home():
+def test_force_resets_an_edited_home(django_user_model):
     call_command("seed_cms")
     home = HomePage.objects.get(locale__language_code="en")
     home.body = []
-    home.save_revision().publish()
+    home.save_revision(user=django_user_model.objects.create(email="owner@example.com")).publish()
     call_command("seed_cms")
     assert resolve("/")["body"] == []
     call_command("seed_cms", "--force")
@@ -144,7 +144,7 @@ def test_home_has_the_shreeji_tutorials_band(language):
     ]
     assert cta["title"] == texts["batches"]
 
-    institute = InstitutePage.objects.get()
+    institute = InstitutePage.objects.get(locale__language_code="en")
     see, whatsapp = (button["link"] for button in cta["buttons"])
     assert (see["label"], see["page"], see["whatsapp"]) == (texts["see"], institute.pk, False)
     assert (whatsapp["label"], whatsapp["whatsapp"], whatsapp["page"]) == (
@@ -157,9 +157,19 @@ def test_home_has_the_shreeji_tutorials_band(language):
     assert "feature_grid" not in [block["type"] for block in raw]  # 016 research R10
 
 
-def test_band_links_in_the_api_while_the_institute_page_is_a_draft():
-    """The WhatsApp button is live; links to the draft /institute page are omitted (research R1)."""
+def test_band_links_in_the_api_while_the_institute_page_is_not_live():
+    """The WhatsApp button stays; links to an unpublished /institute page are omitted (016 R1).
+
+    Slice 017's setup publishes the page, so it is unpublished here first.
+    """
+    from institute.models import InstitutePage
+
     call_command("seed_cms")
+    for language in ("en", "hi"):
+        body = resolve("/", language)["body"]
+        assert len(body[BAND][-1]["value"]["buttons"]) == 2
+        assert body[0]["value"]["secondary_cta"]["link"]["href"] == "/institute"
+    InstitutePage.objects.get(locale__language_code="en").unpublish()
     for language in ("en", "hi"):
         body = resolve("/", language)["body"]
         cta = body[BAND][-1]["value"]
@@ -177,10 +187,12 @@ def test_band_links_in_the_api_while_the_institute_page_is_a_draft():
         assert all(person["photo"] is None for person in body[BAND][2]["value"]["instructors"])
 
 
-def test_seed_keeps_the_institute_page_a_draft_and_the_partner_record():
+def test_seed_publishes_the_institute_page_once_and_keeps_the_partner_record():
     from institute.models import InstitutePage, PartnerInstitute
 
     call_command("seed_cms")
     call_command("seed_cms", "--force")
-    assert InstitutePage.objects.count() == 1 and not InstitutePage.objects.get().live
+    pages = InstitutePage.objects.all()
+    assert {page.locale.language_code for page in pages} == {"en", "hi"}
+    assert all(page.live for page in pages)
     assert PartnerInstitute.objects.count() == 2

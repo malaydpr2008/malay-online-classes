@@ -4,6 +4,7 @@ import { AnnouncementBlock } from "./AnnouncementBar";
 import { Callout } from "./Callout";
 import { Code } from "./Code";
 import { Columns } from "./Columns";
+import { ContactMap } from "./ContactMap";
 import { CourseCarousel, PathShowcase } from "./CourseListing";
 import { CtaBanner } from "./CtaBanner";
 import { ContinueLearning } from "./ContinueLearning";
@@ -24,6 +25,7 @@ import { Table } from "./Table";
 import { Tabs } from "./Tabs";
 import { Testimonials } from "./Testimonials";
 import { GoalProgress } from "./GoalProgress";
+import { InstituteGallery } from "./InstituteGallery";
 import { InstructorSpotlight } from "./InstructorSpotlight";
 import { LogoStrip } from "./LogoStrip";
 import { SupportersWall } from "./SupportersWall";
@@ -72,6 +74,9 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   instructor_spotlight: InstructorSpotlight,
   logo_strip: LogoStrip,
   supporters_wall: SupportersWall,
+  // slice 017
+  contact_map: ContactMap,
+  institute_gallery: InstituteGallery,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */

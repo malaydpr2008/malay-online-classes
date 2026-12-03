@@ -17,6 +17,33 @@ from cms.site_setup import ensure_home, ensure_translation
 LEGAL_DATE = datetime.date(2026, 11, 2)
 
 
+def edited_by_a_person(*pages: Any) -> bool:
+    """True when any person ever saved one of the pages (setup revisions have no user)."""
+    from wagtail.models import Revision
+
+    return Revision.page_revisions.filter(
+        object_id__in=[str(page.pk) for page in pages], user__isnull=False
+    ).exists()
+
+
+def _without_ids(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: _without_ids(item) for key, item in value.items() if key != "id"}
+    if isinstance(value, list):
+        return [_without_ids(item) for item in value]
+    return value
+
+
+def same_body(page: Any, raw: list[Any]) -> bool:
+    """The page's body equals `raw` once both are normalised by the block library (ids aside)."""
+    block = page.body.stream_block
+
+    def normalised(data: Any) -> Any:
+        return _without_ids(block.get_prep_value(block.to_python(data)))
+
+    return normalised(page.body.raw_data) == normalised(raw)
+
+
 class Command(BaseCommand):
     help = "Create the home page (en+hi), legal pages, navigation and footer if they don't exist."
 
@@ -24,16 +51,32 @@ class Command(BaseCommand):
         parser.add_argument(
             "--force",
             action="store_true",
-            help="Reset the home and donate page bodies to the default",
+            help="Reset the home, donate and institute page bodies to the default",
+        )
+        parser.add_argument(
+            "--gallery-sample",
+            action="store_true",
+            help="Dev/CI only: fill and publish /institute/gallery with generated sample photos",
         )
 
     @transaction.atomic
-    def handle(self, *args: Any, force: bool = False, **options: Any) -> None:
+    def handle(
+        self, *args: Any, force: bool = False, gallery_sample: bool = False, **options: Any
+    ) -> None:
+        if gallery_sample:
+            from core.seeding import refuse_in_production
+
+            refuse_in_production("seed_cms --gallery-sample")
         home = self.seed_home(force)
         self.seed_legal(home)
         self.seed_donate(force)
         self.seed_about(home)
         self.seed_chrome()
+        if gallery_sample:
+            from institute.samples import publish_gallery_sample
+
+            publish_gallery_sample()
+            self.stdout.write("Gallery sample published at /institute/gallery.")
         self.stdout.write(self.style.SUCCESS("CMS seed complete."))
 
     def seed_home(self, force: bool) -> HomePage:
@@ -67,11 +110,25 @@ class Command(BaseCommand):
             seo_title=hi["seo_title"],
             search_description=hi["search_description"],
         )
+        # /institute live once with its default composition (017 research R8); after the Hindi
+        # home, which its Hindi translation goes under
+        institute.ensure_institute_pages(teachers, reset=force)
         if existed and force:
             for translated, texts in ((home, en), (hi_home, hi)):
                 translated.body = body(texts)
                 translated.save_revision().publish()
             self.stdout.write("Home page reset to the default composition.")
+        elif existed and not edited_by_a_person(home, hi_home):
+            # a home only the setup ever saved follows the current default (017 FR-003a, R10)
+            upgraded = False
+            for translated, texts in ((home, en), (hi_home, hi)):
+                default = body(texts)
+                if not same_body(translated, default):
+                    translated.body = default
+                    translated.save_revision().publish()
+                    upgraded = True
+            if upgraded:
+                self.stdout.write("Home page upgraded to the current default composition.")
         return home
 
     def seed_donate(self, force: bool) -> None:

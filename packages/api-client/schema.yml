@@ -2658,11 +2658,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PageBodyBlock'
+        institute:
+          oneOf:
+          - $ref: '#/components/schemas/PartnerInstitute'
+          - type: 'null'
+          description: Institute pages only (slice 017); null elsewhere
       required:
       - body
       - content_locale
       - fallback
       - id
+      - institute
       - last_published_at
       - legal
       - locale
@@ -4142,12 +4148,16 @@ components:
       - standard
       - legal
       - donate
+      - institute
+      - institute_gallery
       type: string
       description: |-
         * `home` - home
         * `standard` - standard
         * `legal` - legal
         * `donate` - donate
+        * `institute` - institute
+        * `institute_gallery` - institute_gallery
     PartnerInstitute:
       type: object
       description: The partner institute's contact (slice 016), apart from the site's
@@ -4164,6 +4174,17 @@ components:
           - string
           - 'null'
           description: wa.me link with the message in this language
+        tel_href:
+          type:
+          - string
+          - 'null'
+          description: 'tel: link; null without a phone'
+        directions_href:
+          type:
+          - string
+          - 'null'
+          description: The map link, else a Google Maps search for the address; null
+            without both
         hours:
           oneOf:
           - $ref: '#/components/schemas/Hours'
@@ -4171,9 +4192,11 @@ components:
           description: Null unless both times are set
       required:
       - address
+      - directions_href
       - hours
       - name
       - phone
+      - tel_href
       - whatsapp_href
     PatchedCommentEditRequest:
       type: object
@@ -5994,6 +6017,27 @@ components:
       - width
       - anchor_id
       - visible_on
+    ContactMapBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        show_hours:
+          type: boolean
+        show_directions:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        institute:
+          oneOf:
+          - $ref: '#/components/schemas/PartnerInstitute'
+          - type: 'null'
+      required:
+      - heading
+      - show_hours
+      - show_directions
+      - options
+      - institute
     ContinueLearningBlock:
       type: object
       properties:
@@ -6345,6 +6389,11 @@ components:
       properties:
         heading:
           type: string
+        heading_level:
+          type: string
+          enum:
+          - h2
+          - h3
         columns:
           type: string
           enum:
@@ -6367,6 +6416,7 @@ components:
           $ref: '#/components/schemas/CommonOptions'
       required:
       - heading
+      - heading_level
       - columns
       - style
       - items
@@ -6629,6 +6679,100 @@ components:
       - body
       - cta
       - options
+    InstituteGalleryBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        count:
+          type: integer
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        collections:
+          type: array
+          description: 'Non-empty collections only, in this order: photos, work, films'
+          items:
+            oneOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - photos
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/InstitutePhoto'
+              required:
+              - kind
+              - items
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - work
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/StudentWork'
+              required:
+              - kind
+              - items
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - films
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/VideoBlock'
+              required:
+              - kind
+              - items
+        programs:
+          type: array
+          description: Programs in the shown work, with counts; empty when fewer than
+            two
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              count:
+                type: integer
+            required:
+            - key
+            - label
+            - count
+        gallery_href:
+          type:
+          - string
+          - 'null'
+          description: The live gallery page's path; null on the gallery page itself
+      required:
+      - heading
+      - count
+      - options
+      - collections
+      - programs
+      - gallery_href
+    InstitutePhoto:
+      type: object
+      properties:
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        caption:
+          type: string
+      required:
+      - image
+      - caption
     InstructorSpotlightBlock:
       type: object
       properties:
@@ -7330,6 +7474,34 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - contact_map
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ContactMapBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - institute_gallery
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/InstituteGalleryBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -7469,6 +7641,28 @@ components:
       - heading
       - items
       - options
+    StudentWork:
+      type: object
+      properties:
+        image:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        caption:
+          type: string
+        program:
+          type:
+          - string
+          - 'null'
+        program_label:
+          type:
+          - string
+          - 'null'
+      required:
+      - image
+      - caption
+      - program
+      - program_label
     SupportersWallBlock:
       type: object
       properties:

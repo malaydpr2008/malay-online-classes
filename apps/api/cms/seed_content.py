@@ -25,7 +25,7 @@ def options(**overrides: str) -> Raw:
 
 
 def link(label: str = "", url: str = "") -> Raw:
-    return {"label": label, "page": None, "url": url, "whatsapp": False}
+    return {"label": label, "page": None, "url": url, "whatsapp": False, "call": False}
 
 
 def cta(label: str = "", url: str = "", style: str = "primary") -> Raw:
@@ -37,12 +37,17 @@ NO_IMAGE: Raw = {"image": None, "alt": "", "decorative": False}
 
 def page_link(label: str, page: int | None) -> Raw:
     """A link to a CMS page; hidden by the API while that page is a draft (016 research R1)."""
-    return {"label": label, "page": page, "url": "", "whatsapp": False}
+    return {"label": label, "page": page, "url": "", "whatsapp": False, "call": False}
 
 
 def whatsapp_link(label: str) -> Raw:
     """A link that opens WhatsApp with the partner institute (016 research R3)."""
-    return {"label": label, "page": None, "url": "", "whatsapp": True}
+    return {"label": label, "page": None, "url": "", "whatsapp": True, "call": False}
+
+
+def call_link(label: str) -> Raw:
+    """A link that calls the partner institute (017 research R2)."""
+    return {"label": label, "page": None, "url": "", "whatsapp": False, "call": True}
 
 
 def band(t: dict[str, Any], institute_page: int | None, teachers: list[int]) -> list[Raw]:

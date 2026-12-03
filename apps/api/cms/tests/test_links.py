@@ -22,7 +22,9 @@ HI_MESSAGE = "नमस्ते श्रीजी ट्यूटोरिय�
 
 
 def value(block: LinkBlock, **fields):
-    return block.to_python({"label": "", "page": None, "url": "", "whatsapp": False, **fields})
+    return block.to_python(
+        {"label": "", "page": None, "url": "", "whatsapp": False, "call": False, **fields}
+    )
 
 
 @pytest.fixture
@@ -100,3 +102,32 @@ def test_page_and_url_links_are_unchanged():
     }
     with pytest.raises(StructBlockValidationError):
         block.clean(value(block, label="Both", page=site["about"].pk, url="/courses"))
+
+
+def test_call_link_dials_the_partner_phone(partner):
+    """Slice 017 research R2: "Call" is a target of its own, from the same record."""
+    PartnerInstitute.objects.update(phone="+91 94687 39118")
+    block = LinkBlock()
+    link = value(block, label="Call", call=True)
+    for language in ("en", "hi"):
+        with translation.override(language):
+            assert block.get_api_representation(link) == {
+                "label": "Call",
+                "href": "tel:+919468739118",
+                "external": False,
+            }
+
+
+def test_call_link_is_omitted_without_a_phone(partner):
+    block = LinkBlock()
+    with translation.override("en"):
+        assert block.get_api_representation(value(block, label="Call", call=True)) is None
+
+
+def test_call_is_exclusive_with_the_other_targets():
+    block = LinkBlock(optional=False)
+    assert block.clean(value(block, label="Call", call=True))
+    for other in ({"whatsapp": True}, {"url": "/courses"}):
+        with pytest.raises(StructBlockValidationError) as caught:
+            block.clean(value(block, label="Both", call=True, **other))
+        assert "WhatsApp or Call (exactly one)" in str(caught.value.block_errors["url"])

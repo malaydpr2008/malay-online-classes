@@ -9,6 +9,7 @@ from .announcement import AnnouncementBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .columns import ColumnsBlock
+from .contact_map import ContactMapBlock
 from .continue_learning import ContinueLearningBlock
 from .course_listing import CourseCarouselBlock, PathShowcaseBlock
 from .cta import CtaBannerBlock
@@ -22,6 +23,7 @@ from .goal_progress import GoalProgressBlock
 from .heading import HeadingBlock
 from .hero import HeroBlock
 from .image_text import ImageTextBlock
+from .institute_gallery import InstituteGalleryBlock
 from .instructor_spotlight import InstructorSpotlightBlock
 from .logo_strip import LogoStripBlock
 from .math import MathBlock
@@ -73,6 +75,9 @@ class PageBodyBlock(blocks.StreamBlock):
     instructor_spotlight = InstructorSpotlightBlock()
     logo_strip = LogoStripBlock()
     supporters_wall = SupportersWallBlock()
+    # slice 017
+    contact_map = ContactMapBlock()
+    institute_gallery = InstituteGalleryBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):

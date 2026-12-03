@@ -64,14 +64,14 @@ def test_demo_seeds_refuse_production(settings, command):
 
 
 def test_setup_site_carries_the_partner_institute_and_the_band():
-    """Slice 016 research R9: the owner's facts reach production; /institute stays a draft."""
+    """016 research R9: the owner's facts reach production; 017: /institute goes live once."""
     from institute.models import InstitutePage, PartnerInstitute
 
     call_command("setup_site")
     call_command("setup_site")
 
-    page = InstitutePage.objects.get()
-    assert not page.live and page.slug == "institute"
+    page = InstitutePage.objects.get(locale__language_code="en")
+    assert page.live and page.slug == "institute"
     assert PartnerInstitute.objects.count() == 2
     assert PartnerInstitute.objects.get(locale__language_code="en").whatsapp == "919468739118"
     home = HomePage.objects.get(locale__language_code="en")
@@ -79,11 +79,12 @@ def test_setup_site_carries_the_partner_institute_and_the_band():
     assert types[4:8] == ["heading", "stats", "instructor_spotlight", "cta_banner"]
 
 
-def test_setup_site_never_overwrites_an_existing_home():
+def test_setup_site_never_overwrites_a_home_a_person_saved(django_user_model):
+    """A home only the setup ever saved follows the default (017 FR-003a, test_setup_publish)."""
     call_command("setup_site")
     home = HomePage.objects.get(locale__language_code="en")
     home.body = []
-    home.save_revision().publish()
+    home.save_revision(user=django_user_model.objects.create(email="owner@example.com")).publish()
     call_command("setup_site")
     home.refresh_from_db()
     assert list(home.body.raw_data) == []

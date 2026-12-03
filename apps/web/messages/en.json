@@ -370,6 +370,25 @@
     },
     "logos": {
       "opensNewTab": "(opens in a new tab)"
+    },
+    "contactMap": {
+      "visitUs": "Visit us",
+      "whatsapp": "WhatsApp us",
+      "call": "Call",
+      "directions": "Get directions",
+      "newTab": "(opens in a new tab)",
+      "address": "Address",
+      "hours": "Opening hours"
+    },
+    "instituteGallery": {
+      "heading": "Gallery",
+      "tabs": "Gallery sections",
+      "photos": "Institute",
+      "work": "Student work",
+      "films": "Films by Malay Dixit",
+      "filter": "Filter by program",
+      "all": "All",
+      "fullGallery": "See full gallery"
     }
   },
   "devBlocks": {
@@ -915,5 +934,8 @@
       "sectionTitle": "Popular courses",
       "sectionBody": "Start with what most learners pick first."
     }
+  },
+  "institute": {
+    "fab": "WhatsApp Shreeji Tutorials"
   }
 }

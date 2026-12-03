@@ -49,6 +49,7 @@ export function page(body: PageBlock[], overrides: Partial<CmsPage> = {}): CmsPa
     legal: null,
     last_published_at: null,
     body,
+    institute: null,
     ...overrides,
   };
 }
