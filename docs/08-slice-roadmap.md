@@ -201,6 +201,12 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 - **Acceptance:** a parent on a phone finds the teachers, programs, address and WhatsApp in under a minute, in
   en and hi; the page passes `/ui-review`.
 
+### Next (owner, 2026-12-04): Shreeji Tutorials gallery
+`/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,
+films by Malay Dixit) and is published, with any changes the owner wants once it is filled. Photos showing students
+need the guardian-consent tick. Plan it with the owner at the start of the next session: content only, or slice
+018 if it needs code.
+
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·
 React Native app (Expo, same API client) · certificates · quizzes · live classes · payment

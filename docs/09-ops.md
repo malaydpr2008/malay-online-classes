@@ -1,9 +1,9 @@
 # 09 · Operations (home server)
 
 **Hardware:** i7-4770K (4C/8T), 32 GB RAM, Ubuntu 26.04. The site runs with Docker Compose inside an Incus VM;
-PostgreSQL 17 runs natively on the host. The server is built and run by a second agent from the private
-`malaydpr2008/home-cloud` repo. **The interface between the two (versions, variables, paths, deploy rules) is the
-Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it only through a request there.
+PostgreSQL 17 runs natively on the host. The server is built and run from the private
+`malaydpr2008/home-cloud` repo (any agent may work there since 2026-12-04, home-cloud D22). **The interface between the two (versions, variables, paths, deploy rules) is the
+Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it there and log the change.
 
 **CI** (home-cloud D17, R22, R23): the repo is public and the GitHub workflow runs on GitHub-hosted runners (no
 self-hosted runner anywhere). The server runs its own **deploy gate**: a throwaway VM per `main` commit runs
