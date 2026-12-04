@@ -6,7 +6,8 @@ import { ComingSoon } from "@/components/cms/ComingSoon";
 import { findUpcomingRoute, UPCOMING_ROUTES, type UpcomingRoute } from "@/config/upcoming-routes";
 import type { Locale } from "@/i18n/routing";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getPage, getPagePaths, getSiteChrome, pathFromSegments } from "@/lib/cms";
+import { InstituteWhatsApp } from "@/components/institute/InstituteWhatsApp";
+import { getPage, getPagePaths, getSiteChrome, pathFromSegments, type CmsPage } from "@/lib/cms";
 import * as ld from "@/lib/jsonld";
 import { resolveRedirect } from "@/lib/courses";
 import { localeAlternates, pageMetadata } from "@/lib/seo";
@@ -55,6 +56,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** The teachers of the institute page's instructor spotlight, for its structured data (slice 017). */
+function teachersOf(page: CmsPage): { name: string; title: string }[] {
+  const spotlight = page.body.find((block) => block.type === "instructor_spotlight");
+  return spotlight?.type === "instructor_spotlight"
+    ? spotlight.value.instructors.map((person) => ({ name: person.name, title: person.title }))
+    : [];
+}
+
 /** CMS page → "coming soon" section linked from the shell → 404. */
 export default async function CmsRoute({ params }: Props) {
   const { locale, slug } = await params;
@@ -69,11 +78,17 @@ export default async function CmsRoute({ params }: Props) {
     return (
       <>
         <CmsPageView page={page} locale={locale} />
+        {(page.page_type === "institute" || page.page_type === "institute_gallery") && (
+          <InstituteWhatsApp href={page.institute?.whatsapp_href} />
+        )}
         <JsonLd
           data={
             home
               ? [ld.organization(chrome?.settings), ld.website(locale)]
               : [
+                  ...(page.page_type === "institute" && page.institute
+                    ? [ld.educationalOrganization(page.institute, teachersOf(page), path, locale)]
+                    : []),
                   ld.breadcrumbs(
                     [
                       { name: tNav("home"), path: "/" },

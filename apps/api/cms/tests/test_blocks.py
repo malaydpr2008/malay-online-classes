@@ -54,15 +54,17 @@ def test_seeded_home_blocks_match_their_schema():
 def test_home_block_values():
     body = seeded_body()
     hero = body[0]["value"]
-    # links to the /institute draft hide themselves (016 research R1)
-    assert body[0]["type"] == "hero" and hero["secondary_cta"] is None
+    # the seed publishes /institute (slice 017), so the hero links to it
+    assert body[0]["type"] == "hero"
+    assert hero["secondary_cta"]["link"]["href"] == "/institute"
     assert hero["primary_cta"]["link"] == {"label": "Browse free courses", "href": "/courses",
                                            "external": False}  # fmt: skip
     assert [s["value"] for s in body[1]["value"]["items"]] == [100, 2, 0, 24]
     assert [s["value"] for s in body[5]["value"]["items"]] == [25, 1000, 100]
     buttons = body[7]["value"]["buttons"]
-    assert [button["style"] for button in buttons] == ["secondary"]
-    assert buttons[0]["link"]["href"].startswith("https://wa.me/919468739118?text=")
+    assert [button["style"] for button in buttons] == ["primary", "secondary"]
+    assert buttons[0]["link"]["href"] == "/institute"
+    assert buttons[1]["link"]["href"].startswith("https://wa.me/919468739118?text=")
     faq = body[-1]["value"]
     assert faq["faq_schema"] is True and faq["items"][0]["answer"].startswith("<p>")
 

@@ -39,7 +39,7 @@ A free bilingual (en/hi) course platform plus offline institute management, live
 - GitHub PRs/merges are delegated: decide and report, merge only on green CI.
   - The repo is public; GitHub Actions runs on GitHub-hosted Ubuntu runners (never add a self-hosted runner). Add label `full-ci` once before merging for E2E + Lighthouse; every push to `main` runs them too.
   - If Actions can't run (a GitHub outage), use the backup gate: `just verify`, `just lcp-compare` (or server `hc-gate` on the Ubuntu server), record in `validation.md`, merge, and report. A real test/budget failure always blocks merge. Local E2E runs at `--workers=2`.
-  - **Deploy gate (home-cloud D17; R23 proposes deploying what passed the GitHub push run on `main` instead):** until the server agent accepts R23, the Ubuntu server's **deploy gate** (`hc-gate`, throwaway VM per `main` commit running `just gate`) decides what goes live. Keep `just gate` passing on clean Linux (no database hub, no Windows paths).
+  - **What goes live (home-cloud D21, Contract version 6):** a `main` commit whose push run of `ci.yml` passed on GitHub-hosted runners; the server's `hc-gate` reads it and deploys. Develop in the server's dev VM (`sudo hc-dev hub up`, then `just dev-up`; one website at a time). Keep `just gate` passing on clean Linux (no database hub, no Windows paths).
 
 ## Core Conventions
 - Business rules live in the backend (permissions, like threshold, fee math); UI never re-implements them.

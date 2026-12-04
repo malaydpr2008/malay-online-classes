@@ -138,6 +138,8 @@ def test_institute_contact_per_language():
         "phone": "",
         "whatsapp_href": "https://wa.me/919468739118?text="
         "%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87",  # "नमस्ते"
+        "tel_href": None,
+        "directions_href": None,
         "hours": {"opens": "10:00", "closes": "20:00", "days": []},
     }
     assert data["settings"]["whatsapp"] == ""  # the site's own contact is untouched (FR-012)

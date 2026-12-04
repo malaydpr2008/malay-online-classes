@@ -1,6 +1,6 @@
-// Slice 016 US3: every link to Shreeji Tutorials hides itself while /institute is a draft (research R1), and the
-// phone Menu leads with Shreeji Tutorials and Donate (research R6). Publishing and unpublishing are covered by the
-// API tests (institute/tests/test_page.py), so parallel E2E never races on shared state.
+// Slice 016 US3 + 017 US2: once the seed publishes /institute, every link to it shows (header, hero, band, footer)
+// and the phone Menu leads with Shreeji Tutorials, then Donate (016 research R6). Hiding while the page is not live
+// is covered by the API tests (institute/tests/test_page.py), so parallel E2E never races on shared state.
 import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 
@@ -11,26 +11,30 @@ async function gotoReady(page: Page, path: string) {
   await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
 }
 
-for (const path of ["/", "/hi"]) {
-  test(`${path}: no link to the draft institute page in the header, hero, band or footer`, async ({ page }) => {
+for (const [path, target] of [
+  ["/", "/institute"],
+  ["/hi", "/hi/institute"],
+] as const) {
+  test(`${path}: the header, hero, band and footer link to the live institute page`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(path);
-    await expect(page.locator('a[href$="/institute"]')).toHaveCount(0);
-    await expect(page.getByRole("banner").getByRole("link", { name: SHREEJI })).toHaveCount(0);
-    await expect(page.locator('[data-block="hero"]').getByRole("link", { name: SHREEJI })).toHaveCount(0);
+    await expect(page.getByRole("banner").getByRole("link", { name: SHREEJI })).toHaveAttribute("href", target);
+    await expect(page.locator('[data-block="hero"]').locator(`a[href="${target}"]`)).toHaveCount(1);
+    await expect(page.locator('main section[data-theme="accent"]').locator(`a[href="${target}"]`)).toHaveCount(1);
+    await expect(page.getByRole("contentinfo").locator(`a[href="${target}"]`).first()).toBeVisible();
   });
 }
 
-test("/institute is the branded not-found page while it is a draft", async ({ page }) => {
-  for (const path of ["/institute", "/hi/institute"]) {
+test("/institute and its gallery answer in both languages", async ({ page }) => {
+  // the CI stack publishes a generated gallery sample (seed_cms --gallery-sample); a draft gallery's 404 is
+  // covered by the API tests (institute/tests/test_setup_publish.py)
+  for (const path of ["/institute", "/hi/institute", "/institute/gallery", "/hi/institute/gallery"]) {
     const response = await page.goto(path);
-    expect(response?.status(), path).toBe(404);
-    await expect(page.getByTestId("not-found")).toBeVisible();
+    expect(response?.status(), path).toBe(200);
   }
 });
 
-test("phone: the Menu leads with Donate (Shreeji Tutorials joins it once live); the tab bar is unchanged", async ({
-  page,
-}) => {
+test("phone: the Menu leads with Shreeji Tutorials, then Donate; the tab bar is unchanged", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await gotoReady(page, "/");
   const tabBar = page.getByRole("navigation", { name: en.nav.tabBarLabel });
@@ -41,6 +45,6 @@ test("phone: the Menu leads with Donate (Shreeji Tutorials joins it once live); 
   const menu = page.getByRole("dialog", { name: en.common.menu });
   await expect(menu).toBeVisible();
   const links = menu.getByRole("navigation", { name: en.nav.primaryLabel }).getByRole("link");
-  await expect(links.first()).toHaveText(en.nav.donate);
-  await expect(menu.getByRole("link", { name: SHREEJI })).toHaveCount(0);
+  await expect(links.nth(0)).toHaveText(SHREEJI);
+  await expect(links.nth(1)).toHaveText(en.nav.donate);
 });

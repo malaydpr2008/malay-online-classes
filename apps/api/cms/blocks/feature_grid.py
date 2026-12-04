@@ -27,6 +27,11 @@ class FeatureGridBlock(LibraryBlock):
     api_component = "FeatureGridBlock"
 
     heading = blocks.CharBlock(required=False, default="", max_length=120)
+    heading_level = blocks.ChoiceBlock(
+        choices=[("h2", "Heading 2"), ("h3", "Heading 3 (a group inside a section)")],
+        default="h2",
+        help_text="Cards are one level below the heading",
+    )
     columns = blocks.ChoiceBlock(choices=[("2", "2"), ("3", "3"), ("4", "4")], default="3")
     style = blocks.ChoiceBlock(
         choices=[("icon", "Icon"), ("image", "Image"), ("numbered", "Numbered")], default="icon"

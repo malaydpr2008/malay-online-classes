@@ -74,11 +74,13 @@ A CMS page (served by the catch-all CMS route until slice 011 adds program route
 4. **Programs:** five cards in two groups, English and Art, Animation and Game Development (`docs/07-institute.md`);
    CMS content first, block 26 with live data once slice 011 lands.
 5. **Results and testimonials** (block 10).
-6. **Galleries:** tabs for Institute, Student work (filter by program) and Films by Malay Dixit (a showcase, not a
+6. **Galleries** (block 36, from the `/institute/gallery` page; hidden until that page is published with photos):
+   tabs for Institute, Student work (filter by program) and Films by Malay Dixit (a showcase, not a
    class; plays on tap). "See full gallery" → `/institute/gallery`.
 7. **Upcoming:** April 2027 batches; demo classes and workshops once announced.
 8. **FAQ** (block 20).
-9. **Visit us** (block 28): address, hours, WhatsApp, a map that loads on tap.
+9. **Visit us** (block 28): address, hours, WhatsApp, Call and "Get directions", a link that opens Google Maps (no map
+   is embedded: owner, 2026-12-04).
 
 Sections with no real content yet (photos, testimonials, results by year) stay hidden; no placeholders. Contact
 details (WhatsApp, address, hours) are entered once in the "Partner institute" record (admin Settings menu, translated; slice 016).

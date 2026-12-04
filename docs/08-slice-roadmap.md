@@ -24,11 +24,11 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⏸ deferred (owner, 2026-11-15) |
 | 012 | Institute II: fees, payments, receipts | 011 | ⏸ deferred |
 | 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
-| 014 | Production ops | 000 (any time after 004) | 🟦 app side done; waiting for server (Part B) |
+| 014 | Production ops | 000 (any time after 004) | ✅ (app side `specs/014-production-ops/`; server Part B: home-cloud R14, 2026-11-11) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
 | 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
 | 016a | Site-wide visual refresh (shadcn/ui) | 016 | ✅ (`specs/016a-visual-refresh/`; CI Lighthouse and Owner sign-off: validation.md) |
-| 017 | Shreeji Tutorials page (`/institute`) | 016a | ⬜ |
+| 017 | Shreeji Tutorials page (`/institute`) | 016a | ✅ (`specs/017-institute-page/`) |
 
 ---
 
@@ -148,7 +148,8 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 
 ### 014 · Production ops
 - **Scheduled now** (owner, 2026-11-10): deployment comes before the institute slices 011–013. Spec: `specs/014-production-ops/`.
-  **App side (Part A) done** (validation.md); ✅ once the server agent logs Part B (tunnel, restore drill, outage alert). This repo builds the **app side** only; the server
+  **Done:** app side (Part A, validation.md) and server Part B (home-cloud R14 Done 2026-11-11: deploy, public
+  tunnel, restore drill, outage alert within 5 minutes). This repo builds the **app side** only; the server
   side (host, PostgreSQL 17, backups, tunnel setup, deploys, alerts) is the `home-cloud` repo's work. Both follow the
   Contract in the `home-cloud` repo, `docs/07-coordination.md` (requests R5 and R7 list this slice's deliverables, including `just gate` for the server's deploy gate).
 - **Scope:** `compose.prod.yml`, cloudflared, Caddy prod config with security headers and CSP,

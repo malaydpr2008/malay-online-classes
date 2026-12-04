@@ -11,18 +11,64 @@ function hasMediaSource(): boolean {
   return typeof window !== "undefined" && ("MediaSource" in window || "ManagedMediaSource" in window);
 }
 
-function wireMediaEvents(video: HTMLVideoElement, callbacks: ProviderCallbacks): () => void {
+// WebKit sometimes never finishes a seek: `seeking` stays true with the data buffered, so the video never starts.
+// It happened when hls.js skips the tiny gap at the start of our streams (B-frames: the first frame is at 0.08 s), and
+// can happen to any seek. Issuing the same seek again finishes it (measured in CI's WebKit, home-cloud G5/R22).
+export const STUCK_SEEK_MS = 1000;
+const STUCK_SEEK_TRIES = 3;
+
+export function wireMediaEvents(video: HTMLVideoElement, callbacks: ProviderCallbacks): () => void {
+  let seekTimer: ReturnType<typeof setTimeout> | undefined;
+  let seekTries = 0;
+  const clearSeekWatch = () => {
+    clearTimeout(seekTimer);
+    seekTimer = undefined;
+  };
+  const watchSeek = () => {
+    clearSeekWatch();
+    seekTimer = setTimeout(() => {
+      if (!video.seeking || seekTries >= STUCK_SEEK_TRIES) return;
+      seekTries += 1;
+      video.currentTime = video.currentTime; // re-issue the stuck seek; fires `seeking` again, which re-arms this
+    }, STUCK_SEEK_MS);
+  };
+  // WebKit can resume after `waiting` without firing `playing` (seen in CI, home-cloud R22): the time moves on while
+  // the spinner stays. So while buffering, time moving forward in an unpaused video means it is playing again.
+  let buffering = false;
+  let bufferedAt = 0;
+  const setState = (state: "playing" | "paused" | "buffering" | "ended") => {
+    buffering = state === "buffering";
+    if (buffering) bufferedAt = video.currentTime;
+    callbacks.state(state);
+  };
   const handlers: [string, () => void][] = [
-    ["timeupdate", () => callbacks.time(video.currentTime)],
+    [
+      "timeupdate",
+      () => {
+        callbacks.time(video.currentTime);
+        if (buffering && !video.paused && !video.seeking && video.currentTime > bufferedAt) setState("playing");
+      },
+    ],
     ["durationchange", () => Number.isFinite(video.duration) && callbacks.duration(video.duration)],
-    ["playing", () => callbacks.state("playing")],
-    ["pause", () => callbacks.state(video.ended ? "ended" : "paused")],
-    ["waiting", () => callbacks.state("buffering")],
-    ["ended", () => callbacks.state("ended")],
+    ["playing", () => setState("playing")],
+    ["pause", () => setState(video.ended ? "ended" : "paused")],
+    ["waiting", () => setState("buffering")],
+    ["ended", () => setState("ended")],
+    ["seeking", watchSeek],
+    [
+      "seeked",
+      () => {
+        clearSeekWatch();
+        seekTries = 0;
+      },
+    ],
     ["error", () => callbacks.error(video.error?.code === 2 ? "network" : "media")],
   ];
   handlers.forEach(([name, handler]) => video.addEventListener(name, handler));
-  return () => handlers.forEach(([name, handler]) => video.removeEventListener(name, handler));
+  return () => {
+    clearSeekWatch();
+    handlers.forEach(([name, handler]) => video.removeEventListener(name, handler));
+  };
 }
 
 export const createHlsProvider: CreateProvider = async (host, playable, callbacks, options) => {

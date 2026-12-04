@@ -69,7 +69,12 @@ def find_live_page(path: str) -> Page | None:
         .filter(url_path=url_path, locale__language_code=DEFAULT_LANGUAGE)
         .first()
     )
-    return page.specific if page else None
+    if page is None:
+        return None
+    # a live page under an unpublished one is not public (017 FR-019: /institute/gallery)
+    if Page.objects.ancestor_of(page).filter(depth__gt=root.depth, live=False).exists():
+        return None
+    return page.specific
 
 
 def localized(page: Page, language: str) -> tuple[Page, bool]:

@@ -197,12 +197,14 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
       label: align,
       block: block("heading", { eyebrow: t.eyebrow, title: t.title, subtitle: t.subtitle, align, level: "h2" }),
     })),
-    feature_grid: (["icon", "image", "numbered"] as const).map((style) => ({
+    feature_grid: (["icon", "image", "numbered", "group"] as const).map((style) => ({
       label: style,
       block: block("feature_grid", {
         heading: t.title,
+        // "group": a grid under a section heading (slice 017's program groups)
+        heading_level: style === "group" ? "h3" : "h2",
         columns: "3",
-        style,
+        style: style === "group" ? "icon" : style,
         items: t.feature.map((title, i) => ({
           icon: (["heart-handshake", "languages", "layout-list"] as const)[i]!,
           image: image(((i % 3) + 1) as 1 | 2 | 3, title),
@@ -525,6 +527,74 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         }),
       },
     ],
+    contact_map: [
+      {
+        label: "all contact routes",
+        block: block("contact_map", {
+          heading: "",
+          show_hours: true,
+          show_directions: true,
+          institute: sampleInstitute(locale),
+        }),
+      },
+      {
+        label: "WhatsApp only, no hours",
+        block: block("contact_map", {
+          heading: t.title,
+          show_hours: false,
+          show_directions: false,
+          institute: { ...sampleInstitute(locale), tel_href: null, directions_href: null },
+        }),
+      },
+    ],
+    institute_gallery: [
+      {
+        label: "three collections, filter",
+        block: block("institute_gallery", {
+          heading: "",
+          count: 6,
+          collections: [
+            {
+              kind: "photos",
+              items: [1, 2, 3].map((n) => ({
+                image: image(n as 1 | 2 | 3, t.feature[n - 1]!),
+                caption: t.feature[n - 1]!,
+              })),
+            },
+            {
+              kind: "work",
+              items: [1, 2, 3, 1].map((n, i) => ({
+                image: image(n as 1 | 2 | 3, `${t.person} ${i + 1}`),
+                caption: `${t.person} ${i + 1}`,
+                program: i % 2 ? "animation" : "art",
+                program_label: i % 2 ? "Basic animation" : "Sketching, painting and colour theory",
+              })),
+            },
+            { kind: "films", items: [sampleFilm(t, 2)] },
+          ],
+          programs: [
+            { key: "art", label: "Sketching, painting and colour theory", count: 2 },
+            { key: "animation", label: "Basic animation", count: 2 },
+          ],
+          gallery_href: "/institute/gallery",
+        }),
+      },
+      {
+        label: "one collection",
+        block: block("institute_gallery", {
+          heading: t.title,
+          count: 6,
+          collections: [
+            {
+              kind: "photos",
+              items: [1, 2].map((n) => ({ image: image(n as 1 | 2, t.feature[n - 1]!), caption: "" })),
+            },
+          ],
+          programs: [],
+          gallery_href: null,
+        }),
+      },
+    ],
     path_showcase: (["cards", "stepper"] as const).map((variant) => ({
       label: variant,
       block: block("path_showcase", {
@@ -558,6 +628,35 @@ function sampleGoal(t: Text, i: number, target: number, current: number) {
 
 function samplePerson(t: Text, i: number) {
   return { name: `${t.person} ${i + 1}`, title: t.role, bio: t.paragraph, photo: i === 2 ? null : image(1, "") };
+}
+
+// Dev-only sample contact (the partner institute's real data comes from the API).
+function sampleInstitute(locale: Locale): Schemas["PartnerInstitute"] {
+  return {
+    name: locale === "hi" ? "श्रीजी ट्यूटोरियल्स" : "Shreeji Tutorials",
+    address: locale === "hi" ? "बीएम70, न्यू कॉलोनी, डूंगरपुर, राजस्थान" : "BM70, New Colony, Dungarpur, Rajasthan",
+    phone: "+91 90000 00000",
+    whatsapp_href: "https://wa.me/910000000000?text=Hello",
+    tel_href: "tel:+919000000000",
+    directions_href: "https://www.google.com/maps/search/?api=1&query=Dungarpur",
+    hours: { opens: "10:00", closes: "20:00", days: [1, 2, 3, 4, 5, 6] },
+  };
+}
+
+function sampleFilm(t: Text, n: 1 | 2 | 3): BlockValue<"video"> {
+  return {
+    provider: "library",
+    url: "",
+    video_id: "",
+    title: t.title,
+    caption: t.subtitle,
+    poster: image(n, ""),
+    video: "demo-token",
+    embed_url: "/embed/video/demo-token",
+    duration_seconds: 754,
+    aspect_ratio: 16 / 9,
+    options: OPTIONS,
+  };
 }
 
 // Dev-only sample UPI ID: the gallery never shows a real one.

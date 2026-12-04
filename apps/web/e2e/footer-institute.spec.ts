@@ -12,6 +12,11 @@ test("footer on / shows Shreeji Tutorials with address, hours and WhatsApp", asy
   await expect(group).toContainText("BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan");
   await expect(group).toContainText("10 am – 8 pm"); // open days are still to confirm: times only
   await expect(group.getByRole("link", { name: /WhatsApp · \+91 94687 39118/ })).toHaveAttribute("href", WHATSAPP);
+  // slice 017: the WhatsApp number also takes calls
+  await expect(group.getByRole("link", { name: /Call · \+91 94687 39118/ })).toHaveAttribute(
+    "href",
+    "tel:+919468739118",
+  );
 });
 
 test("footer on /hi shows the Hindi label, name and hours", async ({ page }) => {

@@ -1,7 +1,7 @@
 # Malay Online Classes — Agent Guide
 
-A free bilingual (en/hi) course platform plus offline institute management. Developed on this Windows PC
-(Docker Desktop); production will be a home Ubuntu server. The constitution is at `.specify/memory/constitution.md` and wins
+A free bilingual (en/hi) course platform plus offline institute management. Developed on the home Ubuntu server
+inside its dev VM (home-cloud S22, since 2026-12-03; it also runs production in a separate VM). The constitution is at `.specify/memory/constitution.md` and wins
 over everything else.
 
 ## Stack
@@ -9,7 +9,7 @@ over everything else.
 - `apps/api`: Django 5.2 + DRF + drf-spectacular + Celery + django-allauth headless (accounts, MFA) + Wagtail 8.1 headless (`cms` app, wagtail-localize)
 - `packages/api-client`: **generated** from OpenAPI (`just gen-client`). Never hand-edit `src/schema.d.ts` / `schema.yml`.
 - `infra/docker`: `compose.dev.yml` (dev, hot reload), `compose.ci.yml` (production images and their own DB, used by CI / `just e2e-ci`).
-- In dev, Postgres (pgvector) and Redis come from the **central database hub** (`C:\AI\all-in-one-database\central-database-hub`) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
+- In dev, Postgres (pgvector) and Redis come from the **database hub** (in the server's dev VM: `sudo hc-dev hub up`, home-cloud G2; formerly `C:\AI\all-in-one-database\central-database-hub` on the first PC) on the network `shared_data_net`. DB `malay_online_classes_db`; Redis DB 3 = cache, DB 4 = Celery. Never touch other databases on the hub.
 
 ## Read before touching
 | Area | Doc |
@@ -271,6 +271,23 @@ over everything else.
   `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
 - **UI library: shadcn/ui on our tokens** (ADR-0015, accepted 2026-12-02; Mantine rejected, `no-mantine.test.ts` stays).
 
+## Shreeji Tutorials page (slice 017)
+- `/institute` is composed from library blocks by `institute.content.institute_body()` (owner facts only; a test holds
+  every text against an allow-list). `ensure_institute_pages()` publishes it **once** (en + hi) while it has never been
+  published (`first_published_at`); after that only people change it (`seed_cms --force` resets, dev only).
+  `seed_cms` also upgrades a home page that **no person ever saved** to the current default (production's pre-016 home).
+- Production runs `setup_site` only when the server does (coordination R29): new default content reaches production
+  through it, not through deploys.
+- Block #28 Contact & map and `LinkBlock` `call` read the Partner institute record (`tel_href`, `directions_href` from
+  `institute.api`). **No embedded map** (no map origin in the CSP): "Get directions" links to Google Maps.
+- `/institute/gallery` (`InstituteGalleryPage`, draft until the owner publishes it) holds the photos, student work
+  (with a `program` from `INSTITUTE_PROGRAMS`) and films; block #36 on `/institute` shows its live collections. The
+  program filter is radios + CSS in `globals.css` (one rule per program key; a unit test checks them). A photo marked
+  "shows students" can't be saved without the guardian-consent tick; the API never returns those flags.
+- A live page under an unpublished page is not public (`cms.paths.find_live_page`, sitemap). The floating WhatsApp
+  button (`components/institute/InstituteWhatsApp`) renders only for the two institute page types.
+- `seed_cms --gallery-sample` (dev/CI only; the CI stack runs it) publishes generated sample photos and a film.
+
 ## Component kit (slice 016a, `apps/web/src/components/ui/`)
 - Every public page is built from the kit: `Button`/`buttonClasses`, `Card`/`cardClasses` (the look only: layout is
   the caller's), `Badge`, `Alert`, `Field`+`Label`/`Help`/`ErrorText`, `Input`/`Textarea`/`Select`, `Checkbox`/
@@ -297,13 +314,15 @@ over everything else.
   append to its Log, by PR in that repo. Never change the server's own docs.
 - Production uses the host's PostgreSQL 17 through `DATABASE_URL`, not the database hub; `redis` lives in
   `compose.prod.yml`.
-- **This PC is not trusted for production** (home-cloud D16). It never builds production
-  images, holds production secrets or backups, or connects to the server (no SSH). Our only channel to the server agent
-  is GitHub: the coordination file and PRs. Request any server change there.
-- **Deploy gate** (home-cloud D17, change proposed in R23): the server runs its own gate (a throwaway VM per `main`
-  commit, running `just gate`), and only commits that pass it go live. R23 asks the server to deploy instead what passed
-  the GitHub-hosted push run on `main`; until the server agent accepts it, a red gate blocks a deploy even when GitHub
-  is green. Either way keep `just gate` passing on a clean Linux machine (no database hub, no Windows paths).
+- **Development happens in the server's dev VM** (home-cloud S22; one website at a time): `sudo hc-dev start`,
+  `sudo hc-dev hub up` (first time), then `sudo hc-dev exec malay-online-classes -- just dev-up`; the site opens at
+  `http://<dev VM address>:8080` (`sudo hc-dev status`). Git stays on the host; `sudo hc-dev stop` when done (the live
+  site needs the memory). The dev VM never sees production's database, secrets or VM. The old Windows first PC is
+  untrusted (home-cloud D16): never build, deploy or hold secrets there.
+- **What goes live** (home-cloud D21, Contract version 6, R27 done 2026-12-03): a `main` commit whose **push run of
+  `ci.yml` on `main` passed** on GitHub-hosted runners (every job, none skipped, groups API, Web, Contract, E2E and
+  Lighthouse); the server's `hc-gate` reads that run with no token and deploys. Keep `just gate` passing on clean Linux
+  anyway: the server can switch back to its own gate (no database hub, no Windows paths).
 
 ## Production ops (slice 014, app side)
 - `compose.prod.yml` (project `moc-prod`) + `.env.prod.example` (the real file is the server's `/etc/moc/prod.env`,
@@ -318,12 +337,12 @@ over everything else.
   one proxy. Don't add a second proxy hop without changing both.
 - **`just gate`** is the server's deploy gate: every CI check except Lighthouse in the pinned toolbox
   (`infra/docker/gate/Dockerfile`). A CI check added to `ci.yml` must also go into `scripts/gate/steps.sh`
-  (`check-gate-parity.mjs` fails otherwise). It needs a clean Linux machine (Docker, git, `just`); there is none on this PC.
+  (`check-gate-parity.mjs` fails otherwise). It needs a clean Linux machine (Docker, git, `just`): the server's dev VM is one.
 - Demo seeds refuse production (`core.seeding.refuse_in_production`); production content starts with `setup_site`.
 - Email: Brevo SMTP via `EMAIL_URL`; production refuses test mail hosts and senders off the site's domain.
   `accounts.tasks.send_email` logs failures with masked addresses only.
 
-## Environment gotchas (Windows dev PC)
+## Environment gotchas (the dev VM; notes marked Windows are from the old first PC)
 - Use `127.0.0.1`, not `localhost`, for host-side connections (IPv6 `::1` lookups cost about 5 s each).
 - The dev web server polls (`dev:poll`, webpack, 1 s) because Docker Desktop doesn't forward file events; Turbopack polling was too slow.
   Container healthchecks hit `/healthz` (renders nothing): a page-rendering probe kept a CPU core busy (003a).

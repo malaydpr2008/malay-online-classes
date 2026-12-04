@@ -2,7 +2,7 @@
 // reviews them. Shared by the axe sweep (e2e/ui-a11y.spec.ts) and the screenshot tool (e2e/tools/ui-shots.ts).
 // Paths are English; each is also visited under /hi.
 
-export type Group = "preview" | "home-shell" | "learning" | "engage" | "account" | "states";
+export type Group = "preview" | "home-shell" | "learning" | "engage" | "account" | "states" | "institute";
 
 /** What a route needs before it can render: nothing, a signed-in learner, a brand-new account, or dev routes. */
 export type Needs = "none" | "learner" | "newAccount" | "devRoutes";
@@ -52,6 +52,11 @@ export const ALL_ROUTES: Route[] = [
   { path: "/me/security", group: "account", needs: "learner" },
   { path: "/me/privacy", group: "account", needs: "learner" },
 
+  // slice 017 (the CI stack publishes a generated gallery sample: seed_cms --gallery-sample)
+  { path: "/institute", group: "institute", needs: "none" },
+  { path: "/institute", group: "institute", needs: "none", prepare: "menu", name: "menu" },
+  { path: "/institute/gallery", group: "institute", needs: "none" },
+
   { path: "/me/learning", group: "states", needs: "newAccount", name: "learning-empty" },
   { path: "/search?q=zzzzqx", group: "states", needs: "none", name: "search-empty" },
   { path: "/courses?subject=mathematics&tag=no-such-tag", group: "states", needs: "none", name: "catalog-empty" },
@@ -65,7 +70,7 @@ export const ALL_ROUTES: Route[] = [
   },
 ];
 
-export const GROUPS: Group[] = ["preview", "home-shell", "learning", "engage", "account", "states"];
+export const GROUPS: Group[] = ["preview", "home-shell", "learning", "engage", "account", "states", "institute"];
 
 export const routesFor = (group: Group) => ALL_ROUTES.filter((route) => route.group === group);
 

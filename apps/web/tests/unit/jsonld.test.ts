@@ -168,3 +168,60 @@ describe("JSON-LD", () => {
     expect(blocks[3]!.value).toEqual({ faq_schema: true, items: [] }); // not mutated
   });
 });
+
+describe("educationalOrganization (slice 017 research R12)", () => {
+  const institute = {
+    name: "Shreeji Tutorials",
+    address: "BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan",
+    phone: "+91 94687 39118",
+    whatsapp_href: "https://wa.me/919468739118?text=Hello",
+    tel_href: "tel:+919468739118",
+    directions_href: null,
+    hours: { opens: "10:00", closes: "20:00", days: [] as number[] },
+  };
+
+  it("describes the institute as a local educational organisation run by the site's organisation", async () => {
+    const { educationalOrganization } = await import("@/lib/jsonld");
+    const data = educationalOrganization(
+      institute,
+      [
+        { name: "Padmja Dixit", title: "English · Class 9 to 12 and college" },
+        { name: "Malay Dixit", title: "" },
+      ],
+      "/institute",
+      "hi",
+    );
+    expect(data["@type"]).toEqual(["EducationalOrganization", "LocalBusiness"]);
+    expect(data.url).toBe("https://example.org/hi/institute");
+    expect(data.address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan",
+      addressCountry: "IN",
+    });
+    expect(data.telephone).toBe("+919468739118");
+    expect(data.openingHoursSpecification).toEqual({
+      "@type": "OpeningHoursSpecification",
+      opens: "10:00",
+      closes: "20:00",
+    });
+    expect(data.employee).toEqual([
+      { "@type": "Person", name: "Padmja Dixit", jobTitle: "English · Class 9 to 12 and college" },
+      { "@type": "Person", name: "Malay Dixit" },
+    ]);
+    expect(data.parentOrganization).toEqual({ "@id": "https://example.org/#organization" });
+  });
+
+  it("adds days when set and leaves out what the record lacks", async () => {
+    const { educationalOrganization } = await import("@/lib/jsonld");
+    const data = educationalOrganization(
+      { ...institute, address: "", tel_href: null, hours: { opens: "10:00", closes: "20:00", days: [1, 6] } },
+      [],
+      "/institute",
+      "en",
+    );
+    expect(data).not.toHaveProperty("address");
+    expect(data).not.toHaveProperty("telephone");
+    expect(data).not.toHaveProperty("employee");
+    expect((data.openingHoursSpecification as { dayOfWeek: string[] }).dayOfWeek).toEqual(["Monday", "Saturday"]);
+  });
+});

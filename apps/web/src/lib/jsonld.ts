@@ -61,6 +61,52 @@ export function organization(settings: SiteSettings | null | undefined): Thing {
   };
 }
 
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/**
+ * The partner institute's `/institute` page (slice 017 research R12): a local educational organisation
+ * with its address, opening hours, phone and teachers, run by the site's organisation.
+ */
+export function educationalOrganization(
+  institute: Schemas["PartnerInstitute"],
+  teachers: { name: string; title: string }[],
+  path: string,
+  locale: Locale,
+): Thing {
+  const hours = institute.hours;
+  return {
+    "@context": CONTEXT,
+    "@type": ["EducationalOrganization", "LocalBusiness"],
+    "@id": `${SITE_URL}${path}#institute`,
+    name: institute.name,
+    url: pageUrl(path, locale),
+    ...(institute.address
+      ? { address: { "@type": "PostalAddress", streetAddress: institute.address, addressCountry: "IN" } }
+      : {}),
+    ...(institute.tel_href ? { telephone: institute.tel_href.replace(/^tel:/, "") } : {}),
+    ...(hours
+      ? {
+          openingHoursSpecification: {
+            "@type": "OpeningHoursSpecification",
+            opens: hours.opens,
+            closes: hours.closes,
+            ...(hours.days.length ? { dayOfWeek: hours.days.map((day) => DAYS[day - 1]) } : {}),
+          },
+        }
+      : {}),
+    ...(teachers.length
+      ? {
+          employee: teachers.map((t) => ({
+            "@type": "Person",
+            name: t.name,
+            ...(t.title ? { jobTitle: t.title } : {}),
+          })),
+        }
+      : {}),
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
 export function website(locale: Locale): Thing {
   return {
     "@context": CONTEXT,

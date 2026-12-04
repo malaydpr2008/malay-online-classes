@@ -102,6 +102,8 @@ describe("CMS site chrome", () => {
         address: "BM70, Brahmsthali, New Colony, Dungarpur, Rajasthan",
         phone: "+91 94687 39118",
         whatsapp_href: "https://wa.me/919468739118?text=Hello",
+        tel_href: "tel:+919468739118",
+        directions_href: null,
         hours: { opens: "10:00", closes: "20:00", days: [1, 2, 3, 4, 5, 6] },
       },
     });
@@ -125,7 +127,15 @@ describe("CMS site chrome", () => {
   it("shows only the lines that are set, and nothing without a record", () => {
     const { unmount } = renderShell({
       ...CHROME,
-      institute: { name: "Shreeji Tutorials", address: "", phone: "", whatsapp_href: null, hours: null },
+      institute: {
+        name: "Shreeji Tutorials",
+        address: "",
+        phone: "",
+        whatsapp_href: null,
+        tel_href: null,
+        directions_href: null,
+        hours: null,
+      },
     });
     const group = within(screen.getByTestId("footer-institute"));
     expect(group.getByText("Shreeji Tutorials")).toBeInTheDocument();
