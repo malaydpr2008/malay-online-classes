@@ -71,20 +71,26 @@ def pages_section() -> list[Entry]:
     from cms.models import HomePage, LegalPage, StandardPage
     from cms.paths import canonical_path, site_root
     from donations.models import DonatePage
-    from institute.models import InstitutePage
+    from institute.models import InstituteGalleryPage, InstitutePage
 
     root = site_root()
     entries: list[Entry] = []
     if root is not None:
+        # a live page under an unpublished one is not public (017 FR-019, cms.paths.find_live_page)
+        hidden = tuple(
+            Page.objects.descendant_of(root).filter(live=False).values_list("path", flat=True)
+        )
         pages = [
             page
             for page in Page.objects.live()
             .public()
             .descendant_of(root, inclusive=True)
             .filter(locale__language_code="en")
-            .type(HomePage, StandardPage, LegalPage, DonatePage, InstitutePage)
+            .type(
+                HomePage, StandardPage, LegalPage, DonatePage, InstitutePage, InstituteGalleryPage
+            )
             .specific()
-            if not page.noindex
+            if not page.noindex and not (hidden and page.path.startswith(hidden))
         ]
         info = _page_dates(page.translation_key for page in pages)
         for page in pages:

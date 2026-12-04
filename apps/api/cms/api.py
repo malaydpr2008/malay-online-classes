@@ -30,8 +30,14 @@ PAGE_TYPES: dict[type[BasePage], str] = {HomePage: "home", LegalPage: "legal"}
 
 def _page_types() -> dict[type[BasePage], str]:
     from donations.models import DonatePage
+    from institute.models import InstituteGalleryPage, InstitutePage
 
-    return {**PAGE_TYPES, DonatePage: "donate"}
+    return {
+        **PAGE_TYPES,
+        DonatePage: "donate",
+        InstitutePage: "institute",
+        InstituteGalleryPage: "institute_gallery",
+    }
 
 
 def page_type(page: BasePage) -> str:
@@ -77,12 +83,17 @@ def translations_of(page: Page, path: str) -> list[dict[str, str]]:
 
 def page_payload(page: BasePage, *, language: str, fallback: bool, path: str) -> dict[str, Any]:
     body = page.body.stream_block.get_api_representation(page.body) if page.body else []
+    kind = page_type(page)
+    if kind == "institute_gallery":
+        from institute.gallery import gallery_block
+
+        body = [gallery_block(language), *body]  # every item (017 contracts/site-api.md)
     legal = None
     if isinstance(page, LegalPage):
         legal = {"version": page.version, "last_updated": page.last_updated}
     return {
         "id": page.pk or 0,
-        "page_type": page_type(page),
+        "page_type": kind,
         "title": page.title,
         "path": path,
         "locale": language,
@@ -98,6 +109,10 @@ def page_payload(page: BasePage, *, language: str, fallback: bool, path: str) ->
         "legal": legal,
         "last_published_at": page.last_published_at,
         "body": body,
+        # the floating WhatsApp button and structured data of the institute pages (017 R11, R12)
+        "institute": (
+            institute_payload(language) if kind in ("institute", "institute_gallery") else None
+        ),
     }
 
 

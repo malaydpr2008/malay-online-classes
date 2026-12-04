@@ -23,7 +23,10 @@ class PartnerInstituteViewSet(SnippetViewSet):
     list_display = ["name", "locale"]
     edit_handler = ObjectList(
         [
-            MultiFieldPanel([FieldPanel("name"), FieldPanel("address")], heading="Institute"),
+            MultiFieldPanel(
+                [FieldPanel("name"), FieldPanel("address"), FieldPanel("map_link")],
+                heading="Institute",
+            ),
             MultiFieldPanel([FieldPanel("whatsapp"), FieldPanel("phone")], heading="Contact"),
             MultiFieldPanel(
                 [FieldPanel("opens_at"), FieldPanel("closes_at"), FieldPanel("open_days")],

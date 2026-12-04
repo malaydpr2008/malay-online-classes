@@ -11,6 +11,7 @@ from donations.serializers import UpiPayloadSerializer
 from .schema import PAGE_BODY_COMPONENT
 
 LANGUAGES_CHOICES = User.Language.choices  # one `LanguageEnum` in the schema
+PAGE_TYPE_CHOICES = ["home", "standard", "legal", "donate", "institute", "institute_gallery"]
 
 
 @extend_schema_field(
@@ -82,9 +83,35 @@ class LegalInfoSerializer(serializers.Serializer):
     last_updated = serializers.DateField()
 
 
+class HoursSerializer(serializers.Serializer):
+    opens = serializers.CharField(help_text="24 h, Indian time (e.g. 10:00)")
+    closes = serializers.CharField(help_text="24 h, Indian time (e.g. 20:00)")
+    days = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7),
+        help_text="ISO weekdays (Monday = 1), ascending; empty when not set",
+    )
+
+
+class PartnerInstituteSerializer(serializers.Serializer):
+    """The partner institute's contact (slice 016), apart from the site's own (`settings`)."""
+
+    name = serializers.CharField()
+    address = serializers.CharField(allow_blank=True)
+    phone = serializers.CharField(allow_blank=True)
+    whatsapp_href = serializers.CharField(
+        allow_null=True, help_text="wa.me link with the message in this language"
+    )
+    tel_href = serializers.CharField(allow_null=True, help_text="tel: link; null without a phone")
+    directions_href = serializers.CharField(
+        allow_null=True,
+        help_text="The map link, else a Google Maps search for the address; null without both",
+    )
+    hours = HoursSerializer(allow_null=True, help_text="Null unless both times are set")
+
+
 class CmsPageSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    page_type = serializers.ChoiceField(choices=["home", "standard", "legal", "donate"])
+    page_type = serializers.ChoiceField(choices=PAGE_TYPE_CHOICES)
     title = serializers.CharField()
     path = serializers.CharField()
     locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text="The requested language")
@@ -97,11 +124,14 @@ class CmsPageSerializer(serializers.Serializer):
     legal = LegalInfoSerializer(allow_null=True)
     last_published_at = serializers.DateTimeField(allow_null=True)
     body = PageBodyField()
+    institute = PartnerInstituteSerializer(
+        allow_null=True, help_text="Institute pages only (slice 017); null elsewhere"
+    )
 
 
 class PagePathSerializer(serializers.Serializer):
     path = serializers.CharField()
-    page_type = serializers.ChoiceField(choices=["home", "standard", "legal", "donate"])
+    page_type = serializers.ChoiceField(choices=PAGE_TYPE_CHOICES)
     locales = serializers.ListField(child=serializers.ChoiceField(choices=LANGUAGES_CHOICES))
     last_published_at = serializers.DateTimeField(allow_null=True)
 
@@ -149,27 +179,6 @@ class SiteCardsSerializer(serializers.Serializer):
     courses = ImageField()
     paths = ImageField()
     answers = ImageField()
-
-
-class HoursSerializer(serializers.Serializer):
-    opens = serializers.CharField(help_text="24 h, Indian time (e.g. 10:00)")
-    closes = serializers.CharField(help_text="24 h, Indian time (e.g. 20:00)")
-    days = serializers.ListField(
-        child=serializers.IntegerField(min_value=1, max_value=7),
-        help_text="ISO weekdays (Monday = 1), ascending; empty when not set",
-    )
-
-
-class PartnerInstituteSerializer(serializers.Serializer):
-    """The partner institute's contact (slice 016), apart from the site's own (`settings`)."""
-
-    name = serializers.CharField()
-    address = serializers.CharField(allow_blank=True)
-    phone = serializers.CharField(allow_blank=True)
-    whatsapp_href = serializers.CharField(
-        allow_null=True, help_text="wa.me link with the message in this language"
-    )
-    hours = HoursSerializer(allow_null=True, help_text="Null unless both times are set")
 
 
 class SiteChromeSerializer(serializers.Serializer):

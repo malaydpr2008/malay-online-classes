@@ -1176,6 +1176,8 @@ export interface components {
             /** @description True when the requested translation is missing */
             fallback: boolean;
             id: number;
+            /** @description Institute pages only (slice 017); null elsewhere */
+            institute: components["schemas"]["PartnerInstitute"] | null;
             /** Format: date-time */
             last_published_at: string | null;
             legal: components["schemas"]["LegalInfo"] | null;
@@ -1341,6 +1343,13 @@ export interface components {
             readonly purpose: components["schemas"]["PurposeEnum"];
             readonly source: components["schemas"]["SourceEnum"];
             readonly terms_version: string;
+        };
+        ContactMapBlock: {
+            heading: string;
+            institute: components["schemas"]["PartnerInstitute"] | null;
+            options: components["schemas"]["CommonOptions"];
+            show_directions: boolean;
+            show_hours: boolean;
         };
         /**
          * @description * `course` - Course
@@ -1732,6 +1741,8 @@ export interface components {
             /** @enum {string} */
             columns: "2" | "3" | "4";
             heading: string;
+            /** @enum {string} */
+            heading_level: "h2" | "h3";
             items: components["schemas"]["FeatureItem"][];
             options: components["schemas"]["CommonOptions"];
             /** @enum {string} */
@@ -1845,6 +1856,37 @@ export interface components {
             image_position: "left" | "right";
             options: components["schemas"]["CommonOptions"];
             title: string;
+        };
+        InstituteGalleryBlock: {
+            /** @description Non-empty collections only, in this order: photos, work, films */
+            collections: ({
+                items: components["schemas"]["InstitutePhoto"][];
+                /** @enum {string} */
+                kind: "photos";
+            } | {
+                items: components["schemas"]["StudentWork"][];
+                /** @enum {string} */
+                kind: "work";
+            } | {
+                items: components["schemas"]["VideoBlock"][];
+                /** @enum {string} */
+                kind: "films";
+            })[];
+            count: number;
+            /** @description The live gallery page's path; null on the gallery page itself */
+            gallery_href: string | null;
+            heading: string;
+            options: components["schemas"]["CommonOptions"];
+            /** @description Programs in the shown work, with counts; empty when fewer than two */
+            programs: {
+                count: number;
+                key: string;
+                label: string;
+            }[];
+        };
+        InstitutePhoto: {
+            caption: string;
+            image: components["schemas"]["Image"] | null;
         };
         Instructor: {
             bio: string;
@@ -2312,6 +2354,16 @@ export interface components {
             /** @enum {string} */
             type: "supporters_wall";
             value: components["schemas"]["SupportersWallBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "contact_map";
+            value: components["schemas"]["ContactMapBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "institute_gallery";
+            value: components["schemas"]["InstituteGalleryBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2325,16 +2377,22 @@ export interface components {
          *     * `standard` - standard
          *     * `legal` - legal
          *     * `donate` - donate
+         *     * `institute` - institute
+         *     * `institute_gallery` - institute_gallery
          * @enum {string}
          */
-        PageTypeEnum: "home" | "standard" | "legal" | "donate";
+        PageTypeEnum: "home" | "standard" | "legal" | "donate" | "institute" | "institute_gallery";
         /** @description The partner institute's contact (slice 016), apart from the site's own (`settings`). */
         PartnerInstitute: {
             address: string;
+            /** @description The map link, else a Google Maps search for the address; null without both */
+            directions_href: string | null;
             /** @description Null unless both times are set */
             hours: components["schemas"]["Hours"] | null;
             name: string;
             phone: string;
+            /** @description tel: link; null without a phone */
+            tel_href: string | null;
             /** @description wa.me link with the message in this language */
             whatsapp_href: string | null;
         };
@@ -2783,6 +2841,12 @@ export interface components {
             heading: string;
             items: components["schemas"]["StatItem"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        StudentWork: {
+            caption: string;
+            image: components["schemas"]["Image"] | null;
+            program: string | null;
+            program_label: string | null;
         };
         Subject: {
             colour: string;

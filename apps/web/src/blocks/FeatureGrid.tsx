@@ -11,10 +11,14 @@ const COLUMNS = { "2": "md:grid-cols-2", "3": "md:grid-cols-3", "4": "sm:grid-co
 /** #4 Feature grid — icon, image or numbered cards. */
 export function FeatureGrid({ value }: BlockProps<"feature_grid">) {
   const t = useTranslations("blocks");
-  const ItemHeading = value.heading ? "h3" : "h2";
+  // cards sit one level below the grid's heading; a group heading (h3, slice 017) is one size smaller
+  const level = value.heading_level === "h3" ? 3 : 2;
+  const ItemHeading = !value.heading ? "h2" : level === 3 ? "h4" : "h3";
   return (
     <div>
-      {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
+      {value.heading && (
+        <SectionHeading title={value.heading} level={level} className={level === 3 ? "mb-6" : "mb-8"} />
+      )}
       <ul className={`grid gap-4 ${COLUMNS[value.columns]}`}>
         {value.items.map((item, i) => {
           const Icon = item.icon ? FEATURE_ICONS[item.icon] : undefined;

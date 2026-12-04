@@ -5,7 +5,9 @@ import type { BlockProps, BlockValue } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 type GalleryItem = BlockValue<"gallery">["items"][number];
-type Item = GalleryItem & { image: NonNullable<GalleryItem["image"]> };
+/** `program` (block #36's student work, slice 017) marks the item for the CSS program filter. */
+export type LightboxItem = GalleryItem & { image: NonNullable<GalleryItem["image"]>; program?: string | null };
+type Item = LightboxItem;
 
 const navButton = "grid size-11 place-items-center rounded-full bg-surface/90 text-text shadow-md hover:bg-surface";
 
@@ -16,7 +18,7 @@ const navButton = "grid size-11 place-items-center rounded-full bg-surface/90 te
  * Previous/Next would nest popovers (Esc closes only the top one): the shell script swaps them instead
  * (`[data-step]`, enhance-script.ts); without JavaScript the buttons still work, just stacked.
  */
-function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
+export function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
   const t = useTranslations("blocks.gallery");
   const total = items.length;
   const popoverId = (i: number) => `${prefix}-${((i % total) + total) % total}`;
@@ -24,7 +26,7 @@ function Lightbox({ items, prefix }: { items: Item[]; prefix: string }) {
     <>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((item, i) => (
-          <li key={i}>
+          <li key={i} data-program={item.program === undefined ? undefined : (item.program ?? "")}>
             <button
               type="button"
               popoverTarget={popoverId(i)}

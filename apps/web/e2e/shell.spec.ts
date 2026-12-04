@@ -156,8 +156,8 @@ test.describe("layout & accessibility", () => {
 });
 
 test.describe("routes", () => {
-  // No section is "coming soon" any more: /institute left that list in slice 016 (a 404 until the page is
-  // published; institute-links.spec.ts).
+  // No section is "coming soon" any more: /institute left that list in slice 016 and is a CMS page (live since
+  // slice 017; institute-links.spec.ts).
   test("unknown paths return a branded 404", async ({ page }) => {
     for (const path of ["/random-xyz", "/hi/random-xyz", "/fr/courses"]) {
       const response = await page.goto(path);

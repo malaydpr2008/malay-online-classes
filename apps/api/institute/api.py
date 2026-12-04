@@ -1,11 +1,12 @@
 """The partner institute's public data (contracts/site-api.md, research R3).
 
-The WhatsApp link is built here, never by the web or an Editor (FR-007): blocks and the footer
-render the `href` they are given.
+The WhatsApp, call and directions links are built here, never by the web or an Editor (016 FR-007,
+017 FR-012): blocks and the footer render the `href` they are given.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -30,6 +31,26 @@ def whatsapp_href(record: PartnerInstitute | None) -> str | None:
     return f"https://wa.me/{record.whatsapp}?text={quote(record.whatsapp_message, safe='')}"
 
 
+def tel_href(record: PartnerInstitute | None) -> str | None:
+    """`tel:+<digits>` (017 research R2), or None without a phone number."""
+    if record is None:
+        return None
+    digits = re.sub(r"\D", "", record.phone or "")
+    return f"tel:+{digits}" if digits else None
+
+
+def directions_href(record: PartnerInstitute | None) -> str | None:
+    """The map link when set, else a Google Maps search for the address (017 research R3)."""
+    if record is None:
+        return None
+    if record.map_link:
+        return record.map_link
+    address = " ".join((record.address or "").split())
+    if not address:
+        return None
+    return f"https://www.google.com/maps/search/?api=1&query={quote(address, safe='')}"
+
+
 def hours_payload(record: PartnerInstitute) -> dict[str, Any] | None:
     if record.opens_at is None or record.closes_at is None:
         return None
@@ -49,5 +70,7 @@ def institute_payload(language: str) -> dict[str, Any] | None:
         "address": record.address,
         "phone": record.phone,
         "whatsapp_href": whatsapp_href(record),
+        "tel_href": tel_href(record),
+        "directions_href": directions_href(record),
         "hours": hours_payload(record),
     }
