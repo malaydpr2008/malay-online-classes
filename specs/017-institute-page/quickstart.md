@@ -47,5 +47,5 @@ just ui-shots institute  # owner review screenshots → .verify/ui-shots/
 - Read `/institute` and `/hi/institute` on a phone; confirm the Hindi texts and the name's Hindi spelling.
 - Paste the institute's Google Maps share link in Settings → Partner institute (optional; until then directions search
   the address).
-- Confirm the server runs `setup_site` on deploy (coordination R28) or runs it once by hand after the merge.
+- Confirm the server runs `setup_site` on deploy (coordination R29) or runs it once by hand after the merge.
 - If the phone number ever changes: Settings → Partner institute, and FAQ question 4.

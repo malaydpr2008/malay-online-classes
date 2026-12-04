@@ -53,7 +53,7 @@ tokens only; `Link` with `prefetch={false}` for "See full gallery"; WhatsApp/tel
 | IV. Bilingual, structured | Composition en + hi from one content module; record and gallery texts via wagtail-localize; new UI strings in both files; library blocks only, each with one React component | ✅ |
 | V. Premium, accessible, fast | Kit and tokens; axe on both pages en/hi × light/dark; no new client code; Lighthouse leg for `/institute` | ✅ |
 | VI. Secure, private | Guardian-consent confirmation before a photo showing students can be saved (DPDP); consent flags never leave the API; no personal data collected; no new third-party origin (CSP unchanged) | ✅ |
-| VII. Self-hosted | No map or third-party service; R28 keeps production content reproducible via `setup_site` | ✅ |
+| VII. Self-hosted | No map or third-party service; R29 keeps production content reproducible via `setup_site` | ✅ |
 | VIII. Simplicity | Reuses blocks, tabs/video handlers, the 016 record and link rules; filter in CSS; deviations below | ✅ |
 | IX. Automate | `/new-cms-block` for #28 and #36; `seed_cms --gallery-sample` (dev/CI) for repeatable gallery checks; `ui-shots` group `institute` | ✅ |
 
@@ -138,7 +138,7 @@ headline (text); gallery images sit below the fold, lazy, with `sizes` and fixed
 
 ## Production and coordination
 
-- **R28 (App → Server)** in home-cloud `docs/07-coordination.md`: run `just setup-site` after `up` on every deploy
+- **R29 (App → Server)** in home-cloud `docs/07-coordination.md`: run `just setup-site` after `up` on every deploy
   (idempotent; never overwrites a person's edits) — research R9. Opened at wrap-up with the PR; until done, ask the
   server to run it once after the merge so `/institute` goes live.
 - Production today: no Partner institute record, pre-016 home, no `/institute` (checked 2026-12-04 via the public API).

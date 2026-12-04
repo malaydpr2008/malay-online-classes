@@ -299,7 +299,7 @@ contact.
 
 - Merging this slice makes the page live in production once the site setup runs there. Production's deploys do not
   run it today (plan research R9), so the wrap-up asks the server agent to run it after each deploy (coordination
-  request R28) or once by hand. The Owner's sign-off at wrap-up is therefore the go-live decision.
+  request R29) or once by hand. The Owner's sign-off at wrap-up is therefore the go-live decision.
 - Owner facts are those in docs/07 (2026-11-27). Open owner questions (opening days, what "100% results" covers,
   ages and tools for the art courses, whether fees are public, the Hindi spelling of the name) do not block the
   slice: affected details stay hidden or are worded neutrally until answered.
