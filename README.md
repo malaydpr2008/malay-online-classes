@@ -59,6 +59,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   notices, tabs, tables, progress, skeletons, empty states with original line drawings, dialogs. Preview at
   `/dev/ui` (dev/CI builds). Guards keep colours in the tokens and forms on the kit; an axe sweep covers every route
   in English and Hindi, light and dark. Home JS stayed within budget (the shell takes kit classes as strings).
+- **Slice 017 (Shreeji Tutorials page):** `/institute` in English and Hindi, composed from owner facts and published
+  once by the site setup: hero with WhatsApp and Call, achievements, both teachers, five programs, an FAQ and a
+  Visit us block (address, hours, directions link; no embedded map). `/institute/gallery` holds photos, student
+  work (filter by program, guardian-consent tick for photos of students) and films that load only on tap.
 
 ## Getting started
 

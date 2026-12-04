@@ -4,13 +4,13 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| SC-001 a parent finds teachers, programs, address, WhatsApp | < 60 s on a phone, en and hi | E2E `institute-page`: all four on the page in the docs/05 order; name, place, subjects, April 2027, WhatsApp and Call on the first 390×844 screen in both languages. The owner's timed check is part of the sign-off | ⏳ Owner |
+| SC-001 a parent finds teachers, programs, address, WhatsApp | < 60 s on a phone, en and hi | E2E `institute-page`: all four on the page in the docs/05 order; name, place, subjects, April 2027, WhatsApp and Call on the first 390×844 screen in both languages. Owner signed the page off (2026-12-04); no separate timing was recorded | ✅ |
 | SC-002 first screen | name, location, subjects, WhatsApp without scrolling | E2E asserts both hero buttons end within 844 px (en, hi) | ✅ |
 | SC-003 budgets | `/institute` LCP ≤ 2.0 s, CLS ≤ 0.1; home JS unchanged | No client code added (server blocks, no shell handler, CSS filter). CI Lighthouse: the new `institute` leg and `en`/`hi` (home JS budget) pass both gates, 3 runs each (§ CI) | ✅ |
 | SC-004 no third-party requests | 0 map requests; no player before a tap | E2E request logs: 0 requests to map hosts on `/institute` (en, hi); 0 YouTube requests before Play, nocookie player after | ✅ |
 | SC-005 axe | 0 violations, en/hi × light/dark | `ui-a11y` group `institute` (`/institute`, menu open, `/institute/gallery`): passes after one fix (contact `<dl>` structure) | ✅ |
 | SC-006 facts only | 0 claims outside docs/07 | `test_composition`: every English text in an allow-list taken from the contract; numbers limited to 25 / 1000 / 100; Hindi has the same blocks and numbers | ✅ |
-| SC-007 `/ui-review` + owner sign-off | pass; sign-off before merge | `/ui-review /institute`: pass (§ Route review); owner sign-off: § Owner review | ⏳ Owner |
+| SC-007 `/ui-review` + owner sign-off | pass; sign-off before merge | `/ui-review /institute`: pass (§ Route review); owner signed off 2026-12-04 (§ Owner review) | ✅ |
 
 **Test totals:** API pytest **1,645 passed**, 10 skipped, 0 failed (full suite in the dev VM), plus 7 gallery
 payload tests added at convergence. New: `institute/tests/test_composition.py`, `test_setup_publish.py`,
@@ -67,8 +67,11 @@ languages since slice 003) while program cards and FAQ use Devanagari; the third
 
 ## Owner review
 
-_Pending: the owner reads `/institute` and `/hi/institute` on a phone (timed, SC-001), confirms the Hindi texts and
-the spelling श्रीजी ट्यूटोरियल्स, and signs off. Merging makes the page live once the server runs `setup_site` (R28)._
+**Signed off 2026-12-04** (`/institute`, `/hi/institute` and the gallery with the sample, on the CI stack): the Hindi
+texts and the spelling श्रीजी ट्यूटोरियल्स are approved. Decision: teacher names stay in English letters in Hindi
+everywhere (program cards, FAQ, the "Films by Malay Dixit" tab), matching the teacher cards; `test_composition`
+allows the two names in both languages. No Google Maps share link yet: "Get directions" searches the address until
+one is entered in Settings → Partner institute. Merging makes the page live once the server runs `setup_site` (R28).
 
 ## Decisions and known issues
 

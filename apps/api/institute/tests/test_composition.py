@@ -105,7 +105,9 @@ def test_hindi_has_the_same_shape_and_says_the_same_numbers():
     english, hindi = content.institute_body("en", [1, 2]), content.institute_body("hi", [1, 2])
     assert numbers(english) == numbers(hindi)
     assert [block["type"] for block in english] == [block["type"] for block in hindi]
-    assert not texts(hindi) & (ALLOWED_EN - {"WhatsApp us", "Shreeji Tutorials"})
+    # names stay in English letters in both languages (owner, 2026-12-04)
+    same_in_both = {"WhatsApp us", "Shreeji Tutorials", "Malay Dixit", "Padmja Dixit"}
+    assert not texts(hindi) & (ALLOWED_EN - same_in_both)
 
 
 def test_no_images_testimonials_or_donations_in_the_default():

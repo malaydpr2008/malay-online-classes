@@ -61,6 +61,6 @@ New boolean `call` ("Call the partner institute"), mutually exclusive with page 
 कॉल करें · `directions` Get directions / रास्ता देखें · `newTab` (opens in a new tab) / (नए टैब में खुलता है) · `address`
 Address / पता · `hours` Opening hours / खुलने का समय (the line itself uses the footer's formatter).
 `blocks.instituteGallery`: `heading` Gallery / गैलरी · `tabs` · `photos` Institute / संस्थान · `work` Student work /
-विद्यार्थियों का काम · `films` Films by Malay Dixit / मलय दीक्षित की फ़िल्में · `filter` Filter by program / कोर्स के अनुसार
+विद्यार्थियों का काम · `films` Films by Malay Dixit / Malay Dixit की फ़िल्में · `filter` Filter by program / कोर्स के अनुसार
 देखें · `all` All / सभी · `fullGallery` See full gallery / पूरी गैलरी देखें.
 `institute.fab`: WhatsApp Shreeji Tutorials / श्रीजी ट्यूटोरियल्स को WhatsApp करें.
