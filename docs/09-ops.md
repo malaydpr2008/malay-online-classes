@@ -108,9 +108,10 @@ Cloudflare's `CF-Connecting-IP`; it sends Django exactly one `X-Forwarded-For`, 
 (`ALLAUTH_TRUSTED_PROXY_COUNT`, DRF `NUM_PROXIES`), so rate limits key on the visitor.
 
 ## Deploy (single host)
-Done by the server agent, only for a commit on `main` that passed the server's deploy gate: fetch it → `just build-prod`
+Done by `hc-apps deploy` on the server, only for a commit on `main` that passed the deploy gate: fetch it → `just build-prod`
 (on the server; the first PC never builds production images or holds production secrets) → database backup →
-`just migrate` → `just up-prod` → health checks; on failure the previous images keep running. Tags: the commit and
+`just migrate` → `just up-prod` → health checks → `just setup-site` (Contract 7: the default content; a failure alerts
+but keeps the new version); if the new version isn't healthy, the previous images keep running. Tags: the commit and
 `vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them. The app side of this
 (`compose.prod.yml`, the recipes, the production Caddyfile) is slice 014.
 

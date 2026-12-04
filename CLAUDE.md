@@ -276,8 +276,8 @@ over everything else.
   every text against an allow-list). `ensure_institute_pages()` publishes it **once** (en + hi) while it has never been
   published (`first_published_at`); after that only people change it (`seed_cms --force` resets, dev only).
   `seed_cms` also upgrades a home page that **no person ever saved** to the current default (production's pre-016 home).
-- New default content reaches production only through `setup_site` (`sudo hc-apps setup`), not through deploys: run it
-  once after a deploy that brings some (R29 step 2 would add it to every deploy).
+- New default content reaches production through `setup_site`, which every deploy runs after its health checks
+  (home-cloud Contract 7, R29; a failure alerts but keeps the new version). By hand: `sudo hc-apps setup`.
 - Block #28 Contact & map and `LinkBlock` `call` read the Partner institute record (`tel_href`, `directions_href` from
   `institute.api`). **No embedded map** (no map origin in the CSP): "Get directions" links to Google Maps.
 - `/institute/gallery` (`InstituteGalleryPage`, draft until the owner publishes it) holds the photos, student work
