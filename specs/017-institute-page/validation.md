@@ -43,7 +43,7 @@ Mobile WebKit and the `desktop-chrome` H.264 project run in GitHub CI (label `fu
 | IV. Bilingual, structured | Composition en + hi from one module; new strings in both files; one React component per new block (#28, #36) |
 | V. Premium, accessible, fast | Kit and tokens only; axe clean; no client code; Lighthouse leg added |
 | VI. Secure, private | Consent tick before a photo showing students saves; flags never in the API; no new third-party origin (CSP unchanged); a live page under an unpublished one is no longer public |
-| VII. Self-hosted | No map service; R28 makes production content reproducible through `setup_site` |
+| VII. Self-hosted | No map service; R29 makes production content reproducible through `setup_site` |
 | VIII. Simplicity | Reused blocks, tabs/video handlers and the 016 record; filter in CSS; 3 justified deviations (plan) |
 | IX. Automate | `seed_cms --gallery-sample` for repeatable gallery checks; `ui-shots` group `institute` |
 
@@ -71,7 +71,7 @@ languages since slice 003) while program cards and FAQ use Devanagari; the third
 texts and the spelling श्रीजी ट्यूटोरियल्स are approved. Decision: teacher names stay in English letters in Hindi
 everywhere (program cards, FAQ, the "Films by Malay Dixit" tab), matching the teacher cards; `test_composition`
 allows the two names in both languages. No Google Maps share link yet: "Get directions" searches the address until
-one is entered in Settings → Partner institute. Merging makes the page live once the server runs `setup_site` (R28).
+one is entered in Settings → Partner institute. Merging makes the page live once the server runs `setup_site` (R29).
 
 ## Decisions and known issues
 
@@ -81,7 +81,8 @@ one is entered in Settings → Partner institute. Merging makes the page live on
 - **A live page under an unpublished page is not public** (`cms.paths.find_live_page`, sitemap): Wagtail itself
   would serve it. Applies site-wide; no existing test depended on the old behaviour.
 - **Production never ran 016's content**: deploys don't run `setup_site` (checked on the public API, 2026-12-04).
-  Coordination request R28 asks the server to run it after each deploy, and once now.
+  Coordination request R29 asks the server to run it after each deploy, and once now (opened 2026-12-04 by
+  home-cloud PR #43 after the merge of app PR #10, `141562f`; the number R28 was already taken by a server request).
 - **Dev VM can't exec binaries from the shared folder** (`Bad address`): `uv run pytest`, `pnpm exec`, `ruff` fail;
   `python -m pytest`, `node <tool>.js` and a ruff copy in `/tmp` work. `just verify` can't run there as-is; every
   step it runs was run by hand (pytest, ruff, mypy, ESLint, Prettier, tsc, Vitest, i18n, gen-client, E2E). Worth a
@@ -95,3 +96,6 @@ one is entered in Settings → Partner institute. Merging makes the page live on
 - Manual run 47214839236 (`workflow_dispatch` on `017-institute-page`): **every job passed**: API, Web, Contract,
   E2E shards 1–3 (desktop Chromium, Chrome H.264, mobile WebKit) and all 13 Lighthouse legs, including the new
   `institute` leg (simulated gate + real-throttling LCP gate, 3 runs each) and the home `en`/`hi` JS budget.
+- PR run 47266755046 (`44d18d2`, names in English letters + sign-off, with `full-ci`): 18 jobs pass. On the first
+  attempt E2E shard 1 failed only on `search-palette` SC-005 (dialog open 1,146 / 1,063 ms against 1,000 ms under
+  phone throttling; no search code changed since the green run); rerun of the failed jobs passed. Merged as `141562f`.

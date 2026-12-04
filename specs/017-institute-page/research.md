@@ -94,7 +94,7 @@ is not live), R3 (WhatsApp links built by the API) and R9 (owner facts in `insti
 - **Finding (2026-12-04):** production's deploy steps are build → backup → migrate → up → health; `setup_site` ran
   only at the first deploy (2026-11-11). So 016's content never reached production: `GET /api/v1/cms/site/` has
   `institute: null`, the home page still has the pre-016 composition, and `/institute` is 404.
-- **Decision:** open **R28 (App → Server)** in the home-cloud coordination file: run `just setup-site` after `up` on
+- **Decision:** open **R29 (App → Server)** in the home-cloud coordination file: run `just setup-site` after `up` on
   every deploy (it is idempotent and never overwrites a person's edits; a failure is logged and does not roll back).
   The app side: `setup_site` gets a test that it is safe to run twice and on a site where a person edited pages.
   Until the server does it, the wrap-up asks the server to run it once by hand.
