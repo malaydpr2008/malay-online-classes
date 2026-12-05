@@ -6494,6 +6494,20 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - section
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ArticleSectionBlock'
+        required:
+        - type
+        - id
+        - value
     ArticleListBlock:
       type: object
       properties:
@@ -6553,6 +6567,322 @@ components:
       - options
       - cards
       - more_href
+    ArticleSectionBlock:
+      type: object
+      properties:
+        heading:
+          oneOf:
+          - $ref: '#/components/schemas/SectionHeading'
+          - type: 'null'
+        layout:
+          type: string
+          enum:
+          - '1'
+          - 1-1
+          - 2-1
+          - 1-2
+          - 1-1-1
+          - 1-1-1-1
+        align:
+          type: string
+          enum:
+          - start
+          - center
+          - end
+        background:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleSectionColumn'
+          minItems: 1
+          maxItems: 4
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - layout
+      - align
+      - background
+      - columns
+      - options
+    ArticleSectionColumn:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            oneOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - rich_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/RichTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - callout
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CalloutBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - code
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CodeBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - math
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/MathBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - table
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TableBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - tabs
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TabsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - figure
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FigureBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - video
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/VideoBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - quote
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/QuoteBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - downloads
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DownloadsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - faq
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FaqBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - heading
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/HeadingBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - image_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ImageTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - gallery
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/GalleryBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - divider
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DividerBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - cta_banner
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CtaBannerBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - course_carousel
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CourseCarouselBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - article_list
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ArticleListBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - upi_donation
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/UpiDonationBlock'
+              required:
+              - type
+              - id
+              - value
+      required:
+      - blocks
     CalloutBlock:
       type: object
       properties:
@@ -8362,6 +8692,20 @@ components:
         - type
         - id
         - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - section
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/SectionBlock'
+        required:
+        - type
+        - id
+        - value
     PathShowcaseBlock:
       type: object
       properties:
@@ -8468,6 +8812,509 @@ components:
       required:
       - body
       - options
+    SectionBlock:
+      type: object
+      properties:
+        heading:
+          oneOf:
+          - $ref: '#/components/schemas/SectionHeading'
+          - type: 'null'
+        layout:
+          type: string
+          enum:
+          - '1'
+          - 1-1
+          - 2-1
+          - 1-2
+          - 1-1-1
+          - 1-1-1-1
+        align:
+          type: string
+          enum:
+          - start
+          - center
+          - end
+        background:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionColumn'
+          minItems: 1
+          maxItems: 4
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - heading
+      - layout
+      - align
+      - background
+      - columns
+      - options
+    SectionColumn:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            oneOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - rich_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/RichTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - heading
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/HeadingBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - feature_grid
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FeatureGridBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - stats
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/StatsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - testimonials
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TestimonialsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - timeline
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TimelineBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - image_text
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ImageTextBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - gallery
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/GalleryBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - video
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/VideoBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - quote
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/QuoteBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - callout
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CalloutBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - faq
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FaqBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - cta_banner
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CtaBannerBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - divider
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DividerBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - figure
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/FigureBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - code
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CodeBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - math
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/MathBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - table
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TableBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - tabs
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/TabsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - downloads
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/DownloadsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - course_carousel
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/CourseCarouselBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - path_showcase
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/PathShowcaseBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - qa_highlights
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/QaHighlightsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - upi_donation
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/UpiDonationBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - goal_progress
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/GoalProgressBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - instructor_spotlight
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/InstructorSpotlightBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - logo_strip
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/LogoStripBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - supporters_wall
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/SupportersWallBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - contact_map
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ContactMapBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - institute_gallery
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/InstituteGalleryBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - article_list
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ArticleListBlock'
+              required:
+              - type
+              - id
+              - value
+      required:
+      - blocks
+    SectionHeading:
+      type: object
+      properties:
+        eyebrow:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        align:
+          type: string
+          enum:
+          - start
+          - center
+      required:
+      - eyebrow
+      - title
+      - subtitle
+      - align
     StatItem:
       type: object
       properties:

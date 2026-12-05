@@ -11,11 +11,14 @@ export function Picture({
   image,
   sizes,
   priority = false,
+  fill = false,
   className = "",
 }: {
   image: CmsImage;
   sizes: string;
   priority?: boolean;
+  /** Cover the positioned parent (a Section's background photo, slice 018a) instead of flowing at its own size. */
+  fill?: boolean;
   className?: string;
 }) {
   if (priority) {
@@ -39,7 +42,7 @@ export function Picture({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className={`h-auto max-w-full ${className}`.trim()}
+        className={`${fill ? "absolute inset-0 h-full w-full object-cover" : "h-auto max-w-full"} ${className}`.trim()}
       />
     </picture>
   );

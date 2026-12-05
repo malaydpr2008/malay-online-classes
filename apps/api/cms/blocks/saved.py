@@ -15,3 +15,7 @@ def resolve_placements(
     children: list[Child], context: dict[str, Any], *, refused: frozenset[str] = frozenset()
 ) -> list[Child]:
     return [child for child in children if child[0].name != "saved_block"]
+
+
+def refuse_saved_sections(columns: Any) -> None:
+    """A Section column may not place a saved block that holds a Section (research R5)."""

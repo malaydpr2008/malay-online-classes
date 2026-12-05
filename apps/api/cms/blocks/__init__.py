@@ -31,8 +31,9 @@ from .math import MathBlock
 from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
-from .streams import LibraryStreamBlock
+from .section import section_block
 from .stats import StatsBlock
+from .streams import LibraryStreamBlock
 from .supporters_wall import SupportersWallBlock
 from .table import TableBlock
 from .tabs import TabsBlock
@@ -119,6 +120,42 @@ class ArticleBodyBlock(LessonBodyBlock):
     course_carousel = CourseCarouselBlock()
     article_list = ArticleListBlock()
     upi_donation = UpiDonationBlock()
+
+
+# ── Slice 018a: layout tools (research R5, R11) ───────────────────────────────────────────
+
+PAGE_LEVEL = frozenset({"hero", "announcement", "continue_learning"})
+
+
+def _stream(
+    name: str, base: type[blocks.StreamBlock], *, exclude: frozenset[str]
+) -> type[LibraryStreamBlock]:
+    """`base`'s children minus `exclude` (instances shared, as Wagtail's subclasses do)."""
+    children = {
+        child_name: child
+        for child_name, child in base.base_blocks.items()
+        if child_name not in exclude
+    }
+    return type(name, (LibraryStreamBlock,), {**children, "__module__": __name__})
+
+
+# what a Section column may hold: the page set minus page-level blocks, Section itself and Columns
+SectionContentBlock = _stream(
+    "SectionContentBlock", PageBodyBlock, exclude=PAGE_LEVEL | {"section", "columns"}
+)
+ArticleSectionContentBlock = _stream(
+    "ArticleSectionContentBlock", ArticleBodyBlock, exclude=frozenset({"section", "columns"})
+)
+PageBodyBlock.base_blocks["section"] = section_block(
+    SectionContentBlock(required=False), component="SectionBlock", column_component="SectionColumn"
+)
+PageBodyBlock.base_blocks["section"].set_name("section")
+ArticleBodyBlock.base_blocks["section"] = section_block(
+    ArticleSectionContentBlock(required=False),
+    component="ArticleSectionBlock",
+    column_component="ArticleSectionColumn",
+)
+ArticleBodyBlock.base_blocks["section"].set_name("section")
 
 
 # stream class → OpenAPI component name (cms/schema.py)

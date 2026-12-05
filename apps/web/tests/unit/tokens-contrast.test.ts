@@ -110,3 +110,50 @@ describe("contrast()", () => {
     expect(contrast("#777777", "#ffffff")).toBeCloseTo(4.48, 1);
   });
 });
+
+// Slice 018a (research R7): a Section's background photo is covered by the theme's own background at
+// --section-overlay. Whatever the photo (worst cases: pure black, pure white), text, muted text and focus
+// rings on the blended colour must still meet AA.
+function blend(hex: string, alpha: number, under: number): string {
+  const channel = (i: number) => {
+    const value = (parseInt(hex.slice(i, i + 2), 16) / 255) * alpha + under * (1 - alpha);
+    return Math.round(value * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+describe("section background overlay", () => {
+  const overlay = Number(css.match(/--section-overlay:\s*([\d.]+)\s*;/)?.[1]);
+  it("is defined as an opacity", () => {
+    expect(overlay).toBeGreaterThan(0.5);
+    expect(overlay).toBeLessThanOrEqual(1);
+  });
+  // [site theme selector, overlay background token] — default/muted/accent sections in light and dark,
+  // brand/dark/gradient sections on their own palettes
+  const cases: [string, string][] = [
+    [":root", "bg"],
+    [":root", "surface-2"],
+    [":root", "accent-soft"],
+    [".dark", "bg"],
+    [".dark", "surface-2"],
+    [".dark", "accent-soft"],
+    [".block-brand", "bg"],
+    [".block-dark", "bg"],
+  ];
+  const pairs: [string, number][] = [
+    ["text", 4.5],
+    ["text-muted", 4.5],
+    ["focus", 3],
+    ["ring", 3],
+  ];
+  it.each(
+    cases.flatMap(([sel, bg]) =>
+      [0, 1].flatMap((under) => pairs.map(([fg, min]) => [sel, bg, under, fg, min] as const)),
+    ),
+  )("%s %s over %s: %s ≥ %s", (sel, bg, under, fg, min) => {
+    const tokens = block(sel);
+    expect(contrast(tokens[fg]!, blend(tokens[bg]!, overlay, under))).toBeGreaterThanOrEqual(min);
+  });
+});

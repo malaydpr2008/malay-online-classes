@@ -473,4 +473,6 @@ class Command(BaseCommand):
             {"type": "course_carousel", "value": {"heading": "Courses", "source": "newest", "subject": None, "tag": None, "courses": [], "limit": 4, "card_size": "m", "see_all": True}},  # noqa: E501
             {"type": "article_list", "value": {"heading": "More to read", "source": "category", "category": self.categories["study-tips"].pk, "tag": None, "articles": [], "count": 3, "layout": "list", "more_link": True}},  # noqa: E501
             {"type": "upi_donation", "value": {"variant": "compact", "heading": "Support free classes", "appeal": "", "amounts": []}},  # noqa: E501
+            # slice 018a: a Section stays in the article column; its columns stack sooner there
+            {"type": "section", "value": {"layout": "2-1", "align": "center", "columns": [{"blocks": [text("<p>A section groups blocks side by side.</p>")]}, {"blocks": [{"type": "callout", "value": {"kind": "tip", "title": "", "body": "<p>On a phone they stack.</p>"}}]}], "options": {"theme": "accent"}}},  # noqa: E501
         ]  # fmt: skip

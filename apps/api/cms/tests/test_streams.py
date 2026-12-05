@@ -1,4 +1,4 @@
-"""Slice 018a: library streams leave out blocks with nothing to show and find saved-block placements."""
+"""Slice 018a: library streams leave out empty blocks and find saved-block placements."""
 
 from typing import Any
 

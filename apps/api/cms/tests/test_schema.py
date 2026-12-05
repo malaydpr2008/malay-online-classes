@@ -12,7 +12,9 @@ def test_every_library_block_is_a_named_component_in_the_body_union():
     union = components[PAGE_BODY_COMPONENT]["oneOf"]
     types = [item["properties"]["type"]["enum"][0] for item in union]
     # saved-block placements never reach clients: the API replaces them (slice 018a R1)
-    shown = [n for n, b in PageBodyBlock.base_blocks.items() if not getattr(b, "api_transparent", False)]
+    shown = [
+        n for n, b in PageBodyBlock.base_blocks.items() if not getattr(b, "api_transparent", False)
+    ]
     assert types == shown
     for item in union:
         assert item["required"] == ["type", "id", "value"]

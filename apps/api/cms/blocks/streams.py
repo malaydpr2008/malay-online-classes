@@ -1,9 +1,10 @@
 """Library streams (slice 018a, research R1, R10).
 
-`LibraryStreamBlock` is the base of every stream that holds library blocks. Its API representation:
-- replaces saved-block placements with the block their saved block holds (`resolve_children`), loading every
-  saved block a body uses in one query (the cache travels in `context`, so nested streams such as Section
-  columns reuse it);
+`LibraryStreamBlock` is the base of every stream that holds library blocks. Its API
+representation:
+- replaces saved-block placements with the block their saved block holds (`resolve_children`),
+  loading every saved block a body uses in one query (the cache travels in `context`, so nested
+  streams such as Section columns reuse it);
 - leaves out children whose own representation is `None`: a block says "nothing to show" that way.
 """
 
@@ -20,7 +21,7 @@ Child = tuple[blocks.Block, Any, str | None]
 
 
 def saved_block_ids(raw: Any) -> Iterator[int]:
-    """Every saved-block placement id in raw stream JSON, at any depth (Section columns included)."""
+    """Every saved-block placement id in raw stream JSON, at any depth (Section columns too)."""
     if isinstance(raw, dict):
         if raw.get("type") == "saved_block" and isinstance(raw.get("value"), int):
             yield raw["value"]
@@ -32,7 +33,7 @@ def saved_block_ids(raw: Any) -> Iterator[int]:
 
 
 class LibraryStreamBlock(blocks.StreamBlock):
-    # child names whose placements this stream may not show (e.g. a saved Section inside a Section column)
+    # block types a placement may not bring into this stream (a saved Section in a Section column)
     refused_saved_types: frozenset[str] = frozenset()
 
     def get_api_representation(self, value: Any, context: Any = None) -> list[dict[str, Any]]:

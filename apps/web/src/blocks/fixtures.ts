@@ -360,6 +360,16 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         })) as BlockValue<"columns">["columns"],
       }),
     })),
+    // slice 018a: every layout (themes are applied by the gallery), alignments, heading, background photo
+    section: [
+      ...(["1", "1-1", "2-1", "1-2", "1-1-1", "1-1-1-1"] as const).map((layout) => ({
+        label: layout,
+        block: sectionSample(t, layout, "start", false, layout === "2-1"),
+      })),
+      { label: "2-1, centred", block: sectionSample(t, "2-1", "center", false, false) },
+      { label: "1-2, bottom", block: sectionSample(t, "1-2", "end", false, false) },
+      { label: "background photo", block: sectionSample(t, "1-1", "center", true, true) },
+    ],
     // slice 003
     figure: [{ label: "with caption", block: block("figure", { image: image(2, t.caption), caption: t.caption }) }],
     code: [
@@ -772,4 +782,40 @@ function samplePath(t: Text): Schemas["PathCard"] {
     path: "/paths",
     fallback: false,
   };
+}
+
+/** A Section with text, a callout and an image + text split in its columns (slice 018a). */
+function sectionSample(
+  t: Text,
+  layout: BlockValue<"section">["layout"],
+  align: BlockValue<"section">["align"],
+  photo: boolean,
+  heading: boolean,
+): PageBlock {
+  const count = layout.split("-").length;
+  const nested = (i: number) =>
+    i % 3 === 1
+      ? {
+          type: "callout",
+          id: `s${i}`,
+          value: { kind: "tip", title: "", body: `<p>${t.callout}</p>`, options: OPTIONS },
+        }
+      : i % 3 === 2
+        ? {
+            type: "figure",
+            id: `s${i}`,
+            value: { image: image(2, t.caption), caption: t.caption, options: OPTIONS },
+          }
+        : {
+            type: "rich_text",
+            id: `s${i}`,
+            value: { body: `<h3>${t.feature[i % 3]}</h3><p>${t.paragraph}</p>`, options: OPTIONS },
+          };
+  return block("section", {
+    heading: heading ? { eyebrow: t.eyebrow, title: t.title, subtitle: t.subtitle, align: "start" } : null,
+    layout,
+    align,
+    background: photo ? image(1, "") : null,
+    columns: Array.from({ length: count }, (_, i) => ({ blocks: [nested(i)] })) as BlockValue<"section">["columns"],
+  });
 }

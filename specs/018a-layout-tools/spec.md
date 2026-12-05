@@ -238,8 +238,8 @@ style × size × icon, each card style, and the saved block, in English and Hind
 - **FR-013**: Publishing, unpublishing or deleting a saved block MUST bring every page that uses it up to date within
   10 seconds, without republishing those pages (the existing site refresh rule).
 - **FR-014**: Changes to saved blocks MUST follow the same review rule as pages: a Content Editor saves drafts and
-  submits; Reviewer, Admin or Super Admin publish. Writers can place published saved blocks in their articles but
-  cannot create or change saved blocks. Every change is recorded in the audit log with its revision history.
+  submits; Reviewer, Admin or Super Admin publish. Writers can place saved blocks in their articles (a draft one renders only once
+  published) but cannot create or change saved blocks. Every change is recorded in the audit log with its revision history.
 - **FR-015**: A saved block MUST show where it is used (pages and articles) when an editor opens it, and before it is
   deleted.
 - **FR-016**: A placement whose saved block is missing, unpublished, or not allowed in that spot MUST render nothing,
