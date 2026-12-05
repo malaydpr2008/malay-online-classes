@@ -5,6 +5,7 @@ import { Callout } from "./Callout";
 import { Code } from "./Code";
 import { Columns } from "./Columns";
 import { ContactMap } from "./ContactMap";
+import { ArticleList } from "./ArticleListBlock";
 import { CourseCarousel, PathShowcase } from "./CourseListing";
 import { CtaBanner } from "./CtaBanner";
 import { ContinueLearning } from "./ContinueLearning";
@@ -65,6 +66,7 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   tabs: Tabs,
   downloads: Downloads,
   course_carousel: CourseCarousel,
+  article_list: ArticleList,
   path_showcase: PathShowcase,
   // slice 007
   qa_highlights: QaHighlights,

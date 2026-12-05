@@ -14,6 +14,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError
 from PIL import features
 
+from blog import public as blog_public
 from courses.models import Format
 from courses.public import public_courses, public_lessons, public_paths, public_subjects
 from qa.public import public_questions
@@ -65,6 +66,10 @@ class Command(BaseCommand):
                 found.append(cards.subject_card(subject, locale))
             if question := public_questions().first():
                 found.append(cards.question_card(question, locale))
+            if article := blog_public.public_articles().order_by("pk").first():
+                found.append(cards.article_card(article, locale))
+            if card := cards.blog_card("home", locale):
+                found.append(card)
             found.append(cards.site_card("home", locale))
         return found
 

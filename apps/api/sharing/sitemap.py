@@ -137,6 +137,59 @@ def subjects_section() -> list[Entry]:
     return [_entry(subject_path(s), None, languages.get(s.translation_key, ())) for s in subjects]
 
 
+def blog_section() -> list[Entry]:
+    """Slice 018 (ADR-0016): every public article with exactly its live languages (a Hindi-only
+    article is listed at `/hi/blog/…` only), then `/blog` and the category, tag and author lists
+    that hold public articles, in each language whose blog is live. Empty while no blog is live."""
+    from blog import public as blog_public
+    from blog.models import ArticleAuthor, ArticleTag, BlogIndexPage
+
+    live = sorted(set(BlogIndexPage.objects.live().values_list("locale__language_code", flat=True)))
+    if not live:
+        return []
+    articles = blog_public.public_articles().filter(noindex=False)
+    found: dict[Any, tuple[str, set[str], datetime | None]] = {}
+    for key, slug, code, published in articles.order_by("pk").values_list(
+        "translation_key", "slug", "locale__language_code", "last_published_at"
+    ):
+        first_slug, languages, latest = found.get(key, (slug, set(), None))
+        languages.add(code)
+        if published and (latest is None or published > latest):
+            latest = published
+        found[key] = (first_slug, languages, latest)
+    if not found:
+        return [_blog_entry("/blog", None, live)]
+    newest = max((latest for _, _, latest in found.values() if latest), default=None)
+    entries = [_blog_entry("/blog", newest, live)]
+    keys = list(found)
+    lists = (
+        ("category", articles.exclude(category=None).values_list("category__slug", flat=True)),
+        (
+            "tag",
+            ArticleTag.objects.filter(page__translation_key__in=keys).values_list(
+                "tag__slug", flat=True
+            ),
+        ),
+        (
+            "author",
+            ArticleAuthor.objects.filter(page__translation_key__in=keys).values_list(
+                "author__slug", flat=True
+            ),
+        ),
+    )
+    for kind, slugs in lists:
+        entries += [_blog_entry(f"/blog/{kind}/{s}", None, live) for s in sorted(set(slugs))]
+    entries += [
+        _blog_entry(f"/blog/{slug}", latest, languages)
+        for slug, languages, latest in found.values()
+    ]
+    return entries
+
+
+def _blog_entry(path: str, lastmod: datetime | None, languages: Iterable[str]) -> Entry:
+    return {"path": path, "lastmod": lastmod, "locales": sorted(set(languages))}
+
+
 SECTIONS: dict[str, Callable[[], list[Entry]]] = {
     "pages": pages_section,
     "courses": courses_section,
@@ -144,6 +197,7 @@ SECTIONS: dict[str, Callable[[], list[Entry]]] = {
     "paths": paths_section,
     "subjects": subjects_section,
     "questions": questions_section,
+    "blog": blog_section,
 }
 
 

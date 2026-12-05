@@ -1,11 +1,11 @@
-import { CircleHelp, FileText, Library, Route } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CircleHelp, FileText, Library, Newspaper, Route } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Picture } from "@/components/cms/Picture";
 import type { SearchResult } from "@/lib/search/api";
 
 // Never an icon the shell's client components use (BookOpen, MessageCircleQuestion, X…): a shared icon
 // becomes its own module in the shell chunk and costs every page bytes (slice 010, measured +65 B).
-const ICONS = { course: Library, lesson: FileText, question: CircleHelp, path: Route } as const;
+const ICONS = { course: Library, lesson: FileText, question: CircleHelp, path: Route, article: Newspaper } as const;
 
 /**
  * One result's thumbnail, title and context line (slice 010, FR-006). Plain markup without hooks other
@@ -13,11 +13,13 @@ const ICONS = { course: Library, lesson: FileText, question: CircleHelp, path: R
  */
 export function ResultBody({ result }: { result: SearchResult }) {
   const t = useTranslations("search");
+  // a fallback row is in the other language (an English course for a Hindi reader, a one-language article)
+  const other = useLocale() === "hi" ? "en" : "hi";
   const Icon = ICONS[result.kind];
   const context =
     result.kind === "lesson" && result.context ? t("lessonIn", { course: result.context }) : result.context;
   return (
-    <span className="flex min-w-0 items-center gap-3" lang={result.fallback ? "en" : undefined}>
+    <span className="flex min-w-0 items-center gap-3" lang={result.fallback ? other : undefined}>
       <span
         aria-hidden="true"
         className="flex aspect-video w-16 shrink-0 items-center justify-center overflow-hidden rounded bg-surface-2 text-muted"
@@ -34,7 +36,7 @@ export function ResultBody({ result }: { result: SearchResult }) {
       </span>
       {result.fallback && (
         <span className="ms-auto shrink-0 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-muted">
-          {t("englishOnly")}
+          {t(other === "en" ? "englishOnly" : "hindiOnly")}
         </span>
       )}
     </span>

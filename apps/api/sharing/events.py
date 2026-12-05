@@ -18,6 +18,8 @@ def content_path(kind: str, key: UUID) -> str | None:
         path = public_paths().filter(translation_key=key).first()
         return learning_path_path(path) if path else None
     target = targets.resolve(kind, key)
+    if target and kind == ShareEvent.Kind.ARTICLE:
+        return f"/blog/{target.page.slug}"  # locale-less, also for a Hindi-only article
     return target.path if target else None
 
 

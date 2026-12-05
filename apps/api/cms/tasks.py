@@ -39,3 +39,15 @@ def revalidate_web() -> int:
             response.status_code,
         )
     return response.status_code
+
+
+@shared_task(name="cms.publish_scheduled")
+def publish_scheduled() -> None:
+    """Publish pages whose go-live time has come and unpublish expired ones (018 research R11).
+
+    Wagtail's own command: it publishes the approved revision, so `page_published` fires (website
+    revalidation, search index, an article's `published_at`) exactly as for a manual publish.
+    """
+    from django.core.management import call_command
+
+    call_command("publish_scheduled")

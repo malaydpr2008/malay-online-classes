@@ -12,6 +12,7 @@ const HOME_BLOCKS = [
   "stats",
   "continue_learning",
   "course_carousel",
+  "article_list", // slice 018: the CI stack publishes the blog
   "heading",
   "stats",
   "instructor_spotlight",

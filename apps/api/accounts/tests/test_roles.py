@@ -25,16 +25,16 @@ def user():
     return User.objects.create_user(email="r@x.com", password="pw-123456789")
 
 
-def test_nine_roles_are_seeded():
+def test_ten_roles_are_seeded():
     assert set(Group.objects.values_list("name", flat=True)) >= set(roles.ALL_ROLES)
-    assert len(roles.ALL_ROLES) == 9
+    assert len(roles.ALL_ROLES) == 10
 
 
 def test_seeding_is_idempotent():
     seed = importlib.import_module("accounts.migrations.0003_seed_roles")
     seed.seed_roles(global_apps, None)
     seed.seed_roles(global_apps, None)
-    assert Group.objects.filter(name__in=roles.ALL_ROLES).count() == 9
+    assert Group.objects.filter(name__in=roles.ALL_ROLES).count() == 10
 
 
 @pytest.mark.parametrize("role", [r for r in roles.ALL_ROLES if r != roles.STUDENT])

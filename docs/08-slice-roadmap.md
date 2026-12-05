@@ -29,7 +29,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
 | 016a | Site-wide visual refresh (shadcn/ui) | 016 | ✅ (`specs/016a-visual-refresh/`; CI Lighthouse and Owner sign-off: validation.md) |
 | 017 | Shreeji Tutorials page (`/institute`) | 016a | ✅ (`specs/017-institute-page/`) |
-| 018 | Blog (thousands of articles, en/hi, writers, likes and comments) | 006, 008, 010, 016a | ⬜ next (owner, 2026-12-05) |
+| 018 | Blog (thousands of articles, en/hi, writers, likes and comments) | 006, 008, 010, 016a | ✅ (`specs/018-blog/`) |
 | 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ⬜ |
 
 ---

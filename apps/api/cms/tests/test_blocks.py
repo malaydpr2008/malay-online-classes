@@ -30,6 +30,7 @@ def test_seeded_home_blocks_match_their_schema():
         "stats": "StatsBlock",
         "continue_learning": "ContinueLearningBlock",
         "course_carousel": "CourseCarouselBlock",
+        "article_list": "ArticleListBlock",
         "heading": "HeadingBlock",
         "instructor_spotlight": "InstructorSpotlightBlock",
         "path_showcase": "PathShowcaseBlock",
@@ -60,8 +61,9 @@ def test_home_block_values():
     assert hero["primary_cta"]["link"] == {"label": "Browse free courses", "href": "/courses",
                                            "external": False}  # fmt: skip
     assert [s["value"] for s in body[1]["value"]["items"]] == [100, 2, 0, 24]
-    assert [s["value"] for s in body[5]["value"]["items"]] == [25, 1000, 100]
-    buttons = body[7]["value"]["buttons"]
+    assert body[4]["type"] == "article_list"  # slice 018
+    assert [s["value"] for s in body[6]["value"]["items"]] == [25, 1000, 100]
+    buttons = body[8]["value"]["buttons"]
     assert [button["style"] for button in buttons] == ["primary", "secondary"]
     assert buttons[0]["link"]["href"] == "/institute"
     assert buttons[1]["link"]["href"].startswith("https://wa.me/919468739118?text=")

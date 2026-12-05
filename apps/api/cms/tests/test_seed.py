@@ -14,6 +14,7 @@ HOME_ORDER = [
     "stats",
     "continue_learning",
     "course_carousel",
+    "article_list",  # slice 018: "From the blog" (empty while the blog is a draft)
     "heading",
     "stats",
     "instructor_spotlight",
@@ -24,7 +25,7 @@ HOME_ORDER = [
     "upi_donation",
     "faq",
 ]
-BAND = slice(4, 8)
+BAND = slice(5, 9)
 
 
 def resolve(path, locale="en"):

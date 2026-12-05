@@ -17,6 +17,7 @@ class ShareEvent(models.Model):
         LESSON = "lesson", "Lesson"
         PATH = "path", "Learning path"
         QUESTION = "question", "Question"
+        ARTICLE = "article", "Article"  # slice 018
 
     class Channel(models.TextChoices):
         WHATSAPP = "whatsapp", "WhatsApp"

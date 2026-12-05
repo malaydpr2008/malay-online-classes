@@ -17,6 +17,7 @@ from django.dispatch import receiver
 from wagtail.models import Page
 from wagtail.signals import page_published, page_unpublished, post_page_move
 
+from blog.models import ArticlePage, Author, BlogCategory, BlogIndexPage
 from cms.paths import DEFAULT_LANGUAGE
 from courses.models import ChapterPage, CoursePage, LearningPath, LessonPage, Subject, Tag
 from qa.models import QuestionPage
@@ -29,7 +30,14 @@ KINDS: dict[type, str] = {
     CoursePage: Kind.COURSE.value,
     LessonPage: Kind.LESSON.value,
     QuestionPage: Kind.QUESTION.value,
+    ArticlePage: Kind.ARTICLE.value,
 }
+
+
+def _article_keys(**filters: Any) -> list[UUID]:
+    return list(
+        ArticlePage.objects.filter(**filters).values_list("translation_key", flat=True).distinct()
+    )
 
 
 def _index_now(kind: str, key: UUID) -> None:
@@ -67,6 +75,9 @@ def _page_changed(page: Page) -> None:
     if isinstance(page, (CoursePage, ChapterPage)):
         # lessons carry the course title and follow its visibility
         tasks.schedule_reindex(Kind.LESSON.value, _lesson_keys_under(page))
+    if isinstance(page, BlogIndexPage):
+        # a draft blog hides its articles (slice 018); publishing it shows them
+        tasks.schedule_reindex(Kind.ARTICLE.value, _article_keys())
 
 
 @receiver(page_published)
@@ -106,7 +117,15 @@ def snippet_saved(sender: Any, instance: Any, **kwargs: Any) -> None:
         tasks.schedule_reindex(
             Kind.QUESTION.value, list(questions.values_list("translation_key", flat=True))
         )
+    elif isinstance(instance, (BlogCategory, Author)):
+        field = "category" if isinstance(instance, BlogCategory) else "article_authors__author"
+        keys = _article_keys(**{f"{field}__translation_key": instance.translation_key})
+        tasks.schedule_reindex(Kind.ARTICLE.value, keys)
     elif isinstance(instance, Tag):
+        tasks.schedule_reindex(
+            Kind.ARTICLE.value,
+            _article_keys(article_tags__tag__translation_key=instance.translation_key),
+        )
         courses = CoursePage.objects.filter(
             course_tags__tag__translation_key=instance.translation_key
         )

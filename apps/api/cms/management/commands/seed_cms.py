@@ -113,6 +113,10 @@ class Command(BaseCommand):
         # /institute live once with its default composition (017 research R8); after the Hindi
         # home, which its Hindi translation goes under
         institute.ensure_institute_pages(teachers, reset=force)
+        # /blog en + hi as drafts the Owner publishes (018 research R13)
+        from blog.content import ensure_blog_pages
+
+        ensure_blog_pages()
         if existed and force:
             for translated, texts in ((home, en), (hi_home, hi)):
                 translated.body = body(texts)
@@ -180,19 +184,72 @@ class Command(BaseCommand):
             )
 
     def seed_chrome(self) -> None:
+        from blog.content import blog_page_id
         from institute.content import ensure_institute_page
 
         page = ensure_institute_page().pk
+        blog = blog_page_id()
         en, hi = Locale.objects.get(language_code="en"), Locale.objects.get(language_code="hi")
         menu, _ = NavigationMenu.objects.get_or_create(
             key=NavigationMenu.Key.HEADER,
             locale=en,
-            defaults={"items": content.nav_items("en", page)},
+            defaults={"items": content.nav_items("en", page, blog)},
         )
-        self.translate(menu, hi, items=content.nav_items("hi", page))
-        footer, _ = Footer.objects.get_or_create(locale=en, defaults=self.footer_fields("en", page))
-        self.translate(footer, hi, **self.footer_fields("hi", page))
+        self.translate(menu, hi, items=content.nav_items("hi", page, blog))
+        footer, _ = Footer.objects.get_or_create(
+            locale=en, defaults=self.footer_fields("en", page, blog)
+        )
+        self.translate(footer, hi, **self.footer_fields("hi", page, blog))
         self.upgrade_institute_links(page)
+        if blog:
+            self.add_blog_links(blog)
+
+    def add_blog_links(self, blog: int) -> None:
+        """Add the Blog page link after "Answers" to menus and footers that have no blog link
+        (slice 018). Idempotent; a menu an Editor already gave a blog link is left alone."""
+        labels = {
+            language: next(label for label, url in items if url == content.BLOG)
+            for language, items in content.NAVIGATION.items()
+        }
+
+        def has_blog(links: list[dict[str, Any]]) -> bool:
+            return any(
+                link.get("page") == blog or link.get("url") == content.BLOG for link in links
+            )
+
+        def insert(links: list[Any], language: str, wrap: bool) -> bool:
+            values = [item["value"] if wrap else item for item in links]
+            if has_blog(values):
+                return False
+            at = next(
+                (i + 1 for i, value in enumerate(values) if value.get("url") == "/answers"),
+                None,
+            )
+            if at is None:
+                return False  # not a menu the setup made: an Editor arranges it
+            value = content.page_link(labels.get(language, "Blog"), blog)
+            links.insert(at, {"type": "link", "value": value} if wrap else value)
+            return True
+
+        changed = 0
+        for menu in NavigationMenu.objects.select_related("locale"):
+            raw = [dict(item) for item in menu.items.raw_data]
+            if insert(raw, menu.locale.language_code, wrap=True):
+                menu.items = raw
+                menu.save()
+                changed += 1
+        for footer in Footer.objects.select_related("locale"):
+            raw = [dict(column) for column in footer.columns.raw_data]
+            hits = sum(
+                insert(column["value"].setdefault("links", []), footer.locale.language_code, False)
+                for column in raw
+            )
+            if hits:
+                footer.columns = raw
+                footer.save()
+                changed += 1
+        if changed:
+            self.stdout.write(f"Linked the blog in {changed} menu(s) and footer(s).")
 
     def upgrade_institute_links(self, page: int) -> None:
         """Turn the URL `/institute` in older menus and footers into a page link (slice 016).
@@ -233,12 +290,14 @@ class Command(BaseCommand):
             self.stdout.write(f"Linked the institute page in {changed} menu(s) and footer(s).")
 
     @staticmethod
-    def footer_fields(language: str, institute_page: int | None = None) -> dict[str, Any]:
+    def footer_fields(
+        language: str, institute_page: int | None = None, blog_page: int | None = None
+    ) -> dict[str, Any]:
         footer = content.FOOTER[language]
         return {
             "about": footer["about"],
             "copyright": footer["copyright"],
-            "columns": content.footer_columns(language, institute_page),
+            "columns": content.footer_columns(language, institute_page, blog_page),
         }
 
     @staticmethod

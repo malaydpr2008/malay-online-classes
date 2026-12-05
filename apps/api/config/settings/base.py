@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "donations",  # slice 009: UPI donations, donation reports, supporters wall
     "search",  # slice 010: hybrid search index, embeddings, related content
     "institute",  # slice 016: partner institute record and page (slice 011 adds the domain)
+    "blog",  # slice 018: articles, categories, authors, the Writer role
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -256,10 +257,18 @@ SPECTACULAR_SETTINGS = {
         "SearchErrorCodeEnum": ["query_too_short"],
         "DeclineReasonEnum": "qa.models.QuestionSuggestion.DeclineReason",
         "QuestionSortEnum": ["newest", "liked"],
-        # course · lesson · question · path: shared by sharing and search (slice 010)
+        # course · lesson · question · path · article: sharing and search (slices 010, 018)
         "ContentKindEnum": "search.models.Kind",
         "ShareChannelEnum": "sharing.models.ShareEvent.Channel",
-        "SitemapSectionNameEnum": ["pages", "courses", "lessons", "paths", "subjects", "questions"],
+        "SitemapSectionNameEnum": [
+            "pages",
+            "courses",
+            "lessons",
+            "paths",
+            "subjects",
+            "questions",
+            "blog",
+        ],
     },
 }
 
@@ -300,6 +309,8 @@ CELERY_BEAT_SCHEDULE = {
     # search (slice 010, R8): embeddings missed while the worker was down; unused lexicon words
     "search-embed-pending": {"task": "search.embed_pending", "schedule": 120.0},
     "search-prune": {"task": "search.prune", "schedule": crontab(hour=3, minute=40)},  # UTC
+    # scheduled go-live and expiry of pages and articles (slice 018, research R11)
+    "cms-publish-scheduled": {"task": "cms.publish_scheduled", "schedule": 60.0},
 }
 # Transcoding runs on its own queue and worker (worker-video, concurrency 1; 004 research R4)
 CELERY_TASK_ROUTES = {"videos.process": {"queue": "video"}}

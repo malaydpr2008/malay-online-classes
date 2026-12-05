@@ -4,6 +4,149 @@ info:
   version: 1.0.0
   description: REST API shared by the web app and the future mobile app.
 paths:
+  /api/v1/blog/:
+    get:
+      operationId: blog_home
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - blog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Blog'
+          description: ''
+        '404':
+          description: Not public (draft blog, unknown article, page or filter)
+  /api/v1/blog/articles/:
+    get:
+      operationId: blog_articles
+      parameters:
+      - in: query
+        name: author
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: category
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: tag
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+      tags:
+      - blog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleList'
+          description: ''
+        '404':
+          description: Not public (draft blog, unknown article, page or filter)
+  /api/v1/blog/articles/{slug}/:
+    get:
+      operationId: blog_article
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - blog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDetail'
+          description: ''
+        '404':
+          description: Not public (draft blog, unknown article, page or filter)
+  /api/v1/blog/feed/:
+    get:
+      operationId: blog_feed
+      parameters:
+      - in: query
+        name: locale
+        schema:
+          enum:
+          - en
+          - hi
+          type: string
+          default: en
+          minLength: 1
+        description: |-
+          * `en` - English
+          * `hi` - हिन्दी
+      tags:
+      - blog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feed'
+          description: ''
   /api/v1/cms/pages/paths/:
     get:
       operationId: cms_page_paths
@@ -2051,6 +2194,7 @@ paths:
         schema:
           type: string
           enum:
+          - article
           - course
           - lesson
           - path
@@ -2490,6 +2634,228 @@ components:
       - q
       - sort
       - subject
+    ArticleCard:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+          description: Shared by the article's language versions
+        slug:
+          type: string
+        path:
+          type: string
+          description: Locale-free path, e.g. /blog/how-to-study
+        title:
+          type: string
+        dek:
+          type: string
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/NamedRef'
+          - type: 'null'
+        authors:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorRef'
+        published_at:
+          type: string
+          format: date-time
+        reading_minutes:
+          type: integer
+        shown_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
+          description: True when shown in its other language (show a language badge)
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
+      required:
+      - authors
+      - category
+      - cover
+      - dek
+      - fallback
+      - key
+      - like_count
+      - path
+      - published_at
+      - reading_minutes
+      - shown_language
+      - slug
+      - title
+    ArticleDetail:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+          description: Shared by the article's language versions
+        slug:
+          type: string
+        path:
+          type: string
+          description: Locale-free path, e.g. /blog/how-to-study
+        title:
+          type: string
+        dek:
+          type: string
+        cover:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/NamedRef'
+          - type: 'null'
+        authors:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorPublic'
+        published_at:
+          type: string
+          format: date-time
+        reading_minutes:
+          type: integer
+        shown_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
+          description: True when shown in its other language (show a language badge)
+        like_count:
+          type:
+          - integer
+          - 'null'
+          description: Null below the site's threshold (006 FR-002)
+        body:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleBodyBlock'
+        toc:
+          type: array
+          items:
+            $ref: '#/components/schemas/TocEntry'
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRef'
+        allow_comments:
+          type: boolean
+        original_language:
+          $ref: '#/components/schemas/LanguageEnum'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+        related:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleCard'
+        seo:
+          $ref: '#/components/schemas/Seo'
+      required:
+      - allow_comments
+      - authors
+      - body
+      - category
+      - cover
+      - dek
+      - fallback
+      - key
+      - like_count
+      - original_language
+      - path
+      - published_at
+      - reading_minutes
+      - related
+      - seo
+      - shown_language
+      - slug
+      - tags
+      - title
+      - toc
+      - translations
+      - updated_at
+    ArticleList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleCard'
+        filter:
+          oneOf:
+          - $ref: '#/components/schemas/ListFilter'
+          - type: 'null'
+      required:
+      - count
+      - filter
+      - page
+      - pages
+      - results
+    AuthorPublic:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        photo:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+        bio:
+          type: string
+      required:
+      - bio
+      - name
+      - photo
+      - slug
+    AuthorRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        photo:
+          oneOf:
+          - $ref: '#/components/schemas/Image'
+          - type: 'null'
+      required:
+      - name
+      - photo
+      - slug
     AvatarUploadRequest:
       type: object
       properties:
@@ -2498,6 +2864,44 @@ components:
           format: binary
       required:
       - file
+    Blog:
+      type: object
+      properties:
+        title:
+          type: string
+        intro:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+        featured:
+          oneOf:
+          - $ref: '#/components/schemas/ArticleCard'
+          - type: 'null'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountedRef'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountedRef'
+        seo:
+          $ref: '#/components/schemas/Seo'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationLink'
+        feed_url:
+          type: string
+      required:
+      - categories
+      - featured
+      - feed_url
+      - intro
+      - seo
+      - tags
+      - title
+      - translations
     CaptionTrack:
       type: object
       properties:
@@ -2855,12 +3259,14 @@ components:
       - lesson
       - question
       - path
+      - article
       type: string
       description: |-
         * `course` - Course
         * `lesson` - Lesson
         * `question` - Question
         * `path` - Learning path
+        * `article` - Article
     ContentLanguageEnum:
       enum:
       - en
@@ -2882,6 +3288,19 @@ components:
       required:
       - key
       - path
+    CountedRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - name
+      - slug
     CourseCard:
       type: object
       properties:
@@ -3503,6 +3922,50 @@ components:
       required:
       - answer_html
       - question
+    Feed:
+      type: object
+      properties:
+        title:
+          type: string
+        link:
+          type: string
+        description:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedItem'
+      required:
+      - description
+      - items
+      - link
+      - title
+    FeedItem:
+      type: object
+      properties:
+        title:
+          type: string
+        link:
+          type: string
+          description: Locale-prefixed path, e.g. /hi/blog/padhne-ki-aadat
+        dek:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        authors:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+      required:
+      - authors
+      - category
+      - dek
+      - link
+      - published_at
+      - title
     Footer:
       type: object
       properties:
@@ -3978,6 +4441,36 @@ components:
       required:
       - like_count
       - liked
+    ListFilter:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ListFilterKindEnum'
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        author:
+          $ref: '#/components/schemas/AuthorPublic'
+        seo:
+          $ref: '#/components/schemas/Seo'
+      required:
+      - kind
+      - name
+      - seo
+      - slug
+    ListFilterKindEnum:
+      enum:
+      - category
+      - tag
+      - author
+      type: string
+      description: |-
+        * `category` - category
+        * `tag` - tag
+        * `author` - author
     Liveness:
       type: object
       properties:
@@ -4119,6 +4612,16 @@ components:
       required:
       - merged
       - skipped
+    NamedRef:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
     NullEnum:
       type: 'null'
     PagePath:
@@ -4824,7 +5327,7 @@ components:
           - type: 'null'
         fallback:
           type: boolean
-          description: Only the English version exists
+          description: 'Shown in its original language: not written in the reader''s'
         lesson_count:
           type:
           - integer
@@ -5118,6 +5621,7 @@ components:
       - paths
       - subjects
       - questions
+      - blog
       type: string
       description: |-
         * `pages` - pages
@@ -5126,6 +5630,7 @@ components:
         * `paths` - paths
         * `subjects` - subjects
         * `questions` - questions
+        * `blog` - blog
     SocialLinks:
       type: object
       properties:
@@ -5707,6 +6212,347 @@ components:
       - level
       - dismissible
       - options
+    ArticleBodyBlock:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - rich_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/RichTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - callout
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CalloutBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - code
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CodeBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - math
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/MathBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - table
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TableBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - tabs
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/TabsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - figure
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FigureBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - video
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/VideoBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - quote
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/QuoteBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - downloads
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DownloadsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - faq
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/FaqBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - heading
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/HeadingBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - image_text
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ImageTextBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - gallery
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/GalleryBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - columns
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ColumnsBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - divider
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/DividerBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - cta_banner
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CtaBannerBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - course_carousel
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/CourseCarouselBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - article_list
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ArticleListBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - upi_donation
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/UpiDonationBlock'
+        required:
+        - type
+        - id
+        - value
+    ArticleListBlock:
+      type: object
+      properties:
+        heading:
+          type: string
+        source:
+          type: string
+          enum:
+          - latest
+          - category
+          - tag
+          - manual
+        category:
+          type:
+          - string
+          - 'null'
+          description: Category slug
+        tag:
+          type:
+          - string
+          - 'null'
+          description: Tag slug
+        articles:
+          type: array
+          items:
+            type: string
+          description: Article slugs
+        count:
+          type: integer
+        layout:
+          type: string
+          enum:
+          - grid
+          - list
+        more_link:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleCard'
+        more_href:
+          type:
+          - string
+          - 'null'
+          description: Locale-less list path
+      required:
+      - heading
+      - source
+      - category
+      - tag
+      - articles
+      - count
+      - layout
+      - more_link
+      - options
+      - cards
+      - more_href
     CalloutBlock:
       type: object
       properties:
@@ -7498,6 +8344,20 @@ components:
             type: string
           value:
             $ref: '#/components/schemas/InstituteGalleryBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - article_list
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ArticleListBlock'
         required:
         - type
         - id

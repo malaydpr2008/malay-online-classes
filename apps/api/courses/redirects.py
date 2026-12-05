@@ -26,6 +26,13 @@ SNIPPET_PREFIX = {Subject: "/subjects/", LearningPath: "/paths/"}
 
 def path_from_url_path(page: Page, url_path: str) -> str | None:
     """The public path a (specific, English) page has, or had, at `url_path`."""
+    from blog.models import ArticlePage  # slice 018; articles may live in either language's tree
+
+    if isinstance(page, ArticlePage):
+        segments = [part for part in url_path.split("/") if part]
+        if len(segments) >= 3 and segments[-2] == "blog":
+            return f"/blog/{segments[-1]}"
+        return None
     root = site_root()
     if root is None or not url_path.startswith(root.url_path):
         return None
@@ -53,6 +60,9 @@ def path_from_url_path(page: Page, url_path: str) -> str | None:
 
 
 def _is_english(page: Page) -> bool:
+    """Pages whose paths count: English pages, and blog articles in any language (ADR-0016)."""
+    if page.specific_class is not None and page.specific_class.__name__ == "ArticlePage":
+        return True
     return bool(page.locale_id) and page.locale.language_code == DEFAULT_LANGUAGE
 
 
@@ -169,5 +179,10 @@ def resolve(path: str) -> str | None:
     from qa.public import is_public
 
     if isinstance(page, QuestionPage) and not is_public(page):
+        return None
+    from blog.models import ArticlePage
+    from blog.public import public_articles
+
+    if isinstance(page, ArticlePage) and not public_articles().filter(pk=page.pk).exists():
         return None
     return target

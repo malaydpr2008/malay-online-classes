@@ -18,7 +18,8 @@ def test_preview_groups_in_fixed_order(anon, lib):
     response = anon.get("/api/v1/search/", {"q": "loops"})
     assert response.status_code == 200
     body = response.json()
-    assert [g["kind"] for g in body["groups"]] == ["course", "lesson", "question", "path"]
+    kinds = [g["kind"] for g in body["groups"]]
+    assert kinds == ["course", "lesson", "question", "path", "article"]
     lessons = body["groups"][1]
     assert lessons["results"][0]["title"] == "Loops in Python"
     row = lessons["results"][0]

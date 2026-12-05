@@ -19,6 +19,7 @@ const GROUP_LABEL = {
   lesson: "groupLessons",
   question: "groupAnswers",
   path: "groupPaths",
+  article: "groupArticles",
 } as const;
 
 function one(value: string | string[] | undefined): string {

@@ -63,6 +63,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   once by the site setup: hero with WhatsApp and Call, achievements, both teachers, five programs, an FAQ and a
   Visit us block (address, hours, directions link; no embedded map). `/institute/gallery` holds photos, student
   work (filter by program, guardian-consent tick for photos of students) and films that load only on tap.
+- **Slice 018 (Blog):** `/blog` in English and Hindi with articles in one language or both (language badge and
+  notice), categories, tags, authors, numbered pages and an RSS feed per language. Writers draft from templates
+  and submit; Reviewers publish or schedule. Likes, comments, search, share cards, sitemap and a home "From the
+  blog" row. The blog stays a draft, links hidden, until the Owner publishes it. Measured at 5,000 articles.
 
 ## Getting started
 

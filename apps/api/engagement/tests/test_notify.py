@@ -159,7 +159,7 @@ def test_a_comment_removed_before_sending_sends_nothing(api, page, teacher):
 def test_broker_failure_does_not_fail_the_post(
     api, page, teacher, django_capture_on_commit_callbacks
 ):
-    target = "engagement.services.notify_instructors.delay"
+    target = "engagement.services.notify_owners.delay"
     with (
         patch(target, side_effect=OSError("broker down")) as delay,
         django_capture_on_commit_callbacks(execute=True),

@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { negotiateLocale } from "./i18n/negotiate";
+import { blogPageOneTarget } from "./lib/blog-redirect";
 import { masterclassTarget } from "./lib/masterclass-redirect";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale, routing } from "./i18n/routing";
 
@@ -40,6 +41,9 @@ export default async function proxy(request: NextRequest) {
     if (target) return NextResponse.redirect(new URL(target, request.url), 308);
   }
 
+  const blogTarget = blogPageOneTarget(pathname);
+  if (blogTarget) return NextResponse.redirect(new URL(blogTarget, request.url), 308);
+
   if (pathname === "/") {
     const preferred = remembered ?? negotiateLocale(request.headers.get("accept-language"));
     if (preferred && preferred !== routing.defaultLocale && LOCALES.includes(preferred)) {
@@ -59,8 +63,8 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip API/admin/media routes, the internal CMS revalidation and health routes, the video embed page
-  // (its language is a query parameter, slice 004), Next internals and files.
+  // (its language is a query parameter, slice 004), the blog feeds, Next internals and files.
   matcher: [
-    "/((?!api|_allauth|accounts|admin|cms-admin|cms-revalidate|embed|healthz|static|media|uploads|_next|_vercel|.*\\..*).*)",
+    "/((?!api|_allauth|accounts|admin|cms-admin|cms-revalidate|embed|feeds|healthz|static|media|uploads|_next|_vercel|.*\\..*).*)",
   ],
 };

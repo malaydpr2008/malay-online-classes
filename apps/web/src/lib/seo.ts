@@ -37,9 +37,10 @@ export function localeAlternates(
   locale: Locale,
   translations?: Translations,
   fallback = false,
+  contentLocale: Locale = "en",
 ): Metadata["alternates"] {
   const en = localePath(path, "en");
-  if (fallback) return { canonical: en };
+  if (fallback) return { canonical: localePath(path, contentLocale) };
   const hi = localePath(path, "hi");
   const canonical = locale === "hi" ? hi : en;
   const locales = localesOf(translations);
@@ -62,6 +63,8 @@ export type PageSeo = {
   type?: "website" | "video.other";
   translations?: Translations;
   fallback?: boolean;
+  /** with `fallback`: the language the content exists in (canonical URL); English unless given */
+  contentLocale?: Locale;
   noindex?: boolean;
 };
 
@@ -74,7 +77,7 @@ export async function pageMetadata(seo: PageSeo): Promise<Metadata> {
   const t = await getTranslations({ locale: seo.locale, namespace: "seo" });
   const siteName = common("siteName");
   const description = seo.description?.trim() || t("siteDescription");
-  const alternates = localeAlternates(seo.path, seo.locale, seo.translations, seo.fallback);
+  const alternates = localeAlternates(seo.path, seo.locale, seo.translations, seo.fallback, seo.contentLocale);
   const url = (alternates?.canonical as string) ?? localePath(seo.path, seo.locale);
   const other = seo.locale === "hi" ? "en_IN" : "hi_IN";
   const images = seo.image

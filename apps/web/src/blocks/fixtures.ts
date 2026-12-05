@@ -446,6 +446,21 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         cards: [0, 1, 2, 3].map((i) => sampleCourse(t, i)),
       }),
     })),
+    article_list: (["grid", "list"] as const).map((layout) => ({
+      label: layout,
+      block: block("article_list", {
+        heading: t.title,
+        source: "latest",
+        category: null,
+        tag: null,
+        articles: [],
+        count: 3,
+        layout,
+        more_link: true,
+        more_href: "/blog",
+        cards: [0, 1, 2].map((i) => sampleArticle(t, i)),
+      }),
+    })),
     qa_highlights: [3, 4].map((count) => ({
       label: `${count} answers`,
       block: block("qa_highlights", {
@@ -705,6 +720,24 @@ function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
     featured: i === 0,
     path: "/courses",
     fallback: false,
+    like_count: null,
+  };
+}
+
+function sampleArticle(t: Text, i: number): Schemas["ArticleCard"] {
+  return {
+    key: `00000000-0000-4000-8000-0000000002${String(i).padStart(2, "0")}`,
+    slug: `sample-article-${i}`,
+    path: "/blog",
+    title: `${t.feature[i % 3]} ${i + 1}`,
+    dek: t.subtitle,
+    cover: { ...image(((i % 3) + 1) as 1 | 2 | 3, ""), width: 1600, height: 900 },
+    category: { slug: "study-tips", name: t.eyebrow },
+    authors: [{ slug: "sample-author", name: t.person, photo: null }],
+    published_at: "2026-11-01T10:00:00Z",
+    reading_minutes: 4 + i,
+    shown_language: i === 2 ? "hi" : "en",
+    fallback: i === 2,
     like_count: null,
   };
 }

@@ -1,5 +1,5 @@
 /** Strings for the share sheet. The island gets them as props (CLAUDE.md: labels as props). */
-export type ShareKind = "course" | "lesson" | "path" | "question";
+export type ShareKind = "course" | "lesson" | "path" | "question" | "article";
 
 export type ShareLabels = {
   share: string;

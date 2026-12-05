@@ -27,6 +27,7 @@ from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
 # Reserved slugs that one page type may take: its web route renders that page (009 research R1).
 RESERVED_SLUG_OWNERS = {
     "donate": "donations.DonatePage",
+    "blog": "blog.BlogIndexPage",
     "institute": "institute.InstitutePage",
 }
 
@@ -98,6 +99,7 @@ class HomePage(BasePage):
         "qa.AnswersIndexPage",
         "donations.DonatePage",
         "institute.InstitutePage",
+        "blog.BlogIndexPage",
     ]
     max_count = len(LANGUAGES)  # one per language
 

@@ -65,12 +65,13 @@ pages mirror them. `CoursesIndexPage` and `AnswersIndexPage` arrive with slices 
 `AnswersIndexPage` are Wagtail pages with a `body` StreamField of blocks (see
 `06-cms-blocks.md`).
 
-**Blog (planned, slice 018; `docs/05-information-architecture.md` § Blog):** `BlogIndexPage` (one per language,
+**Blog (slice 018, `apps/api/blog/`; `docs/05-information-architecture.md` § Blog, ADR-0016):** `BlogIndexPage` (one per language,
 optional intro `body`) → `ArticlePage` (title, slug, dek, cover image, `body` with the article block set, category,
 tags, ordered authors, featured flag, optional social image; `reading_minutes` derived on save, never edited). An
 article may exist in one language only (created directly under that language's blog). Snippets: `BlogCategory`
 (translatable) and `Author` (name, photo, translatable bio, optional link to a user and to an `Instructor`). Tags
-reuse the course `Tag` snippet if the plan finds it fits, so one tag can gather courses and articles. Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,
+reuse the course `Tag` snippet (one tag can gather courses and articles). `published_at` is set on first publish
+and copied to translations; the article's engagement target is its first-created public version. Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,
 `FooterSettings*`, `SiteSettings` (social links, UPI VPA, like threshold, comment moderation, contact info).
 
 ## Accounts

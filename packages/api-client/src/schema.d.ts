@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/v1/blog/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["blog_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/articles/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["blog_articles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/articles/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["blog_article"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blog/feed/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["blog_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cms/pages/paths/": {
         parameters: {
             query?: never;
@@ -1110,9 +1174,225 @@ export interface components {
             sort: components["schemas"]["SortEnum"];
             subject: string[];
         };
+        ArticleBodyBlock: {
+            id: string;
+            /** @enum {string} */
+            type: "rich_text";
+            value: components["schemas"]["RichTextBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "callout";
+            value: components["schemas"]["CalloutBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "code";
+            value: components["schemas"]["CodeBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "math";
+            value: components["schemas"]["MathBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "table";
+            value: components["schemas"]["TableBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "tabs";
+            value: components["schemas"]["TabsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "figure";
+            value: components["schemas"]["FigureBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "video";
+            value: components["schemas"]["VideoBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "quote";
+            value: components["schemas"]["QuoteBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "downloads";
+            value: components["schemas"]["DownloadsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "faq";
+            value: components["schemas"]["FaqBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "heading";
+            value: components["schemas"]["HeadingBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "image_text";
+            value: components["schemas"]["ImageTextBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "gallery";
+            value: components["schemas"]["GalleryBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "columns";
+            value: components["schemas"]["ColumnsBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "divider";
+            value: components["schemas"]["DividerBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "cta_banner";
+            value: components["schemas"]["CtaBannerBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "course_carousel";
+            value: components["schemas"]["CourseCarouselBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "article_list";
+            value: components["schemas"]["ArticleListBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "upi_donation";
+            value: components["schemas"]["UpiDonationBlock"];
+        };
+        ArticleCard: {
+            authors: components["schemas"]["AuthorRef"][];
+            category: components["schemas"]["NamedRef"] | null;
+            cover: components["schemas"]["Image"] | null;
+            dek: string;
+            /** @description True when shown in its other language (show a language badge) */
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Shared by the article's language versions
+             */
+            key: string;
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
+            /** @description Locale-free path, e.g. /blog/how-to-study */
+            path: string;
+            /** Format: date-time */
+            published_at: string;
+            reading_minutes: number;
+            /**
+             * @description The language of the version shown
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            shown_language: components["schemas"]["LanguageEnum"];
+            slug: string;
+            title: string;
+        };
+        ArticleDetail: {
+            allow_comments: boolean;
+            authors: components["schemas"]["AuthorPublic"][];
+            body: components["schemas"]["ArticleBodyBlock"][];
+            category: components["schemas"]["NamedRef"] | null;
+            cover: components["schemas"]["Image"] | null;
+            dek: string;
+            /** @description True when shown in its other language (show a language badge) */
+            fallback: boolean;
+            /**
+             * Format: uuid
+             * @description Shared by the article's language versions
+             */
+            key: string;
+            /** @description Null below the site's threshold (006 FR-002) */
+            like_count: number | null;
+            original_language: components["schemas"]["LanguageEnum"];
+            /** @description Locale-free path, e.g. /blog/how-to-study */
+            path: string;
+            /** Format: date-time */
+            published_at: string;
+            reading_minutes: number;
+            related: components["schemas"]["ArticleCard"][];
+            seo: components["schemas"]["Seo"];
+            /**
+             * @description The language of the version shown
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            shown_language: components["schemas"]["LanguageEnum"];
+            slug: string;
+            tags: components["schemas"]["NamedRef"][];
+            title: string;
+            toc: components["schemas"]["TocEntry"][];
+            translations: components["schemas"]["TranslationLink"][];
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        ArticleList: {
+            count: number;
+            filter: components["schemas"]["ListFilter"] | null;
+            page: number;
+            pages: number;
+            results: components["schemas"]["ArticleCard"][];
+        };
+        ArticleListBlock: {
+            /** @description Article slugs */
+            articles: string[];
+            cards: components["schemas"]["ArticleCard"][];
+            /** @description Category slug */
+            category: string | null;
+            count: number;
+            heading: string;
+            /** @enum {string} */
+            layout: "grid" | "list";
+            /** @description Locale-less list path */
+            more_href: string | null;
+            more_link: boolean;
+            options: components["schemas"]["CommonOptions"];
+            /** @enum {string} */
+            source: "latest" | "category" | "tag" | "manual";
+            /** @description Tag slug */
+            tag: string | null;
+        };
+        AuthorPublic: {
+            bio: string;
+            name: string;
+            photo: components["schemas"]["Image"] | null;
+            slug: string;
+        };
+        AuthorRef: {
+            name: string;
+            photo: components["schemas"]["Image"] | null;
+            slug: string;
+        };
         AvatarUploadRequest: {
             /** Format: binary */
             file: string;
+        };
+        Blog: {
+            categories: components["schemas"]["CountedRef"][];
+            featured: components["schemas"]["ArticleCard"] | null;
+            feed_url: string;
+            intro: components["schemas"]["PageBodyBlock"][];
+            seo: components["schemas"]["Seo"];
+            tags: components["schemas"]["CountedRef"][];
+            title: string;
+            translations: components["schemas"]["TranslationLink"][];
         };
         CalloutBlock: {
             /** @description Sanitised HTML */
@@ -1356,9 +1636,10 @@ export interface components {
          *     * `lesson` - Lesson
          *     * `question` - Question
          *     * `path` - Learning path
+         *     * `article` - Article
          * @enum {string}
          */
-        ContentKindEnum: "course" | "lesson" | "question" | "path";
+        ContentKindEnum: "course" | "lesson" | "question" | "path" | "article";
         /**
          * @description * `en` - English
          *     * `hi` - Hindi
@@ -1374,6 +1655,11 @@ export interface components {
             /** Format: uuid */
             key: string;
             path: string;
+        };
+        CountedRef: {
+            count: number;
+            name: string;
+            slug: string;
         };
         CourseAboutBlock: {
             id: string;
@@ -1756,6 +2042,22 @@ export interface components {
             link: components["schemas"]["Link"] | null;
             title: string;
         };
+        Feed: {
+            description: string;
+            items: components["schemas"]["FeedItem"][];
+            link: string;
+            title: string;
+        };
+        FeedItem: {
+            authors: string[];
+            category: string;
+            dek: string;
+            /** @description Locale-prefixed path, e.g. /hi/blog/padhne-ki-aadat */
+            link: string;
+            /** Format: date-time */
+            published_at: string;
+            title: string;
+        };
         FigureBlock: {
             caption: string;
             image: components["schemas"]["Image"];
@@ -2125,6 +2427,21 @@ export interface components {
             href: string;
             label: string;
         };
+        ListFilter: {
+            author?: components["schemas"]["AuthorPublic"];
+            description?: string;
+            kind: components["schemas"]["ListFilterKindEnum"];
+            name: string;
+            seo: components["schemas"]["Seo"];
+            slug: string;
+        };
+        /**
+         * @description * `category` - category
+         *     * `tag` - tag
+         *     * `author` - author
+         * @enum {string}
+         */
+        ListFilterKindEnum: "category" | "tag" | "author";
         Liveness: {
             status: components["schemas"]["LivenessStatusEnum"];
         };
@@ -2192,6 +2509,10 @@ export interface components {
         MergeResult: {
             merged: number;
             skipped: number;
+        };
+        NamedRef: {
+            name: string;
+            slug: string;
         };
         NullEnum: null;
         PageBodyBlock: {
@@ -2364,6 +2685,11 @@ export interface components {
             /** @enum {string} */
             type: "institute_gallery";
             value: components["schemas"]["InstituteGalleryBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "article_list";
+            value: components["schemas"]["ArticleListBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2673,7 +2999,7 @@ export interface components {
         SearchResult: {
             /** @description Lesson: course title; Question/course: subject; path: summary */
             context: string;
-            /** @description Only the English version exists */
+            /** @description Shown in its original language: not written in the reader's */
             fallback: boolean;
             /**
              * Format: uuid
@@ -2796,9 +3122,10 @@ export interface components {
          *     * `paths` - paths
          *     * `subjects` - subjects
          *     * `questions` - questions
+         *     * `blog` - blog
          * @enum {string}
          */
-        SitemapSectionNameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions";
+        SitemapSectionNameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions" | "blog";
         SiteSettings: {
             address: string;
             contact_email: string;
@@ -3199,6 +3526,133 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    blog_home: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Blog"];
+                };
+            };
+            /** @description Not public (draft blog, unknown article, page or filter) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blog_articles: {
+        parameters: {
+            query?: {
+                author?: string;
+                category?: string;
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+                page?: number;
+                tag?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleList"];
+                };
+            };
+            /** @description Not public (draft blog, unknown article, page or filter) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blog_article: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleDetail"];
+                };
+            };
+            /** @description Not public (draft blog, unknown article, page or filter) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blog_feed: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `en` - English
+                 *     * `hi` - हिन्दी
+                 */
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feed"];
+                };
+            };
+        };
+    };
     cms_page_paths: {
         parameters: {
             query?: never;
@@ -5185,7 +5639,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                kind: "course" | "lesson" | "path" | "question";
+                kind: "article" | "course" | "lesson" | "path" | "question";
             };
             cookie?: never;
         };

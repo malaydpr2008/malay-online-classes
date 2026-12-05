@@ -41,7 +41,8 @@ COURSE, MASTERCLASS, LESSON, PATH, SUBJECT, QUESTION, PAGE, SITE = (
     "page",
     "site",
 )
-KINDS = (COURSE, MASTERCLASS, LESSON, PATH, SUBJECT, QUESTION, PAGE, SITE)
+ARTICLE, BLOG = "article", "blog"  # slice 018
+KINDS = (COURSE, MASTERCLASS, LESSON, PATH, SUBJECT, QUESTION, PAGE, SITE, ARTICLE, BLOG)
 LANGUAGES = ("en", "hi")
 
 # Badges are part of the picture, so they live here (the API has no gettext catalogues).
@@ -52,6 +53,14 @@ BADGES: dict[str, dict[str, str]] = {
     PATH: {"en": "Learning path", "hi": "लर्निंग पाथ"},
     SUBJECT: {"en": "Subject", "hi": "विषय"},
     QUESTION: {"en": "Answer", "hi": "उत्तर"},
+    ARTICLE: {"en": "Article", "hi": "लेख"},
+    BLOG: {"en": "Blog", "hi": "ब्लॉग"},
+}
+# Blog list cards (kind `blog`, key `home` or `{category|tag|author}-{slug}`), worded as the pages.
+BLOG_TITLES: dict[str, dict[str, str]] = {
+    "category": {"en": "Articles in {name}", "hi": "{name} के लेख"},
+    "tag": {"en": "Tagged {name}", "hi": "टैग: {name}"},
+    "author": {"en": "Articles by {name}", "hi": "{name} के लेख"},
 }
 FREE = {"en": "Free", "hi": "निःशुल्क"}
 SITE_NAME = "Malay Online Classes"
@@ -77,6 +86,8 @@ class Card:
     badge: str = ""
     colour: str = "navy"
     picture: Any = None  # a Wagtail image, drawn on the right when present
+    byline: str = ""  # a line under the title (article authors)
+    free: bool = True  # "· Free" after the badge (not for articles)
 
     @property
     def picture_id(self) -> str:
@@ -97,6 +108,11 @@ class Card:
             self.colour,
             self.picture_id,
         ]
+        # only when set, so the cards made before slice 018 keep their URLs
+        if self.byline:
+            parts.append(self.byline)
+        if not self.free:
+            parts.append("not-free")
         return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:10]
 
     @property
@@ -204,6 +220,59 @@ def site_card(name: str, locale: str) -> Card:
     return Card(kind=SITE, key=name, locale=locale, title=titles.get(locale, titles["en"]))
 
 
+def article_card(page: Any, locale: str) -> Card:
+    """The version in `locale` when it is public, else the original (ADR-0016)."""
+    from blog import public as blog_public
+
+    versions = blog_public.versions(page.translation_key)
+    served = next((v for v in versions if v.locale.language_code == locale), None)
+    served = served or (versions[0] if versions else page)
+    chosen = served.category
+    category = (
+        blog_public.localized([chosen], locale).get(chosen.translation_key) if chosen else None
+    )
+    authors = [link.author for link in served.article_authors.select_related("author")]
+    names = blog_public.localized(authors, locale)
+    return Card(
+        kind=ARTICLE,
+        key=str(page.translation_key),
+        locale=locale,
+        title=served.title,
+        badge=category.name if category else _badge(ARTICLE, locale),
+        picture=served.cover,
+        byline=", ".join(names[a.translation_key].name for a in authors),
+        free=False,
+    )
+
+
+def blog_card(name: str, locale: str) -> Card | None:
+    """`home`, or `{category|tag|author}-{slug}` of an existing item; None otherwise."""
+    from blog import public as blog_public
+    from blog.content import TITLES
+    from blog.models import Author, BlogCategory
+    from courses.models import Tag
+
+    if name == "home":
+        index = blog_public.blog(locale)
+        title = index.title if index else TITLES.get(locale, TITLES["en"])
+        return Card(kind=BLOG, key=name, locale=locale, title=title, badge=_badge(BLOG, locale))
+    kind, _, slug = name.partition("-")
+    model: Any = {"category": BlogCategory, "tag": Tag, "author": Author}.get(kind)
+    found = model.objects.filter(slug=slug).first() if model and slug else None
+    if found is None:
+        return None
+    item = blog_public.localized([found], locale)[found.translation_key]
+    titles = BLOG_TITLES[kind]
+    return Card(
+        kind=BLOG,
+        key=name,
+        locale=locale,
+        title=titles.get(locale, titles["en"]).format(name=item.name),
+        badge=_badge(BLOG, locale),
+        picture=getattr(item, "photo", None),
+    )
+
+
 # ── Resolution for the image view: (kind, key, locale) → the current card of public content ──
 
 
@@ -212,6 +281,10 @@ def resolve_card(kind: str, key: str, locale: str) -> Card | None:
         return None
     if kind == SITE:
         return site_card(key, locale) if key in SITE_CARDS else None
+    if kind == BLOG:
+        from blog import public as blog_public
+
+        return blog_card(key, locale) if blog_public.blog_live(locale) else None
     try:
         uuid = UUID(key)
     except ValueError:
@@ -234,6 +307,11 @@ def resolve_card(kind: str, key: str, locale: str) -> Card | None:
     if kind == QUESTION:
         question = public_questions().filter(translation_key=uuid).first()
         return question_card(question, locale) if question else None
+    if kind == ARTICLE:
+        from blog import public as blog_public
+
+        article = blog_public.original(uuid)
+        return article_card(article, locale) if article else None
     return _page_card(uuid, locale)
 
 

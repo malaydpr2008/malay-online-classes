@@ -1,5 +1,6 @@
 """What can be liked and discussed (research R3). Clients say `(kind, key)`; rows point at the
-English source page. Slice 007 added `question` (007 research R11); existing rows are unchanged."""
+English source page. Slice 007 added `question` (007 research R11); slice 018 added `article`,
+whose rows point at the article's original version (a Hindi-only one has no English page)."""
 
 from __future__ import annotations
 
@@ -9,6 +10,9 @@ from uuid import UUID
 
 from django.contrib.contenttypes.models import ContentType
 
+from blog.models import ArticlePage
+from blog.paths import article_path
+from blog.public import original as original_article
 from courses.models import CoursePage, LessonPage, course_of
 from courses.paths import course_path, is_masterclass, lesson_path
 from courses.public import public_courses, public_lessons_by_key
@@ -18,7 +22,8 @@ from qa.public import public_questions, question_path
 COURSE = "course"
 LESSON = "lesson"
 QUESTION = "question"
-KINDS = (COURSE, LESSON, QUESTION)
+ARTICLE = "article"
+KINDS = (COURSE, LESSON, QUESTION, ARTICLE)
 
 
 @dataclass(frozen=True)
@@ -41,8 +46,8 @@ class Target:
 
     @property
     def course(self) -> Any:
-        """The course whose instructors moderate and get emails; Questions have none."""
-        if self.kind == QUESTION:
+        """The course whose instructors moderate and get emails; none for Questions, articles."""
+        if self.kind in (QUESTION, ARTICLE):
             return None
         return self.page if self.kind == COURSE else course_of(self.page)
 
@@ -50,6 +55,8 @@ class Target:
     def path(self) -> str:
         if self.kind == QUESTION:
             return question_path(self.page)
+        if self.kind == ARTICLE:
+            return article_path(self.page)
         return course_path(self.page) if self.kind == COURSE else lesson_path(self.page)
 
 
@@ -74,6 +81,9 @@ def resolve(kind: str, key: UUID) -> Target | None:
     if kind == QUESTION:
         question = public_questions().filter(translation_key=key).first()
         return Target(QUESTION, question, _content_type(QuestionPage)) if question else None
+    if kind == ARTICLE:
+        article = original_article(key)
+        return Target(ARTICLE, article, _content_type(ArticlePage)) if article else None
     return None
 
 
@@ -86,6 +96,8 @@ def of_comment(comment: Any) -> Target | None:
         kind = LESSON
     elif model is QuestionPage:
         kind = QUESTION
+    elif model is ArticlePage:
+        kind = ARTICLE
     else:
         return None
     page = model.objects.filter(pk=comment.object_id).first()

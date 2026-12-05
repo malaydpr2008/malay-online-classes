@@ -35,6 +35,7 @@ ORDER = (
     "explorer",
     "content",
     "courses",
+    "blog",  # slice 018: categories and authors (articles are in Pages)
     "community",
     "donations",
     "reports",

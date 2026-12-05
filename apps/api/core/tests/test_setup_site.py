@@ -76,7 +76,7 @@ def test_setup_site_carries_the_partner_institute_and_the_band():
     assert PartnerInstitute.objects.get(locale__language_code="en").whatsapp == "919468739118"
     home = HomePage.objects.get(locale__language_code="en")
     types = [block["type"] for block in home.body.raw_data]
-    assert types[4:8] == ["heading", "stats", "instructor_spotlight", "cta_banner"]
+    assert types[5:9] == ["heading", "stats", "instructor_spotlight", "cta_banner"]
 
 
 def test_setup_site_never_overwrites_a_home_a_person_saved(django_user_model):

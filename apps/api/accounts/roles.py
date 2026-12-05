@@ -14,6 +14,7 @@ ADMIN = "Admin"
 CONTENT_EDITOR = "Content Editor"
 REVIEWER = "Reviewer"
 INSTRUCTOR = "Instructor"
+WRITER = "Writer"  # slice 018: blog articles only
 FRONT_DESK = "Front Desk"
 ACCOUNTANT = "Accountant"
 TEACHER = "Teacher"
@@ -25,6 +26,7 @@ ALL_ROLES = [
     CONTENT_EDITOR,
     REVIEWER,
     INSTRUCTOR,
+    WRITER,
     FRONT_DESK,
     ACCOUNTANT,
     TEACHER,
