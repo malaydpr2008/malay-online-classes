@@ -4,7 +4,7 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| SC-001 speed at 5,000 articles | `/blog`, page 400, a category, an article: LCP ≤ 2.0 s, CLS ≤ 0.1 (throttled phone); home JS budget | Local Lighthouse (real devtools throttling, mobile, 3 runs, median) on the CI stack with 4,980 public articles: `/blog` 995 ms, `/blog/page/400` 963 ms, `/blog/category/study-tips` 989 ms, `/blog/how-to-study-maths` 936 ms; CLS ≤ 0.006. CI gates the new `blog-en`, `blog-hi` and `article` legs and the home JS budget (§ CI) | ✅ |
+| SC-001 speed at 5,000 articles | `/blog`, page 400, a category, an article: LCP ≤ 2.0 s, CLS ≤ 0.1 (throttled phone); home JS budget | Local Lighthouse (real devtools throttling, mobile, 3 runs, median) on the CI stack with 4,980 public articles: `/blog` 995 ms, `/blog/page/400` 963 ms, `/blog/category/study-tips` 989 ms, `/blog/how-to-study-maths` 936 ms; CLS ≤ 0.006. CI gates `blog-en` and `blog-hi` on every budget. **The article page loads 161,204 B of script** (CI, against 153,600 B): the lesson's reader, like, discussion and share islands add one 8.3 KB gz chunk over a home page at 153,563 B. Owner decision 2026-12-05: the `article` leg keeps the LCP, CLS and score gates and reports script size (`script_report`), like the lesson and question pages | ⚠️ partly (lists met; article script size reported) |
 | SC-002 lists at volume | list pages at 5,000 articles within 20 % of 50 (server) | Query counts identical (25 per list page, 29 blog home). Median times 50 → 4,980 articles: English list page 1 151 → 142 ms, Hindi list 142 → 174 ms (+23 %), category list 133 → 167 ms (+26 %), blog home 107 → 140 ms (+31 %). Run-to-run noise was up to ±60 % (tests ran in the same VM). What still grows is one narrow scan (~18 ms) for the one-row-per-article language rule; cache hits, which readers get, are flat | ⚠️ partly (English lists met; three reads 23–31 % over, inside the noise) |
 | SC-003 Writer → Reviewer | write and submit < 15 min, approve < 2 min, on `/blog` at once | The flow is covered by E2E `blog-workflow` (a Writer drafts from a template, can submit, has no Publish) and pytest `test_workflow` (submit, Reviewer approves or asks for changes, the article is public at once). The Owner's timed, untrained run has **not been done yet** | ⏳ Owner |
 | SC-004 en / hi / both | each appears right in both lists, badge and notice, no hreflang to a missing version | pytest `test_public` (one row per article in each language, fallback, draft Hindi blog) and `test_api` (`translations`); E2E `blog.spec` (language badge in each list, Hindi-only notice and canonical, `hreflang` for both versions only on the bilingual article, feeds per language) | ✅ |
@@ -87,6 +87,10 @@ The full list query sorted 5,030 wide rows (49 ms); it now sorts keys only (18 m
   page (test added).
 - **Cards made before 018 keep their URLs**: new card fields enter the version hash only when they differ from
   the default.
+- **A draft needs only a title** (found by CI's E2E): the Authors panel's one empty row stayed required on a
+  draft save, and the slug stayed empty when the title field never lost focus. The form now drops an empty author
+  row on drafts (submitting still needs one) and fills an empty slug from an ASCII title (pytest added).
+- **Article script size is reported, not gated** (owner, 2026-12-05; see SC-001).
 - Block #37 placed on an article can list that same article (the spec doesn't require excluding it).
 - Volume pages are created through `add_child` (no revisions): a few minutes for 5,000.
 

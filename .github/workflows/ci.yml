@@ -255,10 +255,12 @@ jobs:
           - { name: catalog-search, path: "/courses?q=python", advisory: true }
           # slice 017: the Shreeji Tutorials page has the home budgets (LCP is the hero headline)
           - { name: institute, path: /institute }
-          # slice 018: the blog list and an article have the home budgets (LCP is the featured / article cover)
+          # slice 018: the blog lists have the home budgets (LCP is the featured cover). An article is gated on
+          # LCP, CLS and scores; its script size is reported (owner, 2026-12-05): it carries the lesson's reader,
+          # like, discussion and share islands (+8.3 KB gz) over a full home budget (specs/018-blog/validation.md)
           - { name: blog-en, path: /blog }
           - { name: blog-hi, path: /hi/blog }
-          - { name: article, path: /blog/how-to-study-maths }
+          - { name: article, path: /blog/how-to-study-maths, script_report: true }
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -333,7 +335,13 @@ jobs:
           nohup pnpm start --port 3100 > /tmp/web.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null "$url"
           for _ in 1 2 3; do curl --fail --silent --output /dev/null "$url"; done
-          gate pnpm exec lhci autorun --collect.url="$url" --collect.startServerCommand=""
+          # script_report legs: every assertion stays, script size warns instead of failing
+          config=./lighthouserc.json
+          if [ "${{ matrix.script_report == true }}" = "true" ]; then
+            node -e 'const c=require("./lighthouserc.json"); c.ci.assert.assertions["resource-summary:script:size"][0]="warn"; require("fs").writeFileSync("lighthouserc.leg.json", JSON.stringify(c))'
+            config=./lighthouserc.leg.json
+          fi
+          gate pnpm exec lhci autorun --config="$config" --collect.url="$url" --collect.startServerCommand=""
           gate pnpm exec lhci autorun --config=./lighthouserc.lcp.json --collect.url="$url" --collect.startServerCommand=""
       - name: API log on failure
         if: failure()

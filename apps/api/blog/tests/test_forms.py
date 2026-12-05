@@ -57,3 +57,33 @@ def test_a_template_fills_the_body_and_the_writer_is_the_author(pages):
     assert [a.author_id for a in page.get_latest_revision_as_object().article_authors.all()] == [
         profile.pk
     ]
+
+
+def test_a_draft_needs_only_a_title(pages):
+    """What the browser sends for a new article (FR-024): the one empty author row the panel shows
+    and no slug when the title field never lost focus. A writer without a profile can save it."""
+    client = staff_client("new-writer@x.com", roles.WRITER)
+    response = add(
+        client,
+        "en",
+        "",
+        title="Only A Title",
+        article_authors=inline_formset([{"author": ""}], min=1),
+    )
+    assert response.status_code == 302, response.content.decode()[:800]
+    page = ArticlePage.objects.get(title="Only A Title")
+    assert page.slug == "only-a-title" and not page.live
+    assert page.get_latest_revision_as_object().article_authors.count() == 0
+
+
+def test_submitting_still_needs_an_author(pages):
+    client = staff_client("new-writer@x.com", roles.WRITER)
+    response = add(
+        client,
+        "en",
+        "needs-author",
+        **{"action-submit": "Submit"},
+        article_authors=inline_formset([{"author": ""}], min=1),
+    )
+    assert response.status_code == 200
+    assert not ArticlePage.objects.filter(slug="needs-author").exists()

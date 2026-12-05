@@ -21,7 +21,8 @@ test("a Writer drafts from a template and can submit but not publish", async ({ 
   // a draft needs only a title
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/cms-admin\/pages\/\d+\/edit\/$/);
-  expect(await page.content()).toContain("What you need"); // the template filled the body
+  // the template filled the body (rich text keeps its text in the editor's value attribute)
+  expect(await page.content()).toContain("Start with one or two sentences");
   await expect(page.locator("#id_start_from")).toHaveCount(0); // templates only when creating
 
   // no Publish action for a Writer; submitting without the article's facts is refused
