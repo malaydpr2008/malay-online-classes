@@ -1277,6 +1277,11 @@ export interface components {
         } | {
             id: string;
             /** @enum {string} */
+            type: "button_row";
+            value: components["schemas"]["ButtonRowBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
             type: "section";
             value: components["schemas"]["ArticleSectionBlock"];
         };
@@ -1480,6 +1485,11 @@ export interface components {
                 /** @enum {string} */
                 type: "upi_donation";
                 value: components["schemas"]["UpiDonationBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
             })[];
         };
         AuthorPublic: {
@@ -1506,6 +1516,12 @@ export interface components {
             tags: components["schemas"]["CountedRef"][];
             title: string;
             translations: components["schemas"]["TranslationLink"][];
+        };
+        ButtonRowBlock: {
+            /** @enum {string} */
+            align: "start" | "center" | "end";
+            buttons: components["schemas"]["Cta"][];
+            options: components["schemas"]["CommonOptions"];
         };
         CalloutBlock: {
             /** @description Sanitised HTML */
@@ -1657,6 +1673,11 @@ export interface components {
                 /** @enum {string} */
                 type: "downloads";
                 value: components["schemas"]["DownloadsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
             })[];
         };
         ColumnsBlock: {
@@ -1982,9 +2003,12 @@ export interface components {
             title: string;
         };
         Cta: {
+            icon: ("arrow-right" | "external-link" | "download" | "play" | "whatsapp" | "phone" | "mail" | "map-pin" | "calendar" | "heart" | "book-open") | null;
             link: components["schemas"]["Link"];
             /** @enum {string} */
-            style: "primary" | "secondary";
+            size: "sm" | "md" | "lg";
+            /** @enum {string} */
+            style: "solid" | "outline" | "ghost" | "link";
         };
         CtaBannerBlock: {
             body: string;
@@ -2138,6 +2162,8 @@ export interface components {
         };
         FeatureGridBlock: {
             /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
+            /** @enum {string} */
             columns: "2" | "3" | "4";
             heading: string;
             /** @enum {string} */
@@ -2197,6 +2223,8 @@ export interface components {
             image: components["schemas"]["Image"];
         };
         GoalProgressBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             goals: {
                 current_paise: number;
                 description: string;
@@ -2310,6 +2338,8 @@ export interface components {
             title: string;
         };
         InstructorSpotlightBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             heading: string;
             instructors: {
                 bio: string;
@@ -2806,6 +2836,11 @@ export interface components {
         } | {
             id: string;
             /** @enum {string} */
+            type: "button_row";
+            value: components["schemas"]["ButtonRowBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
             type: "section";
             value: components["schemas"]["SectionBlock"];
         };
@@ -3299,6 +3334,11 @@ export interface components {
                 /** @enum {string} */
                 type: "article_list";
                 value: components["schemas"]["ArticleListBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
             })[];
         };
         SectionHeading: {
@@ -3553,6 +3593,8 @@ export interface components {
          */
         SuggestionStatusEnum: "new" | "accepted" | "answered" | "declined" | "withdrawn";
         SupportersWallBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             entries: {
                 message: string;
                 /** @description YYYY-MM (when it was approved, IST) */
@@ -3624,6 +3666,8 @@ export interface components {
             slug: string;
         };
         TestimonialsBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             count: number;
             heading: string;
             items: {

@@ -21,7 +21,10 @@ def test_home_in_english_and_hindi():
     assert en["body"][0]["value"]["title"] == "Learn for free"
     assert en["body"][0]["value"]["primary_cta"] == {
         "link": {"label": "Browse", "href": "/courses", "external": False},
-        "style": "primary",
+        # stored as a pre-018a "primary" button: read as solid, large, with an arrow
+        "style": "solid",
+        "size": "lg",
+        "icon": "arrow-right",
     }
     assert en["body"][0]["value"]["secondary_cta"] is None
     assert en["body"][0]["value"]["image"] is None

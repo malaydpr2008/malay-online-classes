@@ -7,6 +7,7 @@ from wagtail import blocks
 
 from .announcement import AnnouncementBlock
 from .article_list import ArticleListBlock
+from .button_row import ButtonRowBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .columns import ColumnsBlock
@@ -83,6 +84,8 @@ class PageBodyBlock(LibraryStreamBlock):
     institute_gallery = InstituteGalleryBlock()
     # slice 018
     article_list = ArticleListBlock()
+    # slice 018a (section: added below, its columns hold this set)
+    button_row = ButtonRowBlock()
 
 
 class LessonBodyBlock(LibraryStreamBlock):
@@ -120,6 +123,7 @@ class ArticleBodyBlock(LessonBodyBlock):
     course_carousel = CourseCarouselBlock()
     article_list = ArticleListBlock()
     upi_donation = UpiDonationBlock()
+    button_row = ButtonRowBlock()
 
 
 # ── Slice 018a: layout tools (research R5, R11) ───────────────────────────────────────────

@@ -4,6 +4,7 @@ import { formatPaise } from "@/lib/money";
 import type { BlockProps } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cardClasses } from "@/components/ui/card";
+import { CARD_VARIANT } from "./card-style";
 
 /**
  * #25 Impact / goal progress (slice 009, research R11). Amounts and the percentage come from the API;
@@ -22,7 +23,7 @@ export function GoalProgress({ value }: BlockProps<"goal_progress">) {
           });
           const percent = t("percent", { percent: goal.percent });
           return (
-            <li key={i} className={cardClasses({ className: "p-6" })}>
+            <li key={i} className={cardClasses({ variant: CARD_VARIANT[value.card_style], className: "p-6" })}>
               <h3 className="text-lg font-semibold text-text">{goal.title}</h3>
               {goal.description && <p className="mt-1 text-muted">{goal.description}</p>}
               <div

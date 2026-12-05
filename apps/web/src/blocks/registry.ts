@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Accordion } from "./Accordion";
 import { AnnouncementBlock } from "./AnnouncementBar";
+import { ButtonRow } from "./ButtonRow";
 import { Callout } from "./Callout";
 import { Code } from "./Code";
 import { Columns } from "./Columns";
@@ -82,6 +83,7 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   institute_gallery: InstituteGallery,
   // slice 018a
   section: Section,
+  button_row: ButtonRow,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */

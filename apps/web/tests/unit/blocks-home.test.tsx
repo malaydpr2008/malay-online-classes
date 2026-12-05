@@ -44,6 +44,7 @@ const GRID: PageBlock = {
   type: "feature_grid",
   id: "b-grid",
   value: {
+    card_style: "elevated",
     heading: "Why us",
     heading_level: "h2",
     columns: "3",
@@ -78,7 +79,14 @@ const CTA: PageBlock = {
     variant: "gradient",
     title: "Prefer a classroom?",
     body: "Visit us.",
-    buttons: [{ link: { label: "Institute", href: "/institute", external: false }, style: "primary" }],
+    buttons: [
+      {
+        link: { label: "Institute", href: "/institute", external: false },
+        style: "solid",
+        size: "lg",
+        icon: "arrow-right",
+      },
+    ],
     image: null,
     options: OPTIONS,
   },
@@ -87,8 +95,8 @@ const CTA: PageBlock = {
 describe("block runtime", () => {
   it("has a component for every block type the API documents", () => {
     // docs/06-cms-blocks.md: v1 (1–5, 10–16, 20, 23, 29, 32, 33) + slice 003 (6, 7, 17–19, 21, 22, image)
-    // + slice 007 (8) + slice 009 (24, 25, 9, 30, 35) + slice 017 (28, 36) + slice 018 (37) + slice 018a (38)
-    expect(Object.keys(BLOCKS)).toHaveLength(36);
+    // + slice 007 (8) + slice 009 (24, 25, 9, 30, 35) + slice 017 (28, 36) + slice 018 (37) + slice 018a (38, 40)
+    expect(Object.keys(BLOCKS)).toHaveLength(37);
   });
 
   it("renders blocks in order inside frames with their options", () => {

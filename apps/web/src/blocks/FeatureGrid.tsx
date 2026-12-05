@@ -5,6 +5,7 @@ import { FEATURE_ICONS } from "./icons";
 import type { BlockProps } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cardClasses } from "@/components/ui/card";
+import { CARD_VARIANT } from "./card-style";
 
 const COLUMNS = { "2": "md:grid-cols-2", "3": "md:grid-cols-3", "4": "sm:grid-cols-2 lg:grid-cols-4" } as const;
 
@@ -23,7 +24,10 @@ export function FeatureGrid({ value }: BlockProps<"feature_grid">) {
         {value.items.map((item, i) => {
           const Icon = item.icon ? FEATURE_ICONS[item.icon] : undefined;
           return (
-            <li key={i} className={cardClasses({ className: "flex flex-col p-6" })}>
+            <li
+              key={i}
+              className={cardClasses({ variant: CARD_VARIANT[value.card_style], className: "flex flex-col p-6" })}
+            >
               {value.style === "image" && item.image && (
                 <Picture
                   image={item.image}

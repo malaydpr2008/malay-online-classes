@@ -6,6 +6,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   },
 }));
+// the page shows CMS buttons (slice 018a), whose locale-aware links need a router
+vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => undefined,
   getTranslations: async () => (k: string) => k,

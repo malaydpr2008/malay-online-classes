@@ -25,6 +25,7 @@ def link(label: str = "", url: str = "", page: int | None = None) -> dict[str, A
 
 
 def cta(label: str = "", url: str = "", style: str = "primary") -> dict[str, Any]:
+    """A button as stored before slice 018a (legacy style values are read as today's look)."""
     return {"link": link(label, url), "style": style}
 
 

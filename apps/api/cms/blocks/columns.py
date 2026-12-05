@@ -1,5 +1,6 @@
 from wagtail import blocks
 
+from .button_row import ButtonRowBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .common import LibraryBlock
@@ -29,6 +30,7 @@ class ColumnContentBlock(LibraryStreamBlock):
     math = MathBlock()
     table = TableBlock()
     downloads = DownloadsBlock()
+    button_row = ButtonRowBlock()  # slice 018a
 
 
 class ColumnBlock(blocks.StructBlock):

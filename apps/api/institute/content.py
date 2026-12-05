@@ -13,6 +13,7 @@ from typing import Any
 from django.db import transaction
 from wagtail.models import Locale
 
+from cms.blocks.common import OUTLINE, SOLID
 from cms.models import HomePage
 from cms.paths import DEFAULT_LANGUAGE
 
@@ -263,8 +264,8 @@ def institute_body(language: str, teachers: list[int]) -> list[dict[str, Any]]:
                 "eyebrow": t["eyebrow"],
                 "title": t["title"],
                 "subtitle": t["subtitle"],
-                "primary_cta": {"link": whatsapp_link(t["whatsapp"]), "style": "primary"},
-                "secondary_cta": {"link": call_link(t["call"]), "style": "secondary"},
+                "primary_cta": {"link": whatsapp_link(t["whatsapp"]), **SOLID},
+                "secondary_cta": {"link": call_link(t["call"]), **OUTLINE},
                 "image": NO_IMAGE,
                 "options": options(spacing="lg"),
             },
@@ -326,7 +327,7 @@ def institute_body(language: str, teachers: list[int]) -> list[dict[str, Any]]:
                 "variant": "simple",
                 "title": t["batches"],
                 "body": t["batches_body"],
-                "buttons": [{"link": whatsapp_link(t["whatsapp"]), "style": "primary"}],
+                "buttons": [{"link": whatsapp_link(t["whatsapp"]), **SOLID}],
                 "image": NO_IMAGE,
                 "options": options(theme="accent", spacing="md"),
             },

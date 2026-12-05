@@ -4,6 +4,7 @@ import { Picture } from "@/components/cms/Picture";
 import type { BlockProps } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cardClasses } from "@/components/ui/card";
+import { CARD_VARIANT } from "./card-style";
 
 type Person = BlockProps<"instructor_spotlight">["value"]["instructors"][number];
 
@@ -39,7 +40,10 @@ export function InstructorSpotlight({ value }: BlockProps<"instructor_spotlight"
       ) : (
         <ul className={`grid gap-5 sm:grid-cols-2 ${value.instructors.length >= 3 ? "lg:grid-cols-3" : ""}`.trim()}>
           {value.instructors.map((person, i) => (
-            <li key={i} className={cardClasses({ className: "flex gap-4 p-5" })}>
+            <li
+              key={i}
+              className={cardClasses({ variant: CARD_VARIANT[value.card_style], className: "flex gap-4 p-5" })}
+            >
               <Photo photo={person.photo} large={false} />
               <div>
                 <h3 className="text-lg font-semibold text-text">{person.name}</h3>

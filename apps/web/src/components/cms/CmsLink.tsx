@@ -1,7 +1,7 @@
 import type { Schemas } from "@moc/api-client";
-import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { type ButtonSize, buttonClasses } from "@/components/ui/button";
+import { BUTTON_ICONS, TRAILING_ICONS } from "@/blocks/icons";
+import { type ButtonVariant, buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { CmsLinkData } from "@/lib/cms";
 
@@ -29,13 +29,24 @@ export function CmsLink({
   );
 }
 
-/** A CMS button (hero, CTA banner): primary = saffron accent with an arrow, secondary = outline. */
-export function CtaButton({ cta, size = "lg" }: { cta: Schemas["Cta"]; size?: ButtonSize }) {
-  const primary = cta.style === "primary";
+// editor button styles → kit variants (slice 018a, research R8)
+const VARIANT: Record<Schemas["Cta"]["style"], ButtonVariant> = {
+  solid: "accent",
+  outline: "outline",
+  ghost: "ghost",
+  link: "link",
+};
+
+/** A CMS button (hero, CTA banner, image + text, button row): style, size and an optional icon chosen by the editor. */
+export function CtaButton({ cta }: { cta: Schemas["Cta"] }) {
+  const Icon = cta.icon ? BUTTON_ICONS[cta.icon] : null;
+  const icon = Icon && <Icon aria-hidden="true" className={cta.size === "sm" ? "size-4" : "size-5"} />;
+  const trailing = cta.icon !== null && TRAILING_ICONS.has(cta.icon);
   return (
-    <CmsLink link={cta.link} className={buttonClasses({ variant: primary ? "accent" : "outline", size })}>
+    <CmsLink link={cta.link} className={buttonClasses({ variant: VARIANT[cta.style], size: cta.size })}>
+      {!trailing && icon}
       {cta.link.label}
-      {primary && <ArrowRight aria-hidden="true" className="size-5" />}
+      {trailing && icon}
     </CmsLink>
   );
 }

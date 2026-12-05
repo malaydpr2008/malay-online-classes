@@ -2,6 +2,7 @@ import { Heart } from "lucide-react";
 import type { BlockProps } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cardClasses } from "@/components/ui/card";
+import { CARD_VARIANT } from "./card-style";
 
 /** "2026-11" → "November 2026" / "नवंबर 2026" (a fixed day, so no time zone can shift the month). */
 function monthLabel(month: string, locale: string): string {
@@ -26,7 +27,7 @@ export function SupportersWall({ value, locale }: BlockProps<"supporters_wall">)
       {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {value.entries.map((entry, i) => (
-          <li key={i} className={cardClasses({ className: "p-5" })}>
+          <li key={i} className={cardClasses({ variant: CARD_VARIANT[value.card_style], className: "p-5" })}>
             <p className="flex items-center gap-2 font-semibold text-text">
               <Heart aria-hidden="true" className="size-4 shrink-0 text-accent" />
               {entry.name}

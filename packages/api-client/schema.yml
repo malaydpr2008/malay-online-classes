@@ -6499,6 +6499,20 @@ components:
           type:
             type: string
             enum:
+            - button_row
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ButtonRowBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
             - section
           id:
             type: string
@@ -6881,8 +6895,43 @@ components:
               - type
               - id
               - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - button_row
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ButtonRowBlock'
+              required:
+              - type
+              - id
+              - value
       required:
       - blocks
+    ButtonRowBlock:
+      type: object
+      properties:
+        buttons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cta'
+          minItems: 1
+          maxItems: 3
+        align:
+          type: string
+          enum:
+          - start
+          - center
+          - end
+        options:
+          $ref: '#/components/schemas/CommonOptions'
+      required:
+      - buttons
+      - align
+      - options
     CalloutBlock:
       type: object
       properties:
@@ -7124,6 +7173,20 @@ components:
                   type: string
                 value:
                   $ref: '#/components/schemas/DownloadsBlock'
+              required:
+              - type
+              - id
+              - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - button_row
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ButtonRowBlock'
               required:
               - type
               - id
@@ -7462,11 +7525,37 @@ components:
         style:
           type: string
           enum:
-          - primary
-          - secondary
+          - solid
+          - outline
+          - ghost
+          - link
+        size:
+          type: string
+          enum:
+          - sm
+          - md
+          - lg
+        icon:
+          oneOf:
+          - type: string
+            enum:
+            - arrow-right
+            - external-link
+            - download
+            - play
+            - whatsapp
+            - phone
+            - mail
+            - map-pin
+            - calendar
+            - heart
+            - book-open
+          - type: 'null'
       required:
       - link
       - style
+      - size
+      - icon
     CtaBannerBlock:
       type: object
       properties:
@@ -7588,6 +7677,12 @@ components:
             $ref: '#/components/schemas/FeatureItem'
           minItems: 1
           maxItems: 12
+        card_style:
+          type: string
+          enum:
+          - elevated
+          - outlined
+          - plain
         options:
           $ref: '#/components/schemas/CommonOptions'
       required:
@@ -7596,6 +7691,7 @@ components:
       - columns
       - style
       - items
+      - card_style
       - options
     FeatureItem:
       type: object
@@ -7722,11 +7818,18 @@ components:
             - current_paise
             - percent
             - reached
+        card_style:
+          type: string
+          enum:
+          - elevated
+          - outlined
+          - plain
         options:
           $ref: '#/components/schemas/CommonOptions'
       required:
       - heading
       - goals
+      - card_style
       - options
     HeadingBlock:
       type: object
@@ -7984,6 +8087,12 @@ components:
             - title
             - bio
             - photo
+        card_style:
+          type: string
+          enum:
+          - elevated
+          - outlined
+          - plain
         options:
           $ref: '#/components/schemas/CommonOptions'
       required:
@@ -7991,6 +8100,7 @@ components:
       - heading
       - source
       - instructors
+      - card_style
       - options
     LessonBodyBlock:
       oneOf:
@@ -8697,6 +8807,20 @@ components:
           type:
             type: string
             enum:
+            - button_row
+          id:
+            type: string
+          value:
+            $ref: '#/components/schemas/ButtonRowBlock'
+        required:
+        - type
+        - id
+        - value
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
             - section
           id:
             type: string
@@ -9294,6 +9418,20 @@ components:
               - type
               - id
               - value
+            - type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - button_row
+                id:
+                  type: string
+                value:
+                  $ref: '#/components/schemas/ButtonRowBlock'
+              required:
+              - type
+              - id
+              - value
       required:
       - blocks
     SectionHeading:
@@ -9377,6 +9515,12 @@ components:
           type: string
         limit:
           type: integer
+        card_style:
+          type: string
+          enum:
+          - elevated
+          - outlined
+          - plain
         options:
           $ref: '#/components/schemas/CommonOptions'
         entries:
@@ -9398,6 +9542,7 @@ components:
       required:
       - heading
       - limit
+      - card_style
       - options
       - entries
     Tab:
@@ -9630,6 +9775,12 @@ components:
             - name
             - role
             - photo
+        card_style:
+          type: string
+          enum:
+          - elevated
+          - outlined
+          - plain
         options:
           $ref: '#/components/schemas/CommonOptions'
       required:
@@ -9638,6 +9789,7 @@ components:
       - source
       - count
       - items
+      - card_style
       - options
     TimelineBlock:
       type: object
