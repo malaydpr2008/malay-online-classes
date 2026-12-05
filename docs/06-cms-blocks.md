@@ -106,9 +106,26 @@ and **require alt text**.
 | 34 | **Continue learning** | optional heading; empty for Visitors, filled in the browser for Learners with a course in progress (slice 005) | Home |
 | 35 | **Supporters wall** | donors who asked to be shown and an Admin approved: name, message, month (never an amount) | Donate page |
 | 36 | **Institute gallery** | tabs: institute photos, student work (filter by program), films (play on tap); from `/institute/gallery` | Institute page |
+| 37 | **Article list** (slice 018) | source: `latest` · `category` · `tag` · `manual`; 3–6 cards; grid · list | Home, blog intro, any page |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.
+
+**Article block set (slice 018):** the lesson subset plus Heading + intro, Image + text split, Gallery, Columns,
+Divider, CTA banner, Course carousel, Article list and UPI donation card. Page-level blocks (Hero, Announcement,
+Continue learning, institute and donation-page blocks) stay out of articles.
+
+## Planned layout tools (slice 018a; owner, 2026-12-05)
+More layout freedom for editors **inside** the design system: editors choose and arrange, the tokens decide the look.
+No free colours, fonts or sizes (AA contrast, Devanagari line-height and the JS budget stay guaranteed).
+- **Section** (#38): a full-width band (any shared theme, optional background image with a token overlay) holding a
+  grid of nested blocks in set layouts: 1 · ½+½ · ⅔+⅓ · ⅓+⅔ · ⅓×3 · ¼×4, stacking on phones; vertical alignment.
+  Extends what block 33 Columns does.
+- **Saved block** (#39): a snippet holding one composed block (a CTA, a banner, a promo); pages place it with a
+  chooser. Edit it once and every page using it updates (revalidation follows the snippet's save).
+- **Button styles** for every link button: `solid` · `outline` · `ghost` · `link`, sizes S/M/L, optional icon from a
+  fixed list. **Card styles** for grid blocks: `plain` · `outlined` · `elevated`.
+- New ideas for blocks keep coming through development (`new-cms-block`), tested in both languages and themes.
 
 ## Design guidelines
 - Each block renders well in **all** themes and in both languages (Devanagari line-height).
@@ -119,3 +136,5 @@ Download list, Accordion. These keep lessons consistent and printable.
 
 ## Page templates (starting compositions the admin can clone)
 Home · About · Our Goals & Donate · Institute · Subject landing · Contact · Campaign/landing page.
+**Article templates (slice 018):** Tutorial / How-to · News · Story · Photo essay · List ("7 ways to…"); a new
+article can start from one of them.
