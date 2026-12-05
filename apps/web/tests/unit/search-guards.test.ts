@@ -48,6 +48,13 @@ describe("search code stays on the search routes", () => {
     expect(search.filter((name) => shell.includes(name))).toEqual([]);
   });
 
+  it("search code never imports the blog's components (article rows are plain results)", () => {
+    const blog = files("src/components/search").filter((path) =>
+      /from "@\/components\/blog\//.test(readFileSync(path, "utf8")),
+    );
+    expect(blog).toEqual([]);
+  });
+
   it("the shell only links to /search, without prefetching", () => {
     const header = readFileSync("src/components/shell/Header.tsx", "utf8");
     expect(header).toMatch(/href="\/search"\s+prefetch=\{false\}/);

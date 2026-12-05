@@ -184,7 +184,9 @@ def render(card: Card) -> bytes:
     # badge chip ("Course · Free")
     top = 92
     if card.badge:
-        label = f"{card.badge} · {FREE.get(card.locale, FREE['en'])}"
+        label = card.badge
+        if card.free:
+            label += f" · {FREE.get(card.locale, FREE['en'])}"
         size = 28
         chip_w = text_width(draw, label, size) + 40
         draw.rounded_rectangle((MARGIN, top, MARGIN + chip_w, top + 52), radius=26, fill=accent)
@@ -200,8 +202,14 @@ def render(card: Card) -> bytes:
         draw_text(draw, (MARGIN, baseline), line, size, INK)
         baseline += line_height
 
-    # site mark
+    # byline (article authors), when it fits above the site mark
     mark_y = HEIGHT - MARGIN - 44
+    if card.byline and baseline + 8 < mark_y - 24:
+        byline, _ = wrap(draw, clean_title(card.byline), 30, right - MARGIN)
+        if byline:
+            draw_text(draw, (MARGIN, baseline + 8), byline[0], 30, MUTED, bold=False)
+
+    # site mark
     draw.rounded_rectangle((MARGIN, mark_y, MARGIN + 44, mark_y + 44), radius=10, fill=SAFFRON)
     draw_text(draw, (MARGIN + 10, mark_y + 34), "M", 32, NAVY)
     draw_text(draw, (MARGIN + 60, mark_y + 32), SITE_NAME, 28, MUTED, bold=False)

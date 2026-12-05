@@ -14,6 +14,7 @@ from uuid import UUID
 from django.core.cache import cache
 from wagtail.models import Page
 
+from blog import public as blog_public
 from cms.blocks.common import image_payload
 from cms.paths import DEFAULT_LANGUAGE
 from courses.models import ChapterPage, CoursePage, LearningPath, LessonPage
@@ -44,6 +45,8 @@ def public_subset(kind: str, keys: Iterable[UUID]) -> set[UUID]:
         return _public_lesson_keys(keys)
     elif kind == Kind.QUESTION:
         qs = public_questions().filter(translation_key__in=keys)
+    elif kind == Kind.ARTICLE:
+        qs = blog_public.public_articles().filter(translation_key__in=keys)
     else:
         qs = public_paths().filter(translation_key__in=keys)
     return set(qs.values_list("translation_key", flat=True))
@@ -159,6 +162,30 @@ def _questions(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
     return out
 
 
+def _articles(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
+    """The reader's language version when it is live, else the original (with `fallback`)."""
+    pages = list(
+        blog_public.listed(language)
+        .filter(translation_key__in=keys)
+        .select_related("category", "cover", "locale")
+    )
+    categories = blog_public.localized([p.category for p in pages], language)
+    out = {}
+    for page in pages:
+        category = categories.get(page.category.translation_key) if page.category else None
+        out[page.translation_key] = _row(
+            Kind.ARTICLE,
+            page.translation_key,
+            title=page.title,
+            context=category.name if category else "",
+            path=f"/blog/{page.slug}",
+            thumbnail=image_payload(page.cover, "", THUMB_WIDTHS),
+            fallback=bool(getattr(page, "fallback", False)),
+            minutes=page.reading_minutes,
+        )
+    return out
+
+
 def _paths(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
     paths = list(public_paths().filter(translation_key__in=keys).select_related("cover"))
     served = localized_snippets(paths, language)
@@ -183,6 +210,7 @@ _HYDRATORS = {
     Kind.LESSON: _lessons,
     Kind.QUESTION: _questions,
     Kind.PATH: _paths,
+    Kind.ARTICLE: _articles,
 }
 
 

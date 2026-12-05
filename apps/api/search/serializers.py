@@ -28,7 +28,9 @@ class SearchResultSerializer(serializers.Serializer):
     )
     path = serializers.CharField(help_text="Locale-free path, e.g. /courses/algebra/intro")
     thumbnail = NullableImageField()
-    fallback = serializers.BooleanField(help_text="Only the English version exists")
+    fallback = serializers.BooleanField(
+        help_text="Shown in its original language: not written in the reader's"
+    )
     lesson_count = serializers.IntegerField(allow_null=True, help_text="Courses; paths: courses")
     minutes = serializers.IntegerField(allow_null=True)
 

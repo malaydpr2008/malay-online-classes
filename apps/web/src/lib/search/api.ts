@@ -11,7 +11,7 @@ export type SearchResult = Schemas["SearchResult"];
 export type SearchKind = SearchResult["kind"];
 export type Locale = "en" | "hi";
 
-export const KINDS: SearchKind[] = ["course", "lesson", "question", "path"];
+export const KINDS: SearchKind[] = ["course", "lesson", "question", "path", "article"];
 export const MIN_QUERY = 2;
 
 /** `null` when the request failed or was aborted; callers keep what they showed. */

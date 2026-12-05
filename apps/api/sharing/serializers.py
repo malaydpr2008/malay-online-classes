@@ -16,7 +16,7 @@ class ShareEventCreateSerializer(serializers.Serializer):
 
 class SitemapSectionSerializer(serializers.Serializer):
     name = serializers.ChoiceField(
-        choices=["pages", "courses", "lessons", "paths", "subjects", "questions"]
+        choices=["pages", "courses", "lessons", "paths", "subjects", "questions", "blog"]
     )  # SitemapSectionNameEnum
     lastmod = serializers.DateTimeField(allow_null=True)
     pages = serializers.IntegerField(help_text="Number of files: /sitemaps/{name}-{n}.xml past 1")

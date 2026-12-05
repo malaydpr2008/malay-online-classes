@@ -155,6 +155,21 @@ def home_body(
                 "options": options(spacing="md"),
             },
         },
+        # renders nothing while the blog is a draft (slice 018)
+        {
+            "type": "article_list",
+            "value": {
+                "heading": t["blog_heading"],
+                "source": "latest",
+                "category": None,
+                "tag": None,
+                "articles": [],
+                "count": 3,
+                "layout": "grid",
+                "more_link": True,
+                "options": options(spacing="md"),
+            },
+        },
         *band(t, institute_page, teachers or []),
         # renders nothing until an Editor chooses public paths
         {
@@ -233,6 +248,7 @@ HOME: dict[str, dict[str, Any]] = {
         "upi_heading": "Support free learning",
         "upi_appeal": "Every course here is free. A small UPI donation keeps it that way.",
         "answers_heading": "Latest video answers",
+        "blog_heading": "From the blog",
         "faq_heading": "Frequently asked questions",
         "faq": [
             ("Are the courses really free?",
@@ -272,6 +288,7 @@ HOME: dict[str, dict[str, Any]] = {
         "upi_heading": "मुफ़्त पढ़ाई में सहयोग करें",
         "upi_appeal": "यहाँ हर कोर्स मुफ़्त है। UPI से छोटा-सा दान इसे मुफ़्त बनाए रखता है।",
         "answers_heading": "नए वीडियो उत्तर",
+        "blog_heading": "ब्लॉग से",
         "faq_heading": "अक्सर पूछे जाने वाले सवाल",
         "faq": [
             ("क्या कोर्स सच में मुफ़्त हैं?",
@@ -350,10 +367,13 @@ def legal_body(draft: str, paragraphs: list[str]) -> list[Raw]:
 # The Shreeji Tutorials entry links to the InstitutePage with the page chooser, so it hides itself while that page
 # is a draft (016 research R1). `INSTITUTE` marks it; `entry()` turns it into a page link (or drops it).
 INSTITUTE = "/institute"
+# The Blog entry is a page link to the BlogIndexPage too, hidden until the Owner publishes it (018 R13).
+BLOG = "/blog"
+PAGE_ENTRIES = (INSTITUTE, BLOG)
 
 NAVIGATION: dict[str, list[tuple[str, str]]] = {
-    "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Shreeji Tutorials", INSTITUTE), ("Donate", "/donate")],
-    "hi": [("कोर्स", "/courses"), ("जवाब", "/answers"), ("श्रीजी ट्यूटोरियल्स", INSTITUTE), ("सहयोग करें", "/donate")],
+    "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Blog", BLOG), ("Shreeji Tutorials", INSTITUTE), ("Donate", "/donate")],
+    "hi": [("कोर्स", "/courses"), ("जवाब", "/answers"), ("ब्लॉग", BLOG), ("श्रीजी ट्यूटोरियल्स", INSTITUTE), ("सहयोग करें", "/donate")],
 }  # fmt: skip
 
 FOOTER: dict[str, dict[str, Any]] = {
@@ -370,19 +390,27 @@ FOOTER: dict[str, dict[str, Any]] = {
 }  # fmt: skip
 
 
-def entry(label: str, url: str, institute_page: int | None) -> Raw | None:
-    """A menu or footer link; the institute entry is a page link, or nothing without the page."""
-    if url == INSTITUTE:
-        return page_link(label, institute_page) if institute_page else None
+def entry(
+    label: str, url: str, institute_page: int | None, blog_page: int | None = None
+) -> Raw | None:
+    """A menu or footer link; the institute and blog entries are page links, or nothing without
+    their page."""
+    if url in PAGE_ENTRIES:
+        page = institute_page if url == INSTITUTE else blog_page
+        return page_link(label, page) if page else None
     return link(label, url)
 
 
-def nav_items(language: str, institute_page: int | None = None) -> list[Raw]:
-    links = (entry(label, url, institute_page) for label, url in NAVIGATION[language])
+def nav_items(
+    language: str, institute_page: int | None = None, blog_page: int | None = None
+) -> list[Raw]:
+    links = (entry(label, url, institute_page, blog_page) for label, url in NAVIGATION[language])
     return [{"type": "link", "value": value} for value in links if value]
 
 
-def footer_columns(language: str, institute_page: int | None = None) -> list[Raw]:
+def footer_columns(
+    language: str, institute_page: int | None = None, blog_page: int | None = None
+) -> list[Raw]:
     return [
         {
             "type": "column",
@@ -391,7 +419,7 @@ def footer_columns(language: str, institute_page: int | None = None) -> list[Raw
                 "links": [
                     value
                     for label, url in links
-                    if (value := entry(label, url, institute_page)) is not None
+                    if (value := entry(label, url, institute_page, blog_page)) is not None
                 ],
             },
         }

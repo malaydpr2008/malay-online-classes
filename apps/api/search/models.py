@@ -21,6 +21,7 @@ class Kind(models.TextChoices):
     LESSON = "lesson", "Lesson"
     QUESTION = "question", "Question"
     PATH = "path", "Learning path"
+    ARTICLE = "article", "Article"
 
 
 class Locale(models.TextChoices):

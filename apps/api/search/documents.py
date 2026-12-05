@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
+from blog import public as blog_public
 from cms.paths import DEFAULT_LANGUAGE
 from courses.models import CoursePage, LearningPath, LessonPage, Tag, course_of
 from courses.public import (
@@ -200,11 +201,45 @@ def _path_versions(key: UUID) -> list[Version]:
     return out
 
 
+def _article_versions(key: UUID) -> list[Version]:
+    """Each live version in its own language (a one-language article is found in that language
+    only, ADR-0016); words from the title, dek, body, category, tags and authors."""
+    out = []
+    for page in blog_public.versions(key):
+        language = page.locale.language_code
+        if language not in LANGUAGES:
+            continue
+        links = page.article_authors.select_related("author")
+        authors = blog_public.localized([link.author for link in links], language)
+        category = (
+            blog_public.localized([page.category], language).get(page.category.translation_key)
+            if page.category
+            else None
+        )
+        tags = [link.tag for link in page.article_tags.select_related("tag")]
+        out.append(
+            Version(
+                locale=language,
+                object_id=page.pk,
+                a=page.title,
+                b=page.dek,
+                c=_join(
+                    stream_text(page.body),
+                    category.name if category else "",
+                    _tag_names(tags, language),
+                    *(a.name for a in authors.values()),
+                ),
+            )
+        )
+    return out
+
+
 _BUILDERS = {
     Kind.COURSE: _course_versions,
     Kind.LESSON: _lesson_versions,
     Kind.QUESTION: _question_versions,
     Kind.PATH: _path_versions,
+    Kind.ARTICLE: _article_versions,
 }
 
 
@@ -226,4 +261,8 @@ def public_keys(kind: str) -> list[UUID]:
         return public
     if kind == Kind.QUESTION:
         return list(public_questions().values_list("translation_key", flat=True))
+    if kind == Kind.ARTICLE:
+        return list(
+            blog_public.public_articles().values_list("translation_key", flat=True).distinct()
+        )
     return list(public_paths().values_list("translation_key", flat=True))

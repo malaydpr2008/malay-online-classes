@@ -20,7 +20,13 @@ from .models import Kind
 from .results import public_subset
 
 RRF_K = 60
-ALL_KINDS = [Kind.COURSE.value, Kind.LESSON.value, Kind.QUESTION.value, Kind.PATH.value]
+ALL_KINDS = [
+    Kind.COURSE.value,
+    Kind.LESSON.value,
+    Kind.QUESTION.value,
+    Kind.PATH.value,
+    Kind.ARTICLE.value,
+]
 
 
 @dataclass

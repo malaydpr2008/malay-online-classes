@@ -7,6 +7,7 @@ const TEXT_KEY = {
   lesson: "textLesson",
   path: "textPath",
   question: "textQuestion",
+  article: "textArticle",
 } as const satisfies Record<ShareKind, string>;
 
 /** Placeholders go back in as `{name}`; `fill()` sets them where the values are known. */
