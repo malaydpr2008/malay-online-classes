@@ -100,4 +100,15 @@ The full list query sorted 5,030 wide rows (49 ms); it now sorts keys only (18 m
 
 ## CI
 
-- Pending: PR run with the `full-ci` label (recorded after it finishes).
+- PR #16 run 47530223251 (`b71163f`, `full-ci`): API, Web, Contract and 13 of 14 Lighthouse legs passed. Failed:
+  the new `article` leg on script size (161,204 B against 153,600 B; see SC-001) and E2E shard 1 on
+  `blog-workflow` (a Writer's title-only draft was refused; the spec had only failed locally for the
+  environmental `docker` reason, so it had never run). Fixed in `17fd703` (form + owner's `script_report` decision).
+- Run 47538477139 (`17fd703`): 20 of 21 passed; E2E shard 2 failed on mobile WebKit only (`/blog/page/1` sent two
+  `Location` headers). Fixed in `01eda60` (proxy redirect + unit test).
+- Run 47542387970 (`01eda60`): **all 21 checks passed**: API 24 min, Web 1 min, Contract, E2E shards 1–3
+  (14 / 12 / 7 min: desktop Chromium, Chrome H.264, mobile WebKit) and all 15 Lighthouse legs. The new `blog-en`
+  and `blog-hi` legs pass every budget, including the 153,600 B script gate; `article` passes LCP, CLS and the
+  scores and warns on script size (161,204 B), as decided.
+- Locally, the `docker` stand-in (`docker` forwarded to the dev VM) made the staff specs runnable from the host;
+  the 20 environmental failures in the local run were specs of that kind.
