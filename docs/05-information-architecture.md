@@ -98,7 +98,7 @@ and easy to browse with **thousands of articles**, in English and Hindi. Built b
 
 **Pages**
 - **`/blog`**: an editable intro (CMS blocks, optional), one featured article (large card), then the latest
-  articles as a card grid with numbered pagination (`?page=N`, 12 per page; no infinite scroll, so every page is a
+  articles as a card grid with numbered pagination (`/blog/page/N`, 12 per page; no infinite scroll, so every page is a
   real link a search engine and a parent can reopen). Category chips and popular tags sit above the grid.
 - **`/blog/category/{c}`, `/blog/tag/{t}`, `/blog/author/{a}`**: the same list, filtered, each with its own title,
   description and preview card. The author page shows the author's photo and short bio.
