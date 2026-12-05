@@ -1,9 +1,9 @@
 # 09 · Operations (home server)
 
 **Hardware:** i7-4770K (4C/8T), 32 GB RAM, Ubuntu 26.04. The site runs with Docker Compose inside an Incus VM;
-PostgreSQL 17 runs natively on the host. The server is built and run by a second agent from the private
-`malaydpr2008/home-cloud` repo. **The interface between the two (versions, variables, paths, deploy rules) is the
-Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it only through a request there.
+PostgreSQL 17 runs natively on the host. The server is built and run from the private
+`malaydpr2008/home-cloud` repo (any agent may work there since 2026-12-04, home-cloud D22). **The interface between the two (versions, variables, paths, deploy rules) is the
+Contract in the `home-cloud` repo, `docs/07-coordination.md`, which wins over this file where they differ.** Change it there and log the change.
 
 **CI** (home-cloud D17, R22, R23): the repo is public and the GitHub workflow runs on GitHub-hosted runners (no
 self-hosted runner anywhere). The server runs its own **deploy gate**: a throwaway VM per `main` commit runs
@@ -108,9 +108,10 @@ Cloudflare's `CF-Connecting-IP`; it sends Django exactly one `X-Forwarded-For`, 
 (`ALLAUTH_TRUSTED_PROXY_COUNT`, DRF `NUM_PROXIES`), so rate limits key on the visitor.
 
 ## Deploy (single host)
-Done by the server agent, only for a commit on `main` that passed the server's deploy gate: fetch it → `just build-prod`
+Done by `hc-apps deploy` on the server, only for a commit on `main` that passed the deploy gate: fetch it → `just build-prod`
 (on the server; the first PC never builds production images or holds production secrets) → database backup →
-`just migrate` → `just up-prod` → health checks; on failure the previous images keep running. Tags: the commit and
+`just migrate` → `just up-prod` → health checks → `just setup-site` (Contract 7: the default content; a failure alerts
+but keeps the new version); if the new version isn't healthy, the previous images keep running. Tags: the commit and
 `vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them. The app side of this
 (`compose.prod.yml`, the recipes, the production Caddyfile) is slice 014.
 

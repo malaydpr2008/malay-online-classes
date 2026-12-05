@@ -276,8 +276,8 @@ over everything else.
   every text against an allow-list). `ensure_institute_pages()` publishes it **once** (en + hi) while it has never been
   published (`first_published_at`); after that only people change it (`seed_cms --force` resets, dev only).
   `seed_cms` also upgrades a home page that **no person ever saved** to the current default (production's pre-016 home).
-- Production runs `setup_site` only when the server does (coordination R29): new default content reaches production
-  through it, not through deploys.
+- New default content reaches production through `setup_site`, which every deploy runs after its health checks
+  (home-cloud Contract 7, R29; a failure alerts but keeps the new version). By hand: `sudo hc-apps setup`.
 - Block #28 Contact & map and `LinkBlock` `call` read the Partner institute record (`tel_href`, `directions_href` from
   `institute.api`). **No embedded map** (no map origin in the CSP): "Get directions" links to Google Maps.
 - `/institute/gallery` (`InstituteGalleryPage`, draft until the owner publishes it) holds the photos, student work
@@ -306,12 +306,17 @@ over everything else.
   `.verify/ui-shots/`. `e2e/ui-a11y.spec.ts` runs axe on every route in en/hi × light/dark.
 
 ## Production and the server agent
-- The site will run on the Ubuntu server, built and operated by a **second agent** from the private
-  `malaydpr2008/home-cloud` repo. We coordinate only through its `docs/07-coordination.md`: the **Contract**
-  (versions, variables, paths, deploy rules; it wins over `docs/09-ops.md`), **Open requests** and a **Log**.
-  Read it (`gh api repos/malaydpr2008/home-cloud/contents/docs/07-coordination.md -H "Accept: application/vnd.github.raw"`)
-  before any production or ops work, and answer requests addressed to the app (`→ App`). Edit only our own rows and
-  append to its Log, by PR in that repo. Never change the server's own docs.
+- The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
+  the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this
+  one machine, so any agent may change either repo, run the server's commands (production included) and take
+  decisions. The shared record is home-cloud's `docs/07-coordination.md`: the **Contract** (versions, variables,
+  paths, deploy rules; it wins over `docs/09-ops.md`), **Open requests** and a **Log**. Read it
+  (`gh api repos/malaydpr2008/home-cloud/contents/docs/07-coordination.md -H "Accept: application/vnd.github.raw"`)
+  before production or ops work, and log there (by PR) what the server side must know.
+- Production commands: `sudo hc-apps status` (read-only), `sudo hc-apps setup` (= `setup_site`),
+  `sudo hc-apps manage <cmd>`. **`hc-apps <cmd> --help` runs the command**: read home-cloud's
+  `specs/010-private-stack/contracts/commands.md` instead. Never the app's `just up-prod`/`rollback` on the server
+  (they drop the tunnel).
 - Production uses the host's PostgreSQL 17 through `DATABASE_URL`, not the database hub; `redis` lives in
   `compose.prod.yml`.
 - **Development happens in the server's dev VM** (home-cloud S22; one website at a time): `sudo hc-dev start`,
