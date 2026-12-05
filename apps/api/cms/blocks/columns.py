@@ -10,11 +10,12 @@ from .image_text import ImageTextBlock
 from .math import MathBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
+from .streams import LibraryStreamBlock
 from .table import TableBlock
 from .video import VideoBlock
 
 
-class ColumnContentBlock(blocks.StreamBlock):
+class ColumnContentBlock(LibraryStreamBlock):
     """The simple blocks allowed inside a column (docs/06-cms-blocks.md #33)."""
 
     rich_text = RichTextSectionBlock()

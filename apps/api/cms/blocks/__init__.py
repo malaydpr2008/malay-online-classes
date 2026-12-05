@@ -31,6 +31,7 @@ from .math import MathBlock
 from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
+from .streams import LibraryStreamBlock
 from .stats import StatsBlock
 from .supporters_wall import SupportersWallBlock
 from .table import TableBlock
@@ -41,7 +42,7 @@ from .upi_donation import UpiDonationBlock
 from .video import VideoBlock
 
 
-class PageBodyBlock(blocks.StreamBlock):
+class PageBodyBlock(LibraryStreamBlock):
     hero = HeroBlock()
     rich_text = RichTextSectionBlock()
     heading = HeadingBlock()
@@ -83,7 +84,7 @@ class PageBodyBlock(blocks.StreamBlock):
     article_list = ArticleListBlock()
 
 
-class LessonBodyBlock(blocks.StreamBlock):
+class LessonBodyBlock(LibraryStreamBlock):
     """The lesson-only subset (docs/06-cms-blocks.md, FR-026): consistent, printable lessons."""
 
     rich_text = RichTextSectionBlock()
