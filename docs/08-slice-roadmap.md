@@ -29,6 +29,8 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
 | 016a | Site-wide visual refresh (shadcn/ui) | 016 | ✅ (`specs/016a-visual-refresh/`; CI Lighthouse and Owner sign-off: validation.md) |
 | 017 | Shreeji Tutorials page (`/institute`) | 016a | ✅ (`specs/017-institute-page/`) |
+| 018 | Blog (thousands of articles, en/hi, writers, likes and comments) | 006, 008, 010, 016a | ⬜ next (owner, 2026-12-05) |
+| 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ⬜ |
 
 ---
 
@@ -201,11 +203,35 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 - **Acceptance:** a parent on a phone finds the teachers, programs, address and WhatsApp in under a minute, in
   en and hi; the page passes `/ui-review`.
 
-### Next (owner, 2026-12-04): Shreeji Tutorials gallery
+### 018 · Blog
+- **Owner, 2026-12-05:** "a page which can work as my blog which may contain thousands of articles", with many kinds
+  of block designs. Built **before** the Shreeji Tutorials gallery. Design: `docs/05-information-architecture.md`
+  § Blog; models `docs/03-domain-model.md` § CMS; blocks `docs/06-cms-blocks.md` (article block set, #37, templates);
+  role `docs/04-roles-permissions.md` (Writer).
+- **Scope:** `BlogIndexPage` and `ArticlePage` (Wagtail, en/hi, one-language articles allowed: ADR), `BlogCategory`
+  and `Author` snippets, tags; the Writer role and the "Article review" workflow, scheduled publishing; article
+  templates; `/blog` with featured article, paginated grid, category/tag/author lists; the article page (cover,
+  reading time, table of contents, progress bar, text size, share bar, related articles); likes and comments
+  (engagement kind `article`); search (kind `article`), sitemap section, preview cards, RSS; block #37 Article list
+  and one `ArticleCard`; seeds (`just seed-blog`, with a `--volume` option for thousands of articles).
+- **Out:** series, newsletter, members-only articles; the layout tools (018a).
+- **Acceptance:** with 5,000 seeded articles, `/blog` and an article page hold the CI budgets (home JS, LCP, CLS) and
+  a list page answers quickly from the API; a Writer drafts and submits, a Reviewer publishes, in en and hi
+  (including a Hindi-only article); every new route passes `/ui-review` in en/hi, light and dark.
+
+### 018a · Layout tools for editors
+- **Owner, 2026-12-05:** editors get more design freedom inside the design system, for every page (the blog
+  included), instead of a free-form page builder. Design: `docs/06-cms-blocks.md` § Planned layout tools.
+- **Scope:** Section block (#38: themed band, set grid layouts of nested blocks), Saved block (#39: reusable snippet,
+  edit once), button styles and sizes for every link button, card styles for grid blocks; `/dev/blocks` and `/dev/ui`
+  show every option.
+- **Acceptance:** an editor builds a new landing page from these blocks without code; AA contrast and the budgets
+  hold; every option renders in en/hi, light and dark.
+
+### Then (owner, 2026-12-04): Shreeji Tutorials gallery
 `/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,
 films by Malay Dixit) and is published, with any changes the owner wants once it is filled. Photos showing students
-need the guardian-consent tick. Plan it with the owner at the start of the next session: content only, or slice
-018 if it needs code.
+need the guardian-consent tick. Plan it with the owner after 018a: content only, or slice 019 if it needs code.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

@@ -11,6 +11,10 @@
 /subjects/{s}             Subject landing (catalog pre-filtered + CMS intro)
 /answers, /answers/{q}    Video Q&A
 /answers/ask              Suggest a question (signed in)
+/blog                     Blog home: featured article, latest articles, categories (slice 018)
+/blog/{a}                 Article
+/blog/category/{c}        Articles in a category (also /blog/tag/{t}, /blog/author/{a})
+/blog/feed.xml            RSS feed of the latest articles (per language)
 /institute                Shreeji Tutorials, our partner institute (CMS page, see below)
 /institute/programs/{p}   Program detail: batches, fees, timings, enquire / WhatsApp
 /institute/gallery        Full galleries: institute, student work, films by Malay Dixit
@@ -30,13 +34,13 @@
 Every public path also exists under `/hi/...`.
 
 ## Global navigation
-- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Shreeji Tutorials
+- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Blog (slice 018) · Shreeji Tutorials
   (the partner institute, `/institute`; owner, 2026-11-27) · Donate · search icon (command palette, `/` shortcut; as built in slice 010: a link to `/search` that opens as a
   dialog over the page, full screen on phones; `/search` is also a no-JS results page, `noindex`) · language toggle EN/हिं · theme toggle ·
   Sign in or avatar menu.
 - **Mobile:** a bottom tab bar (Home, Courses, Answers, My Learning, Menu). This mirrors the
   future RN app, so users meet the same mental model. Shreeji Tutorials and Donate sit at the top of the Menu; a
-  round WhatsApp button shows above the tab bar on `/institute` pages only.
+  round WhatsApp button shows above the tab bar on `/institute` pages only. Blog is a Menu item (slice 018), not a tab.
 - **Footer:** about, contact (WhatsApp click-to-chat, phone, map), social links, legal,
   newsletter opt-in, language.
 
@@ -87,6 +91,56 @@ details (WhatsApp, address, hours) are entered once in the "Partner institute" r
 
 Performance rules: no third-party scripts above the fold, images are AVIF/WebP with `sizes`,
 carousels use CSS scroll-snap rather than a JS library, and below-the-fold sections are lazy-loaded.
+
+## Blog (`/blog`, slice 018; owner, 2026-12-05)
+Articles by staff writers: study tips, explainers, platform and institute news, art and film notes. It must stay fast
+and easy to browse with **thousands of articles**, in English and Hindi. Built before the Shreeji Tutorials gallery.
+
+**Pages**
+- **`/blog`**: an editable intro (CMS blocks, optional), one featured article (large card), then the latest
+  articles as a card grid with numbered pagination (`?page=N`, 12 per page; no infinite scroll, so every page is a
+  real link a search engine and a parent can reopen). Category chips and popular tags sit above the grid.
+- **`/blog/category/{c}`, `/blog/tag/{t}`, `/blog/author/{a}`**: the same list, filtered, each with its own title,
+  description and preview card. The author page shows the author's photo and short bio.
+- **`/blog/{a}`, the article:** category · title · dek (one-line standfirst) · author (photo, name, links to the
+  author page) · published and updated dates (IST) · reading time (computed on the server) · cover image (16:9,
+  alt text required; the page's LCP image). The body uses the article block set (`06-cms-blocks.md`) with the lesson
+  reader's comforts: a table of contents from the headings (sticky on desktop, collapsible on phones), a reading
+  progress bar and the text-size control. After the body: tags, share bar, likes, author box, three related
+  articles, then the discussion.
+- **`/blog/feed.xml`** (and `/hi/blog/feed.xml`): RSS of the latest 50 live articles in that language.
+- Articles join global search (`search.engine`, a new kind `article`), the sitemaps (`/sitemaps/blog.xml`) and the
+  API-drawn preview cards (kind `article`, unless the editor uploaded a social image).
+
+**Languages (owner, 2026-12-05).** An article may be written in **English only, Hindi only, or both**. This is a
+deliberate exception to "paths follow the English page tree": a Hindi-only article is created directly in the Hindi
+blog and lives at `/hi/blog/{a}` (Latin slug). Every list shows every live article, in the reader's language when
+that version exists, otherwise in its original language with a small language badge (`हिंदी` / `English`). Opening
+the other language's URL of a one-language article shows the article with a notice, as the English fallback does
+today. hreflang only where both versions exist. The slice records the decision as an ADR.
+
+**Writers and review (owner, 2026-12-05).** Several staff write. A new **Writer** role writes and edits its own
+articles in the blog only and submits them for review; Reviewer, Admin and Super Admin publish (a Wagtail workflow,
+"Article review"). Publishing can be scheduled (go-live date). An **Author** profile (name, photo, short bio in en/hi)
+is shown on articles; it may be linked to a Writer's account or to an Instructor, or stand alone for a guest
+author whose article staff enter. An article can have more than one author.
+
+**Readers (owner, 2026-12-05).** Likes and comments as on lessons (slice 006 rules, a new engagement kind
+`article`): the count shows from 25 likes, comments need a signed-in account and pass the same moderation queue.
+
+**Articles elsewhere.** Block #37 **Article list** (latest · category · tag · hand-picked; 3–6 cards) places
+articles on any page, for example the home page. One `ArticleCard` is used everywhere articles are listed (as
+`CourseCard` is for courses).
+
+**Scale and speed.** Lists read a paginated API filtered in the database (indexes on locale, live and publish date);
+nothing loads "all articles". Article and list pages are server-rendered and cached (ISR, generated on first visit,
+not at build), so 5,000 articles build as fast as 5. Lists and the article body ship no client JavaScript; the
+reader controls, likes and discussion are route-local islands (discussion loads in the browser, ADR-0011). Home JS,
+LCP and CLS budgets apply to `/blog` and the article page as they do to the home page.
+
+**Out of the first blog slice:** article series ("Part 2 of 5"), newsletter and email digests, members-only
+articles, comments with links. The layout tools (section/grid block, saved blocks, more button and card styles)
+follow in slice 018a and then work on every page, the blog included.
 
 ## Visual language (premium, calm, readable)
 - **Palette:** deep ink navy (`#0B1B3F`) base, warm saffron accent (`#F59E0B`) for CTAs, emerald

@@ -16,6 +16,7 @@ any signed-in user.
 | **Content Editor** | Create and edit courses, lessons, pages, Q&A, media. Submits for review (or publishes, if the workflow is off) |
 | **Reviewer / Moderator** | Approve or publish content, moderate comments and questions |
 | **Instructor** | Edit only the courses they are assigned to. Answer comments on them |
+| **Writer** (slice 018) | Write and edit own blog articles, submit them for review. Nothing outside the blog |
 | **Front Desk** | Enquiries, follow-ups, admissions, student profiles, batch assignment |
 | **Accountant** | Fee plans, payments, receipts, dues and collection reports |
 | **Teacher** | Attendance, exams and results for their own batches. Announcements to them |
@@ -30,6 +31,7 @@ any signed-in user.
 | CMS pages | CRUDP | CRUDP | CRU | RUP | — | — | — | — | — | — |
 | Courses/lessons | CRUDP | CRUDP | CRU | RUP | RU own | — | — | — | — | — |
 | Media library | CRUD | CRUD | CRU | R | CRU own | — | — | — | — | — |
+| Blog articles (slice 018) | CRUDP | CRUDP | CRU | RUP | — | — | — | — | — | comment, like |
 | Q&A questions | CRUDP | CRUDP | CRU | RUP | — | — | — | — | — | suggest |
 | Comments moderation | CRUD | CRUD | — | RUD | RU own courses | — | — | — | — | own C/U/D |
 | Site settings | RU | RU | — | — | — | — | — | — | — | — |
@@ -43,6 +45,8 @@ any signed-in user.
 | Attendance/results | CRUD | CRUD | — | — | — | R | — | CRU own | R own | — |
 | Reports | R | R | — | — | R own courses | R admissions | R fees | R own batches | — | — |
 | Audit log | R | R | — | — | — | — | — | — | — | — |
+
+Writer (not a column above): blog articles CRU **own**, submit for review; authors' own profile R. No other resource.
 
 \* Payments are **never hard-deleted**. A correction is a reversal entry with a reason (see `07-institute.md`).
 

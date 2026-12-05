@@ -159,7 +159,7 @@ A vertical stepper of courses with progress per course and a "Continue path" CTA
 
 **As built (slice 006, `specs/006-engagement/`):** courses, masterclasses and lessons (a masterclass uses its course's
 likes and discussion); Questions join in slice 007. No CMS article page type exists yet, so About, Goals and Legal pages
-have neither. Discussions and likes are shared by language versions. Comments are plain text of up to 2,000 characters
+have neither (blog articles join as kind `article` in slice 018). Discussions and likes are shared by language versions. Comments are plain text of up to 2,000 characters
 with no clickable links, and names show as "Priya S." with no profile photo. A listed word holds a comment hidden until
 a moderator approves it; reports only add to the queue and never hide anything by themselves. Pre-moderation of accounts
 under 24 hours old is a site setting, off by default. Discussions load in the browser, so comment text isn't in the
