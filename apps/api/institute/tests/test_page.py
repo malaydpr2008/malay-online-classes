@@ -60,7 +60,7 @@ def _home(locale: str = "en") -> list[dict]:
 def _links_to_institute(locale: str) -> dict[str, bool]:
     body = _home(locale)
     hero = body[0]["value"]["secondary_cta"]
-    band = body[7]["value"]["buttons"]
+    band = body[8]["value"]["buttons"]
     navigation = _site(locale)["navigation"]
     footer = [link for column in _site(locale)["footer"]["columns"] for link in column["links"]]
     return {
