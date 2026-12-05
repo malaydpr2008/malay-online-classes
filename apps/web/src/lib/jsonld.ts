@@ -247,3 +247,55 @@ export function video(
       : {}),
   };
 }
+
+type PostRef = { title: string; path: string; published_at: string; shown_language: string };
+
+/** A blog list (slice 018): the Blog with the posts listed on this page. */
+export function blog(data: { name: string; path: string; posts: PostRef[] }, locale: Locale): Thing {
+  return {
+    "@context": CONTEXT,
+    "@type": "Blog",
+    name: data.name,
+    url: pageUrl(data.path, locale),
+    inLanguage: locale,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    blogPost: data.posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: pageUrl(post.path, locale),
+      datePublished: post.published_at,
+      inLanguage: post.shown_language,
+    })),
+  };
+}
+
+/** One article (slice 018); `path` is the shown version's locale-free path, `language` its language. */
+export function blogPosting(
+  data: PostRef & {
+    dek: string;
+    updated_at: string | null;
+    image: { src: string } | null;
+    authors: { name: string; slug: string }[];
+  },
+  language: Locale,
+): Thing {
+  return {
+    "@context": CONTEXT,
+    "@type": "BlogPosting",
+    headline: data.title,
+    description: data.dek,
+    url: pageUrl(data.path, language),
+    mainEntityOfPage: pageUrl(data.path, language),
+    datePublished: data.published_at,
+    dateModified: data.updated_at ?? data.published_at,
+    inLanguage: language,
+    ...(data.image ? { image: [absoluteUrl(data.image.src)] } : {}),
+    author: data.authors.map((author) => ({
+      "@type": "Person",
+      name: author.name,
+      url: pageUrl(`/blog/author/${author.slug}`, language),
+    })),
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    isAccessibleForFree: true,
+  };
+}

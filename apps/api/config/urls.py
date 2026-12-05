@@ -16,6 +16,7 @@ api_v1 = [
     path("", include("search.urls")),
     path("", include("sharing.urls")),
     path("donations/", include("donations.urls")),
+    path("blog/", include("blog.urls")),
 ]
 
 urlpatterns = [

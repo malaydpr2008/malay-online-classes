@@ -18,6 +18,7 @@
     "home": "Home",
     "courses": "Courses",
     "answers": "Answers",
+    "blog": "Blog",
     "institute": "Shreeji Tutorials",
     "donate": "Donate",
     "myLearning": "My Learning",
@@ -334,6 +335,10 @@
     },
     "tabs": {
       "label": "Sections"
+    },
+    "articles": {
+      "label": "Articles",
+      "more": "More articles"
     },
     "carousel": {
       "label": "Courses",
@@ -764,7 +769,8 @@
     "textCourse": "{title} — free course by Malay Online Classes {url}",
     "textLesson": "{title} — free lesson by Malay Online Classes {url}",
     "textPath": "{title} — free learning path by Malay Online Classes {url}",
-    "textQuestion": "{title} — free video answer by Malay Online Classes {url}"
+    "textQuestion": "{title} — free video answer by Malay Online Classes {url}",
+    "textArticle": "{title} — an article from Malay Online Classes {url}"
   },
   "donate": {
     "support": {
@@ -794,7 +800,7 @@
   },
   "search": {
     "title": "Search",
-    "label": "Search courses, lessons and answers",
+    "label": "Search courses, lessons, answers and articles",
     "placeholder": "Search…",
     "submit": "Search",
     "shortcutHint": "Press / to search",
@@ -804,6 +810,7 @@
     "groupLessons": "Lessons",
     "groupAnswers": "Answers",
     "groupPaths": "Learning paths",
+    "groupArticles": "Articles",
     "seeAll": "See all results",
     "seeAllKind": "See all {count}",
     "resultsNone": "No results",
@@ -823,11 +830,12 @@
     "kindFilter": "Show",
     "kindAll": "Everything",
     "englishOnly": "In English",
+    "hindiOnly": "In Hindi",
     "previous": "Previous",
     "next": "Next",
     "metaTitle": "Search",
     "resultsFor": "Results for “{query}”",
-    "intro": "Find courses, lessons and answers in English and Hindi."
+    "intro": "Find courses, lessons, answers and articles in English and Hindi."
   },
   "ui": {
     "close": "Close",
@@ -937,5 +945,58 @@
   },
   "institute": {
     "fab": "WhatsApp Shreeji Tutorials"
+  },
+  "blog": {
+    "title": "Blog",
+    "intro": "Articles, guides and news from Malay Online Classes",
+    "featured": "Featured",
+    "latest": "Latest articles",
+    "categories": "Categories",
+    "tags": "Popular tags",
+    "readingTime": "{minutes} min read",
+    "published": "Published {date}",
+    "updated": "Updated {date}",
+    "by": "By {names}",
+    "toc": "On this page",
+    "related": "Related articles",
+    "aboutAuthor": "About the author",
+    "moreArticles": "More articles",
+    "pager": {
+      "label": "Pages",
+      "page": "Page {n}",
+      "previous": "Previous",
+      "next": "Next",
+      "pageTitle": "{title} – page {n}"
+    },
+    "empty": {
+      "title": "No articles here yet",
+      "body": "New articles appear here as soon as they are published.",
+      "back": "Back to the blog"
+    },
+    "badge": {
+      "en": "English",
+      "hi": "हिंदी"
+    },
+    "onlyIn": {
+      "en": "This article is available only in English.",
+      "hi": "This article is available only in Hindi."
+    },
+    "category": {
+      "title": "Articles in {name}"
+    },
+    "tag": {
+      "title": "Tagged {name}"
+    },
+    "author": {
+      "title": "Articles by {name}"
+    },
+    "feed": "Subscribe (RSS)",
+    "article": "Article",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "share": "Share this article",
+    "discussion": "Discussion",
+    "breadcrumb": "Breadcrumb"
   }
 }

@@ -91,6 +91,14 @@ seed-workspace *args: _require-up
 workspace-load: _require-up
 	{{dc}} exec api python manage.py workspace_timing
 
+# Demo blog: publishes both blogs; categories, authors, articles in en / hi / both (slice 018; dev/CI only)
+seed-blog *args: _require-up
+	{{dc}} exec api python manage.py seed_blog {{args}}
+
+# Blog list and article timings at the current volume (slice 018 SC-002; after `just seed-blog --volume N`)
+blog-load: _require-up
+	{{dc}} exec api python manage.py blog_timing
+
 # Demo answers: Questions (en + hi), 25 likes, suggestions in every status (slice 007; dev/CI only)
 seed-qa *args: _require-up
 	{{dc}} exec api python manage.py seed_qa {{args}}

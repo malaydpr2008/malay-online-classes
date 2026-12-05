@@ -2,7 +2,7 @@
 // reviews them. Shared by the axe sweep (e2e/ui-a11y.spec.ts) and the screenshot tool (e2e/tools/ui-shots.ts).
 // Paths are English; each is also visited under /hi.
 
-export type Group = "preview" | "home-shell" | "learning" | "engage" | "account" | "states" | "institute";
+export type Group = "preview" | "home-shell" | "learning" | "engage" | "account" | "states" | "institute" | "blog";
 
 /** What a route needs before it can render: nothing, a signed-in learner, a brand-new account, or dev routes. */
 export type Needs = "none" | "learner" | "newAccount" | "devRoutes";
@@ -42,6 +42,14 @@ export const ALL_ROUTES: Route[] = [
   { path: "/search?q=algebra", group: "engage", needs: "none", name: "search-results" },
   { path: "/donate", group: "engage", needs: "none" },
   { path: "/donate/tell-us", group: "engage", needs: "none" },
+
+  { path: "/blog", group: "blog", needs: "none" },
+  { path: "/blog/page/2", group: "blog", needs: "none" },
+  { path: "/blog/category/maths", group: "blog", needs: "none" },
+  { path: "/blog/author/asha-verma", group: "blog", needs: "none" },
+  { path: "/blog/how-to-study-maths", group: "blog", needs: "none" },
+  { path: "/blog/a-tour-of-article-blocks", group: "blog", needs: "none" },
+  { path: "/blog/hindi-padhne-ki-aadat", group: "blog", needs: "none" },
 
   { path: "/auth/login", group: "account", needs: "none" },
   { path: "/auth/signup", group: "account", needs: "none" },

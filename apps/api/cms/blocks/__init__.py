@@ -6,6 +6,7 @@ Register a new block here (and in the web registry). The `type` names are part o
 from wagtail import blocks
 
 from .announcement import AnnouncementBlock
+from .article_list import ArticleListBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .columns import ColumnsBlock
@@ -78,6 +79,8 @@ class PageBodyBlock(blocks.StreamBlock):
     # slice 017
     contact_map = ContactMapBlock()
     institute_gallery = InstituteGalleryBlock()
+    # slice 018
+    article_list = ArticleListBlock()
 
 
 class LessonBodyBlock(blocks.StreamBlock):
@@ -102,11 +105,33 @@ class CourseAboutBlock(LessonBodyBlock):
     heading = HeadingBlock()
 
 
+class ArticleBodyBlock(LessonBodyBlock):
+    """A blog article: the lesson subset plus layout and promotion blocks (slice 018,
+    contracts/blocks.md). Page-level blocks (hero, announcement, institute, donate) stay out."""
+
+    heading = HeadingBlock()
+    image_text = ImageTextBlock()
+    gallery = GalleryBlock()
+    columns = ColumnsBlock()
+    divider = DividerBlock()
+    cta_banner = CtaBannerBlock()
+    course_carousel = CourseCarouselBlock()
+    article_list = ArticleListBlock()
+    upi_donation = UpiDonationBlock()
+
+
 # stream class → OpenAPI component name (cms/schema.py)
 BODY_COMPONENTS = {
     "PageBodyBlock": PageBodyBlock,
     "LessonBodyBlock": LessonBodyBlock,
     "CourseAboutBlock": CourseAboutBlock,
+    "ArticleBodyBlock": ArticleBodyBlock,
 }
 
-__all__ = ["BODY_COMPONENTS", "CourseAboutBlock", "LessonBodyBlock", "PageBodyBlock"]
+__all__ = [
+    "BODY_COMPONENTS",
+    "ArticleBodyBlock",
+    "CourseAboutBlock",
+    "LessonBodyBlock",
+    "PageBodyBlock",
+]

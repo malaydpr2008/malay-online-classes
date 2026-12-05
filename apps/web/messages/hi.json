@@ -18,6 +18,7 @@
     "home": "होम",
     "courses": "कोर्स",
     "answers": "जवाब",
+    "blog": "ब्लॉग",
     "institute": "श्रीजी ट्यूटोरियल्स",
     "donate": "सहयोग करें",
     "myLearning": "मेरी पढ़ाई",
@@ -334,6 +335,10 @@
     },
     "tabs": {
       "label": "हिस्से"
+    },
+    "articles": {
+      "label": "लेख",
+      "more": "और लेख"
     },
     "carousel": {
       "label": "कोर्स",
@@ -764,7 +769,8 @@
     "textCourse": "{title} — Malay Online Classes का निःशुल्क कोर्स {url}",
     "textLesson": "{title} — Malay Online Classes का निःशुल्क पाठ {url}",
     "textPath": "{title} — Malay Online Classes का निःशुल्क लर्निंग पाथ {url}",
-    "textQuestion": "{title} — Malay Online Classes का निःशुल्क वीडियो उत्तर {url}"
+    "textQuestion": "{title} — Malay Online Classes का निःशुल्क वीडियो उत्तर {url}",
+    "textArticle": "{title} — Malay Online Classes का लेख {url}"
   },
   "donate": {
     "support": {
@@ -794,7 +800,7 @@
   },
   "search": {
     "title": "खोज",
-    "label": "कोर्स, पाठ और उत्तर खोजें",
+    "label": "कोर्स, पाठ, उत्तर और लेख खोजें",
     "placeholder": "खोजें…",
     "submit": "खोजें",
     "shortcutHint": "खोजने के लिए / दबाएँ",
@@ -804,6 +810,7 @@
     "groupLessons": "पाठ",
     "groupAnswers": "उत्तर",
     "groupPaths": "लर्निंग पाथ",
+    "groupArticles": "लेख",
     "seeAll": "सभी परिणाम देखें",
     "seeAllKind": "सभी {count} देखें",
     "resultsNone": "कोई परिणाम नहीं",
@@ -823,11 +830,12 @@
     "kindFilter": "दिखाएँ",
     "kindAll": "सब कुछ",
     "englishOnly": "अंग्रेज़ी में",
+    "hindiOnly": "हिंदी में",
     "previous": "पिछला",
     "next": "अगला",
     "metaTitle": "खोज",
     "resultsFor": "“{query}” के परिणाम",
-    "intro": "अंग्रेज़ी और हिंदी में कोर्स, पाठ और उत्तर खोजें।"
+    "intro": "अंग्रेज़ी और हिंदी में कोर्स, पाठ, उत्तर और लेख खोजें।"
   },
   "ui": {
     "close": "बंद करें",
@@ -937,5 +945,58 @@
   },
   "institute": {
     "fab": "श्रीजी ट्यूटोरियल्स को WhatsApp करें"
+  },
+  "blog": {
+    "title": "ब्लॉग",
+    "intro": "मलय ऑनलाइन क्लासेस के लेख, गाइड और समाचार",
+    "featured": "ख़ास लेख",
+    "latest": "नए लेख",
+    "categories": "श्रेणियाँ",
+    "tags": "लोकप्रिय टैग",
+    "readingTime": "{minutes} मिनट में पढ़ें",
+    "published": "प्रकाशित {date}",
+    "updated": "अपडेट {date}",
+    "by": "लेखक: {names}",
+    "toc": "इस पेज पर",
+    "related": "संबंधित लेख",
+    "aboutAuthor": "लेखक के बारे में",
+    "moreArticles": "और लेख",
+    "pager": {
+      "label": "पेज",
+      "page": "पेज {n}",
+      "previous": "पिछला",
+      "next": "अगला",
+      "pageTitle": "{title} – पेज {n}"
+    },
+    "empty": {
+      "title": "यहाँ अभी कोई लेख नहीं",
+      "body": "नए लेख प्रकाशित होते ही यहाँ दिखेंगे।",
+      "back": "ब्लॉग पर वापस"
+    },
+    "badge": {
+      "en": "English",
+      "hi": "हिंदी"
+    },
+    "onlyIn": {
+      "en": "यह लेख केवल अंग्रेज़ी में उपलब्ध है।",
+      "hi": "यह लेख केवल हिंदी में उपलब्ध है।"
+    },
+    "category": {
+      "title": "{name} के लेख"
+    },
+    "tag": {
+      "title": "टैग: {name}"
+    },
+    "author": {
+      "title": "{name} के लेख"
+    },
+    "feed": "सदस्यता लें (RSS)",
+    "article": "लेख",
+    "textSize": "अक्षरों का आकार",
+    "smaller": "छोटे अक्षर",
+    "larger": "बड़े अक्षर",
+    "share": "यह लेख शेयर करें",
+    "discussion": "चर्चा",
+    "breadcrumb": "ब्रेडक्रंब"
   }
 }
