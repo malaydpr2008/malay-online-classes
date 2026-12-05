@@ -14,6 +14,7 @@ import statistics
 import time
 from typing import Any
 
+from django.conf import settings
 from django.core.cache import cache
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
@@ -23,6 +24,12 @@ from django.test.utils import CaptureQueriesContext
 from blog import public
 from blog.models import BlogCategory
 from core.seeding import refuse_in_production
+
+
+def _host() -> str:
+    """A host this deployment accepts (outside tests it refuses the test client's "testserver")."""
+    named = [h for h in settings.ALLOWED_HOSTS if h != "*" and not h.startswith(".")]
+    return named[0] if named else "localhost"
 
 
 class Command(BaseCommand):
@@ -54,7 +61,7 @@ class Command(BaseCommand):
             ("article", f"/api/v1/blog/articles/{newest.slug}/" if newest else "", {}),
             ("feed (en)", "/api/v1/blog/feed/", {}),
         ]
-        client = Client()
+        client = Client(HTTP_HOST=_host())
         self.stdout.write(f"{total} public articles for English readers, {pages} list pages")
         self.stdout.write(f"{'request':<20} {'median ms':>10} {'queries':>8}")
         for label, url, params in requests:

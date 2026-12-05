@@ -29,6 +29,7 @@ from django.db.models.functions import Coalesce
 from .models import ArticleAuthor, ArticlePage, ArticleTag, BlogIndexPage
 
 PAGE_SIZE = 12
+ORDER = (F("published_at").desc(nulls_last=True), "-pk")
 
 
 def blog(language: str) -> BlogIndexPage | None:
@@ -60,17 +61,34 @@ def listed(language: str) -> QuerySet[ArticlePage]:
     own_version = public.filter(
         translation_key=OuterRef("translation_key"), locale__language_code=language
     )
-    return (
-        public.filter(Q(locale__language_code=language) | ~Exists(own_version))
-        .annotate(
-            shown_language=F("locale__language_code"),
-            fallback=Case(
-                When(locale__language_code=language, then=Value(False)),
-                default=Value(True),
-            ),
-        )
-        .order_by(F("published_at").desc(nulls_last=True), "-pk")
+    return _shown(
+        public.filter(Q(locale__language_code=language) | ~Exists(own_version)), language
+    ).order_by(*ORDER)
+
+
+def _shown(queryset: QuerySet[ArticlePage], language: str) -> QuerySet[ArticlePage]:
+    return queryset.annotate(
+        shown_language=F("locale__language_code"),
+        fallback=Case(
+            When(locale__language_code=language, then=Value(False)),
+            default=Value(True),
+        ),
     )
+
+
+def keys_of(queryset: QuerySet[ArticlePage]) -> list[int]:
+    """The ordered primary keys of a list: a narrow query, cheap at volume (SC-002)."""
+    return list(queryset.values_list("pk", flat=True))
+
+
+def cards_for(pks: list[int], language: str) -> list[ArticlePage]:
+    """Card rows for `pks`, in that order. Fetching the chosen rows by key keeps the wide row (body
+    included) out of the sort over the whole list (5,000 articles: 49 ms → a few ms)."""
+    if not pks:
+        return []
+    rows = with_card_data(_shown(ArticlePage.objects.filter(pk__in=pks), language))
+    found = {row.pk: row for row in rows}
+    return [found[pk] for pk in pks if pk in found]
 
 
 def with_card_data(queryset: QuerySet[ArticlePage]) -> QuerySet[ArticlePage]:

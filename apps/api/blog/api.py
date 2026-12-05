@@ -142,9 +142,11 @@ def blog_payload(language: str) -> dict[str, Any]:
     if index is None:
         raise NotFound("The blog isn't published in this language.")
     listed = public.listed(language)
-    featured = public.with_card_data(listed.filter(featured=True)).first() or (
-        public.with_card_data(listed).first()
+    first = (
+        listed.filter(featured=True).values_list("pk", flat=True)[:1]
+        or (listed.values_list("pk", flat=True)[:1])
     )
+    featured = next(iter(public.cards_for(list(first), language)), None)
     live = BlogIndexPage.objects.live().values_list("locale__language_code", flat=True)
     return {
         "title": index.title,
@@ -206,12 +208,13 @@ def articles_payload(
         listed = {"category": public.by_category, "tag": public.by_tag, "author": public.by_author}[
             kind
         ](listed, slug)
-    total = listed.count()
+    keys = public.keys_of(listed)  # one narrow query gives the total and the page (SC-002)
+    total = len(keys)
     pages = public.page_count(total)
     if page < 1 or (page > pages and page > 1):
         raise NotFound("No such page.")
     start = (page - 1) * public.PAGE_SIZE
-    results = list(public.with_card_data(listed)[start : start + public.PAGE_SIZE])
+    results = public.cards_for(keys[start : start + public.PAGE_SIZE], language)
     return {
         "count": total,
         "page": page,
