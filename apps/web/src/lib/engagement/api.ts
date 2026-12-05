@@ -4,7 +4,7 @@
  */
 import { createApiClient, type Schemas } from "@moc/api-client";
 
-export type EngagementKind = "course" | "lesson" | "question";
+export type EngagementKind = "course" | "lesson" | "question" | "article";
 export type Summary = Schemas["EngagementSummary"];
 export type LikeState = Schemas["LikeState"];
 

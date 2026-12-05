@@ -16,7 +16,7 @@ from . import errors
 from .models import MAX_TEXT, Comment, Report
 from .profanity import find_listed
 from .targets import Target
-from .tasks import notify_instructors
+from .tasks import notify_owners
 
 log = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def delete(author: Any, comment_id: int) -> None:
 
 def _send_notification(comment_id: int) -> None:
     try:
-        notify_instructors.delay(comment_id)
+        notify_owners.delay(comment_id)
     except Exception:  # a broker outage must never fail a post (FR-025)
         log.exception("could not queue the instructor email for comment %s", comment_id)
 
