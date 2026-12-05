@@ -366,8 +366,11 @@ link in a preview checker, read the blog sitemap.
 ## Assumptions
 
 - The blog lives at `/blog`; "Blog" / "ब्लॉग" is the label in both languages.
-- Reading time counts the words of the article's text blocks at about 200 words per minute in both languages; videos
-  and images don't add time.
+- Reading time counts the words of the article's text blocks at about 200 words per minute in English and 150 in
+  Hindi (the lesson reader's rates); videos and images don't add time.
+- The reading progress bar is a progressive enhancement: browsers without scroll-driven CSS animations show no bar;
+  nothing else changes.
+- The "updated" date shows only when the article was republished more than a day after it was first published.
 - Pages of 12 articles; the blog home shows up to 12 category chips and the 10 most-used tags.
 - Related articles prefer the same category and tags, then meaning; they never include the current article.
 - Slugs are Latin letters, digits and hyphens in both languages (as elsewhere on the site).
