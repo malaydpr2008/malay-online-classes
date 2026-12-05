@@ -138,10 +138,50 @@ def text(html: str) -> Raw:
     return {"type": "rich_text", "value": {"body": html}}
 
 
+# Real sentences, not "This is a sample sentence." repeated: text that says nothing embeds close
+# to any gibberish query and made meaning search answer nonsense (measured 0.835 vs 0.83 minimum).
+SENTENCES = {
+    "en": [
+        "Read the whole question once, then read it again slowly and underline what it asks.",
+        "Short daily practice beats one long session before the exam.",
+        "Write the formula first, then put in the numbers and keep the units.",
+        "After each chapter, close the book and explain the main idea in your own words.",
+        "Mistakes are useful: keep a notebook of the ones you make and look at it every week.",
+        "Sleep and a short walk help the brain keep what you studied in the evening.",
+        "Old board papers show which topics come up again and how marks are given.",
+        "Draw a rough diagram before solving a problem in geometry or physics.",
+        "Plan the week on Sunday and leave one free hour for revision.",
+        "Ask your teacher about the step you skipped, not only about the final answer.",
+    ],
+    "hi": [
+        "पूरा प्रश्न एक बार पढ़ें, फिर धीरे-धीरे दोबारा पढ़ें और जो पूछा गया है उसे रेखांकित करें।",
+        "परीक्षा से पहले एक लंबे सत्र से रोज़ का थोड़ा अभ्यास बेहतर है।",
+        "पहले सूत्र लिखें, फिर संख्याएँ रखें और इकाइयाँ न भूलें।",
+        "हर अध्याय के बाद किताब बंद करके मुख्य बात अपने शब्दों में समझाएँ।",
+        "अपनी गलतियों की एक कॉपी बनाएँ और हर हफ़्ते उसे देखें।",
+        "अच्छी नींद और थोड़ी सैर से शाम को पढ़ा हुआ याद रहता है।",
+        "पुराने बोर्ड प्रश्नपत्र बताते हैं कि कौन-से विषय बार-बार आते हैं।",
+        "ज्यामिति या भौतिकी का प्रश्न हल करने से पहले एक कच्चा चित्र बनाएँ।",
+        "रविवार को हफ़्ते की योजना बनाएँ और दोहराई के लिए एक घंटा खाली रखें।",
+        "शिक्षक से केवल उत्तर नहीं, वह कदम भी पूछें जो आप छोड़ गए।",
+    ],
+}
+
+
+def _prose(title: str, language: str, words: int) -> str:
+    """About `words` words of real study advice, starting at a sentence chosen by the title."""
+    bank = SENTENCES["hi" if language == "hi" else "en"]
+    start = sum(map(ord, title)) % len(bank)
+    out: list[str] = []
+    n = 0
+    while sum(len(s.split()) for s in out) < words:
+        out.append(bank[(start + n) % len(bank)])
+        n += 1
+    return " ".join(out)
+
+
 def body(title: str, language: str, words: int = 350, headings: bool = True) -> list[Raw]:
-    filler = ("यह एक नमूना वाक्य है। " if language == "hi" else "This is a sample sentence. ") * (
-        words // 10
-    )
+    filler = _prose(title, language, max(words // 3, 30))
     first, second = ("शुरुआत", "अगला कदम") if language == "hi" else ("Getting started", "Next step")
     if not headings:
         return [text(f"<p>{title}. {filler}</p>")]
@@ -199,7 +239,18 @@ class Command(BaseCommand):
 
             result = indexing.rebuild("article", progress=self.stdout.write)
             self.stdout.write(f"Indexed {result.indexed} articles for search.")
+        self._warm()
         self.stdout.write(self.style.SUCCESS(f"Blog seeded ({made} new articles)."))
+
+    def _warm(self) -> None:
+        """Make the cover renditions of the first list pages now: the first visitor (or a test
+        with a timeout) would otherwise wait for them all at once."""
+        from blog import api
+
+        for language in self.locales:
+            api.blog_payload(language)
+            for page in (1, 2):
+                api.articles_payload(language, page)
 
     # ── Blogs and snippets ────────────────────────────────────────────────────────────────
 

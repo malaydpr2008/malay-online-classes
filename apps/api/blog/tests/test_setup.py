@@ -19,6 +19,11 @@ def test_creates_two_drafts_once(db):
     assert sorted(p.locale.language_code for p in pages) == ["en", "hi"]
     assert not any(p.live for p in pages)
     assert {p.url_path.rsplit("/", 2)[-2] for p in pages} == {"blog"}
+    hindi = BlogIndexPage.objects.get(locale__language_code="hi")
+    assert hindi.title == "ब्लॉग"  # on the row, not only in the draft revision
+    hindi.save_revision().publish()
+    hindi.refresh_from_db()
+    assert hindi.title == "ब्लॉग"
 
 
 def test_published_blog_is_left_alone(db):

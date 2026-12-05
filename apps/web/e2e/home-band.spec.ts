@@ -33,13 +33,13 @@ function band(page: Page) {
 for (const path of ["/", "/hi"] as const) {
   const t = TEXT[path];
 
-  test(`home ${path}: the Shreeji Tutorials band follows the featured courses`, async ({ page }) => {
+  test(`home ${path}: the Shreeji Tutorials band follows the featured courses and the blog row`, async ({ page }) => {
     await page.goto(path);
     const types = await page
       .locator("main section[data-block]")
       .evaluateAll((els) => els.map((el) => `${el.getAttribute("data-block")}:${el.getAttribute("data-theme")}`));
     const start = types.indexOf("heading:accent");
-    expect(types[start - 1]).toBe("course_carousel:default");
+    expect(types.slice(start - 2, start)).toEqual(["course_carousel:default", "article_list:default"]); // 018
     expect(types.slice(start, start + 4)).toEqual(BAND.map((type) => `${type}:accent`));
 
     const sections = band(page);

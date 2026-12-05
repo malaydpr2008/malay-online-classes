@@ -53,3 +53,4 @@ test-results/
 # Gate and production smoke-test scratch output (slice 014)
 .gate/
 .prod-smoke/
+.pnpm-store/

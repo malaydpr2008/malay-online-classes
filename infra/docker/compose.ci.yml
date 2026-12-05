@@ -84,6 +84,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 24
+      start_period: 300s # seeding runs first (slice 018 added the blog seed and its rendition warm-up)
 
   worker:
     # built once, by `api` (two builds of one tag fail with Docker's containerd image store; home-cloud R16)

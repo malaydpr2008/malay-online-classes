@@ -57,6 +57,8 @@ def ensure_blog_pages() -> BlogIndexPage:
         if translation is None:
             translation = blog.copy_for_translation(locale, copy_parents=False).specific
             translation.title = TITLES.get(locale.language_code, TITLES[DEFAULT_LANGUAGE])
+            translation.draft_title = translation.title
+            translation.save()  # the row too: a publish from the row must not bring back "Blog"
             translation.save_revision()
         _grant(translation)
     return blog

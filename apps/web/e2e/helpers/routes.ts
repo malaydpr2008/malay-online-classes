@@ -78,7 +78,16 @@ export const ALL_ROUTES: Route[] = [
   },
 ];
 
-export const GROUPS: Group[] = ["preview", "home-shell", "learning", "engage", "account", "states", "institute"];
+export const GROUPS: Group[] = [
+  "preview",
+  "home-shell",
+  "learning",
+  "engage",
+  "account",
+  "states",
+  "institute",
+  "blog",
+];
 
 export const routesFor = (group: Group) => ALL_ROUTES.filter((route) => route.group === group);
 

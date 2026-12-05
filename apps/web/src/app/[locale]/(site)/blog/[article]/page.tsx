@@ -124,7 +124,7 @@ export default async function ArticlePage({ params }: Props) {
                 </nav>
               </details>
             )}
-            <div lang={lang} className="reader-body">
+            <div lang={lang} className="reader-body space-y-6">
               <BlockStream blocks={data.body} locale={locale} nested />
             </div>
 
