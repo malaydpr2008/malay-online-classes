@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { negotiateLocale } from "./i18n/negotiate";
+import { blogPageOneTarget } from "./lib/blog-redirect";
 import { masterclassTarget } from "./lib/masterclass-redirect";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale, routing } from "./i18n/routing";
 
@@ -39,6 +40,9 @@ export default async function proxy(request: NextRequest) {
     const target = await masterclassTarget(pathname);
     if (target) return NextResponse.redirect(new URL(target, request.url), 308);
   }
+
+  const blogTarget = blogPageOneTarget(pathname);
+  if (blogTarget) return NextResponse.redirect(new URL(blogTarget, request.url), 308);
 
   if (pathname === "/") {
     const preferred = remembered ?? negotiateLocale(request.headers.get("accept-language"));

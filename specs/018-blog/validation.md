@@ -90,6 +90,10 @@ The full list query sorted 5,030 wide rows (49 ms); it now sorts keys only (18 m
 - **A draft needs only a title** (found by CI's E2E): the Authors panel's one empty row stayed required on a
   draft save, and the slug stayed empty when the title field never lost focus. The form now drops an empty author
   row on drafts (submitting still needs one) and fills an empty slug from an ASCII title (pytest added).
+- **`/blog/page/1` is redirected by the proxy** (found by CI's mobile WebKit): the ISR page's
+  `permanentRedirect()` reached browsers with two identical `Location` headers, which WebKit joins into
+  `/blog,%20/blog`. Other routes that redirect from ISR pages (renamed lessons, paths) may send the same pair;
+  WebKit isn't tested on them yet (follow-up).
 - **Article script size is reported, not gated** (owner, 2026-12-05; see SC-001).
 - Block #37 placed on an article can list that same article (the spec doesn't require excluding it).
 - Volume pages are created through `add_child` (no revisions): a few minutes for 5,000.
