@@ -47,6 +47,9 @@ any signed-in user.
 | Audit log | R | R | — | — | — | — | — | — | — | — |
 
 Writer (not a column above): blog articles CRU **own**, submit for review; authors' own profile R. No other resource.
+Seeded by migration (`accounts.roles.WRITER`); page permissions on the two blogs are set by `blog.content`
+(Writer `add`, Content Editor `add`+`change`, Reviewer `change`+`publish`). Articles go through the root workflow
+"Review before publishing"; Writers, like every staff member, need TOTP to enter `/cms-admin/`.
 
 \* Payments are **never hard-deleted**. A correction is a reversal entry with a reason (see `07-institute.md`).
 

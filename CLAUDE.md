@@ -305,6 +305,27 @@ over everything else.
 - Owner reviews: `just ui-shots <group>` (CI stack; groups in `e2e/helpers/routes.ts`) writes screenshots to
   `.verify/ui-shots/`. `e2e/ui-a11y.spec.ts` runs axe on every route in en/hi × light/dark.
 
+## Blog (slice 018, `apps/api/blog/`, ADR-0016)
+- `BlogIndexPage` (one per language, slug `blog`, created as **drafts** by `seed_cms`/`setup_site`; the Owner publishes
+  them) → `ArticlePage`. Snippets `BlogCategory` (translatable), `Author` (optional link to a user or an Instructor);
+  tags are the course `Tag`. `reading_minutes` (Hindi reads slower) and `published_at` are set on save, never edited.
+- **Public rule:** read only through `blog.public` (`public_articles()`, `listed(language)`, `article_for`,
+  `related`): live article under a live blog of its own language. Lists hold one row per `translation_key`, the
+  reader's version or the other one (`fallback`, language badge). An article may be English only, Hindi only
+  (created in the Hindi blog, `/hi/blog/{slug}`) or both; hreflang only for both. A draft blog hides its lists,
+  articles, feed, sitemap section, nav link (a page-chooser link) and the home "From the blog" row (block #37).
+- Writers (`accounts.roles.WRITER`) create and edit their own articles only and submit to the root workflow
+  "Review before publishing"; Reviewers publish. Scheduled go-live runs from beat (`cms.publish_scheduled`, every
+  minute). "New article (English/Hindi)" sits in the Blog menu; "Articles to review" is an attention kind.
+- Engagement kind `article` (likes, comments, linked authors get the comment email in their language); search kind
+  `article`; cards `article` and `blog` (`sharing.cards`); sitemap section `blog`; RSS `/blog/feed.xml` and
+  `/hi/blog/feed.xml` (rewritten to `app/feeds/blog/[locale]`, latest 50 of that language).
+- Web: routes under `app/[locale]/(site)/blog/` (list pages `/page/N`, `/category|tag|author/{slug}`), reads via
+  `@/lib/blog`. `components/blog/*` are server components; blocks and the shell may import only `ArticleCard` and
+  `ArticleList` (ESLint, `blog-guards.test.ts`). One `ArticleCard` everywhere articles are listed.
+- `just seed-blog` (after `seed-cms`; `--volume N` adds generated `vol-` articles for timing, `--index` re-indexes
+  search) · `just blog-load` (API timings at the current volume).
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this

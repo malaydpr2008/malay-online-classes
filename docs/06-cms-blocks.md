@@ -106,12 +106,12 @@ and **require alt text**.
 | 34 | **Continue learning** | optional heading; empty for Visitors, filled in the browser for Learners with a course in progress (slice 005) | Home |
 | 35 | **Supporters wall** | donors who asked to be shown and an Admin approved: name, message, month (never an amount) | Donate page |
 | 36 | **Institute gallery** | tabs: institute photos, student work (filter by program), films (play on tap); from `/institute/gallery` | Institute page |
-| 37 | **Article list** (slice 018) | source: `latest` · `category` · `tag` · `manual`; 3–6 cards; grid · list | Home, blog intro, any page |
+| 37 | **Article list** (slice 018, built) | source: `latest` · `category` · `tag` · `manual`; 3–6 cards; grid · list; "More articles"; nothing while the blog is a draft | Home ("From the blog"), articles, any page |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.
 
-**Article block set (slice 018):** the lesson subset plus Heading + intro, Image + text split, Gallery, Columns,
+**Article block set (slice 018, built: `ArticleBodyBlock`):** the lesson subset plus Heading + intro, Image + text split, Gallery, Columns,
 Divider, CTA banner, Course carousel, Article list and UPI donation card. Page-level blocks (Hero, Announcement,
 Continue learning, institute and donation-page blocks) stay out of articles.
 
