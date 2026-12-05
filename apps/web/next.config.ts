@@ -59,7 +59,14 @@ const nextConfig: NextConfig = {
   // covers under /media/ are fetched from MEDIA_ORIGIN; behind Caddy (dev, CI E2E, prod) this is unset.
   async rewrites() {
     const origin = process.env.MEDIA_ORIGIN;
-    return origin ? { beforeFiles: [{ source: "/media/:path*", destination: `${origin}/media/:path*` }] } : [];
+    // blog feeds (018 US4): the proxy skips paths with a dot, so these reach the route handler
+    const feeds = [
+      { source: "/blog/feed.xml", destination: "/feeds/blog/en" },
+      { source: "/hi/blog/feed.xml", destination: "/feeds/blog/hi" },
+    ];
+    return {
+      beforeFiles: [...feeds, ...(origin ? [{ source: "/media/:path*", destination: `${origin}/media/:path*` }] : [])],
+    };
   },
   experimental: {
     // Inline the (small, ~7 KB gz) stylesheet into the HTML: on slow mobile networks the separate
