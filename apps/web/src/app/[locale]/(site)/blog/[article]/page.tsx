@@ -23,6 +23,7 @@ import { BLOG_PATH, getArticle } from "@/lib/blog";
 import { resolveRedirect } from "@/lib/courses";
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; article: string }> };
 
@@ -87,6 +88,7 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <>
       <ReadingProgress />
+      <EditMark pageId={data.page_id} />
       {data.fallback && <FallbackNotice language={data.shown_language} />}
       <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted">

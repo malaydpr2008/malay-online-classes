@@ -15,10 +15,10 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.text import slugify
 from django.views.generic import TemplateView
 from wagtail.admin.views.generic.base import WagtailAdminTemplateMixin
 
+from core.slugs import slug_from
 from courses.public import public_subjects
 
 from . import errors, services
@@ -53,7 +53,7 @@ class DeclineForm(forms.Form):
 
 
 def unique_slug(title: str) -> str:
-    base = slugify(title)[:60].strip("-") or "question"
+    base = slug_from(title, 60) or "question"
     slug, n = base, 2
     while QuestionPage.objects.filter(slug=slug).exists():
         slug = f"{base}-{n}"

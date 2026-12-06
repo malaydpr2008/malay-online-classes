@@ -34,6 +34,7 @@ import { getCoursePaths, getLesson, type LessonDetail, localeUrl, resolveRedirec
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { cardClasses } from "@/components/ui/card";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; course: string; lesson: string }> };
 
@@ -113,6 +114,7 @@ export default async function LessonReader({ params }: Props) {
   return (
     <>
       <div className="reading-progress" aria-hidden="true" />
+      <EditMark pageId={data.page_id} />
       {(body.fallback || data.course.fallback) && <FallbackNotice />}
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div id="reader" lang={body.fallback ? body.content_locale : undefined}>

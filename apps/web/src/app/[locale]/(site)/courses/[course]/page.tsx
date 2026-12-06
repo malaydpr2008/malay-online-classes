@@ -30,6 +30,7 @@ import { getCourse, getCoursePaths, localeUrl, resolveRedirect } from "@/lib/cou
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { cardClasses } from "@/components/ui/card";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -104,6 +105,7 @@ export default async function CourseLanding({ params }: Props) {
 
   return (
     <>
+      <EditMark pageId={course.page_id} />
       {course.fallback && <FallbackNotice />}
       <div lang={course.fallback ? course.content_locale : undefined}>
         <header className="border-b border-border bg-surface-2">

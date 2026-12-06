@@ -88,3 +88,18 @@ def test_setup_site_never_overwrites_a_home_a_person_saved(django_user_model):
     call_command("setup_site")
     home.refresh_from_db()
     assert list(home.body.raw_data) == []
+
+
+def test_setup_site_backfills_snippet_copies_and_reports_them(capsys):
+    """018b US2 (FR-009): every deploy creates the missing other-language copies, once."""
+    from wagtail.models import Locale
+
+    from courses.models import Tag
+
+    tag = Tag.objects.create(locale=Locale.objects.get(language_code="en"), name="Art", slug="art")
+
+    call_command("setup_site")
+    assert "Snippet translations: created" in capsys.readouterr().out
+    assert tag.get_translation_or_none(Locale.objects.get(language_code="hi")) is not None
+    call_command("setup_site")
+    assert Tag.objects.count() == 2

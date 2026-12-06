@@ -20,6 +20,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ArticleCard } from "./ArticleCard";
 import { ArticleList } from "./ArticleList";
 import { Pager } from "./Pager";
+import { EditMark } from "@/components/shell/EditMark";
 
 export type FilterKind = keyof BlogFilter;
 export type ListView = { locale: Locale; page: number; kind?: FilterKind; slug?: string };
@@ -81,6 +82,8 @@ export async function BlogListView(view: ListView) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      {/* only /blog itself is the blog page; filtered and later pages are lists (018b) */}
+      {home && <EditMark pageId={blog.page_id} />}
       <header className="mb-8 max-w-3xl">
         {!home && (
           <nav aria-label={t("breadcrumb")} className="mb-3 text-sm text-muted">

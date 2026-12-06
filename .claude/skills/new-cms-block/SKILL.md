@@ -34,6 +34,10 @@ Create or update all of these. A block is incomplete if any are missing:
    check `/dev/blocks` and `/hi/dev/blocks`.
 6. **Test:** Vitest in `apps/web/tests/unit/blocks-library.test.tsx` (variants render; roles/labels; keyboard
    behaviour for interactive blocks). The fixtures test fails until step 5 is done.
+6a. **Picker help (018b):** one plain sentence (≤ 120 characters: what the block is for) under its type in
+   `BLOCK_HELP` (`apps/api/cms/blocks/help.py`), and its picture: `sudo hc-dev exec malay-online-classes -- just
+   shots-up`, then on the host `just block-shots` (retakes every picture from the first `/dev/blocks` example) and
+   commit `apps/api/cms/static/cms/block-previews/<type>.jpg`. `cms/tests/test_picker_help.py` fails until both exist.
 7. **Budget:** zero client JS from blocks (home JS ≤ 153,600 B on CI, CLS 0); CI's Lighthouse job measures the
    seeded home.
 8. If you change an existing block's schema, write a data migration and note it in the PR.

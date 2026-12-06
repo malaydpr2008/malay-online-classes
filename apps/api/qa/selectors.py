@@ -24,6 +24,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 
 from cms.blocks.common import image_payload
+from cms.paths import section_page_id
 from courses.api import stream_api, subject_ref, translations
 from courses.models import CoursePage, LessonPage, Subject, Tag
 from courses.public import localized_pages, localized_snippets, public_subjects
@@ -35,7 +36,7 @@ from search.engine import search
 from sharing import cards as share_cards
 from videos.playable import playable
 
-from .models import QuestionPage, QuestionTag
+from .models import AnswersIndexPage, QuestionPage, QuestionTag
 from .public import public_questions, question_path
 
 PAGE_SIZE = 12
@@ -208,6 +209,7 @@ def list_payload(params: Any, language: str) -> dict[str, Any]:
         total = questions.count()
         chosen = list(card_queryset(ordered)[start:end])
     return {
+        "page_id": section_page_id(AnswersIndexPage, language),  # /answers' editor (018b)
         "count": total,
         "next_page": query.page + 1 if end < total else None,
         "results": question_cards(chosen, language),
@@ -302,6 +304,7 @@ def detail_payload(question: QuestionPage, language: str) -> dict[str, Any]:
     path = question_path(question)
     return {
         **card,
+        "page_id": served.pk,  # the version shown: its editor (018b)
         "fallback": fallback,
         "content_locale": served.locale.language_code,
         "question": served.question,

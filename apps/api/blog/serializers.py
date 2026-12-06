@@ -58,6 +58,9 @@ class ArticleCardSerializer(serializers.Serializer):
 
 
 class BlogSerializer(serializers.Serializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     title = serializers.CharField()
     intro = PageBodyField()
     featured = ArticleCardSerializer(allow_null=True)
@@ -86,6 +89,9 @@ class ArticleListSerializer(serializers.Serializer):
 
 
 class ArticleDetailSerializer(ArticleCardSerializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     body = ArticleBodyField()
     toc = TocEntrySerializer(many=True)
     updated_at = serializers.DateTimeField(allow_null=True)

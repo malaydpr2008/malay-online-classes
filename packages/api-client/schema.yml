@@ -1623,6 +1623,36 @@ paths:
           description: ''
         '404':
           description: No such public content
+  /api/v1/me/pages/{page_id}/edit-link/:
+    get:
+      operationId: me_page_edit_link
+      description: |-
+        The admin editor's address of one page, for people who may edit it (018b, research R4).
+
+        The website's shell script asks this only for signed-in people who may open the admin, to show
+        "Edit this page". Wagtail's own page permissions decide; every refusal (anonymous, no admin
+        access, unknown page, may not edit) is the same 404, so the answer reveals nothing.
+      parameters:
+      - in: path
+        name: page_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditLink'
+          description: ''
+        '404':
+          description: Not found
   /api/v1/me/progress/courses/:
     get:
       operationId: me_progress_courses_list
@@ -2772,6 +2802,10 @@ components:
           - integer
           - 'null'
           description: Null below the site's threshold (006 FR-002)
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         body:
           type: array
           items:
@@ -2814,6 +2848,7 @@ components:
       - key
       - like_count
       - original_language
+      - page_id
       - path
       - published_at
       - reading_minutes
@@ -2893,6 +2928,10 @@ components:
     Blog:
       type: object
       properties:
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         title:
           type: string
         intro:
@@ -2924,6 +2963,7 @@ components:
       - featured
       - feed_url
       - intro
+      - page_id
       - seo
       - tags
       - title
@@ -2945,6 +2985,11 @@ components:
     Catalog:
       type: object
       properties:
+        page_id:
+          type:
+          - integer
+          - 'null'
+          description: The courses section page (018b)
         count:
           type: integer
         page:
@@ -2969,6 +3014,7 @@ components:
       - facets
       - next_page
       - page
+      - page_id
       - results
     CatalogRows:
       type: object
@@ -3042,6 +3088,10 @@ components:
     CmsPage:
       type: object
       properties:
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         id:
           type: integer
         page_type:
@@ -3102,6 +3152,7 @@ components:
       - last_published_at
       - legal
       - locale
+      - page_id
       - page_type
       - path
       - seo
@@ -3439,6 +3490,10 @@ components:
           - integer
           - 'null'
           description: Null below the site's threshold (006 FR-002)
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         content_locale:
           $ref: '#/components/schemas/LanguageEnum'
         about:
@@ -3524,6 +3579,7 @@ components:
       - level
       - like_count
       - outcomes
+      - page_id
       - path
       - paths
       - prerequisites
@@ -3845,6 +3901,13 @@ components:
       description: |-
         * `invalid` - invalid
         * `rejected` - rejected
+    EditLink:
+      type: object
+      properties:
+        edit_url:
+          type: string
+      required:
+      - edit_url
     EngagementError:
       type: object
       properties:
@@ -4334,6 +4397,10 @@ components:
     LessonDetail:
       type: object
       properties:
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         course:
           $ref: '#/components/schemas/LessonCourse'
         chapter:
@@ -4368,6 +4435,7 @@ components:
       - curriculum
       - lesson
       - next
+      - page_id
       - position
       - prev
       - seo
@@ -5026,6 +5094,10 @@ components:
           description: Locale-free path, e.g. /answers/what-is-a-fraction
         fallback:
           type: boolean
+        page_id:
+          type: integer
+          description: 'The Wagtail id of the page version shown (018b: Edit this
+            page)'
         content_locale:
           $ref: '#/components/schemas/LanguageEnum'
         question:
@@ -5067,6 +5139,7 @@ components:
       - fallback
       - key
       - like_count
+      - page_id
       - path
       - published_at
       - question
@@ -5083,6 +5156,11 @@ components:
     QuestionList:
       type: object
       properties:
+        page_id:
+          type:
+          - integer
+          - 'null'
+          description: The Answers section page (018b)
         count:
           type: integer
         next_page:
@@ -5099,6 +5177,7 @@ components:
       - count
       - facets
       - next_page
+      - page_id
       - results
     Redirect:
       type: object
@@ -5456,8 +5535,11 @@ components:
           type:
           - string
           - 'null'
+        can_admin:
+          type: boolean
       required:
       - avatar_url
+      - can_admin
       - email
       - full_name
     ShareChannelEnum:

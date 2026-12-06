@@ -10,6 +10,11 @@ import type { BlockProps, BlockType } from "@/blocks/types";
 import type { Locale } from "@/i18n/routing";
 import { buttonClasses } from "@/components/ui/button";
 
+// the example that pictures a block in the admin's picker: the first one, unless another shows it better
+const SHOT_EXAMPLE: Partial<Record<BlockType, string>> = { section: "1-1-1" };
+const isShot = (type: BlockType, label: string, sample: number) =>
+  SHOT_EXAMPLE[type] ? SHOT_EXAMPLE[type] === label : sample === 0;
+
 type Props = { params: Promise<{ locale: Locale }> };
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -59,7 +64,7 @@ export default async function BlockGalleryPage({ params }: Props) {
         return (
           <section key={type} id={`gallery-${type}`} aria-label={type} className="mt-12 scroll-mt-20">
             <p className="mx-auto max-w-6xl px-4 font-mono text-sm font-semibold text-muted sm:px-6">{type}</p>
-            {samples[type].map(({ label, block }) =>
+            {samples[type].map(({ label, block }, sample) =>
               THEMES.map((theme) => {
                 const options = { ...block.value.options, theme };
                 const id = `${type}-${label}-${theme}`;
@@ -68,10 +73,14 @@ export default async function BlockGalleryPage({ params }: Props) {
                     <p className="mx-auto max-w-6xl px-4 font-mono text-xs text-muted sm:px-6">
                       {label} · {theme}
                     </p>
-                    <BlockFrame type={type} options={options} className={frameClass?.(block.value) ?? ""}>
-                      {/* index 1: gallery heroes are h2 (the page has one h1) */}
-                      <Component value={{ ...block.value, options }} id={id} index={1} locale={locale} />
-                    </BlockFrame>
+                    {/* 018b: the first example in the default theme is the block's picture in the admin's
+                        block picker (`just block-shots`) */}
+                    <div data-shot={isShot(type, label, sample) && theme === "default" ? type : undefined}>
+                      <BlockFrame type={type} options={options} className={frameClass?.(block.value) ?? ""}>
+                        {/* index 1: gallery heroes are h2 (the page has one h1) */}
+                        <Component value={{ ...block.value, options }} id={id} index={1} locale={locale} />
+                      </BlockFrame>
+                    </div>
                   </div>
                 );
               }),

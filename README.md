@@ -70,6 +70,9 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 - **Slice 018a (Layout tools):** editors arrange pages without code inside the design system: Section bands in six
   layouts (background photo, alignment), saved blocks reused across pages and articles (reviewed, en/hi), button
   styles and sizes with icons, a Button row, and plain/outlined/elevated cards. Existing pages look the same.
+- **Slice 018b (Editor comfort):** staff open the admin, or the page they are reading, from the website in one
+  click; every block in the picker explains itself with a sentence and a picture, every page type says what it is
+  for; authors, categories and other snippets get their Hindi copy at once; Hindi titles get English slugs.
 
 ## Getting started
 

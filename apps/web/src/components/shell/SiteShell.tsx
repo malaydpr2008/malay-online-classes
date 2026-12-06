@@ -7,6 +7,7 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileTabBar } from "./MobileTabBar";
 import { SkipLink } from "./SkipLink";
+import { StaffLinks } from "./StaffLinks";
 
 /**
  * Header, main landmark, footer and mobile tab bar shared by every page. Navigation, footer and the
@@ -44,6 +45,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
       />
       {/* the tab bar only hands these to the phone Menu, which leads with Shreeji Tutorials and Donate */}
       <MobileTabBar navItems={menuOrder(navItems)} />
+      {/* staff-only admin links, revealed by the shell script (018b) */}
+      <StaffLinks />
     </>
   );
 }

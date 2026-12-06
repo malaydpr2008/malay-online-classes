@@ -127,6 +127,9 @@ class PartnerInstituteSerializer(serializers.Serializer):
 
 
 class CmsPageSerializer(serializers.Serializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     id = serializers.IntegerField()
     page_type = serializers.ChoiceField(choices=PAGE_TYPE_CHOICES)
     title = serializers.CharField()

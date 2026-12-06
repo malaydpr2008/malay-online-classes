@@ -18,6 +18,7 @@ from wagtail.models import Locale
 from cms.models import HomePage
 from cms.site_setup import ensure_translation
 from core.seeding import refuse_in_production
+from core.translations import translate_copy
 from courses import seed_content as content
 from courses.models import (
     ChapterPage,
@@ -69,13 +70,8 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Course seed complete."))
 
     def translate(self, obj: Any, **fields: Any) -> Any:
-        translation = obj.get_translation_or_none(self.hi)
-        if translation is None:
-            translation = obj.copy_for_translation(self.hi)
-            for name, value in fields.items():
-                setattr(translation, name, value)
-            translation.save()
-        return translation
+        # the copy saving `obj` made (018b), or a new one; Hindi text only while it is untranslated
+        return translate_copy(obj, self.hi, **fields)
 
     def subject(self, item: dict[str, Any]) -> Subject:
         subject = Subject.objects.filter(slug=item["slug"], locale=self.en).first()
@@ -193,11 +189,12 @@ class Command(BaseCommand):
             ]
             path.save()
             path.save_revision().publish()
-        if path.get_translation_or_none(self.hi) is None:
-            hi = path.copy_for_translation(self.hi)
-            for name, value in data["hi"].items():
-                setattr(hi, name, value)
-            hi.save()
+        existing = path.get_translation_or_none(self.hi)
+        untranslated = existing is None or all(
+            getattr(existing, name) == getattr(path, name) for name in data["hi"]
+        )
+        if untranslated:
+            hi = translate_copy(path, self.hi, **data["hi"])
             for item, note in zip(
                 hi.items.order_by("sort_order"), data["notes"]["hi"], strict=True
             ):

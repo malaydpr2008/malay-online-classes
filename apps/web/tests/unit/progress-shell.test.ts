@@ -206,8 +206,12 @@ describe("rings (FR-023)", () => {
 describe("API paths used by the shell script (constitution I, exception a)", () => {
   it("all exist in the OpenAPI schema", () => {
     const schema = readFileSync(resolve(__dirname, "../../../../packages/api-client/schema.yml"), "utf8");
-    const paths = [...ENHANCE_SCRIPT.matchAll(/\/api\/v1\/[\w/-]+\//g)].map((match) => match[0]);
-    expect(paths.length).toBeGreaterThanOrEqual(4);
-    for (const path of paths) expect(schema).toContain(`${path}:`);
+    // `${id}` in the script is a `{name}` parameter in the schema (018b: /me/pages/{page_id}/edit-link/)
+    const paths = [...ENHANCE_SCRIPT.matchAll(/\/api\/v1\/[\w/${}-]+\//g)].map((match) => match[0]);
+    expect(paths.length).toBeGreaterThanOrEqual(5);
+    for (const path of paths) {
+      const pattern = path.replace(/[.*+?^()|[\]\\]/g, "\\$&").replace(/\$\{\w+\}/g, "\\{\\w+\\}");
+      expect(schema).toMatch(new RegExp(`^  ${pattern}:`, "m"));
+    }
   });
 });

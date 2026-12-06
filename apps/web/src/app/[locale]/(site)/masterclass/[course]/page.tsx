@@ -28,6 +28,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getMasterclass, resolveRedirect } from "@/lib/courses";
 import { pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; course: string }> };
 
@@ -81,6 +82,7 @@ export default async function MasterclassPage({ params }: Props) {
 
   return (
     <>
+      <EditMark pageId={course.page_id} />
       {course.fallback && <FallbackNotice />}
       <div lang={course.fallback ? course.content_locale : undefined}>
         <section aria-labelledby="masterclass-title" className="bg-video text-on-video">

@@ -6,6 +6,9 @@ existing content is left alone.
 
 `seed_cms` also writes the owner's facts about the partner institute (slice 016, research R9):
 the Partner institute record, the two teachers and the `/institute` page as a draft.
+
+Every translatable snippet Hindi pages choose gets its missing copy in the other language (slice
+018b, `core.translations`); the counts line shows what a deploy added.
 """
 
 from typing import Any
@@ -14,6 +17,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from core.translations import describe, ensure_all_copies
 from courses.site_setup import ensure_courses_index
 from qa.site_setup import ensure_answers_index
 
@@ -26,4 +30,5 @@ class Command(BaseCommand):
         call_command("seed_cms", stdout=self.stdout)
         ensure_courses_index()
         ensure_answers_index()
+        self.stdout.write(f"Snippet translations: {describe(ensure_all_copies())}")
         self.stdout.write(self.style.SUCCESS("Site setup complete (no demo content)."))

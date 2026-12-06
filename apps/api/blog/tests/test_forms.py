@@ -87,3 +87,28 @@ def test_submitting_still_needs_an_author(pages):
     )
     assert response.status_code == 200
     assert not ArticlePage.objects.filter(slug="needs-author").exists()
+
+
+def test_a_hindi_title_saves_without_typing_a_slug(pages):
+    """Slice 018b US4: the admin proposes a Devanagari slug for a Hindi title (or none); the article
+    gets a readable English one, made free with -2 when another article has it."""
+    article("Taken", "padhne-ki-aadat-kaise-banaen")
+    client = staff_client("hindi-writer@x.com", roles.WRITER)
+    for proposed in ("", "पढ़ने-की-आदत-कैसे-बनाएँ"):
+        response = add(
+            client,
+            "hi",
+            proposed,
+            title="पढ़ने की आदत कैसे बनाएँ",
+            article_authors=inline_formset([{"author": ""}], min=1),
+        )
+        assert response.status_code == 302, response.content.decode()[:800]
+    slugs = ArticlePage.objects.filter(locale__language_code="hi").values_list("slug", flat=True)
+    assert sorted(slugs) == ["padhne-ki-aadat-kaise-banaen-2", "padhne-ki-aadat-kaise-banaen-3"]
+
+
+def test_a_typed_devanagari_slug_is_still_refused(pages):
+    client = staff_client("hindi-writer@x.com", roles.WRITER)
+    response = add(client, "hi", "मेरा-लेख", title="पढ़ने की आदत")
+    assert response.status_code == 200
+    assert "Use English letters, digits and hyphens only" in response.content.decode()
