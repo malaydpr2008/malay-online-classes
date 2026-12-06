@@ -60,6 +60,8 @@ Seeded by migration (`accounts.roles.WRITER`); page permissions on the two blogs
   No `django-guardian` unless it is needed.
 - Role changes and logins of staff are audit-logged. A staff session expires after 12 h idle.
 - Initially only Super Admin and Admin are used. The other roles are ready for delegation.
+- The website's **Admin workspace** and **Edit this page** links (slice 018b) show to `is_staff` accounts only, and
+  are only a shortcut: the 2FA policy and Wagtail's page permissions still decide what opens.
 
 ## Role rules (slice 001, `accounts/roles.py`)
 - `is_superuser` ⇔ the user holds **Super Admin**; `is_staff` ⇔ any role except Student. Both flags are

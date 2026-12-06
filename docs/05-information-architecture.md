@@ -176,6 +176,38 @@ follow in slice 018a and then work on every page, the blog included.
 ## Staff workspace (slice 015)
 `/cms-admin/` is the one place staff work. The second admin, `/admin/`, is only for users and roles.
 
+**Way in from the website (slice 018b; owner, 2026-12-06):** staff had to type `/cms-admin/` by hand.
+- The avatar menu shows **Admin workspace** (opens `/cms-admin/`) to staff accounts only. The header's session
+  check (`/api/v1/me/session/`) adds `is_staff`; visitors and Learners see no change.
+- Every CMS-managed page (pages, courses, chapters, lessons, Questions, blog, articles) shows staff a small
+  **Edit this page** link that opens that page's editor (`/cms-admin/pages/{id}/edit/`), in the language being read.
+  Wagtail's own userbar can't do this here: the site is drawn by Next.js, not Wagtail.
+- Both are added by the shell script from `window.mocSession` (HTML, not the JS budget; the home page is ~37 B
+  under its limit), and public pages stay ISR: the page only carries its id in a data attribute. The link is a
+  convenience: `/cms-admin/` still demands the staff 2FA policy, and Wagtail still decides who may edit what.
+
+**Everyday comfort (admin review, 2026-12-06; slices 018b and 018c):** from reading the admin set-up, the frictions below were
+found. Each removes typing or guessing; none changes a rule.
+- *(018b)* **Hindi titles get a slug on their own.** Slugs must be English letters (FR-012), but Wagtail turns a Hindi title
+  into a Devanagari slug that is then refused, so writers type one by hand (articles, pages, courses, lessons,
+  Questions). An empty or Devanagari slug is filled with a readable transliteration of the title
+  ("पढ़ने की आदत" → `padhne-ki-aadat`); the writer can still change it.
+- *(018b)* **Snippet slugs follow the name** (Author, Category, Tag, Subject, Learning path) while the slug is still empty, as
+  page slugs follow the title.
+- *(018b)* **Every page type says what it is for** in "Add child page" (`page_description`; none has one today), e.g.
+  "Standard page: About, Contact, any free page built from blocks".
+- *(018c)* **New pages can start from a template.** The page templates of `docs/06-cms-blocks.md` (About, Contact, Subject
+  landing, Campaign/landing) become a "Start from" choice on a new standard page, as articles already have.
+- *(018c)* **Every list can be searched**, and filtered where it helps: Tags, Subjects, Instructors, Learning paths,
+  Testimonials, Announcements (by active/scheduled/ended), Saved blocks (by purpose). Today only a few lists search.
+- *(018c)* **Hindi that fell behind** becomes an attention kind: a Hindi page whose English version was published after the
+  Hindi one was last updated, linking to its translation. It shows Admins and Editors the pages to bring up to date.
+- *(018c)* **Quick actions on the dashboard**, each shown only to people allowed to do it: New article, New page, New course,
+  Upload video, Add YouTube video.
+
+Already there, so in neither slice: autosave and live preview while editing (Wagtail 8.1 defaults), editor
+comments on pages, scheduled publishing, article templates, the attention counts.
+
 **Dashboard (first screen), top to bottom:**
 1. *Getting started* (Super Admin, Admin; while a required step is open): donation details, first subject, first
    video, first course, home page edited, and two optional steps (YouTube playlist, second staff member with 2FA).
