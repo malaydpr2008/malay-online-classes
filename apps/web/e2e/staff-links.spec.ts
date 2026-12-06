@@ -29,7 +29,10 @@ async function noStaffLinks(page: Page) {
   for (const path of sweep) {
     for (const locale of ["en", "hi"] as const) {
       await page.goto(localized(path, locale));
-      await page.waitForLoadState("networkidle");
+      // the staff check runs once the session is known: wait for it (a signed-in page never goes network-idle)
+      await page.waitForFunction(() => "mocSession" in window);
+      await page.evaluate(() => (window as unknown as { mocSession: Promise<unknown> }).mocSession);
+      await page.waitForTimeout(300);
       await expect(pill(page), path).toBeHidden();
       await expect(page.locator("#account-menu [data-staff-link]"), path).toHaveCount(0);
     }

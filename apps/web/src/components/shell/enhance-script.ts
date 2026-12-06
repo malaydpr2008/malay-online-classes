@@ -24,8 +24,8 @@
  * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
  * is the one point every sign-in method passes through, and a failure simply retries on the next page.
  * Course cards (`data-course-key`) get a signed-in Learner's progress ring. Visitors cost nothing further.
- * Staff who may open the admin (`can_admin`, 018b) get the "Admin workspace" item cloned from
- * `template[data-staff-menu]` into the avatar menu, and the floating `[data-staff-edit]` pill when the API says they
+ * Staff who may open the admin (`can_admin`, 018b) get the "Admin workspace" item cloned from the hidden
+ * `[data-staff-menu]` into the avatar menu, and the floating `[data-staff-edit]` pill when the API says they
  * may edit the page marked `[data-edit-page]` (one request per page id). Nobody else gets a request or a change.
  * Without JavaScript all of these remain working HTML. Elements it changes carry suppressHydrationWarning.
  */
@@ -415,9 +415,9 @@ const SOURCE = function enhance() {
   const editLinks = new Map<string, Promise<string | null>>();
   const staff = () => {
     const menu = doc.getElementById("account-menu");
-    const item = doc.querySelector<HTMLTemplateElement>("template[data-staff-menu]");
+    const item = doc.querySelector("[data-staff-menu] [data-staff-link]");
     if (menu && item && !menu.querySelector("[data-staff-link]")) {
-      menu.insertBefore(item.content.cloneNode(true), menu.lastElementChild);
+      menu.insertBefore(item.cloneNode(true), menu.lastElementChild);
     }
     const box = doc.querySelector<HTMLElement>("[data-staff-edit]");
     const link = box?.querySelector<HTMLAnchorElement>("[data-staff-edit-link]");

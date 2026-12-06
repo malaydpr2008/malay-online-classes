@@ -6,7 +6,7 @@ import { menuItemClasses } from "@/components/ui/popover";
 /**
  * The staff-only ways into the admin (slice 018b, research R2): server HTML, hidden for everyone, that the shell
  * script (`enhance-script.ts`, `staff`) reveals once `window.mocSession` says the person may open the admin.
- * - `template[data-staff-menu]`: the "Admin workspace" item, cloned into the avatar menu (`#account-menu`).
+ * - `[data-staff-menu]` (hidden): the "Admin workspace" item, cloned into the avatar menu (`#account-menu`).
  * - `[data-staff-edit]`: the floating "Edit this page" pill, bottom-left (above the phone tab bar, clear of the
  *   institute's WhatsApp button at the bottom right); the script sets its link from the API (may this person edit
  *   this page?) and shows it.
@@ -18,12 +18,14 @@ export function StaffLinks() {
   const t = useTranslations("staff");
   return (
     <>
-      <template data-staff-menu>
+      {/* not a <template>: the browser moves a template's children out of the DOM, so React's hydration would
+          miss them (error #418) and re-render the page, undoing the shell script's work */}
+      <div hidden data-staff-menu>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the admin is Django, not a Next route */}
         <a href="/cms-admin/" className={menuItemClasses()} data-staff-link>
           {t("adminWorkspace")}
         </a>
-      </template>
+      </div>
       {/* the wrapper carries no display class, so its `hidden` attribute really hides it */}
       <div
         hidden

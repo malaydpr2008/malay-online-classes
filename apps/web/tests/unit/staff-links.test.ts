@@ -12,7 +12,7 @@ const settle = async () => {
 
 const SHELL = `
   <div id="account-menu"><p>Asha</p><a href="/me">My account</a><button>Sign out</button></div>
-  <template data-staff-menu><a href="/cms-admin/" data-staff-link>Admin workspace</a></template>
+  <div hidden data-staff-menu><a href="/cms-admin/" data-staff-link>Admin workspace</a></div>
   <div hidden data-staff-edit><a href="/cms-admin/" data-staff-edit-link>Edit this page</a></div>`;
 
 function mockFetch(user: unknown, edit: (id: string) => Response) {

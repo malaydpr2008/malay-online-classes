@@ -17,10 +17,11 @@ async function expectHelp(page: Page, label: string) {
   await page.getByRole("button", { name: "Insert a block" }).first().click();
   const picker = page.locator(".w-combobox");
   await expect(picker).toBeVisible();
-  await picker.getByRole("textbox").fill(label);
-  const option = picker.locator(".w-combobox__option", { hasText: label }).first();
-  await option.locator(".w-combobox__option-preview").click();
-  const preview = picker.locator(".w-combobox-preview");
+  await picker.locator(".w-combobox__field input").fill(label);
+  await expect(picker.getByRole("option", { name: new RegExp(`^${label}`) }).first()).toBeVisible();
+  // the preview button sits beside its option; the search leaves this block first
+  await picker.getByRole("button", { name: "Preview" }).first().click();
+  const preview = page.locator(".w-combobox-preview");
   await expect(preview.locator(".w-combobox-preview__description")).not.toBeEmpty();
   const picture = page.frameLocator(".w-combobox-preview__iframe").locator("img");
   await expect(picture).toHaveAttribute("src", /\/static\/cms\/block-previews\/[a-z_]+\.jpg$/);
@@ -70,8 +71,10 @@ test("an author and a category made in English are offered in a new Hindi articl
     .getByRole("button", { name: /choose.*category/i })
     .first()
     .click();
-  await expect(page.getByRole("dialog").getByText(category)).toBeVisible();
-  await page.keyboard.press("Escape");
+  const chooser = page.getByRole("dialog");
+  await expect(chooser.getByText(category)).toBeVisible();
+  await chooser.getByRole("button", { name: /close/i }).first().click();
+  await expect(chooser).toBeHidden();
   await page
     .getByRole("button", { name: /choose.*author/i })
     .first()
