@@ -176,6 +176,16 @@ follow in slice 018a and then work on every page, the blog included.
 ## Staff workspace (slice 015)
 `/cms-admin/` is the one place staff work. The second admin, `/admin/`, is only for users and roles.
 
+**Way in from the website (slice 018b; owner, 2026-12-06):** staff had to type `/cms-admin/` by hand.
+- The avatar menu shows **Admin workspace** (opens `/cms-admin/`) to staff accounts only. The header's session
+  check (`/api/v1/me/session/`) adds `is_staff`; visitors and Learners see no change.
+- Every CMS-managed page (pages, courses, chapters, lessons, Questions, blog, articles) shows staff a small
+  **Edit this page** link that opens that page's editor (`/cms-admin/pages/{id}/edit/`), in the language being read.
+  Wagtail's own userbar can't do this here: the site is drawn by Next.js, not Wagtail.
+- Both are added by the shell script from `window.mocSession` (HTML, not the JS budget; the home page is ~37 B
+  under its limit), and public pages stay ISR: the page only carries its id in a data attribute. The link is a
+  convenience: `/cms-admin/` still demands the staff 2FA policy, and Wagtail still decides who may edit what.
+
 **Dashboard (first screen), top to bottom:**
 1. *Getting started* (Super Admin, Admin; while a required step is open): donation details, first subject, first
    video, first course, home page edited, and two optional steps (YouTube playlist, second staff member with 2FA).
