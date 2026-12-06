@@ -40,7 +40,7 @@ Kinds: `blog.Author`, `blog.BlogCategory`, `courses.Tag`, `courses.Subject`, `co
 | `LessonPage` | `title` | no lesson of the same course has it (lesson URLs skip the chapter) |
 | `ArticlePage` | `title` | not reserved, not taken by another article (`slug_taken`) |
 | `QuestionPage` | `title` | no sibling has it |
-| `Author`, `BlogCategory`, `Tag`, `Subject`, `LearningPath` | `name` (`title` for LearningPath if so named) | no item of the same locale has it |
+| `Author`, `BlogCategory`, `Tag`, `Subject`, `LearningPath` | `name` (Author, BlogCategory, Tag, Subject); `title` (LearningPath) | no item of the same locale has it |
 
 Filling applies only when the submitted slug is empty or the admin's own Unicode proposal (R9); the result is
 `slugify(to_latin(source))` plus `-2`, `-3`… when needed. A typed slug is kept.

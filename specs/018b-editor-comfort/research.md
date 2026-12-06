@@ -100,6 +100,9 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
   LearningPath, Testimonial; `ensure_copies(instance)` creates, for each other content locale without a translation,
   `instance.copy_for_translation(locale)` and saves it, inside a savepoint (an `IntegrityError` from a concurrent
   save, or a slug already used by another item in that language, is caught, logged with the item's id, and skipped).
+  Each copy is recorded with `wagtail.log_actions.log(copy, "wagtail.create")` (as `videos/services.py` does), so
+  it appears in the item's history and the audit report: during an admin save Wagtail's active log context supplies
+  the editing user; the backfill has no request, so its entries carry no user (constitution VI).
   A `post_save` receiver for those models calls it when `created`. The copy's own `post_save` finds the source already
   there, so it ends. `ensure_all_copies()` loops every item of the seven kinds and returns counts; it runs from
   `setup_site` (every deploy, home-cloud Contract 7) and `manage.py ensure_translations` (by hand, prints counts).
@@ -131,7 +134,8 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
   proposal), it replaces the slug with `slugify(to_latin(source))`, adding `-2`, `-3`… until `slug_is_free()` (default:
   no sibling page with it; overridden by the article form (`slug_taken`, reserved words), the lesson form (unique in
   its course) and snippet forms (unique per locale)). A typed non-ASCII slug is left for the existing error
-  (`ascii_slug_error`). Applied to `BasePage`'s form (standard, legal, home-level pages), `CoursePageForm`,
+  (`ascii_slug_error`); in snippet forms, whose `SlugField(allow_unicode=False)` rejects it first with Django's
+  "Enter a valid slug", the mixin replaces that error with the same message (FR-017). Applied to `BasePage`'s form (standard, legal, home-level pages), `CoursePageForm`,
   `ChapterPage`, `LessonPageForm`, `ArticlePageForm` (replacing its own ASCII-only fill), the Question form, and the
   snippet forms of Author, BlogCategory, Tag, Subject, LearningPath.
 - **Only while empty/proposed:** Wagtail's title→slug sync already stops once a page is published or the slug is

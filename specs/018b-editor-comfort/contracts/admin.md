@@ -16,7 +16,8 @@
 - Page forms (BasePage types, course, chapter, lesson, article, Question) and snippet forms (Author, BlogCategory, Tag,
   Subject, LearningPath) fill an empty or admin-proposed Unicode slug from the title/name, transliterated (R9).
 - Snippet forms sync the slug from the name while creating (`TitleFieldPanel`), as page titles do.
-- Messages: a typed non-ASCII slug keeps today's message: "Use English letters, digits and hyphens only (transliterate
+- Messages: a typed non-ASCII slug gets the same message in page and snippet forms (snippet forms replace Django's
+  "Enter a valid slug" with it): "Use English letters, digits and hyphens only (transliterate
   Hindi titles)."
 
 ## Snippet copies
