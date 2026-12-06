@@ -16,6 +16,7 @@ from wagtail.models import Locale
 from cms.blocks.common import OUTLINE, SOLID
 from cms.models import HomePage
 from cms.paths import DEFAULT_LANGUAGE
+from core.translations import translate_copy
 
 from .models import (
     GALLERY_SLUG,
@@ -358,13 +359,10 @@ def _other_locales() -> Any:
 
 
 def _translate(source: Any, locale: Locale, fields: dict[str, Any]) -> None:
-    """A translation sharing the source's translation key; an existing one is left alone."""
-    if source.get_translation_or_none(locale) is not None:
-        return
-    translation = source.copy_for_translation(locale)
-    for name, value in fields.items():
-        setattr(translation, name, value)
-    translation.save()
+    """A translation sharing the source's translation key; one someone translated is left alone (the
+    copy an Instructor's save makes, slice 018b, still carries the English text and gets these
+    fields)."""
+    translate_copy(source, locale, **fields)
 
 
 @transaction.atomic
