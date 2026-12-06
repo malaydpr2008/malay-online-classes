@@ -15,6 +15,7 @@ from wagtail.documents.models import Document
 from wagtail.models import Page
 
 from cms.blocks.common import image_payload
+from cms.paths import section_page_id
 from search import related as related_search
 from search.results import rows as search_rows
 from sharing import cards as share_cards
@@ -26,6 +27,7 @@ from .models import (
     CourseInstructor,
     CoursePage,
     CourseResource,
+    CoursesIndexPage,
     LearningPath,
     LessonPage,
     LessonResource,
@@ -288,6 +290,7 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
     ]
     return {
         **card,
+        "page_id": served.pk,  # the version shown: its editor (018b)
         "fallback": fallback,
         "content_locale": served.locale.language_code,
         "about": stream_api(served.about),
@@ -332,6 +335,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
 
     path = lesson_path(lesson, course)
     return {
+        "page_id": served.pk,  # the lesson version shown: its editor (018b)
         "course": {
             "key": course.translation_key,
             "slug": course.slug,
@@ -421,6 +425,7 @@ def catalog_payload(params: Any, language: str) -> dict[str, Any]:
     query = catalog.parse(params)
     courses, count, next_page = catalog.results(query)
     return {
+        "page_id": section_page_id(CoursesIndexPage, language),  # /courses' editor (018b)
         "count": count,
         "page": query.page,
         "next_page": next_page,

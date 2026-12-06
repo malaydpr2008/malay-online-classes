@@ -149,6 +149,7 @@ def blog_payload(language: str) -> dict[str, Any]:
     featured = next(iter(public.cards_for(list(first), language)), None)
     live = BlogIndexPage.objects.live().values_list("locale__language_code", flat=True)
     return {
+        "page_id": index.pk,  # its editor (018b)
         "title": index.title,
         "intro": stream_api(index.body),
         "featured": cards([featured], language)[0] if featured else None,
@@ -251,6 +252,7 @@ def article_payload(slug: str, language: str) -> dict[str, Any]:
     show_updated = bool(published and updated and updated - published > UPDATED_AFTER)
     return {
         **card,
+        "page_id": page.pk,  # the version shown: its editor (018b)
         "body": body,
         "toc": toc,
         "updated_at": updated if show_updated else None,

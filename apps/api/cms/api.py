@@ -93,6 +93,7 @@ def page_payload(page: BasePage, *, language: str, fallback: bool, path: str) ->
         legal = {"version": page.version, "last_updated": page.last_updated}
     return {
         "id": page.pk or 0,
+        "page_id": page.pk or 0,  # one name for "the page shown" in every payload (018b)
         "page_type": kind,
         "title": page.title,
         "path": path,

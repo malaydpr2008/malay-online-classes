@@ -114,6 +114,9 @@ class TrailerSerializer(PlayableSerializer):
 
 
 class CourseDetailSerializer(CourseCardSerializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     about = CourseAboutField()
     outcomes = serializers.ListField(child=serializers.CharField())
@@ -194,6 +197,9 @@ class ChapterRefSerializer(serializers.Serializer):
 
 
 class LessonDetailSerializer(serializers.Serializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     course = LessonCourseSerializer()
     chapter = ChapterRefSerializer()
     lesson = LessonBodySerializer()
@@ -247,6 +253,7 @@ class AppliedSerializer(serializers.Serializer):
 
 
 class CatalogSerializer(serializers.Serializer):
+    page_id = serializers.IntegerField(allow_null=True, help_text="The courses section page (018b)")
     count = serializers.IntegerField()
     page = serializers.IntegerField()
     next_page = serializers.IntegerField(allow_null=True)

@@ -5,6 +5,11 @@ from . import views
 urlpatterns = [
     path("", views.MeView.as_view(), name="me"),
     path("session/", views.SessionView.as_view(), name="me-session"),
+    path(
+        "pages/<int:page_id>/edit-link/",
+        views.PageEditLinkView.as_view(),
+        name="me-page-edit-link",
+    ),
     path("avatar/", views.AvatarView.as_view(), name="me-avatar"),
     path("consents/", views.ConsentListView.as_view(), name="me-consents"),
     path("export/", views.ExportCreateView.as_view(), name="me-export"),

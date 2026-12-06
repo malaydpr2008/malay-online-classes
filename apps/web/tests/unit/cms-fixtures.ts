@@ -48,6 +48,7 @@ export const HERO: Extract<PageBlock, { type: "hero" }> = {
 export function page(body: PageBlock[], overrides: Partial<CmsPage> = {}): CmsPage {
   return {
     id: 1,
+    page_id: 1,
     page_type: "standard",
     title: "About us",
     path: "/about",

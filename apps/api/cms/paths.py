@@ -96,3 +96,11 @@ def prefixed(path: str, language: str) -> str:
     if language == DEFAULT_LANGUAGE:
         return path
     return f"/{language}" if path == "/" else f"/{language}{path}"
+
+
+def section_page_id(model: type[Page], language: str) -> int | None:
+    """The live section page (courses, Answers) in `language`, else English: its id for "Edit this
+    page" (slice 018b). None while the section doesn't exist."""
+    pages = model.objects.live().filter(locale__language_code__in={language, DEFAULT_LANGUAGE})
+    ids = dict(pages.values_list("locale__language_code", "pk"))
+    return ids.get(language) or ids.get(DEFAULT_LANGUAGE)

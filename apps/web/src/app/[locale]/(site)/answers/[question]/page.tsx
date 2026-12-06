@@ -19,6 +19,7 @@ import type { Locale } from "@/i18n/routing";
 import { resolveRedirect } from "@/lib/courses";
 import { getQuestion } from "@/lib/qa";
 import { pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; question: string }> };
 
@@ -68,6 +69,7 @@ export default async function QuestionPage({ params }: Props) {
 
   return (
     <>
+      <EditMark pageId={data.page_id} />
       {data.fallback && <FallbackNotice />}
       <div lang={data.fallback ? data.content_locale : undefined}>
         <section aria-labelledby="question-title" className="bg-video text-on-video">

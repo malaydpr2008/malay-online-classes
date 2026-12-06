@@ -24,6 +24,9 @@
  * user and the device holds a Visitor's progress (`moc-progress`), it first merges it (research R6): this
  * is the one point every sign-in method passes through, and a failure simply retries on the next page.
  * Course cards (`data-course-key`) get a signed-in Learner's progress ring. Visitors cost nothing further.
+ * Staff who may open the admin (`can_admin`, 018b) get the "Admin workspace" item cloned from
+ * `template[data-staff-menu]` into the avatar menu, and the floating `[data-staff-edit]` pill when the API says they
+ * may edit the page marked `[data-edit-page]` (one request per page id). Nobody else gets a request or a change.
  * Without JavaScript all of these remain working HTML. Elements it changes carry suppressHydrationWarning.
  */
 const SOURCE = function enhance() {
@@ -406,6 +409,39 @@ const SOURCE = function enhance() {
     }
   };
 
+  // ── staff links (018b research R2): only for people who may open the admin ──────────────
+  let admin = false;
+  let editId = "";
+  const editLinks = new Map<string, Promise<string | null>>();
+  const staff = () => {
+    const menu = doc.getElementById("account-menu");
+    const item = doc.querySelector<HTMLTemplateElement>("template[data-staff-menu]");
+    if (menu && item && !menu.querySelector("[data-staff-link]")) {
+      menu.insertBefore(item.content.cloneNode(true), menu.lastElementChild);
+    }
+    const box = doc.querySelector<HTMLElement>("[data-staff-edit]");
+    const link = box?.querySelector<HTMLAnchorElement>("[data-staff-edit-link]");
+    const id = doc.querySelector<HTMLElement>("[data-edit-page]")?.dataset.editPage ?? "";
+    if (!box || !link || id === editId) return;
+    editId = id;
+    box.hidden = true;
+    if (!id) return;
+    if (!editLinks.has(id)) {
+      editLinks.set(
+        id,
+        fetch(`/api/v1/me/pages/${id}/edit-link/`, { credentials: "include" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((body: { edit_url?: string } | null) => body?.edit_url ?? null)
+          .catch(() => null),
+      );
+    }
+    void editLinks.get(id)?.then((url) => {
+      if (!url || editId !== id) return;
+      link.href = url;
+      box.hidden = false;
+    });
+  };
+
   const handlers: Record<string, (element: HTMLElement) => boolean> = {
     "continue-learning": continueLearning,
     tabs,
@@ -424,6 +460,7 @@ const SOURCE = function enhance() {
       if (handler && !done.has(element) && handler(element)) done.add(element);
     });
     if (signedIn) rings();
+    if (admin) staff();
   };
 
   let queued = false;
@@ -438,6 +475,7 @@ const SOURCE = function enhance() {
   new MutationObserver(schedule).observe(html, { childList: true, subtree: true });
   void session.then((user) => {
     signedIn = Boolean(user);
+    admin = Boolean((user as { can_admin?: boolean } | null)?.can_admin);
     if (signedIn) schedule();
   });
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", run);

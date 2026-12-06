@@ -38,7 +38,13 @@ export function answersHref(current: QuestionParams, changes: QuestionParams = {
   return text ? `/answers?${text}` : "/answers";
 }
 
-const EMPTY: QuestionList = { count: 0, next_page: null, results: [], facets: { subjects: [], tags: [] } };
+const EMPTY: QuestionList = {
+  page_id: null,
+  count: 0,
+  next_page: null,
+  results: [],
+  facets: { subjects: [], tags: [] },
+};
 
 /** One list view: pages 1…page (for "Load more" without JavaScript), facets and the total. */
 export function getQuestions(params: QuestionParams, locale: Locale): Promise<QuestionList> {

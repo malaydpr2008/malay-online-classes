@@ -9,6 +9,7 @@ import { answersHref, getQuestions, questionParams } from "@/lib/qa";
 import { getSiteChrome } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
 import { buttonClasses } from "@/components/ui/button";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -47,6 +48,7 @@ export default async function AnswersPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <EditMark pageId={data.page_id} />
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl">
           <h1 className="text-3xl font-bold text-text md:text-4xl">{t("title")}</h1>

@@ -999,5 +999,9 @@
     "share": "Share this article",
     "discussion": "Discussion",
     "breadcrumb": "Breadcrumb"
+  },
+  "staff": {
+    "adminWorkspace": "Admin workspace",
+    "editThisPage": "Edit this page"
   }
 }

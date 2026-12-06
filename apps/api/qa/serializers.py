@@ -47,6 +47,9 @@ class RelatedContentSerializer(serializers.Serializer):
 
 
 class QuestionDetailSerializer(QuestionCardSerializer):
+    page_id = serializers.IntegerField(
+        help_text="The Wagtail id of the page version shown (018b: Edit this page)"
+    )
     content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     question = serializers.CharField()
     video = PlayableSerializer()
@@ -73,6 +76,7 @@ class QaFacetsSerializer(serializers.Serializer):
 
 
 class QuestionListSerializer(serializers.Serializer):
+    page_id = serializers.IntegerField(allow_null=True, help_text="The Answers section page (018b)")
     count = serializers.IntegerField()
     next_page = serializers.IntegerField(allow_null=True)
     results = QuestionCardSerializer(many=True)
