@@ -65,8 +65,8 @@ confirm the same.
 
 1. **Given** a signed-in Admin on any page of the site, **When** they open the avatar menu, **Then** it shows
    "Admin workspace" and choosing it opens the admin dashboard.
-2. **Given** a signed-in Admin reading a CMS-managed page (a standard page, the home page, a course, chapter or
-   lesson, a Question, the blog, an article, the institute page or gallery, Donate), **When** the page has loaded,
+2. **Given** a signed-in Admin reading a CMS-managed page (a standard page, the home page, a course (its chapters
+   are edited from it: they have no page of their own on the site) or a lesson, a Question, the blog, an article, the institute page or gallery, Donate), **When** the page has loaded,
    **Then** an "Edit this page" link is visible and opens that page's editor in the admin.
 3. **Given** an Admin reading `/hi/...` of a page that has a Hindi version, **When** they use "Edit this page",
    **Then** the Hindi version's editor opens; **Given** a Hindi URL showing the English page as a fallback, **Then** the
@@ -219,8 +219,8 @@ test fails when a page type has none.
   It MUST say nothing more about their roles or permissions, and nothing new for visitors.
 - **FR-002**: The avatar menu MUST show an "Admin workspace" item, opening the admin dashboard, only to people who may
   open the admin workspace (FR-001). Labels exist in English and Hindi.
-- **FR-003**: Every page managed in the admin (home, standard and legal pages, Donate, courses index, course, chapter,
-  lesson, Answers, Question, blog, article, institute page, institute gallery) MUST show a small "Edit this page"
+- **FR-003**: Every page the website shows on its own that is managed in the admin (home, standard and legal pages,
+  Donate, courses index, course (and its masterclass view), lesson, Answers, Question, blog, article, institute page, institute gallery) MUST show a small "Edit this page"
   link, opening that page's editor, to those of them who may edit that page (the admin's own page permissions decide), in the language version being shown (the English page when the Hindi URL
   falls back).
 - **FR-004**: Neither link MAY be included for anyone else, and public pages MUST stay cached for everyone (they carry
