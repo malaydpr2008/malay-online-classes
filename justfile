@@ -225,6 +225,16 @@ ui-shots group="preview":
 ui-shots-down:
 	{{dc_ci}} down -v
 
+# 018b: the CI-like stack for `just block-shots`, opened to the host (run it in the dev VM: it has Docker, no
+# browsers). `just ui-shots-down` stops it.
+shots-up host="10.30.0.2":
+	CI_BIND=0.0.0.0 CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://{{host}}:8090 {{dc_ci}} up -d --build --wait
+
+# 018b: retakes the block picker's pictures (apps/api/cms/static/cms/block-previews/) from /dev/blocks. Run it where
+# Playwright's browsers are (the host), against `just shots-up` in the dev VM; commit the pictures.
+block-shots url="http://10.30.0.2:8090":
+	cd apps/web && BLOCK_SHOTS_URL={{url}} node_modules/.bin/playwright test --config e2e/tools/playwright.blockshots.config.ts
+
 # Lighthouse gates (simulated scores/budgets + real-throttling LCP) on a local production build
 lighthouse:
 	API_INTERNAL_URL=http://127.0.0.1:${DEV_HTTP_PORT:-8080} MEDIA_ORIGIN=http://127.0.0.1:${DEV_HTTP_PORT:-8080} NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 SEO_INDEXABLE=true pnpm --filter web build

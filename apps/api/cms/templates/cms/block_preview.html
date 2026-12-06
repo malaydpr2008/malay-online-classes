@@ -1,0 +1,18 @@
+{% extends "wagtailcore/shared/block_preview.html" %}
+{% load static %}
+{% comment %}
+    Slice 018b (research R5): the block picker's preview of one block type is a screenshot of the block as the
+    website draws it (light theme, desktop width, English), retaken by `just block-shots`. Wagtail can't draw our
+    blocks: the website's React components do, so a picture is the faithful preview.
+{% endcomment %}
+{% block css %}
+    <style>
+        html, body { margin: 0; background: #fff; }
+        img { display: block; width: 100%; height: auto; }
+    </style>
+{% endblock %}
+{% block content %}
+    {% with "cms/block-previews/"|add:block_def.name|add:".jpg" as picture %}
+        <img src="{% static picture %}" alt="{{ block_def.get_description }}">
+    {% endwith %}
+{% endblock %}

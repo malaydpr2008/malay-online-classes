@@ -11,6 +11,7 @@ from .code import CodeBlock
 from .common import LibraryBlock
 from .downloads import DownloadsBlock
 from .figure import FigureBlock
+from .help import apply_picker_help
 from .math import MathBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
@@ -28,6 +29,10 @@ class TabContentBlock(blocks.StreamBlock):
     figure = FigureBlock()
     quote = QuoteBlock()
     downloads = DownloadsBlock()
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        apply_picker_help(self)  # 018b: a sentence and a picture in the block picker
 
 
 class TabBlock(blocks.StructBlock):
