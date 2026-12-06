@@ -238,13 +238,17 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   "Edit this page" link on every CMS-managed page (shell script, en/hi); a `description` and an example screenshot
   for every block in the picker, a command that retakes the screenshots, a test that every block has both; Hindi
   (other-language) copies created on save for Author, BlogCategory, Tag, Subject, Instructor, LearningPath, plus a
-  backfill run by `setup_site`.
+  backfill run by `setup_site`. From the admin review (`docs/05` § Staff workspace, Everyday comfort): slugs
+  transliterated from Hindi titles, snippet slugs from names, a description for every page type, "Start from" page
+  templates for standard pages, search (and filters) on every snippet list, a "Hindi to update" attention kind,
+  dashboard quick actions.
 - **Out:** a per-block live preview inside the admin (the page Preview panel covers it); translating snippet text
   automatically.
 - **Acceptance:** an Admin opens the workspace and a page's editor from the site in one click, a Learner sees
   neither link; every block in the picker shows a description and a picture; an author and a category created in
-  English are choosable at once in a new Hindi article, on production after deploy too; home JS, LCP and CLS
-  budgets hold.
+  English are choosable at once in a new Hindi article, on production after deploy too; a Hindi-titled article
+  saves without typing a slug; a new About page starts from its template; a stale Hindi page appears on the
+  dashboard; home JS, LCP and CLS budgets hold.
 
 ### Then (owner, 2026-12-04): Shreeji Tutorials gallery
 `/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,
