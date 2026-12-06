@@ -71,5 +71,12 @@
 - **Visual review (T047)** of the pill was not done with screenshots: staff sign-in needs `grant_role` through
   Docker, which the host lacks. The pill uses the kit's outline button on `bg-surface`; overlap with the WhatsApp
   button is checked by E2E. Owner: look at it after deploy.
-- React hydration warning #418 seen on `/dev/blocks` when opened by the VM's address (session check answered 400
-  for an unlisted host); not seen through 127.0.0.1, unrelated to this slice.
+- **Caught by the PR's first `full-ci` run:** the staff menu item first sat in a server-rendered `<template>`. A
+  browser moves a template's children into `template.content`, so React's hydration missed them (error #418) and
+  re-rendered every page in the browser, undoing the shell script (theme, text size, dismissed bars): 17 E2E tests
+  and Lighthouse `blog-hi` failed. The item now sits in a hidden `<div>`; a probe of `/`, `/courses`, `/dev/ui`,
+  `/about` on the production build shows 0 page errors and the stored theme applied. Unit tests ran the script in
+  jsdom, which doesn't hydrate React, so they could not see it.
+- **Local E2E from the host** (`just shots-up` now also opens Mailpit and allows the VM's host name): the new specs
+  pass (6/6) and the specs that failed in CI pass (60/62); the 2 left are copy buttons, which stay hidden on
+  `http://10.30.0.2` because the clipboard API needs a secure origin (CI uses 127.0.0.1).
