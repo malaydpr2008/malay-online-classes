@@ -124,7 +124,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md): the token is the key. */
+        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md): token is the key. */
         get: operations["cms_saved_block_preview"];
         put?: never;
         post?: never;

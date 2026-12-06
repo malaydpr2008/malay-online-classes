@@ -238,7 +238,7 @@ paths:
     get:
       operationId: cms_saved_block_preview
       description: 'A saved block from the admin''s preview (slice 018a, contracts/api.md):
-        the token is the key.'
+        token is the key.'
       parameters:
       - in: query
         name: token

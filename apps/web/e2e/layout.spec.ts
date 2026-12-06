@@ -1,5 +1,5 @@
 // Slice 018a: layout tools. US1 — Section layouts respond to the width they have (research R6), stack in order
-// on phones and never overflow. Uses the /dev/blocks samples (a build with NEXT_PUBLIC_DEV_ROUTES=true, the
+// on phones and never overflow. Uses the /dev/blocks samples and /landing-sample (a build with NEXT_PUBLIC_DEV_ROUTES=true, the
 // compose.ci.yml stack).
 import { expect, test } from "./helpers/test";
 
@@ -40,4 +40,24 @@ test("four quarters show as two by two at tablet width", async ({ page }) => {
   const boxes = await Promise.all([0, 1, 2, 3].map((i) => quarters.nth(i).boundingBox()));
   const rows = new Set(boxes.map((b) => Math.round(b!.y)));
   expect(rows.size).toBe(2);
+});
+
+// US3/US4: the sample landing page (seed_cms --layout-sample) places the saved block "Sample promo" on two pages,
+// one of them inside a Section column, and Hindi readers get its Hindi text.
+test("one saved block shows on every page that places it, in the reader's language", async ({ page }) => {
+  await page.goto("/landing-sample");
+  await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
+  await page.goto("/landing-sample/more");
+  await expect(
+    page.locator("[data-section-grid]").getByRole("heading", { name: "Start learning today" }),
+  ).toBeVisible();
+  await page.goto("/hi/landing-sample");
+  await expect(page.getByRole("heading", { name: "आज ही सीखना शुरू करें" })).toBeVisible();
+});
+
+test("the sample landing page never overflows a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/landing-sample");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

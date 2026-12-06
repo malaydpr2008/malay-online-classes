@@ -12,7 +12,7 @@ from wagtail.models import Locale
 from cms import seed_content as content
 from cms.models import Footer, HomePage, LegalPage, NavigationMenu, StandardPage
 from cms.paths import find_live_page
-from cms.site_setup import ensure_home, ensure_translation
+from cms.site_setup import ensure_home, ensure_saved_block_review, ensure_translation
 
 LEGAL_DATE = datetime.date(2026, 11, 2)
 
@@ -58,15 +58,27 @@ class Command(BaseCommand):
             action="store_true",
             help="Dev/CI only: fill and publish /institute/gallery with generated sample photos",
         )
+        parser.add_argument(
+            "--layout-sample",
+            action="store_true",
+            help="Dev/CI only: publish /landing-sample, built from every layout tool (slice 018a)",
+        )
 
     @transaction.atomic
     def handle(
-        self, *args: Any, force: bool = False, gallery_sample: bool = False, **options: Any
+        self,
+        *args: Any,
+        force: bool = False,
+        gallery_sample: bool = False,
+        layout_sample: bool = False,
+        **options: Any,
     ) -> None:
-        if gallery_sample:
-            from core.seeding import refuse_in_production
+        from core.seeding import refuse_in_production
 
+        if gallery_sample:
             refuse_in_production("seed_cms --gallery-sample")
+        if layout_sample:
+            refuse_in_production("seed_cms --layout-sample")
         home = self.seed_home(force)
         self.seed_legal(home)
         self.seed_donate(force)
@@ -77,6 +89,11 @@ class Command(BaseCommand):
 
             publish_gallery_sample()
             self.stdout.write("Gallery sample published at /institute/gallery.")
+        if layout_sample:
+            from cms.layout_sample import publish_layout_sample
+
+            publish_layout_sample()
+            self.stdout.write("Layout sample published at /landing-sample.")
         self.stdout.write(self.style.SUCCESS("CMS seed complete."))
 
     def seed_home(self, force: bool) -> HomePage:
@@ -117,6 +134,7 @@ class Command(BaseCommand):
         from blog.content import ensure_blog_pages
 
         ensure_blog_pages()
+        ensure_saved_block_review()  # slice 018a: saved blocks are reviewed like pages
         if existed and force:
             for translated, texts in ((home, en), (hi_home, hi)):
                 translated.body = body(texts)
