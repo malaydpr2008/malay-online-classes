@@ -80,7 +80,7 @@ test("a Writer gets the workspace link but no edit link on a course they may not
   await expect(page.getByRole("link", { name: en.staff.adminWorkspace })).toBeVisible();
 });
 
-// the sweeps open 20 pages each: give them the slow-test time
+// the sweeps open 20 pages each
 test("a visitor sees no staff links and asks nothing", async ({ page }) => {
   test.slow();
   await noStaffLinks(page);
@@ -90,7 +90,10 @@ test("a Learner sees no staff links and asks nothing", async ({ page }) => {
   test.slow();
   await signUpAndVerify(page, "staff-links");
   await noStaffLinks(page);
+  // the bare "/" follows the language last read (the sweep ends in Hindi), so match either label
   await page.goto("/");
-  await page.getByRole("button", { name: en.common.accountMenu }).click();
-  await expect(page.getByRole("link", { name: en.staff.adminWorkspace })).toHaveCount(0);
+  const menu = page.getByRole("button", { name: en.common.accountMenu });
+  await menu.or(page.getByRole("button", { name: hi.common.accountMenu })).click();
+  const workspace = page.getByRole("link", { name: en.staff.adminWorkspace });
+  await expect(workspace.or(page.getByRole("link", { name: hi.staff.adminWorkspace }))).toHaveCount(0);
 });
