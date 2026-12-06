@@ -71,6 +71,18 @@ class PreviewQuerySerializer(serializers.Serializer):
     token = serializers.CharField(max_length=255)
 
 
+class SavedBlockPreviewQuerySerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=255)
+
+
+class SavedBlockPreviewSerializer(serializers.Serializer):
+    """A saved block from the admin's preview (slice 018a, contracts/api.md)."""
+
+    language = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
+    name = serializers.CharField()
+    body = PageBodyField(help_text="The previewed block, as a one-item stream")
+
+
 class SeoSerializer(serializers.Serializer):
     title = serializers.CharField()
     description = serializers.CharField(allow_blank=True)

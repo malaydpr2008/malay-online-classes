@@ -40,14 +40,29 @@ class LibraryStreamBlock(blocks.StreamBlock):
         if value is None:
             return []
         context = self._with_saved_cache(value, context)
-        children: list[Child] = [(child.block, child.value, child.id) for child in value]
         representation = []
+        children = self._children(value)
         for block, child_value, child_id in self.resolve_children(children, context):
             rep = block.get_api_representation(child_value, context=context)
             if rep is None:
                 continue
             representation.append({"type": block.name, "value": rep, "id": child_id})
         return representation
+
+    def _children(self, value: Any) -> list[Child]:
+        """(block, value, id) per child. Placements keep their raw saved-block id: converting them
+        would load the snippets once per stream, and `load_saved_blocks` already has them."""
+        if not hasattr(value, "raw_data"):
+            return [(child.block, child.value, child.id) for child in value]
+        children: list[Child] = []
+        for index, raw in enumerate(value.raw_data):
+            if raw.get("type") == "saved_block" and "saved_block" in self.child_blocks:
+                block = self.child_blocks["saved_block"]
+                children.append((block, raw.get("value"), raw.get("id")))
+                continue
+            child = value[index]
+            children.append((child.block, child.value, child.id))
+        return children
 
     def resolve_children(self, children: list[Child], context: dict[str, Any]) -> list[Child]:
         from .saved import resolve_placements

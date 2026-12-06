@@ -117,6 +117,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cms/saved-block-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md): the token is the key. */
+        get: operations["cms_saved_block_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cms/site/": {
         parameters: {
             query?: never;
@@ -3090,6 +3107,13 @@ export interface components {
             body: string;
             options: components["schemas"]["CommonOptions"];
         };
+        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md). */
+        SavedBlockPreview: {
+            /** @description The previewed block, as a one-item stream */
+            body: components["schemas"]["PageBodyBlock"][];
+            language: components["schemas"]["LanguageEnum"];
+            name: string;
+        };
         SavedItem: {
             course: components["schemas"]["CourseCard"];
             /** Format: uuid */
@@ -3385,6 +3409,12 @@ export interface components {
          * @enum {string}
          */
         ShareChannelEnum: "whatsapp" | "facebook" | "copy" | "native";
+        /**
+         * @description * `en` - English
+         *     * `hi` - Hindi
+         * @enum {string}
+         */
+        ShareEventCreateLanguageEnum: "en" | "hi";
         /** @description One share (slice 008 US4): what was shared, how, in which language. No personal data. */
         ShareEventCreateRequest: {
             channel: components["schemas"]["ShareChannelEnum"];
@@ -3394,7 +3424,7 @@ export interface components {
              */
             key: string;
             kind: components["schemas"]["ContentKindEnum"];
-            language: components["schemas"]["LanguageEnum"];
+            language: components["schemas"]["ShareEventCreateLanguageEnum"];
         };
         SimilarQuestions: {
             results: components["schemas"]["QuestionCard"][];
@@ -4062,6 +4092,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CmsPage"];
+                };
+            };
+            /** @description preview_expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cms_saved_block_preview: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedBlockPreview"];
                 };
             };
             /** @description preview_expired */

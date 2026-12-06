@@ -234,6 +234,32 @@ paths:
           description: ''
         '404':
           description: preview_expired
+  /api/v1/cms/saved-block-preview/:
+    get:
+      operationId: cms_saved_block_preview
+      description: 'A saved block from the admin''s preview (slice 018a, contracts/api.md):
+        the token is the key.'
+      parameters:
+      - in: query
+        name: token
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        required: true
+      tags:
+      - cms
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedBlockPreview'
+          description: ''
+        '404':
+          description: preview_expired
   /api/v1/cms/site/:
     get:
       operationId: cms_site
@@ -5161,6 +5187,23 @@ components:
       - key
       - path
       - title
+    SavedBlockPreview:
+      type: object
+      description: A saved block from the admin's preview (slice 018a, contracts/api.md).
+      properties:
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        name:
+          type: string
+        body:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+          description: The previewed block, as a one-item stream
+      required:
+      - body
+      - language
+      - name
     SavedItem:
       type: object
       properties:
@@ -5429,6 +5472,14 @@ components:
         * `facebook` - Facebook
         * `copy` - Copy link
         * `native` - Device share sheet
+    ShareEventCreateLanguageEnum:
+      enum:
+      - en
+      - hi
+      type: string
+      description: |-
+        * `en` - English
+        * `hi` - Hindi
     ShareEventCreateRequest:
       type: object
       description: 'One share (slice 008 US4): what was shared, how, in which language.
@@ -5443,7 +5494,7 @@ components:
         channel:
           $ref: '#/components/schemas/ShareChannelEnum'
         language:
-          $ref: '#/components/schemas/LanguageEnum'
+          $ref: '#/components/schemas/ShareEventCreateLanguageEnum'
       required:
       - channel
       - key

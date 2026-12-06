@@ -86,6 +86,18 @@ export async function getPreview(contentType: string, token: string): Promise<Cm
   return data;
 }
 
+export type SavedBlockPreview = Schemas["SavedBlockPreview"];
+
+/** A saved block from the content admin's preview (slice 018a); null when the token expired. */
+export async function getSavedBlockPreview(token: string): Promise<SavedBlockPreview | null> {
+  const { data, response } = await serverApi({ fetch: uncachedFetch }).GET("/api/v1/cms/saved-block-preview/", {
+    params: { query: { token } },
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`CMS: saved block preview failed (HTTP ${response.status})`);
+  return data;
+}
+
 /** Path segments → canonical path ("/" for the home page). */
 export function pathFromSegments(segments: string[] | undefined): string {
   return segments?.length ? `/${segments.map(decodeURIComponent).join("/")}` : "/";

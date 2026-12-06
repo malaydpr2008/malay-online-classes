@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import secrets
 from typing import Any
 
+from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils import timezone
 from django.utils.http import urlencode
 from wagtail import blocks
@@ -15,12 +18,21 @@ from wagtail.admin.forms import WagtailAdminPageForm
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
-from wagtail.models import Page, TranslatableMixin
+from wagtail.models import (
+    DraftStateMixin,
+    LockableMixin,
+    Page,
+    PreviewableMixin,
+    RevisionMixin,
+    TranslatableMixin,
+    WorkflowMixin,
+)
 from wagtail_headless_preview.models import HeadlessPreviewMixin
+from wagtail_localize.fields import SynchronizedField
 
 from engagement.profanity import starter_words
 
-from .blocks import PageBodyBlock
+from .blocks import PageBodyBlock, SavedContentBlock
 from .blocks.common import LinkBlock, link_payload
 from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
 
@@ -364,3 +376,55 @@ class SiteSettings(BaseGenericSetting):
 
     class Meta:
         verbose_name = "Site settings"
+
+
+# ── Slice 018a: saved blocks #39 (data-model.md, research R1-R3) ─────────────────────────
+
+SAVED_PREVIEW_CACHE_PREFIX = "cms:saved-preview:"
+
+
+class SavedBlock(
+    WorkflowMixin,
+    DraftStateMixin,
+    LockableMixin,
+    RevisionMixin,
+    PreviewableMixin,
+    TranslatableMixin,
+    models.Model,
+):
+    """One composed block (a CTA, a banner, a promo) that pages place with a chooser.
+
+    Edited once, reviewed like a page ("Review before publishing"), translated with
+    wagtail-localize; pages show its live version in the reader's language (cms.blocks.saved).
+    """
+
+    name = models.CharField(max_length=120, help_text="Editors find it by this name.")
+    purpose = models.TextField(
+        max_length=300, blank=True, help_text="Where it is meant to go, for other editors."
+    )
+    content = StreamField(SavedContentBlock(), min_num=1, max_num=1)
+
+    override_translatable_fields = [SynchronizedField("purpose")]
+
+    panels = [FieldPanel("name"), FieldPanel("purpose"), FieldPanel("content")]
+
+    class Meta(TranslatableMixin.Meta):
+        verbose_name = "Saved block"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def serve_preview(self, request: HttpRequest, mode_name: str) -> HttpResponse:
+        """Hand the form's block to the website's preview route under a short-lived token."""
+        token = secrets.token_urlsafe(24)
+        language = self.locale.language_code if self.locale_id else DEFAULT_LANGUAGE
+        cache.set(
+            f"{SAVED_PREVIEW_CACHE_PREFIX}{token}",
+            {"language": language, "name": self.name, "content": list(self.content.raw_data)},
+            settings.CMS_PREVIEW_MAX_AGE,
+        )
+        prefix = "" if language == DEFAULT_LANGUAGE else f"/{language}"
+        return HttpResponseRedirect(
+            f"{prefix}/cms-preview/saved-block?{urlencode({'token': token})}"
+        )

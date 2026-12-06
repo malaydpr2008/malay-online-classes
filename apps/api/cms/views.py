@@ -7,6 +7,7 @@ from typing import Any
 from django.apps import apps
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
+from django.core.cache import cache
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.utils import translation
 from drf_spectacular.utils import OpenApiResponse, extend_schema
@@ -18,14 +19,18 @@ from rest_framework.views import APIView
 from wagtail_headless_preview.models import PagePreview
 
 from . import api
-from .models import BasePage
+from .blocks import SavedContentBlock
+from .models import SAVED_PREVIEW_CACHE_PREFIX, BasePage
 from .paths import canonical_path, find_live_page, localized
+from .preview import previewing
 from .serializers import (
     CmsPageSerializer,
     LocaleQuerySerializer,
     PagePathSerializer,
     PreviewQuerySerializer,
     ResolveQuerySerializer,
+    SavedBlockPreviewQuerySerializer,
+    SavedBlockPreviewSerializer,
     SiteChromeSerializer,
 )
 
@@ -114,8 +119,35 @@ class PreviewView(PublicCmsView):
             raise NotFound("preview_expired")
         language = page.locale.language_code
         path = (canonical_path(page) if page.pk else None) or f"/{page.slug}"
-        with translation.override(language):
+        with translation.override(language), previewing():
             payload = api.page_payload(page, language=language, fallback=False, path=path)
         response = Response(CmsPageSerializer(payload).data)
         response["Cache-Control"] = "no-store"
+        return response
+
+
+class SavedBlockPreviewView(PublicCmsView):
+    """A saved block from the admin's preview (slice 018a, contracts/api.md): token is the key."""
+
+    @extend_schema(
+        operation_id="cms_saved_block_preview",
+        parameters=[SavedBlockPreviewQuerySerializer],
+        responses={
+            200: SavedBlockPreviewSerializer,
+            404: OpenApiResponse(description="preview_expired"),
+        },
+    )
+    def get(self, request: Request) -> Response:
+        query = SavedBlockPreviewQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = cache.get(f"{SAVED_PREVIEW_CACHE_PREFIX}{query.validated_data['token']}")
+        if not data:
+            raise NotFound("preview_expired")
+        stream = SavedContentBlock()
+        with translation.override(data["language"]), previewing():
+            body = stream.get_api_representation(stream.to_python(data["content"]))
+        payload = {"language": data["language"], "name": data["name"], "body": body}
+        response = Response(SavedBlockPreviewSerializer(payload).data)
+        response["Cache-Control"] = "no-store"
+        response["X-Robots-Tag"] = "noindex"
         return response

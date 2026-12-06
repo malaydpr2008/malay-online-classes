@@ -6,7 +6,7 @@ from wagtail import hooks
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from .models import Announcement, Footer, NavigationMenu, Testimonial
+from .models import Announcement, Footer, NavigationMenu, SavedBlock, Testimonial
 from .richtext import CmsPageLinkHandler
 
 
@@ -47,5 +47,24 @@ class AnnouncementViewSet(SnippetViewSet):
     list_display = ["message", "level", "starts_at", "ends_at", "locale"]
 
 
-for viewset in (TestimonialViewSet, NavigationMenuViewSet, FooterViewSet, AnnouncementViewSet):
+class SavedBlockViewSet(SnippetViewSet):
+    """Saved blocks #39 (slice 018a): edited once, placed on many pages with a chooser."""
+
+    model = SavedBlock
+    icon = "doc-empty-inverse"
+    menu_label = "Saved blocks"
+    menu_name = "saved-blocks"
+    add_to_admin_menu = True
+    list_display = ["name", "purpose", "locale"]
+    search_fields = ["name"]
+    search_backend_name = None  # a plain database filter: the model isn't in the search index
+
+
+for viewset in (
+    TestimonialViewSet,
+    NavigationMenuViewSet,
+    FooterViewSet,
+    AnnouncementViewSet,
+    SavedBlockViewSet,
+):
     register_snippet(viewset)

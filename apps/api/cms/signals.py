@@ -6,10 +6,10 @@ from typing import Any
 
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
-from wagtail.signals import page_published, page_unpublished, post_page_move
+from wagtail.signals import page_published, page_unpublished, post_page_move, published, unpublished
 
 from . import revalidate
-from .models import Announcement, Footer, NavigationMenu, SiteSettings, Testimonial
+from .models import Announcement, Footer, NavigationMenu, SavedBlock, SiteSettings, Testimonial
 
 CHROME_MODELS = (Testimonial, NavigationMenu, Footer, Announcement, SiteSettings)
 
@@ -25,7 +25,7 @@ def page_changed(sender: Any, **kwargs: Any) -> None:
 def page_or_snippet_deleted(sender: Any, instance: Any, **kwargs: Any) -> None:
     from wagtail.models import Page
 
-    if isinstance(instance, (Page, *CHROME_MODELS)):
+    if isinstance(instance, (Page, SavedBlock, *CHROME_MODELS)):
         revalidate.schedule()
 
 
@@ -33,3 +33,10 @@ def page_or_snippet_deleted(sender: Any, instance: Any, **kwargs: Any) -> None:
 def snippet_saved(sender: Any, instance: Any, **kwargs: Any) -> None:
     if isinstance(instance, CHROME_MODELS):
         revalidate.schedule()
+
+
+@receiver(published, sender=SavedBlock)
+@receiver(unpublished, sender=SavedBlock)
+def saved_block_changed(sender: Any, **kwargs: Any) -> None:
+    """Every page placing it shows the new version (slice 018a FR-013)."""
+    revalidate.schedule()
