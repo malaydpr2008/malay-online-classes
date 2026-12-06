@@ -80,12 +80,14 @@ reuse the course `Tag` snippet (one tag can gather courses and articles). `publi
 and copied to translations; the article's engagement target is its first-created public version. Snippets: `Testimonial*`, `Announcement*`, `NavigationMenu*`,
 `FooterSettings*`, `SiteSettings` (social links, UPI VPA, like threshold, comment moderation, contact info).
 
-**Hindi copies of snippets (slice 018b; owner, 2026-12-06):** a Hindi page can choose only Hindi versions of
+**Hindi copies of snippets (slice 018b, built; owner, 2026-12-06):** a Hindi page can choose only Hindi versions of
 translatable snippets, so an author or category created in the admin (English only) left Hindi articles with an
-empty list. Saving a new `Author`, `BlogCategory`, `Tag`, `Subject`, `Instructor` or `LearningPath` in one language
-now creates its missing other-language copy at once (`copy_for_translation`, text copied as it is), so it is
-choosable everywhere straight away; editors translate the name, bio and description when they like. A one-off
-command (also run by `setup_site`) creates the missing copies of existing snippets. Synchronised fields keep
+empty list. Creating an `Author`, `BlogCategory`, `Tag`, `Subject`, `Instructor`, `LearningPath` or `Testimonial`
+in the admin in one language now creates its missing other-language copy at once (`core.translations`, Wagtail's
+`after_create_snippet` hook, `copy_for_translation`, text copied as it is, audit-logged), so it is choosable
+everywhere straight away; editors translate the name, bio and description when they like. `manage.py
+ensure_translations` (also run by `setup_site`, so every deploy) creates the missing copies of existing snippets;
+seeds write their Hindi text into the copy only while it still equals the English. Synchronised fields keep
 working as now; a copy is never overwritten once made.
 
 ## Accounts

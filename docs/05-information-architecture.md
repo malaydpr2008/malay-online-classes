@@ -176,25 +176,29 @@ follow in slice 018a and then work on every page, the blog included.
 ## Staff workspace (slice 015)
 `/cms-admin/` is the one place staff work. The second admin, `/admin/`, is only for users and roles.
 
-**Way in from the website (slice 018b; owner, 2026-12-06):** staff had to type `/cms-admin/` by hand.
-- The avatar menu shows **Admin workspace** (opens `/cms-admin/`) to staff accounts only. The header's session
-  check (`/api/v1/me/session/`) adds `is_staff`; visitors and Learners see no change.
-- Every CMS-managed page (pages, courses, chapters, lessons, Questions, blog, articles) shows staff a small
-  **Edit this page** link that opens that page's editor (`/cms-admin/pages/{id}/edit/`), in the language being read.
-  Wagtail's own userbar can't do this here: the site is drawn by Next.js, not Wagtail.
-- Both are added by the shell script from `window.mocSession` (HTML, not the JS budget; the home page is ~37 B
-  under its limit), and public pages stay ISR: the page only carries its id in a data attribute. The link is a
-  convenience: `/cms-admin/` still demands the staff 2FA policy, and Wagtail still decides who may edit what.
+**Way in from the website (slice 018b, built; owner, 2026-12-06):** staff had to type `/cms-admin/` by hand.
+- The avatar menu shows **Admin workspace** (opens `/cms-admin/`) to people who may open the admin. The header's
+  session check (`/api/v1/me/session/`) sends `can_admin` (Wagtail's `access_admin` permission: Admin, Content
+  Editor, Reviewer, Writer); visitors and Learners see no change and send no extra request.
+- Every page the website draws from one admin page (pages, the catalog, courses, masterclasses, lessons, the answers
+  list, Questions, the blog, articles, donate) shows a floating **Edit this page** pill, bottom left (clear of the
+  institute's WhatsApp button), opening that page's editor (`/cms-admin/pages/{id}/edit/`) for the version being
+  read, **only when this person may edit that page** (`GET /api/v1/me/pages/{id}/edit-link/`, 404 otherwise).
+  Chapters have no page of their own on the website. Wagtail's own userbar can't do this here: the site is drawn
+  by Next.js, not Wagtail.
+- Both are server HTML (`components/shell/StaffLinks`, `EditMark`) revealed by the shell script from
+  `window.mocSession`, not the JS budget; public pages stay ISR: the page only carries its id in a data attribute.
+  The links are a convenience: `/cms-admin/` still demands the staff 2FA policy.
 
 **Everyday comfort (admin review, 2026-12-06; slices 018b and 018c):** from reading the admin set-up, the frictions below were
 found. Each removes typing or guessing; none changes a rule.
-- *(018b)* **Hindi titles get a slug on their own.** Slugs must be English letters (FR-012), but Wagtail turns a Hindi title
+- *(018b, built)* **Hindi titles get a slug on their own.** Slugs must be English letters (FR-012), but Wagtail turns a Hindi title
   into a Devanagari slug that is then refused, so writers type one by hand (articles, pages, courses, lessons,
   Questions). An empty or Devanagari slug is filled with a readable transliteration of the title
-  ("पढ़ने की आदत" → `padhne-ki-aadat`); the writer can still change it.
-- *(018b)* **Snippet slugs follow the name** (Author, Category, Tag, Subject, Learning path) while the slug is still empty, as
+  ("पढ़ने की आदत" → `padhne-ki-aadat`, `core/transliterate.py`, `core/slugs.py`); the writer can still change it.
+- *(018b, built)* **Snippet slugs follow the name** (Author, Category, Tag, Subject, Learning path) while the slug is still empty, as
   page slugs follow the title.
-- *(018b)* **Every page type says what it is for** in "Add child page" (`page_description`; none has one today), e.g.
+- *(018b, built)* **Every page type says what it is for** in "Add child page" (`page_description` on every page type), e.g.
   "Standard page: About, Contact, any free page built from blocks".
 - *(018c)* **New pages can start from a template.** The page templates of `docs/06-cms-blocks.md` (About, Contact, Subject
   landing, Campaign/landing) become a "Start from" choice on a new standard page, as articles already have.

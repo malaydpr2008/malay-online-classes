@@ -77,7 +77,7 @@ apps/api/
 ├── accounts/urls.py · config/settings/base.py (throttle scope edit_link)
 ├── core/transliterate.py             # to_latin() (R9)
 ├── core/slugs.py                     # SlugFromTitleMixin, free-slug helpers
-├── core/translations.py              # COPIED_SNIPPETS, ensure_copies(), ensure_all_copies(), post_save receivers
+├── core/translations.py              # COPIED_SNIPPETS, ensure_copies(), ensure_all_copies(), translate_copy() (+ core/wagtail_hooks.py: after_create_snippet)
 ├── core/management/commands/ensure_translations.py · setup_site.py (calls ensure_all_copies)
 ├── cms/blocks/help.py                # BLOCK_HELP, apply_picker_help()
 ├── cms/blocks/streams.py (+ lesson/article/section/columns streams)  # call apply_picker_help

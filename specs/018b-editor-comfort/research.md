@@ -95,7 +95,7 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
   `page_description` (FR-021).
 - **Why:** a missing picture fails `just verify` immediately and names the block (FR-014).
 
-## R8 · Hindi copies: a `post_save` signal on create, plus an idempotent backfill
+## R8 · Hindi copies: the admin's `after_create_snippet` hook, plus an idempotent backfill
 - **Decision:** `core/translations.py`: `COPIED_SNIPPETS` = Author, BlogCategory, Tag, Subject, Instructor,
   LearningPath, Testimonial; `ensure_copies(instance)` creates, for each other content locale without a translation,
   `instance.copy_for_translation(locale)` and saves it, inside a savepoint (an `IntegrityError` from a concurrent
@@ -103,8 +103,11 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
   Each copy is recorded with `wagtail.log_actions.log(copy, "wagtail.create")` (as `videos/services.py` does), so
   it appears in the item's history and the audit report: during an admin save Wagtail's active log context supplies
   the editing user; the backfill has no request, so its entries carry no user (constitution VI).
-  A `post_save` receiver for those models calls it when `created`. The copy's own `post_save` finds the source already
-  there, so it ends. `ensure_all_copies()` loops every item of the seven kinds and returns counts; it runs from
+  Wagtail's `after_create_snippet` hook (`core/wagtail_hooks.py`) calls it for those models.
+  **Implementation finding (US2):** a `post_save` receiver was tried first and dropped: it fires inside `save()`
+  before a cluster model's child rows are written, so a new learning path's Hindi copy had no courses. The hook runs
+  after the whole form (item and child rows) is saved, covers every admin creation (including "Copy"), and leaves
+  ordinary ORM saves (seeds, tests) alone; seeds call `translate_copy()` and deploys run the backfill. `ensure_all_copies()` loops every item of the seven kinds and returns counts; it runs from
   `setup_site` (every deploy, home-cloud Contract 7) and `manage.py ensure_translations` (by hand, prints counts).
 - **Why `copy_for_translation`:** it is how the seeds and `setup_site` already make every snippet translation
   (`seed_blog`, `seed_courses`, `institute/content.py`), so translators edit Hindi copies in the ordinary snippet form,
@@ -112,7 +115,8 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
   English, overwriting Hindi edits on each sync (against FR-008).
 - **Synchronised fields:** behaviour is unchanged (FR-008): the copy starts with the same values; no new syncing.
 - **Seeds:** seeds that create an English snippet and then its Hindi copy must now update the copy the signal made
-  (set the Hindi name, bio…) instead of creating one: `seed_blog`, `seed_courses`, `seed_cms` (testimonials),
+  (set the Hindi name, bio…) instead of creating one, through `core.translations.translate_copy()` (writes the Hindi
+  fields while the copy is still untranslated, never over an editor's translation): `seed_blog`, `seed_courses`, `seed_cms` (testimonials),
   `institute/content.py`, `cms/layout_sample.py` are checked; a seed that creates the Hindi row directly with the same
   `translation_key` would hit the unique constraint. Test: every seed runs twice on an empty database in the suite.
 - **Public effect:** a Hindi copy with English text is shown as the English item is today (the API localises by
@@ -123,15 +127,15 @@ on `main` at `00353c9e` and from Wagtail 8.1 in the API's virtualenv.
 
 ## R9 · Slugs: transliterate Hindi titles on the server; keep the admin's Unicode proposal to detect it
 - **Decision:** `core/transliterate.py` `to_latin(text) -> str`: a small table-driven Devanagari → Latin converter in
-  common Hindi-in-English spelling, with schwa deletion (word-final; medial in V C _ C V), nukta letters (ड़ → d, ढ़ → dh,
+  common Hindi-in-English spelling, with schwa deletion (word-final, but kept after a cluster ending in r, y or v: chitra, satya; film, dharm lose it; medial in V C _ C V, right to left), nukta letters (ड़ → d, ढ़ → dh,
   फ़ → f, ज़ → z, क़ → q), anusvara/chandrabindu → n, visarga → h, independent आ → aa but matra ा → a, ी → i, ू → u,
   ै → ai, ौ → au, ृ → ri, Devanagari digits → ASCII; Latin text passes through. Then `slugify()`. A sample list in the
   tests is the reference (spec Assumptions): "पढ़ने की आदत कैसे बनाएँ" → `padhne-ki-aadat-kaise-banaen`, "Python के लिए
   शुरुआत" → `python-ke-liye-shuruaat`, "हिंदी" → `hindi`, "भारत" → `bharat`, "गणित" → `ganit`, "विज्ञान" → `vigyan`
   (ज्ञ → gy).
 - **Form mixin** `core/slugs.py` `SlugFromTitleMixin` (`slug_source = "title" | "name"`): in `__init__`, on bound data,
-  when the slug is empty, or non-ASCII **and** equal to `slugify(source, allow_unicode=True)` (the admin's own
-  proposal), it replaces the slug with `slugify(to_latin(source))`, adding `-2`, `-3`… until `slug_is_free()` (default:
+  when the slug is empty, or non-ASCII **and** made of the title's letters and digits (the admin's own proposal: its
+  script keeps only letters and digits, dropping vowel signs, so a literal comparison would miss it), it replaces the slug with `slugify(to_latin(source))`, adding `-2`, `-3`… until `slug_is_free()` (default:
   no sibling page with it; overridden by the article form (`slug_taken`, reserved words), the lesson form (unique in
   its course) and snippet forms (unique per locale)). A typed non-ASCII slug is left for the existing error
   (`ascii_slug_error`); in snippet forms, whose `SlugField(allow_unicode=False)` rejects it first with Django's

@@ -73,15 +73,17 @@ with no client JavaScript: the lightbox uses native popovers, the video facade a
 Text inside blocks is translatable (wagtail-localize). Images use Wagtail renditions (AVIF/WebP)
 and **require alt text**.
 
-## Help in the block picker (slice 018b; owner, 2026-12-06)
+## Help in the block picker (slice 018b, built; owner, 2026-12-06)
 Editors choosing a block from the "+" picker see what it is and what it looks like before adding it.
-- **Description:** every block (the catalogue, layout tools, lesson and article blocks) has a one-line `description`
-  in its `Meta`: what it is for, in plain words. Wagtail shows it on hover and focus in the picker.
+- **Description:** every block (the catalogue, layout tools, lesson and article blocks) has a one-line sentence in
+  `BLOCK_HELP` (`apps/api/cms/blocks/help.py`, one file the Owner can reword): what it is for, in plain words.
+  Every body stream applies it to its children; Wagtail shows it with the preview in the picker.
 - **Example picture:** hovering or focusing a block shows a **screenshot of that block as the website draws it**
   (light theme, desktop width, English), taken from its `/dev/blocks` example. The block's `preview_template`
   only shows that picture; Wagtail can't draw our blocks itself (they are React components). Screenshots live
-  under the API's static files, one per block, and are refreshed with one command on the CI stack (like
-  `just ui-shots`); a test fails if a block has no description or no picture.
+  under the API's static files (`cms/static/cms/block-previews/{type}.jpg`, about 640 px wide), one per block,
+  retaken by `just shots-up` (dev VM) then `just block-shots` (host); `cms/tests/test_picker_help.py` fails if a
+  block has no sentence or no picture.
 - **Seeing it in place:** the editor's side **Preview** panel keeps showing the whole page live, as now.
 - New blocks get both through `new-cms-block`.
 
