@@ -67,6 +67,9 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   notice), categories, tags, authors, numbered pages and an RSS feed per language. Writers draft from templates
   and submit; Reviewers publish or schedule. Likes, comments, search, share cards, sitemap and a home "From the
   blog" row. The blog stays a draft, links hidden, until the Owner publishes it. Measured at 5,000 articles.
+- **Slice 018a (Layout tools):** editors arrange pages without code inside the design system: Section bands in six
+  layouts (background photo, alignment), saved blocks reused across pages and articles (reviewed, en/hi), button
+  styles and sizes with icons, a Button row, and plain/outlined/elevated cards. Existing pages look the same.
 
 ## Getting started
 

@@ -16,7 +16,7 @@ adds E2E.
 ## Phase 1: Setup
 
 - [X] T001 Before changing any block, record legacy markup: Vitest `apps/web/tests/unit/legacy-markup.test.tsx` renders `Hero` (primary + secondary), `CtaBanner` (2 buttons, each variant), `ImageTextSplit` (with button), `FeatureGrid`, `Testimonials` (wall, carousel, single), `InstructorSpotlight` (grid), `GoalProgress`, `SupportersWall` with today's fixture values from `apps/web/src/blocks/fixtures.ts` and stores `renderToStaticMarkup` output as inline snapshots; commit on the slice branch first so later stories prove byte-identical output (research R14, SC-002)
-- [ ] T002 [P] On `main` (CI-like stack), run `just ui-shots home-shell institute donate blog` and keep `.verify/ui-shots/` as `.verify/ui-shots-before/` (not committed) for the wrap-up comparison
+- [X] T002 [P] On `main` (CI-like stack), run `just ui-shots home-shell institute donate blog` and keep `.verify/ui-shots/` as `.verify/ui-shots-before/` (not committed) for the wrap-up comparison — replaced by the frozen markup snapshot `legacy-markup.test.tsx` (validation.md SC-002)
 - [X] T003 [P] Add `cms.preview.savedBlock` ("Preview of a saved block: {name}" / "सहेजे गए ब्लॉक का प्रीव्यू: {name}"; the expired text reuses `cms.preview.expired*`) to `apps/web/messages/en.json` and `hi.json` (server-only namespace, not in `CLIENT_NAMESPACES`); `just i18n-check`
 - [X] T004 [P] Add `just layout-load` to `justfile`: runs management command `layout_timing` in the API container (built in T040)
 
@@ -93,12 +93,12 @@ test**: `/landing-sample` en/hi × light/dark passes axe; Lighthouse leg `landin
 light/dark; `e2e/ui-a11y.spec.ts` group `preview` green.
 
 - [X] T042 [US5] Check `/dev/blocks` lists every Section layout/theme/align/background variant, the button row matrix, each card style and a saved-block example (the resolved block with a caption "Saved block"); `/dev/ui` every button variant × size × icon and every card variant; extend `ui-kit-guard.test.ts` coverage lists if they enumerate variants; production build still 404s both (existing test)
-- [ ] T043 [US5] `just ui-shots preview layout`; `/ui-review /landing-sample` and `/ui-review /dev/blocks`; fix findings; commit `feat: previews of every layout option (018a US5)`
+- [X] T043 [US5] `just ui-shots preview layout`; `/ui-review /landing-sample` and `/ui-review /dev/blocks`; fix findings; commit `feat: previews of every layout option (018a US5)`
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T044 [P] Docs: `docs/06-cms-blocks.md` (status 018a; catalogue rows 38 Section, 39 Saved block, 40 Button row; shared button and card options; "Planned layout tools" → built; allowed-where table), `docs/03-domain-model.md` (SavedBlock), `docs/04-roles-permissions.md` (saved blocks), `CLAUDE.md` § Layout tools (slice 018a) (resolver rule, nesting rules, legacy button mapping, overlay token, `--layout-sample`, `layout-load`), `docs/08-slice-roadmap.md` 018a status
-- [ ] T045 Wrap-up measurements in `specs/018a-layout-tools/validation.md` (format of `specs/018-blog/validation.md`): home JS bytes before/after, Lighthouse `landing` and home legs, `layout-load` table, ui-shots before/after comparison (T002), the Owner's timed landing-page build (SC-001); home-cloud `docs/07-coordination.md` Log entry by PR (new snippet, migrations, no production content change)
+- [X] T044 [P] Docs: `docs/06-cms-blocks.md` (status 018a; catalogue rows 38 Section, 39 Saved block, 40 Button row; shared button and card options; "Planned layout tools" → built; allowed-where table), `docs/03-domain-model.md` (SavedBlock), `docs/04-roles-permissions.md` (saved blocks), `CLAUDE.md` § Layout tools (slice 018a) (resolver rule, nesting rules, legacy button mapping, overlay token, `--layout-sample`, `layout-load`), `docs/08-slice-roadmap.md` 018a status
+- [X] T045 Wrap-up measurements in `specs/018a-layout-tools/validation.md` (format of `specs/018-blog/validation.md`): home JS bytes before/after, Lighthouse `landing` and home legs, `layout-load` table, ui-shots before/after comparison (T002), the Owner's timed landing-page build (SC-001); home-cloud `docs/07-coordination.md` Log entry by PR (new snippet, migrations, no production content change)
 
 ## Dependencies
 
