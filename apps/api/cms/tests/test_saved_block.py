@@ -11,6 +11,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
+from django.utils import translation
 from wagtail.blocks import StructBlockValidationError
 from wagtail.fields import StreamField
 from wagtail.models import Locale, ReferenceIndex, WorkflowContentType
@@ -216,6 +217,15 @@ def test_placements_cost_the_same_queries_however_many(client):
     with CaptureQueriesContext(connection) as many:
         assert len(body(client, "/many")) == 6
     assert len(many) == len(few)
+
+
+def test_loading_saved_blocks_is_one_query():
+    from cms.blocks.saved import load_saved_blocks
+
+    promos = {saved(f"Promo {n}").pk for n in range(3)}
+    with translation.override("hi"), CaptureQueriesContext(connection) as captured:
+        assert set(load_saved_blocks(promos)) == promos  # Hindi missing: English versions
+    assert len(captured) == 1
 
 
 def test_the_schema_never_shows_a_placement():

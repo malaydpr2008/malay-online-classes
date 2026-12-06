@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import translation
 from wagtail.blocks import StructBlockValidationError
 from wagtail.snippets.blocks import SnippetChooserBlock
@@ -56,15 +57,20 @@ def held(saved: Any) -> tuple[Any, Any] | None:
 def _versions(ids: set[int], preview: bool, language: str) -> dict[int, Any]:
     from ..models import SavedBlock
 
-    chosen = dict(SavedBlock.objects.filter(pk__in=ids).values_list("pk", "translation_key"))
-    if not chosen:
-        return {}
+    # One query: the chosen rows themselves (for their translation key) and their versions in the
+    # reader's language and English. The revision join is only paid for in previews.
+    keys = SavedBlock.objects.filter(pk__in=ids).values("translation_key")
     rows = SavedBlock.objects.filter(
-        translation_key__in=set(chosen.values()),
-        locale__language_code__in={language, DEFAULT_LANGUAGE},
-    ).select_related("locale", "latest_revision")
+        Q(pk__in=ids)
+        | Q(translation_key__in=keys, locale__language_code__in={language, DEFAULT_LANGUAGE})
+    ).select_related("locale", *(["latest_revision"] if preview else []))
+    chosen: dict[int, Any] = {}
     by_key: dict[Any, dict[str, Any]] = {}
     for row in rows:
+        if row.pk in ids:
+            chosen[row.pk] = row.translation_key
+        if row.locale.language_code not in {language, DEFAULT_LANGUAGE}:
+            continue
         if preview and row.latest_revision_id:
             shown = row.latest_revision.as_object()
         elif row.live:
