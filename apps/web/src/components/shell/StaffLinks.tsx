@@ -19,7 +19,7 @@ export function StaffLinks() {
   return (
     <>
       {/* not a <template>: the browser moves a template's children out of the DOM, so React's hydration would
-          miss them (error #418) and re-render the page, undoing the shell script's work */}
+          miss them (React error 418) and re-render the page, undoing the shell script's work */}
       <div hidden data-staff-menu>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the admin is Django, not a Next route */}
         <a href="/cms-admin/" className={menuItemClasses()} data-staff-link>
