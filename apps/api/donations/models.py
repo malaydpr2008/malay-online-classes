@@ -90,6 +90,10 @@ class DonatePage(BasePage):
     Its body uses the normal page block library.
     """
 
+    page_description = (
+        "The donate page (/donate): UPI payment, goals and supporters. One per language."
+    )
+
     parent_page_types = ["cms.HomePage"]
     subpage_types: list[str] = []
     max_count_per_parent = 1

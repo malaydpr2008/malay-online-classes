@@ -13,6 +13,7 @@ from django.http import HttpRequest
 from django.utils.http import urlencode
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.admin.widgets import SlugInput
 from wagtail.fields import StreamField
 from wagtail.models import Orderable, Page, TranslatableMixin
 from wagtail_headless_preview.models import HeadlessPreviewMixin
@@ -21,6 +22,7 @@ from wagtail_localize.fields import SynchronizedField
 from cms.blocks import ArticleBodyBlock
 from cms.models import BasePage
 from cms.paths import DEFAULT_LANGUAGE, LANGUAGES
+from core.slugs import NameFieldPanel, SnippetSlugForm
 
 from .forms import ArticlePageForm
 
@@ -36,9 +38,10 @@ class BlogCategory(TranslatableMixin, models.Model):
     sort_order = models.PositiveSmallIntegerField(default=100)
 
     override_translatable_fields = [SynchronizedField("slug"), SynchronizedField("sort_order")]
+    base_form_class = SnippetSlugForm
     panels = [
-        FieldPanel("name"),
-        FieldPanel("slug"),
+        NameFieldPanel("name"),
+        FieldPanel("slug", widget=SlugInput),
         FieldPanel("description"),
         FieldPanel("sort_order"),
     ]
@@ -81,9 +84,10 @@ class Author(TranslatableMixin, models.Model):
         SynchronizedField("user"),
         SynchronizedField("instructor"),
     ]
+    base_form_class = SnippetSlugForm
     panels = [
-        FieldPanel("name"),
-        FieldPanel("slug"),
+        NameFieldPanel("name"),
+        FieldPanel("slug", widget=SlugInput),
         FieldPanel("photo"),
         FieldPanel("bio"),
         MultiFieldPanel([FieldPanel("user"), FieldPanel("instructor")], heading="Links (private)"),
@@ -102,6 +106,8 @@ class Author(TranslatableMixin, models.Model):
 class BlogIndexPage(BasePage):
     """The /blog section: optional intro blocks above the featured article and the list."""
 
+    page_description = "The blog of one language (/blog): lists its articles. One per language."
+
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["blog.ArticlePage"]
     max_count = len(LANGUAGES)  # one per language
@@ -119,6 +125,7 @@ class BlogIndexPage(BasePage):
 
 
 class ArticlePage(HeadlessPreviewMixin, Page):
+    page_description = "A blog article: cover, text, authors and category."
     # Required to submit or publish; Wagtail defers these on draft saves (FR-024, research R5)
     dek = models.CharField(max_length=240, help_text="One sentence under the title")
     cover = models.ForeignKey(

@@ -64,6 +64,10 @@ class InstitutePage(BasePage):
     hide whenever it is not live.
     """
 
+    page_description = (
+        "Shreeji Tutorials' page (/institute): programs, teachers, contact. One per language."
+    )
+
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["institute.InstituteGalleryPage"]
     max_count_per_parent = 1
@@ -156,6 +160,8 @@ class InstituteGalleryPage(BasePage):
     Block #36 on `/institute` shows a selection of the **live** version of this page, so publishing
     it is the one switch for the whole gallery. The setup creates it as an empty draft.
     """
+
+    page_description = "The institute's gallery: photos, student work and films, under /institute."
 
     photos = StreamField(
         [("photo", GalleryPhotoBlock())], blank=True, max_num=60, verbose_name="Institute photos"

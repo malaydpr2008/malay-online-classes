@@ -30,6 +30,7 @@ from wagtail.models import (
 from wagtail_headless_preview.models import HeadlessPreviewMixin
 from wagtail_localize.fields import SynchronizedField
 
+from core.slugs import SlugFromTitleMixin
 from engagement.profanity import starter_words
 
 from .blocks import PageBodyBlock, SavedContentBlock
@@ -54,7 +55,11 @@ def reserved_slug_error(slug: str, parent: Page | None, page: Page | None = None
     return f"“{slug}” is reserved for a section of the website. Choose another slug."
 
 
-class CmsPageForm(WagtailAdminPageForm):
+class CmsPageForm(SlugFromTitleMixin, WagtailAdminPageForm):
+    def slug_is_free(self, slug: str) -> bool:
+        parent = self.parent_page if self.instance.pk is None else self.instance.get_parent()
+        return super().slug_is_free(slug) and not reserved_slug_error(slug, parent, self.instance)
+
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
         error = reserved_slug_error(cleaned.get("slug") or "", self.parent_page, self.instance)
@@ -103,6 +108,7 @@ class BasePage(HeadlessPreviewMixin, Page):
 
 
 class HomePage(BasePage):
+    page_description = "The home page of one language: the first page visitors see."
     parent_page_types = ["wagtailcore.Page"]
     subpage_types = [
         "cms.StandardPage",
@@ -126,6 +132,7 @@ class HomePage(BasePage):
 
 
 class StandardPage(BasePage):
+    page_description = "A free page built from blocks: About, Contact, a landing page."
     parent_page_types = ["cms.HomePage", "cms.StandardPage"]
     subpage_types = ["cms.StandardPage", "cms.LegalPage"]
 
@@ -134,6 +141,7 @@ class StandardPage(BasePage):
 
 
 class LegalPage(BasePage):
+    page_description = "Terms, privacy and other policies, with a version and a last-updated date."
     version = models.CharField(
         max_length=20,
         help_text=(

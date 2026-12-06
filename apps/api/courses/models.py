@@ -31,6 +31,7 @@ from wagtail.admin.panels import (
     ObjectList,
     TabbedInterface,
 )
+from wagtail.admin.widgets import SlugInput
 from wagtail.fields import StreamField
 from wagtail.models import (
     DraftStateMixin,
@@ -45,6 +46,13 @@ from wagtail_localize.fields import SynchronizedField
 from cms.blocks import CourseAboutBlock, LessonBodyBlock, PageBodyBlock
 from cms.blocks.faq import FaqItemBlock
 from cms.paths import DEFAULT_LANGUAGE, RESERVED_SLUGS
+from core.slugs import (
+    NameFieldPanel,
+    SlugFromTitleMixin,
+    SnippetSlugForm,
+    TitledSnippetSlugForm,
+    ascii_slug_error,
+)
 from videos import markers as marker_text
 from videos.vtt import VttError, parse_transcript, parse_vtt
 from ytsync.panels import SyncedLessonPanel
@@ -107,13 +115,6 @@ ICONS = [
 ]
 
 
-def ascii_slug_error(slug: str) -> str | None:
-    """FR-012: slugs are ASCII (Hindi titles get a transliterated English slug)."""
-    if slug and not slug.isascii():
-        return "Use English letters, digits and hyphens only (transliterate Hindi titles)."
-    return None
-
-
 def reserved_error(slug: str) -> str | None:
     if slug.lower() in RESERVED_SLUGS:
         return f"“{slug}” is reserved for a section of the website. Choose another slug."
@@ -135,9 +136,10 @@ class Subject(TranslatableMixin, models.Model):
 
     override_translatable_fields = [SynchronizedField("slug")]
 
+    base_form_class = SnippetSlugForm
     panels = [
-        FieldPanel("name"),
-        FieldPanel("slug"),
+        NameFieldPanel("name"),
+        FieldPanel("slug", widget=SlugInput),
         FieldPanel("short_description"),
         MultiFieldPanel([FieldPanel("colour"), FieldPanel("icon")], heading="Look"),
         FieldPanel("intro"),
@@ -165,7 +167,8 @@ class Tag(TranslatableMixin, models.Model):
     slug = models.SlugField(max_length=60, allow_unicode=False)
 
     override_translatable_fields = [SynchronizedField("slug")]
-    panels = [FieldPanel("name"), FieldPanel("slug")]
+    base_form_class = SnippetSlugForm
+    panels = [NameFieldPanel("name"), FieldPanel("slug", widget=SlugInput)]
 
     class Meta(TranslatableMixin.Meta):
         ordering = ["name"]
@@ -230,6 +233,8 @@ class CoursePageBase(HeadlessPreviewMixin, Page):
 class CoursesIndexPage(CoursePageBase):
     """The single parent of every course; it *is* the /courses route (research R2)."""
 
+    page_description = "The courses section (/courses): the catalog. One per language."
+
     intro = StreamField(PageBodyBlock(), blank=True, help_text="Optional blocks above the catalog")
 
     parent_page_types = ["cms.HomePage"]
@@ -246,7 +251,7 @@ class CoursesIndexPage(CoursePageBase):
             raise ValidationError({"slug": "The courses section's slug must be “courses”."})
 
 
-class CoursePageForm(WagtailAdminPageForm):
+class CoursePageForm(SlugFromTitleMixin, WagtailAdminPageForm):
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
         error = ascii_slug_error(cleaned.get("slug") or "")
@@ -256,6 +261,7 @@ class CoursePageForm(WagtailAdminPageForm):
 
 
 class CoursePage(CoursePageBase):
+    page_description = "A course or a masterclass: its landing page, holding chapters."
     subtitle = models.CharField(max_length=160, blank=True)
     format = models.CharField(max_length=12, choices=Format.choices, default=Format.SERIES)
     subject = models.ForeignKey(Subject, on_delete=models.PROTECT, related_name="+")
@@ -402,7 +408,14 @@ class RelatedCourse(Orderable):
     panels = [FieldPanel("course", heading="Course")]
 
 
+class ChapterPageForm(SlugFromTitleMixin, WagtailAdminPageForm):
+    pass
+
+
 class ChapterPage(CoursePageBase):
+    page_description = (
+        "A chapter of a course: groups lessons (it has no page of its own on the website)."
+    )
     summary = models.TextField(max_length=300, blank=True)
     is_preview_free = models.BooleanField(
         default=False, help_text="Reserved for a future paid tier; ignored for now"
@@ -410,6 +423,7 @@ class ChapterPage(CoursePageBase):
 
     parent_page_types = ["courses.CoursePage"]
     subpage_types = ["courses.LessonPage"]
+    base_form_class = ChapterPageForm
     content_panels = [*Page.content_panels, FieldPanel("summary")]
     settings_panels = [*Page.settings_panels, FieldPanel("is_preview_free")]
 
@@ -459,7 +473,7 @@ def unready_reason(video: Any) -> str:
     return "failed to process" if video.status == "failed" else "not playable"
 
 
-class LessonPageForm(WagtailAdminPageForm):
+class LessonPageForm(SlugFromTitleMixin, WagtailAdminPageForm):
     markers_paste = forms.CharField(
         label="Paste markers",
         required=False,
@@ -484,6 +498,11 @@ class LessonPageForm(WagtailAdminPageForm):
                 if name in self.fields:
                     self.fields[name].disabled = True
                     self.fields[name].help_text = "Managed by YouTube; edit it on YouTube."
+
+    def slug_is_free(self, slug: str) -> bool:
+        """Lesson URLs skip the chapter: free in the whole course (FR-011)."""
+        chapter = self.parent_page if self.instance.pk is None else self.instance.get_parent()
+        return lesson_slug_error(slug, chapter, self.instance.pk) is None
 
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
@@ -525,6 +544,7 @@ class MarkerBlock(blocks.StructBlock):
 
 
 class LessonPage(CoursePageBase):
+    page_description = "One lesson of a chapter: video, article or downloads."
     kind = models.CharField(max_length=10, choices=LessonKind.choices, default=LessonKind.ARTICLE)
     video = models.ForeignKey(
         "videos.VideoAsset",
@@ -737,9 +757,10 @@ class LearningPath(
 
     override_translatable_fields = [SynchronizedField("slug"), SynchronizedField("cover")]
 
+    base_form_class = TitledSnippetSlugForm
     panels = [
-        FieldPanel("title"),
-        FieldPanel("slug"),
+        NameFieldPanel("title"),
+        FieldPanel("slug", widget=SlugInput),
         FieldPanel("description"),
         MultiFieldPanel([FieldPanel("cover"), FieldPanel("cover_alt")], heading="Cover"),
         FieldPanel("level"),
