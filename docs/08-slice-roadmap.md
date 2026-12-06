@@ -31,7 +31,8 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 017 | Shreeji Tutorials page (`/institute`) | 016a | ✅ (`specs/017-institute-page/`) |
 | 018 | Blog (thousands of articles, en/hi, writers, likes and comments) | 006, 008, 010, 016a | ✅ (`specs/018-blog/`) |
 | 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ✅ (`specs/018a-layout-tools/`) |
-| 018b | Editor comfort (admin links on the site, block picker help, Hindi snippet copies) | 018a | ⬜ |
+| 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ⬜ |
+| 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ⬜ |
 
 ---
 
@@ -232,23 +233,33 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 ### 018b · Editor comfort
 - **Owner, 2026-12-06** (working from the Admin account): no way into the admin from the site; no help when choosing
   a block; no Hindi authors or categories when writing a Hindi article. Design: `docs/05-information-architecture.md`
-  § Staff workspace (way in), `docs/06-cms-blocks.md` § Help in the block picker, `docs/03-domain-model.md`
-  § Hindi copies of snippets, `docs/04-roles-permissions.md` § Implementation notes.
+  § Staff workspace (way in, everyday comfort), `docs/06-cms-blocks.md` § Help in the block picker,
+  `docs/03-domain-model.md` § Hindi copies of snippets, `docs/04-roles-permissions.md` § Implementation notes.
 - **Scope:** `is_staff` in `/api/v1/me/session/`; staff-only "Admin workspace" item in the avatar menu and an
   "Edit this page" link on every CMS-managed page (shell script, en/hi); a `description` and an example screenshot
-  for every block in the picker, a command that retakes the screenshots, a test that every block has both; Hindi
-  (other-language) copies created on save for Author, BlogCategory, Tag, Subject, Instructor, LearningPath, plus a
-  backfill run by `setup_site`. From the admin review (`docs/05` § Staff workspace, Everyday comfort): slugs
-  transliterated from Hindi titles, snippet slugs from names, a description for every page type, "Start from" page
-  templates for standard pages, search (and filters) on every snippet list, a "Hindi to update" attention kind,
-  dashboard quick actions.
+  for every block in the picker, a command that retakes the screenshots, a test that every block has both; a
+  description for every page type; Hindi (other-language) copies created on save for Author, BlogCategory, Tag,
+  Subject, Instructor, LearningPath, plus a backfill run by `setup_site`; slugs transliterated from Hindi titles;
+  snippet slugs filled from names.
 - **Out:** a per-block live preview inside the admin (the page Preview panel covers it); translating snippet text
-  automatically.
+  automatically; the workspace items of 018c.
 - **Acceptance:** an Admin opens the workspace and a page's editor from the site in one click, a Learner sees
-  neither link; every block in the picker shows a description and a picture; an author and a category created in
-  English are choosable at once in a new Hindi article, on production after deploy too; a Hindi-titled article
-  saves without typing a slug; a new About page starts from its template; a stale Hindi page appears on the
-  dashboard; home JS, LCP and CLS budgets hold.
+  neither link; every block in the picker and every page type in "Add child page" explains itself, and every block
+  shows a picture; an author and a category created in English are choosable at once in a new Hindi article, on
+  production after deploy too; a Hindi-titled article saves without typing a slug; home JS, LCP and CLS budgets hold.
+
+### 018c · Workspace comfort
+- **Admin review, 2026-12-06** (split from 018b on the owner's word): the larger staff-workspace frictions. Design:
+  `docs/05-information-architecture.md` § Staff workspace (everyday comfort), `docs/06-cms-blocks.md` § Page
+  templates.
+- **Scope:** "Start from" templates for a new standard page (About, Contact, Subject landing, Campaign/landing);
+  search, and filters where they help, on every snippet list; a "Hindi to update" attention kind (Hindi pages whose
+  English version was published after their last update); dashboard quick actions (New article, New page, New
+  course, Upload video, Add YouTube video), each shown only to people allowed to do it.
+- **Out:** automatic translation of the stale Hindi text.
+- **Acceptance:** a new About page starts from its template; every snippet list finds an item by name; editing and
+  publishing an English page puts its Hindi version on the dashboard until the Hindi is updated; a role sees only
+  the quick actions it may use.
 
 ### Then (owner, 2026-12-04): Shreeji Tutorials gallery
 `/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,

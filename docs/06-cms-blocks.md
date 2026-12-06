@@ -167,7 +167,7 @@ New ideas for blocks keep coming through development (`new-cms-block`), tested i
 
 ## Page templates (starting compositions the admin can clone)
 Home · About · Our Goals & Donate · Institute · Subject landing · Contact · Campaign/landing page.
-**Slice 018b:** About, Contact, Subject landing and Campaign/landing become a "Start from" choice on a new
+**Slice 018c:** About, Contact, Subject landing and Campaign/landing become a "Start from" choice on a new
 standard page (Home, Donate and Institute are single pages that already exist).
 **Article templates (slice 018):** Tutorial / How-to · News · Story · Photo essay · List ("7 ways to…"); a new
 article can start from one of them.

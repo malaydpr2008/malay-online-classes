@@ -186,26 +186,26 @@ follow in slice 018a and then work on every page, the blog included.
   under its limit), and public pages stay ISR: the page only carries its id in a data attribute. The link is a
   convenience: `/cms-admin/` still demands the staff 2FA policy, and Wagtail still decides who may edit what.
 
-**Everyday comfort (slice 018b; admin review, 2026-12-06):** from reading the admin set-up, the frictions below were
+**Everyday comfort (admin review, 2026-12-06; slices 018b and 018c):** from reading the admin set-up, the frictions below were
 found. Each removes typing or guessing; none changes a rule.
-- **Hindi titles get a slug on their own.** Slugs must be English letters (FR-012), but Wagtail turns a Hindi title
+- *(018b)* **Hindi titles get a slug on their own.** Slugs must be English letters (FR-012), but Wagtail turns a Hindi title
   into a Devanagari slug that is then refused, so writers type one by hand (articles, pages, courses, lessons,
   Questions). An empty or Devanagari slug is filled with a readable transliteration of the title
   ("पढ़ने की आदत" → `padhne-ki-aadat`); the writer can still change it.
-- **Snippet slugs follow the name** (Author, Category, Tag, Subject, Learning path) while the slug is still empty, as
+- *(018b)* **Snippet slugs follow the name** (Author, Category, Tag, Subject, Learning path) while the slug is still empty, as
   page slugs follow the title.
-- **Every page type says what it is for** in "Add child page" (`page_description`; none has one today), e.g.
+- *(018b)* **Every page type says what it is for** in "Add child page" (`page_description`; none has one today), e.g.
   "Standard page: About, Contact, any free page built from blocks".
-- **New pages can start from a template.** The page templates of `docs/06-cms-blocks.md` (About, Contact, Subject
+- *(018c)* **New pages can start from a template.** The page templates of `docs/06-cms-blocks.md` (About, Contact, Subject
   landing, Campaign/landing) become a "Start from" choice on a new standard page, as articles already have.
-- **Every list can be searched**, and filtered where it helps: Tags, Subjects, Instructors, Learning paths,
+- *(018c)* **Every list can be searched**, and filtered where it helps: Tags, Subjects, Instructors, Learning paths,
   Testimonials, Announcements (by active/scheduled/ended), Saved blocks (by purpose). Today only a few lists search.
-- **Hindi that fell behind** becomes an attention kind: a Hindi page whose English version was published after the
+- *(018c)* **Hindi that fell behind** becomes an attention kind: a Hindi page whose English version was published after the
   Hindi one was last updated, linking to its translation. It shows Admins and Editors the pages to bring up to date.
-- **Quick actions on the dashboard**, each shown only to people allowed to do it: New article, New page, New course,
+- *(018c)* **Quick actions on the dashboard**, each shown only to people allowed to do it: New article, New page, New course,
   Upload video, Add YouTube video.
 
-Already there, so not part of 018b: autosave and live preview while editing (Wagtail 8.1 defaults), editor
+Already there, so in neither slice: autosave and live preview while editing (Wagtail 8.1 defaults), editor
 comments on pages, scheduled publishing, article templates, the attention counts.
 
 **Dashboard (first screen), top to bottom:**
