@@ -336,16 +336,29 @@ function baseSamples(locale: Locale): Omit<Record<BlockType, GallerySample[]>, "
         }),
       },
     ],
-    cta_banner: (["simple", "with-image", "gradient"] as const).map((variant) => ({
-      label: variant,
-      block: block("cta_banner", {
-        variant,
-        title: t.title,
-        body: t.subtitle,
-        buttons: [cta(t.primary, "/courses"), cta(t.secondary, "/institute", "secondary")],
-        image: variant === "with-image" ? image(2, t.caption) : null,
-      }),
-    })),
+    cta_banner: [
+      ...(["simple", "with-image", "gradient"] as const).map((variant) => ({
+        label: variant,
+        block: block("cta_banner", {
+          variant,
+          title: t.title,
+          body: t.subtitle,
+          buttons: [cta(t.primary, "/courses"), cta(t.secondary, "/institute", "secondary")],
+          image: variant === "with-image" ? image(2, t.caption) : null,
+        }),
+      })),
+      // a saved block (#39) reaches the web as the block it holds (slice 018a, research R1)
+      {
+        label: "saved block",
+        block: block("cta_banner", {
+          variant: "gradient",
+          title: t.title,
+          body: t.subtitle,
+          buttons: [cta(t.primary, "/courses")],
+          image: null,
+        }),
+      },
+    ],
     announcement: (["info", "success", "urgent"] as const).map((level) => ({
       label: level,
       block: block("announcement", {
