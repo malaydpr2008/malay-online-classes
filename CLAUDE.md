@@ -326,6 +326,20 @@ over everything else.
 - `just seed-blog` (after `seed-cms`; `--volume N` adds generated `vol-` articles for timing, `--index` re-indexes
   search) · `just blog-load` (API timings at the current volume).
 
+## Layout tools (slice 018a, `cms/blocks/section.py`, `saved.py`, `button_row.py`)
+- Section #38 (layouts `1 · 1-1 · 2-1 · 1-2 · 1-1-1 · 1-1-1-1`, container queries), Saved block #39, Button row #40,
+  button styles (`solid · outline · ghost · link`, S/M/L, icon from `BUTTON_ICONS`; keep `blocks/icons.ts` in step) and
+  card styles (`plain · outlined · elevated`, default elevated). Legacy buttons: `primary` reads as solid/lg/arrow-right,
+  `secondary` as outline/lg (`CtaBlock._upgrade`); never write the old values.
+- Bodies subclass `LibraryStreamBlock` (`cms/blocks/streams.py`): a child whose representation is `None` is left out,
+  and saved-block placements are swapped for the block they hold (`saved.resolve_placements`; all saved blocks of a
+  body load at once, previews read latest revisions via `cms.preview.previewing()`). `saved_block` never appears in
+  the API or the web registry (`api_transparent`). Section never nests; a saved block holding a Section is refused in
+  Section columns (clean + render). Lessons and course about get no layout tools.
+- The background overlay strength is the `--section-overlay` token (AA checked in `tokens-contrast.test.ts`).
+- `seed_cms --layout-sample` (dev/CI; the CI stack runs it) publishes `/landing-sample` (+ `/more`) and the saved block
+  "Sample promo"; Lighthouse leg `landing`, ui-shots group `layout`. `just layout-load` (saved vs inlined timings).
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this
@@ -378,6 +392,10 @@ over everything else.
   container keeps its own `node_modules`).
 - Browser E2E against the dev server is flaky. `just e2e` uses a production build.
 - Shell heredocs with apostrophes or backslashes get mangled by the Bash tool: write files with the file tools instead.
+- Dev VM share (virtiofs, 018a): mypy's sqlite cache fails there (`MYPY_CACHE_DIR=/tmp/mypy-cache just verify`),
+  Turbopack's build cache can't mmap (disabled in `next.config.ts`), and `pnpm`/`uv` must run inside the VM only (a
+  host run recreates `.venv` or trips `ERR_PNPM_UNEXPECTED_STORE`). The VM has no Playwright browser libraries: run
+  E2E/ui-shots from the host against the VM's CI stack.
 
 ## Commands (justfile; prefer these over ad-hoc commands to save tokens)
 `just verify` (before pushing; `--fast`; `--lighthouse` advisory) · `just ci` · `just dev-up` / `dev-restart` / `dev-down` / `ps` / `logs <svc>` · `just migrate` · `just makemigrations` ·
