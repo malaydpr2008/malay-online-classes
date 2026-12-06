@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/routing";
 import { catalogQuery, getCatalog, getCatalogRows, hasCatalogFilters, type SearchParams } from "@/lib/courses";
 import { getSiteChrome } from "@/lib/cms";
 import { pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<SearchParams> };
 
@@ -73,6 +74,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <EditMark pageId={catalog?.page_id} />
       <header className="mb-8 max-w-3xl">
         <h1 className="text-4xl font-extrabold tracking-heading text-text md:text-5xl">{t("title")}</h1>
         <p className="mt-3 text-lg text-muted">{t("intro")}</p>

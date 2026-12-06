@@ -999,5 +999,9 @@
     "share": "यह लेख शेयर करें",
     "discussion": "चर्चा",
     "breadcrumb": "ब्रेडक्रंब"
+  },
+  "staff": {
+    "adminWorkspace": "एडमिन वर्कस्पेस",
+    "editThisPage": "यह पेज एडिट करें"
   }
 }

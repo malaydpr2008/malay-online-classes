@@ -206,6 +206,7 @@ REST_FRAMEWORK = {
         "donation": "5/hour",
         "search": "120/min",
         "search_similar": "30/min",
+        "edit_link": "60/min",  # 018b: staff only, one per page view
     },
 }
 

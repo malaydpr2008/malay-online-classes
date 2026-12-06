@@ -36,6 +36,12 @@ class LibraryStreamBlock(blocks.StreamBlock):
     # block types a placement may not bring into this stream (a saved Section in a Section column)
     refused_saved_types: frozenset[str] = frozenset()
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        from .help import apply_picker_help  # 018b: a sentence and a picture in the block picker
+
+        apply_picker_help(self)
+
     def get_api_representation(self, value: Any, context: Any = None) -> list[dict[str, Any]]:
         if value is None:
             return []

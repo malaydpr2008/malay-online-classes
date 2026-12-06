@@ -340,6 +340,19 @@ over everything else.
 - `seed_cms --layout-sample` (dev/CI; the CI stack runs it) publishes `/landing-sample` (+ `/more`) and the saved block
   "Sample promo"; Lighthouse leg `landing`, ui-shots group `layout`. `just layout-load` (saved vs inlined timings).
 
+## Editor comfort (slice 018b)
+- Staff links on the website: server HTML (`components/shell/StaffLinks`, server-only messages `staff`) revealed by
+  the shell script when the session's `user.can_admin` (Wagtail `access_admin`) is true. Each route that draws one
+  admin page renders `<EditMark pageId={…page_id} />`; payloads carry `page_id` (the served version). The pill
+  shows only after `GET /api/v1/me/pages/{id}/edit-link/` answers 200 (404 for every refusal, throttle `edit_link`).
+- Hindi copies of the seven translatable snippet kinds: `core.translations` (`COPIED_SNIPPETS`; admin create hook,
+  `ensure_translations` / `setup_site` backfill). Seeds write Hindi with `translate_copy`, never by hand.
+- Slugs: page and snippet forms use `core.slugs` (`SlugFromTitleMixin`, `SnippetSlugForm`, `NameFieldPanel`);
+  `ascii_slug_error` lives there. `core/tests/test_transliterate.py` is the spelling reference.
+- Block picker help: `cms/blocks/help.py` (`BLOCK_HELP`) + `cms/static/cms/block-previews/{type}.jpg`
+  (`just shots-up` in the VM, then `just block-shots` on the host). Every page type has a `page_description`.
+  `cms/tests/test_picker_help.py` fails when one is missing.
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this

@@ -699,6 +699,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/pages/{page_id}/edit-link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The admin editor's address of one page, for people who may edit it (018b, research R4).
+         *
+         *     The website's shell script asks this only for signed-in people who may open the admin, to show
+         *     "Edit this page". Wagtail's own page permissions decide; every refusal (anonymous, no admin
+         *     access, unknown page, may not edit) is the same 404, so the answer reveals nothing.
+         */
+        get: operations["me_page_edit_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/progress/courses/": {
         parameters: {
             query?: never;
@@ -1348,6 +1371,8 @@ export interface components {
             /** @description Null below the site's threshold (006 FR-002) */
             like_count: number | null;
             original_language: components["schemas"]["LanguageEnum"];
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             /** @description Locale-free path, e.g. /blog/how-to-study */
             path: string;
             /** Format: date-time */
@@ -1529,6 +1554,8 @@ export interface components {
             featured: components["schemas"]["ArticleCard"] | null;
             feed_url: string;
             intro: components["schemas"]["PageBodyBlock"][];
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             seo: components["schemas"]["Seo"];
             tags: components["schemas"]["CountedRef"][];
             title: string;
@@ -1561,6 +1588,8 @@ export interface components {
             facets: components["schemas"]["Facets"];
             next_page: number | null;
             page: number;
+            /** @description The courses section page (018b) */
+            page_id: number | null;
             results: components["schemas"]["CourseCard"][];
         };
         CatalogRows: {
@@ -1614,6 +1643,8 @@ export interface components {
              *     * `hi` - हिन्दी
              */
             locale: components["schemas"]["LanguageEnum"];
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             page_type: components["schemas"]["PageTypeEnum"];
             path: string;
             seo: components["schemas"]["Seo"];
@@ -1942,6 +1973,8 @@ export interface components {
             /** @description Null below the site's threshold (006 FR-002) */
             like_count: number | null;
             outcomes: string[];
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             /** @description Locale-free path, e.g. /courses/algebra */
             path: string;
             paths: components["schemas"]["PathCard"][];
@@ -2128,6 +2161,9 @@ export interface components {
             heading: string;
             items: components["schemas"]["DocumentRef"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        EditLink: {
+            edit_url: string;
         };
         EngagementError: {
             code: string;
@@ -2532,6 +2568,8 @@ export interface components {
             curriculum: components["schemas"]["Chapter"][];
             lesson: components["schemas"]["LessonBody"];
             next: components["schemas"]["LessonRef"] | null;
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             position: number;
             prev: components["schemas"]["LessonRef"] | null;
             seo: components["schemas"]["CourseSeo"];
@@ -3034,6 +3072,8 @@ export interface components {
             key: string;
             /** @description Null below the site's threshold (006 FR-002) */
             like_count: number | null;
+            /** @description The Wagtail id of the page version shown (018b: Edit this page) */
+            page_id: number;
             /** @description Locale-free path, e.g. /answers/what-is-a-fraction */
             path: string;
             /** Format: date-time */
@@ -3055,6 +3095,8 @@ export interface components {
             count: number;
             facets: components["schemas"]["QaFacets"];
             next_page: number | null;
+            /** @description The Answers section page (018b) */
+            page_id: number | null;
             results: components["schemas"]["QuestionCard"][];
         };
         QuoteBlock: {
@@ -3397,6 +3439,7 @@ export interface components {
         };
         SessionUser: {
             avatar_url: string | null;
+            can_admin: boolean;
             /** Format: email */
             email: string;
             full_name: string;
@@ -5482,6 +5525,34 @@ export interface operations {
                 };
             };
             /** @description No such public content */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_page_edit_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditLink"];
+                };
+            };
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;

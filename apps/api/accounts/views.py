@@ -11,6 +11,7 @@ from django.contrib.auth import logout
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.http import FileResponse, Http404
+from django.urls import reverse
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -18,8 +19,9 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import UserRateThrottle
+from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
+from wagtail.models import Page
 
 from . import audit, privacy, roles
 from .avatars import AvatarTooLarge, InvalidAvatar, process_avatar
@@ -51,6 +53,9 @@ class SessionUserSerializer(serializers.Serializer):
     full_name = serializers.CharField(allow_blank=True)
     email = serializers.EmailField()
     avatar_url = serializers.CharField(allow_null=True)
+    # may open the admin workspace (018b FR-001): the website's admin links depend on it, nothing
+    # else
+    can_admin = serializers.BooleanField()
 
 
 class SessionSerializer(serializers.Serializer):
@@ -74,6 +79,7 @@ class SessionView(APIView):
                 "full_name": user.full_name,
                 "email": user.email,
                 "avatar_url": user.avatar.url if user.avatar else None,
+                "can_admin": user.has_perm("wagtailadmin.access_admin"),
             }
             if user is not None
             else None
@@ -268,3 +274,37 @@ class DeletionView(APIView):
             {"deletion_scheduled_for": user.deletion_scheduled_for}
         ).data
         return Response(data, status=status.HTTP_202_ACCEPTED)
+
+
+class EditLinkSerializer(serializers.Serializer):
+    edit_url = serializers.CharField()
+
+
+class PageEditLinkView(APIView):
+    """The admin editor's address of one page, for people who may edit it (018b, research R4).
+
+    The website's shell script asks this only for signed-in people who may open the admin, to show
+    "Edit this page". Wagtail's own page permissions decide; every refusal (anonymous, no admin
+    access, unknown page, may not edit) is the same 404, so the answer reveals nothing.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "edit_link"
+
+    @extend_schema(
+        operation_id="me_page_edit_link",
+        responses={200: EditLinkSerializer, 404: OpenApiResponse(description="Not found")},
+    )
+    def get(self, request: Request, page_id: int) -> Response:
+        user = request.user
+        page = Page.objects.filter(pk=page_id).first() if user.is_authenticated else None
+        if (
+            page is None
+            or not user.has_perm("wagtailadmin.access_admin")
+            or not page.permissions_for_user(user).can_edit()
+        ):
+            raise Http404
+        response = Response({"edit_url": reverse("wagtailadmin_pages:edit", args=[page.pk])})
+        response["Cache-Control"] = "private, no-store"
+        return response

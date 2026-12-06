@@ -11,6 +11,7 @@ import { getPage, getPagePaths, getSiteChrome, pathFromSegments, type CmsPage } 
 import * as ld from "@/lib/jsonld";
 import { resolveRedirect } from "@/lib/courses";
 import { localeAlternates, pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale; slug?: string[] }> };
 
@@ -78,6 +79,7 @@ export default async function CmsRoute({ params }: Props) {
     return (
       <>
         <CmsPageView page={page} locale={locale} />
+        <EditMark pageId={page.page_id} />
         {(page.page_type === "institute" || page.page_type === "institute_gallery") && (
           <InstituteWhatsApp href={page.institute?.whatsapp_href} />
         )}

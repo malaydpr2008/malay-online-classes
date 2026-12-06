@@ -31,7 +31,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 017 | Shreeji Tutorials page (`/institute`) | 016a | ✅ (`specs/017-institute-page/`) |
 | 018 | Blog (thousands of articles, en/hi, writers, likes and comments) | 006, 008, 010, 016a | ✅ (`specs/018-blog/`) |
 | 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ✅ (`specs/018a-layout-tools/`) |
-| 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ⬜ |
+| 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ⬜ |
 
 ---

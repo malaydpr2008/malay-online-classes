@@ -30,6 +30,7 @@ from blog.models import ArticleAuthor, ArticlePage, ArticleTag, Author, BlogCate
 from cms.models import HomePage
 from cms.site_setup import ensure_translation
 from core.seeding import refuse_in_production
+from core.translations import translate_copy
 from courses.models import Instructor, Tag
 from videos.models import VideoAsset
 
@@ -273,10 +274,7 @@ class Command(BaseCommand):
                 category = BlogCategory.objects.create(
                     slug=slug, name=en, sort_order=order, locale=self.locales["en"]
                 )
-            if category.get_translation_or_none(self.locales["hi"]) is None:
-                translation = category.copy_for_translation(self.locales["hi"])
-                translation.name = hi
-                translation.save()
+            translate_copy(category, self.locales["hi"], name=hi)
             found[slug] = category
         return found
 
@@ -304,10 +302,7 @@ class Command(BaseCommand):
                     slug=slug, name=name, bio=bio_en, photo=photo, locale=self.locales["en"],
                     **links.get(slug, {}),
                 )  # fmt: skip
-            if author.get_translation_or_none(self.locales["hi"]) is None:
-                translation = author.copy_for_translation(self.locales["hi"])
-                translation.bio = bio_hi
-                translation.save()
+            translate_copy(author, self.locales["hi"], bio=bio_hi)
             found[slug] = author
         return found
 

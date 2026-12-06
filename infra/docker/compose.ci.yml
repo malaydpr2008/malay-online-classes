@@ -46,7 +46,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34
     ports:
-      - "127.0.0.1:${CI_MAILPIT_PORT:-8025}:8025"
+      - "${CI_BIND:-127.0.0.1}:${CI_MAILPIT_PORT:-8025}:8025"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8025/livez || exit 1"]
       interval: 3s
@@ -170,7 +170,8 @@ services:
     environment:
       MOC_SELF_HOSTED_VIDEO: serve
     ports:
-      - "127.0.0.1:${CI_HTTP_PORT:-8080}:80"
+      # CI_BIND=0.0.0.0 opens it to the host from the dev VM (`just block-shots`; the VM has no browsers)
+      - "${CI_BIND:-127.0.0.1}:${CI_HTTP_PORT:-8080}:80"
     volumes:
       - ./caddy:/etc/caddy:ro
       - ./caddy/maintenance:/srv/maintenance:ro

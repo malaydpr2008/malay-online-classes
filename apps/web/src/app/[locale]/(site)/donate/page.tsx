@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { getPage } from "@/lib/cms";
 import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
+import { EditMark } from "@/components/shell/EditMark";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -41,6 +42,7 @@ export default async function DonateRoute({ params }: Props) {
   return (
     <>
       <CmsPageView page={page} locale={locale} />
+      <EditMark pageId={page.page_id} />
       <JsonLd
         data={[
           ld.breadcrumbs(

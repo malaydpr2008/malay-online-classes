@@ -25,6 +25,7 @@ from wagtail_localize.fields import SynchronizedField
 from cms.blocks import LessonBodyBlock, PageBodyBlock
 from cms.paths import DEFAULT_LANGUAGE
 from core.models import TimeStampedModel
+from core.slugs import SlugFromTitleMixin
 from courses.models import Subject, Tag, ascii_slug_error, unready_reason
 
 TITLE_MIN = 10
@@ -48,6 +49,10 @@ class QaPageBase(HeadlessPreviewMixin, Page):
 class AnswersIndexPage(QaPageBase):
     """The single parent of every Question; it *is* the /answers route (research R2)."""
 
+    page_description = (
+        "The answers section (/answers): lists the answered Questions. One per language."
+    )
+
     intro = StreamField(PageBodyBlock(), blank=True, help_text="Optional blocks above the list")
 
     parent_page_types = ["cms.HomePage"]
@@ -64,7 +69,7 @@ class AnswersIndexPage(QaPageBase):
             raise ValidationError({"slug": "The answers section's slug must be “answers”."})
 
 
-class QuestionPageForm(WagtailAdminPageForm):
+class QuestionPageForm(SlugFromTitleMixin, WagtailAdminPageForm):
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
         error = ascii_slug_error(cleaned.get("slug") or "")
@@ -90,6 +95,7 @@ RELATED_TYPES = ("CoursePage", "LessonPage")
 
 
 class QuestionPage(QaPageBase):
+    page_description = "A learner's Question with its video answer, under Answers."
     question = models.TextField(
         max_length=TEXT_MAX, help_text="The question in a few sentences (plain text)"
     )
