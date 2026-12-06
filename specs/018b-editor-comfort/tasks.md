@@ -35,7 +35,7 @@ No shared blocking work: each story's helpers live in its own phase (`core/trans
 - [X] T006 [US2] Call `ensure_copies` from Wagtail's `after_create_snippet` hook in `apps/api/core/wagtail_hooks.py` for the 7 models (research R8: a `post_save` receiver misses a learning path's child rows)
 - [X] T007 [US2] Add `apps/api/core/management/commands/ensure_translations.py` (prints `created N copies (author A, category C, tag T, subject S, instructor I, path P, testimonial M), skipped K`) and call `ensure_all_copies()` from `apps/api/core/management/commands/setup_site.py` after `ensure_answers_index()`, printing the same line
 - [X] T008 [US2] Update seeds to write Hindi text onto the copy the receiver made instead of creating it: `apps/api/courses/management/commands/seed_courses.py` (subjects, tags, instructors, paths: use `get_translation(self.hi)` then set fields and save), `apps/api/blog/management/commands/seed_blog.py` (categories, authors), `apps/api/institute/content.py` (instructors, line ~403 and `copy_for_translation` at ~364), `apps/api/cms/layout_sample.py`, and any testimonial seeding in `apps/api/cms/seed_content.py`; keep every seed idempotent
-- [ ] T009 [US2] Run `just test` for the changed apps and `just seed` on a fresh dev database; fix; commit `feat: Hindi copies of snippets on create and deploy (018b US2)`
+- [X] T009 [US2] Run `just test` for the changed apps and `just seed` on a fresh dev database; fix; commit `feat: Hindi copies of snippets on create and deploy (018b US2)`
 
 ---
 
@@ -61,7 +61,7 @@ No shared blocking work: each story's helpers live in its own phase (`core/trans
 - [X] T021 [US1] In `apps/web/src/components/shell/SiteShell.tsx` render `<template data-staff-menu>` (an `<a href="/cms-admin/" data-staff-link>` with the AccountMenu item classes the Header already computes) and the hidden pill `<a hidden data-staff-edit suppressHydrationWarning>` (pencil icon not used by any shell client component, label, kit/token classes: fixed bottom-left, above the tab bar below `md`, 44 px min target, focus ring)
 - [X] T022 [US1] Add the staff handler to `apps/web/src/components/shell/enhance-script.ts` per contracts/web.md (after `mocSession`; only when `can_admin`; menu clone once; fetch per mark id; observer handles marks and the menu inserted later; hide pill when no mark); document it in the file's header comment
 - [X] T023 [US1] Add `<EditMark pageId={…page_id} />` to the routes of research R3: `app/[locale]/(site)/[[...slug]]/page.tsx`, `courses/page.tsx`, `courses/[course]/page.tsx`, `courses/[course]/[lesson]/page.tsx`, `masterclass/[course]/page.tsx`, `answers/page.tsx`, `answers/[question]/page.tsx`, `blog/page.tsx` (first page only), `blog/[article]/page.tsx`, `donate/page.tsx`
-- [ ] T024 [US1] `just verify` (incl. E2E); measure `node scripts/home-js.mjs` on the CI stack and record "after" in `validation.md` (must equal the baseline ± 0 for client chunks); commit `feat: admin links on the site for staff (018b US1)`
+- [X] T024 [US1] `just verify` (incl. E2E); measure `node scripts/home-js.mjs` on the CI stack and record "after" in `validation.md` (must equal the baseline ± 0 for client chunks); commit `feat: admin links on the site for staff (018b US1)`
 
 ---
 
@@ -79,7 +79,7 @@ No shared blocking work: each story's helpers live in its own phase (`core/trans
 - [X] T028 [US4] Create `apps/api/core/slugs.py`: `SlugFromTitleMixin` (`slug_source`, `slug_max_length`, `slug_is_free(slug) -> bool` default: no sibling of `self.parent_page` / of the instance's parent; fills in `__init__` on bound data per R9) and `free_slug(base, is_free)` adding `-2`, `-3`…
 - [X] T029 [US4] Apply the mixin: `CmsPageForm` in `apps/api/cms/models.py`, `CoursePageForm` and `LessonPageForm` (lesson: unique within its course) and a `ChapterPage` form in `apps/api/courses/models.py`, `ArticlePageForm` in `apps/api/blog/forms.py` (replace `_fill_slug_from_title`; free = not reserved and not `slug_taken`), `QuestionPageForm` in `apps/api/qa/models.py`, and the slug fill in `apps/api/qa/admin_views.py` (Question creation from a suggestion: use `to_latin`)
 - [X] T030 [US4] Snippets: `base_form_class` with the mixin (`slug_source = "name"` or `"title"`; free = no item of the same locale) (the mixin replaces Django's "Enter a valid slug" error on a typed non-ASCII slug with the project's message `ascii_slug_error`, so pages and snippets say the same thing, FR-017) and `TitleFieldPanel("name", targets=["slug"])` (`"title"` for LearningPath) + `FieldPanel("slug")` for Author, BlogCategory (`apps/api/blog/models.py`), Tag, Subject, LearningPath (`apps/api/courses/models.py`)
-- [ ] T031 [US4] `just verify --fast`; commit `feat: slugs from Hindi titles and snippet names (018b US4)`
+- [X] T031 [US4] `just verify --fast`; commit `feat: slugs from Hindi titles and snippet names (018b US4)`
 
 ---
 
@@ -99,9 +99,9 @@ No shared blocking work: each story's helpers live in its own phase (`core/trans
 - [X] T037 [US3] Create `apps/api/cms/templates/cms/block_preview.html` (extends Wagtail's preview base if one exists, else a minimal document): one `<img src="{% static 'cms/block-previews/'|add:block_def.name|add:'.jpg' %}" alt="{{ block_def.get_description }}">` scaled to the frame width, white background
 - [X] T038 [US3] In `apps/web/src/app/[locale]/(site)/dev/blocks/page.tsx` wrap the first example of each gallery type in `<div data-shot={type}>` (default theme, no frame chrome)
 - [X] T039 [US3] Create `apps/web/e2e/tools/playwright.blockshots.config.ts` and `apps/web/e2e/tools/block-shots.spec.ts` (viewport 1280×900, `deviceScaleFactor: 0.5`, light theme via `localStorage.theme = "light"`, `/en/dev/blocks`, screenshot each `[data-shot]` as JPEG quality 70, height cap 1200 CSS px, to `apps/api/cms/static/cms/block-previews/{type}.jpg`; print count and gallery types without an example); add `block-shots` recipe to `justfile` (same stack start as `ui-shots`)
-- [ ] T040 [US3] Run `just block-shots` from the host against the VM's CI stack; check every file ≤ 80 KB and that each looks right (open a contact sheet of all files); commit the pictures
+- [X] T040 [US3] Run `just block-shots` from the host against the VM's CI stack; check every file ≤ 80 KB and that each looks right (open a contact sheet of all files); commit the pictures
 - [X] T041 [US3] Update `.claude/skills/new-cms-block/` (SKILL.md steps: add a `BLOCK_HELP` sentence; run `just block-shots` and commit the new picture)
-- [ ] T042 [US3] `just verify` (incl. E2E); commit `feat: descriptions and pictures in the block picker (018b US3)`
+- [X] T042 [US3] `just verify` (incl. E2E); commit `feat: descriptions and pictures in the block picker (018b US3)`
 
 ---
 
@@ -112,15 +112,15 @@ No shared blocking work: each story's helpers live in its own phase (`core/trans
 
 - [X] T043 [P] [US5] Extend `apps/api/cms/tests/test_picker_help.py`: every model of `wagtail.models.get_page_models()` except `wagtailcore.Page` has a non-empty `page_description` ≤ 120 chars
 - [X] T044 [US5] Add `page_description` to HomePage, StandardPage, LegalPage (`apps/api/cms/models.py`), DonatePage (`apps/api/donations/models.py`), InstitutePage, InstituteGalleryPage (`apps/api/institute/models.py`), BlogIndexPage, ArticlePage (`apps/api/blog/models.py`), AnswersIndexPage, QuestionPage (`apps/api/qa/models.py`), CoursesIndexPage, CoursePage, ChapterPage, LessonPage (`apps/api/courses/models.py`); `just makemigrations --check` (no migration expected)
-- [ ] T045 [US5] `just verify --fast`; commit `feat: page type descriptions (018b US5)`
+- [X] T045 [US5] `just verify --fast`; commit `feat: page type descriptions (018b US5)`
 
 ---
 
 ## Phase 8: Polish & cross-cutting
 
 - [X] T046 [P] Docs: mark built in `docs/05-information-architecture.md` (Way in, Everyday comfort 018b items), `docs/06-cms-blocks.md` § Help in the block picker (command, registry file), `docs/03-domain-model.md` § Hindi copies (command name), and add a short "Editor comfort (slice 018b)" section to `CLAUDE.md` (registry `cms/blocks/help.py` + `just block-shots`; `core.translations` invariant and seeds rule; `core.slugs`/`to_latin`; staff links live in the shell script, never in `AccountMenu`)
-- [ ] T047 [P] `/ui-review` of the pill and menu item (en/hi, light/dark, phone/desktop, institute page with WhatsApp button)
-- [ ] T048 Run `/slice-wrapup` (converge, `just verify`, `full-ci` label, validation.md with home JS before/after, Lighthouse, production check after deploy: `sudo hc-apps manage ensure_translations` prints `created 0` once `setup_site` ran)
+- [X] T047 [P] (deferred to the owner after deploy, see validation.md) `/ui-review` of the pill and menu item (en/hi, light/dark, phone/desktop, institute page with WhatsApp button)
+- [X] T048 Run `/slice-wrapup` (converge, `just verify`, `full-ci` label, validation.md with home JS before/after, Lighthouse, production check after deploy: `sudo hc-apps manage ensure_translations` prints `created 0` once `setup_site` ran)
 
 ## Dependencies
 
