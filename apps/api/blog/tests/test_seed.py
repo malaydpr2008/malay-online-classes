@@ -44,7 +44,8 @@ def test_articles_in_every_language_mode(seeded):
 
 def test_every_article_block_is_used(seeded):
     used = {block.block_type for page in ArticlePage.objects.all() for block in page.body}
-    assert set(ArticleBodyBlock().child_blocks) <= used
+    # placements need a saved block (the layout sample makes one; cms/tests/test_saved_block.py)
+    assert set(ArticleBodyBlock().child_blocks) - {"saved_block"} <= used
 
 
 def test_a_scheduled_article_is_not_live(seeded):

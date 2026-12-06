@@ -59,3 +59,18 @@ def ensure_translation(page: Page, language: str, **fields: Any) -> Page:
             setattr(translation, name, value)
         translation.save_revision().publish()
     return translation.specific
+
+
+def ensure_saved_block_review() -> None:
+    """Saved blocks go through "Review before publishing" (slice 018a; cms.0021 links it first)."""
+    from django.contrib.contenttypes.models import ContentType
+    from wagtail.models import Workflow, WorkflowContentType
+
+    from .models import SavedBlock
+
+    workflow = Workflow.objects.filter(name="Review before publishing", active=True).first()
+    if workflow is None:
+        return
+    WorkflowContentType.objects.get_or_create(
+        content_type=ContentType.objects.get_for_model(SavedBlock), defaults={"workflow": workflow}
+    )

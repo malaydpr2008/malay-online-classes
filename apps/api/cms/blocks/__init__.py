@@ -7,6 +7,7 @@ from wagtail import blocks
 
 from .announcement import AnnouncementBlock
 from .article_list import ArticleListBlock
+from .button_row import ButtonRowBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .columns import ColumnsBlock
@@ -31,7 +32,10 @@ from .math import MathBlock
 from .qa_highlights import QaHighlightsBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
+from .saved import SavedBlockChooserBlock
+from .section import section_block
 from .stats import StatsBlock
+from .streams import LibraryStreamBlock
 from .supporters_wall import SupportersWallBlock
 from .table import TableBlock
 from .tabs import TabsBlock
@@ -41,7 +45,7 @@ from .upi_donation import UpiDonationBlock
 from .video import VideoBlock
 
 
-class PageBodyBlock(blocks.StreamBlock):
+class PageBodyBlock(LibraryStreamBlock):
     hero = HeroBlock()
     rich_text = RichTextSectionBlock()
     heading = HeadingBlock()
@@ -81,9 +85,12 @@ class PageBodyBlock(blocks.StreamBlock):
     institute_gallery = InstituteGalleryBlock()
     # slice 018
     article_list = ArticleListBlock()
+    # slice 018a (section: added below, its columns hold this set)
+    button_row = ButtonRowBlock()
+    saved_block = SavedBlockChooserBlock()
 
 
-class LessonBodyBlock(blocks.StreamBlock):
+class LessonBodyBlock(LibraryStreamBlock):
     """The lesson-only subset (docs/06-cms-blocks.md, FR-026): consistent, printable lessons."""
 
     rich_text = RichTextSectionBlock()
@@ -118,6 +125,62 @@ class ArticleBodyBlock(LessonBodyBlock):
     course_carousel = CourseCarouselBlock()
     article_list = ArticleListBlock()
     upi_donation = UpiDonationBlock()
+    button_row = ButtonRowBlock()
+    saved_block = SavedBlockChooserBlock()
+
+
+# ── Slice 018a: layout tools (research R5, R11) ───────────────────────────────────────────
+
+PAGE_LEVEL = frozenset({"hero", "announcement", "continue_learning"})
+
+
+def _stream(
+    name: str,
+    base: type[blocks.StreamBlock],
+    *,
+    exclude: frozenset[str],
+    refused: frozenset[str] = frozenset(),
+) -> type[LibraryStreamBlock]:
+    """`base`'s children minus `exclude` (instances shared, as Wagtail's subclasses do)."""
+    children = {
+        child_name: child
+        for child_name, child in base.base_blocks.items()
+        if child_name not in exclude
+    }
+    attrs = {**children, "refused_saved_types": refused, "__module__": __name__}
+    return type(name, (LibraryStreamBlock,), attrs)
+
+
+# what a Section column may hold: the page set minus page-level blocks, Section itself and Columns;
+# a placed saved block that holds a Section is left out there (research R5)
+NO_SECTION = frozenset({"section"})
+SectionContentBlock = _stream(
+    "SectionContentBlock",
+    PageBodyBlock,
+    exclude=PAGE_LEVEL | {"section", "columns"},
+    refused=NO_SECTION,
+)
+ArticleSectionContentBlock = _stream(
+    "ArticleSectionContentBlock",
+    ArticleBodyBlock,
+    exclude=frozenset({"section", "columns"}),
+    refused=NO_SECTION,
+)
+PageBodyBlock.base_blocks["section"] = section_block(
+    SectionContentBlock(required=False), component="SectionBlock", column_component="SectionColumn"
+)
+PageBodyBlock.base_blocks["section"].set_name("section")
+ArticleBodyBlock.base_blocks["section"] = section_block(
+    ArticleSectionContentBlock(required=False),
+    component="ArticleSectionBlock",
+    column_component="ArticleSectionColumn",
+)
+ArticleBodyBlock.base_blocks["section"].set_name("section")
+
+# what a saved block may hold (#39): one page block, never a page-level one or another placement
+SavedContentBlock = _stream(
+    "SavedContentBlock", PageBodyBlock, exclude=PAGE_LEVEL | {"saved_block"}
+)
 
 
 # stream class → OpenAPI component name (cms/schema.py)
@@ -134,4 +197,5 @@ __all__ = [
     "CourseAboutBlock",
     "LessonBodyBlock",
     "PageBodyBlock",
+    "SavedContentBlock",
 ]

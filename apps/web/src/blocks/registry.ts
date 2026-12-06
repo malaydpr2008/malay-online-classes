@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Accordion } from "./Accordion";
 import { AnnouncementBlock } from "./AnnouncementBar";
+import { ButtonRow } from "./ButtonRow";
 import { Callout } from "./Callout";
 import { Code } from "./Code";
 import { Columns } from "./Columns";
@@ -29,6 +30,7 @@ import { GoalProgress } from "./GoalProgress";
 import { InstituteGallery } from "./InstituteGallery";
 import { InstructorSpotlight } from "./InstructorSpotlight";
 import { LogoStrip } from "./LogoStrip";
+import { Section, sectionFrameClass } from "./Section";
 import { SupportersWall } from "./SupportersWall";
 import { Timeline } from "./Timeline";
 import { UpiDonation } from "./UpiDonation";
@@ -79,10 +81,14 @@ export const BLOCKS: { [T in BlockType]: ComponentType<BlockProps<T>> } = {
   // slice 017
   contact_map: ContactMap,
   institute_gallery: InstituteGallery,
+  // slice 018a
+  section: Section,
+  button_row: ButtonRow,
 };
 
 /** Extra classes on a block's section (e.g. a background that spans the full width). */
 export const FRAME_CLASS: { [T in BlockType]?: (value: BlockValue<T>) => string } = {
   hero: heroFrameClass,
   continue_learning: () => "continue-frame",
+  section: sectionFrameClass,
 };

@@ -1,6 +1,6 @@
 from wagtail import blocks
 
-from .common import ImageBlock, LibraryBlock, LinkBlock
+from .common import ImageBlock, LibraryBlock, LinkBlock, card_style_block
 
 # Curated Lucide icons (the web maps each name to its component; keep both lists in sync).
 FEATURE_ICONS = [
@@ -37,6 +37,8 @@ class FeatureGridBlock(LibraryBlock):
         choices=[("icon", "Icon"), ("image", "Image"), ("numbered", "Numbered")], default="icon"
     )
     items = blocks.ListBlock(FeatureItemBlock(), min_num=1, max_num=12)
+
+    card_style = card_style_block()
 
     class Meta:
         icon = "table"

@@ -7,7 +7,7 @@ from wagtail import blocks
 from wagtail.snippets.blocks import SnippetChooserBlock
 
 from ..paths import DEFAULT_LANGUAGE
-from .common import IMAGE_SCHEMA, LibraryBlock, image_payload, nullable
+from .common import IMAGE_SCHEMA, LibraryBlock, card_style_block, image_payload, nullable
 
 TESTIMONIAL_SCHEMA = {
     "type": "object",
@@ -49,6 +49,8 @@ class TestimonialsBlock(LibraryBlock):
     items = blocks.ListBlock(
         SnippetChooserBlock("cms.Testimonial"), default=[], help_text="Manual selection"
     )
+
+    card_style = card_style_block()
 
     class Meta:
         icon = "openquote"

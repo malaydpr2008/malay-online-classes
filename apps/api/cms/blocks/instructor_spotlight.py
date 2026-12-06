@@ -13,7 +13,7 @@ from wagtail import blocks
 from wagtail.snippets.blocks import SnippetChooserBlock
 
 from ..paths import DEFAULT_LANGUAGE
-from .common import LibraryBlock, nullable, ref
+from .common import LibraryBlock, card_style_block, nullable, ref
 
 MAX_INSTRUCTORS = 12
 CARD_SCHEMA = {
@@ -45,6 +45,8 @@ class InstructorSpotlightBlock(LibraryBlock):
         max_num=MAX_INSTRUCTORS,
         help_text="For “Chosen instructors”, in this order (“Single” shows the first)",
     )
+
+    card_style = card_style_block()
 
     class Meta:
         icon = "user"

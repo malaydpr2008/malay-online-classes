@@ -1,21 +1,29 @@
+import type { Schemas } from "@moc/api-client";
 import {
+  ArrowRight,
   Award,
   BookOpen,
+  Calendar,
   Calculator,
   CircleCheck,
   Clock,
+  Download,
+  ExternalLink,
   Globe,
   GraduationCap,
+  Heart,
   HeartHandshake,
   Languages,
   Laptop,
   LayoutList,
   Lightbulb,
   type LucideIcon,
+  Mail,
   MapPin,
   MessageCircle,
   Pencil,
   Phone,
+  Play,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -53,3 +61,23 @@ export const FEATURE_ICONS: Record<string, LucideIcon> = {
   users: Users,
   video: Video,
 };
+
+type ButtonIcon = NonNullable<Schemas["Cta"]["icon"]>;
+
+/** Button icons editors pick from (slice 018a; keep in sync with cms/blocks/common.py BUTTON_ICONS). */
+export const BUTTON_ICONS: Record<ButtonIcon, LucideIcon> = {
+  "arrow-right": ArrowRight,
+  "external-link": ExternalLink,
+  download: Download,
+  play: Play,
+  whatsapp: MessageCircle,
+  phone: Phone,
+  mail: Mail,
+  "map-pin": MapPin,
+  calendar: Calendar,
+  heart: Heart,
+  "book-open": BookOpen,
+};
+
+/** Icons that point onwards sit after the label; the others before it. */
+export const TRAILING_ICONS: ReadonlySet<ButtonIcon> = new Set(["arrow-right", "external-link"]);

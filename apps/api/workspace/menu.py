@@ -23,7 +23,12 @@ class Group:
 
 
 GROUPS = (
-    Group("content", "Content", "doc-full-inverse", ("images", "documents", "snippets")),
+    Group(
+        "content",
+        "Content",
+        "doc-full-inverse",
+        ("saved-blocks", "images", "documents", "snippets"),  # saved blocks: slice 018a
+    ),
     Group("courses", "Courses", "list-ul", ("course-setup", "videos", "youtube-sync")),
     Group("community", "Community", "comment", ("comments-to-review", "suggested-questions")),
 )

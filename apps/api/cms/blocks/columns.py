@@ -1,5 +1,6 @@
 from wagtail import blocks
 
+from .button_row import ButtonRowBlock
 from .callout import CalloutBlock
 from .code import CodeBlock
 from .common import LibraryBlock
@@ -10,11 +11,12 @@ from .image_text import ImageTextBlock
 from .math import MathBlock
 from .quote import QuoteBlock
 from .rich_text import RichTextSectionBlock
+from .streams import LibraryStreamBlock
 from .table import TableBlock
 from .video import VideoBlock
 
 
-class ColumnContentBlock(blocks.StreamBlock):
+class ColumnContentBlock(LibraryStreamBlock):
     """The simple blocks allowed inside a column (docs/06-cms-blocks.md #33)."""
 
     rich_text = RichTextSectionBlock()
@@ -28,6 +30,7 @@ class ColumnContentBlock(blocks.StreamBlock):
     math = MathBlock()
     table = TableBlock()
     downloads = DownloadsBlock()
+    button_row = ButtonRowBlock()  # slice 018a
 
 
 class ColumnBlock(blocks.StructBlock):

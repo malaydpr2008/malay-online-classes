@@ -288,7 +288,8 @@
     "preview": {
       "banner": "Preview — this draft is not published",
       "expiredTitle": "This preview has expired",
-      "expiredBody": "Preview links work for one hour. Open the preview again from the content admin."
+      "expiredBody": "Preview links work for one hour. Open the preview again from the content admin.",
+      "savedBlock": "Preview of a saved block: {name}"
     }
   },
   "blocks": {

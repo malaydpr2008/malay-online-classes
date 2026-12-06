@@ -15,7 +15,7 @@ class ImageTextBlock(LibraryBlock):
     eyebrow = blocks.CharBlock(required=False, default="", max_length=80)
     title = blocks.CharBlock(max_length=120)
     body = SafeRichTextBlock(required=False, default="")
-    cta = CtaBlock(label="Button")
+    cta = CtaBlock(label="Button", legacy_size="md")
 
     class Meta:
         icon = "image"

@@ -99,6 +99,10 @@ seed-blog *args: _require-up
 blog-load: _require-up
 	{{dc}} exec api python manage.py blog_timing
 
+# Slice 018a: page API time with saved blocks vs the same content inlined (/landing-sample; seed_cms --layout-sample)
+layout-load: _require-up
+	{{dc}} exec api python manage.py layout_timing
+
 # Demo answers: Questions (en + hi), 25 likes, suggestions in every status (slice 007; dev/CI only)
 seed-qa *args: _require-up
 	{{dc}} exec api python manage.py seed_qa {{args}}

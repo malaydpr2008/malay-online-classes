@@ -117,6 +117,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cms/saved-block-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md): token is the key. */
+        get: operations["cms_saved_block_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cms/site/": {
         parameters: {
             query?: never;
@@ -1274,6 +1291,16 @@ export interface components {
             /** @enum {string} */
             type: "upi_donation";
             value: components["schemas"]["UpiDonationBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "button_row";
+            value: components["schemas"]["ButtonRowBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "section";
+            value: components["schemas"]["ArticleSectionBlock"];
         };
         ArticleCard: {
             authors: components["schemas"]["AuthorRef"][];
@@ -1369,6 +1396,119 @@ export interface components {
             /** @description Tag slug */
             tag: string | null;
         };
+        ArticleSectionBlock: {
+            /** @enum {string} */
+            align: "start" | "center" | "end";
+            background: components["schemas"]["Image"] | null;
+            columns: components["schemas"]["ArticleSectionColumn"][];
+            heading: components["schemas"]["SectionHeading"] | null;
+            /** @enum {string} */
+            layout: "1" | "1-1" | "2-1" | "1-2" | "1-1-1" | "1-1-1-1";
+            options: components["schemas"]["CommonOptions"];
+        };
+        ArticleSectionColumn: {
+            blocks: ({
+                id: string;
+                /** @enum {string} */
+                type: "rich_text";
+                value: components["schemas"]["RichTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "callout";
+                value: components["schemas"]["CalloutBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "tabs";
+                value: components["schemas"]["TabsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "video";
+                value: components["schemas"]["VideoBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "quote";
+                value: components["schemas"]["QuoteBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "faq";
+                value: components["schemas"]["FaqBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "heading";
+                value: components["schemas"]["HeadingBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "image_text";
+                value: components["schemas"]["ImageTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "gallery";
+                value: components["schemas"]["GalleryBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "divider";
+                value: components["schemas"]["DividerBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "cta_banner";
+                value: components["schemas"]["CtaBannerBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "course_carousel";
+                value: components["schemas"]["CourseCarouselBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "article_list";
+                value: components["schemas"]["ArticleListBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "upi_donation";
+                value: components["schemas"]["UpiDonationBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
+            })[];
+        };
         AuthorPublic: {
             bio: string;
             name: string;
@@ -1393,6 +1533,12 @@ export interface components {
             tags: components["schemas"]["CountedRef"][];
             title: string;
             translations: components["schemas"]["TranslationLink"][];
+        };
+        ButtonRowBlock: {
+            /** @enum {string} */
+            align: "start" | "center" | "end";
+            buttons: components["schemas"]["Cta"][];
+            options: components["schemas"]["CommonOptions"];
         };
         CalloutBlock: {
             /** @description Sanitised HTML */
@@ -1544,6 +1690,11 @@ export interface components {
                 /** @enum {string} */
                 type: "downloads";
                 value: components["schemas"]["DownloadsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
             })[];
         };
         ColumnsBlock: {
@@ -1869,9 +2020,12 @@ export interface components {
             title: string;
         };
         Cta: {
+            icon: ("arrow-right" | "external-link" | "download" | "play" | "whatsapp" | "phone" | "mail" | "map-pin" | "calendar" | "heart" | "book-open") | null;
             link: components["schemas"]["Link"];
             /** @enum {string} */
-            style: "primary" | "secondary";
+            size: "sm" | "md" | "lg";
+            /** @enum {string} */
+            style: "solid" | "outline" | "ghost" | "link";
         };
         CtaBannerBlock: {
             body: string;
@@ -2025,6 +2179,8 @@ export interface components {
         };
         FeatureGridBlock: {
             /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
+            /** @enum {string} */
             columns: "2" | "3" | "4";
             heading: string;
             /** @enum {string} */
@@ -2084,6 +2240,8 @@ export interface components {
             image: components["schemas"]["Image"];
         };
         GoalProgressBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             goals: {
                 current_paise: number;
                 description: string;
@@ -2197,6 +2355,8 @@ export interface components {
             title: string;
         };
         InstructorSpotlightBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             heading: string;
             instructors: {
                 bio: string;
@@ -2690,6 +2850,16 @@ export interface components {
             /** @enum {string} */
             type: "article_list";
             value: components["schemas"]["ArticleListBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "button_row";
+            value: components["schemas"]["ButtonRowBlock"];
+        } | {
+            id: string;
+            /** @enum {string} */
+            type: "section";
+            value: components["schemas"]["SectionBlock"];
         };
         PagePath: {
             /** Format: date-time */
@@ -2937,6 +3107,13 @@ export interface components {
             body: string;
             options: components["schemas"]["CommonOptions"];
         };
+        /** @description A saved block from the admin's preview (slice 018a, contracts/api.md). */
+        SavedBlockPreview: {
+            /** @description The previewed block, as a one-item stream */
+            body: components["schemas"]["PageBodyBlock"][];
+            language: components["schemas"]["LanguageEnum"];
+            name: string;
+        };
         SavedItem: {
             course: components["schemas"]["CourseCard"];
             /** Format: uuid */
@@ -3015,6 +3192,186 @@ export interface components {
             thumbnail: components["schemas"]["Image"] | null;
             title: string;
         };
+        SectionBlock: {
+            /** @enum {string} */
+            align: "start" | "center" | "end";
+            background: components["schemas"]["Image"] | null;
+            columns: components["schemas"]["SectionColumn"][];
+            heading: components["schemas"]["SectionHeading"] | null;
+            /** @enum {string} */
+            layout: "1" | "1-1" | "2-1" | "1-2" | "1-1-1" | "1-1-1-1";
+            options: components["schemas"]["CommonOptions"];
+        };
+        SectionColumn: {
+            blocks: ({
+                id: string;
+                /** @enum {string} */
+                type: "rich_text";
+                value: components["schemas"]["RichTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "heading";
+                value: components["schemas"]["HeadingBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "feature_grid";
+                value: components["schemas"]["FeatureGridBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "stats";
+                value: components["schemas"]["StatsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "testimonials";
+                value: components["schemas"]["TestimonialsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "timeline";
+                value: components["schemas"]["TimelineBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "image_text";
+                value: components["schemas"]["ImageTextBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "gallery";
+                value: components["schemas"]["GalleryBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "video";
+                value: components["schemas"]["VideoBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "quote";
+                value: components["schemas"]["QuoteBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "callout";
+                value: components["schemas"]["CalloutBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "faq";
+                value: components["schemas"]["FaqBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "cta_banner";
+                value: components["schemas"]["CtaBannerBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "divider";
+                value: components["schemas"]["DividerBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "figure";
+                value: components["schemas"]["FigureBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "code";
+                value: components["schemas"]["CodeBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "math";
+                value: components["schemas"]["MathBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "table";
+                value: components["schemas"]["TableBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "tabs";
+                value: components["schemas"]["TabsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "downloads";
+                value: components["schemas"]["DownloadsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "course_carousel";
+                value: components["schemas"]["CourseCarouselBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "path_showcase";
+                value: components["schemas"]["PathShowcaseBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "qa_highlights";
+                value: components["schemas"]["QaHighlightsBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "upi_donation";
+                value: components["schemas"]["UpiDonationBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "goal_progress";
+                value: components["schemas"]["GoalProgressBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "instructor_spotlight";
+                value: components["schemas"]["InstructorSpotlightBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "logo_strip";
+                value: components["schemas"]["LogoStripBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "supporters_wall";
+                value: components["schemas"]["SupportersWallBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "contact_map";
+                value: components["schemas"]["ContactMapBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "institute_gallery";
+                value: components["schemas"]["InstituteGalleryBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "article_list";
+                value: components["schemas"]["ArticleListBlock"];
+            } | {
+                id: string;
+                /** @enum {string} */
+                type: "button_row";
+                value: components["schemas"]["ButtonRowBlock"];
+            })[];
+        };
+        SectionHeading: {
+            /** @enum {string} */
+            align: "start" | "center";
+            eyebrow: string;
+            subtitle: string;
+            title: string;
+        };
         Seo: {
             description: string;
             image: components["schemas"]["Image"] | null;
@@ -3052,6 +3409,12 @@ export interface components {
          * @enum {string}
          */
         ShareChannelEnum: "whatsapp" | "facebook" | "copy" | "native";
+        /**
+         * @description * `en` - English
+         *     * `hi` - Hindi
+         * @enum {string}
+         */
+        ShareEventCreateLanguageEnum: "en" | "hi";
         /** @description One share (slice 008 US4): what was shared, how, in which language. No personal data. */
         ShareEventCreateRequest: {
             channel: components["schemas"]["ShareChannelEnum"];
@@ -3061,7 +3424,7 @@ export interface components {
              */
             key: string;
             kind: components["schemas"]["ContentKindEnum"];
-            language: components["schemas"]["LanguageEnum"];
+            language: components["schemas"]["ShareEventCreateLanguageEnum"];
         };
         SimilarQuestions: {
             results: components["schemas"]["QuestionCard"][];
@@ -3260,6 +3623,8 @@ export interface components {
          */
         SuggestionStatusEnum: "new" | "accepted" | "answered" | "declined" | "withdrawn";
         SupportersWallBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             entries: {
                 message: string;
                 /** @description YYYY-MM (when it was approved, IST) */
@@ -3331,6 +3696,8 @@ export interface components {
             slug: string;
         };
         TestimonialsBlock: {
+            /** @enum {string} */
+            card_style: "elevated" | "outlined" | "plain";
             count: number;
             heading: string;
             items: {
@@ -3725,6 +4092,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CmsPage"];
+                };
+            };
+            /** @description preview_expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cms_saved_block_preview: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedBlockPreview"];
                 };
             };
             /** @description preview_expired */

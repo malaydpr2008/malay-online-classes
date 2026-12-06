@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from cms.blocks.common import OUTLINE, SOLID
 from institute.content import BAND
 
 Raw = dict[str, Any]
@@ -28,8 +29,8 @@ def link(label: str = "", url: str = "") -> Raw:
     return {"label": label, "page": None, "url": url, "whatsapp": False, "call": False}
 
 
-def cta(label: str = "", url: str = "", style: str = "primary") -> Raw:
-    return {"link": link(label, url), "style": style}
+def cta(label: str = "", url: str = "", style: str = "solid") -> Raw:
+    return {"link": link(label, url), **(SOLID if style == "solid" else OUTLINE)}
 
 
 NO_IMAGE: Raw = {"image": None, "alt": "", "decorative": False}
@@ -93,8 +94,8 @@ def band(t: dict[str, Any], institute_page: int | None, teachers: list[int]) -> 
                 "title": b["batches"],
                 "body": "",
                 "buttons": [
-                    {"link": page_link(b["see"], institute_page), "style": "primary"},
-                    {"link": whatsapp_link(b["whatsapp"]), "style": "secondary"},
+                    {"link": page_link(b["see"], institute_page), **SOLID},
+                    {"link": whatsapp_link(b["whatsapp"]), **OUTLINE},
                 ],
                 "image": NO_IMAGE,
                 "options": options(theme="accent", spacing="sm"),
@@ -121,7 +122,7 @@ def home_body(
                 "primary_cta": cta(t["cta_browse"], "/courses"),
                 "secondary_cta": {
                     "link": page_link(t["cta_institute"], institute_page),
-                    "style": "secondary",
+                    **OUTLINE,
                 },
                 "image": NO_IMAGE,
                 "options": options(spacing="lg"),
@@ -610,7 +611,7 @@ def about_body(t: dict[str, Any]) -> list[Raw]:
                 "body": t["cta_body"],
                 "buttons": [
                     cta(t["cta_courses"], "/courses"),
-                    cta(t["cta_donate"], "/donate", "secondary"),
+                    cta(t["cta_donate"], "/donate", "outline"),
                 ],
                 "image": NO_IMAGE,
                 "options": options(spacing="md"),

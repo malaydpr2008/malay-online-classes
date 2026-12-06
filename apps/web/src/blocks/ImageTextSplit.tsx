@@ -20,7 +20,7 @@ export function ImageTextSplit({ value, nested }: BlockProps<"image_text">) {
         {value.body && <RichText html={value.body} className="mt-4 text-muted" />}
         {value.cta && (
           <div className="mt-6">
-            <CtaButton cta={value.cta} size="md" />
+            <CtaButton cta={value.cta} />
           </div>
         )}
       </div>

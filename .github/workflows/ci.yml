@@ -260,6 +260,8 @@ jobs:
           # like, discussion and share islands (+8.3 KB gz) over a full home budget (specs/018-blog/validation.md)
           - { name: blog-en, path: /blog }
           - { name: blog-hi, path: /hi/blog }
+          # slice 018a: a landing page built from every layout tool (seed_cms --layout-sample) has the home budgets
+          - { name: landing, path: /landing-sample }
           - { name: article, path: /blog/how-to-study-maths, script_report: true }
     services:
       postgres:
@@ -305,7 +307,7 @@ jobs:
         run: |
           uv sync --frozen --group dev
           uv run python manage.py migrate --noinput
-          uv run python manage.py seed_cms
+          uv run python manage.py seed_cms --layout-sample  # slice 018a: the landing leg
           uv run python manage.py seed_courses
           uv run python manage.py seed_engagement
           uv run python manage.py seed_donations

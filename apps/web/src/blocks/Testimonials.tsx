@@ -3,12 +3,15 @@ import { Picture } from "@/components/cms/Picture";
 import type { BlockProps, BlockValue } from "./types";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cardClasses } from "@/components/ui/card";
+import { CARD_VARIANT } from "./card-style";
 
 type Item = BlockValue<"testimonials">["items"][number];
 
-function Card({ item, large = false }: { item: Item; large?: boolean }) {
+type CardStyle = BlockValue<"testimonials">["card_style"];
+
+function Card({ item, style, large = false }: { item: Item; style: CardStyle; large?: boolean }) {
   return (
-    <figure className={cardClasses({ className: "flex h-full flex-col p-6" })}>
+    <figure className={cardClasses({ variant: CARD_VARIANT[style], className: "flex h-full flex-col p-6" })}>
       <blockquote className={`flex-1 ${large ? "text-xl md:text-2xl" : "text-base"} text-text`}>
         <p>“{item.quote}”</p>
       </blockquote>
@@ -32,14 +35,14 @@ export function Testimonials({ value }: BlockProps<"testimonials">) {
       {value.heading && <SectionHeading title={value.heading} className="mb-8" />}
       {value.variant === "single" && (
         <div className="mx-auto max-w-3xl">
-          <Card item={value.items[0]!} large />
+          <Card item={value.items[0]!} style={value.card_style} large />
         </div>
       )}
       {value.variant === "masonry" && (
         <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
           {value.items.map((item, i) => (
             <li key={i} className="mb-4 break-inside-avoid">
-              <Card item={item} />
+              <Card item={item} style={value.card_style} />
             </li>
           ))}
         </ul>
@@ -55,7 +58,7 @@ export function Testimonials({ value }: BlockProps<"testimonials">) {
           <ul className="flex gap-4">
             {value.items.map((item, i) => (
               <li key={i} className="shrink-0 basis-[85%] snap-start sm:basis-[45%] lg:basis-[32%]">
-                <Card item={item} />
+                <Card item={item} style={value.card_style} />
               </li>
             ))}
           </ul>

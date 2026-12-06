@@ -247,3 +247,12 @@
     --duration-shimmer: 0ms;
   }
 }
+
+/*
+ * Section background photos (slice 018a, research R7): the theme's own background covers the photo at this
+ * opacity, the smallest that keeps text, muted text and focus rings at AA over pure black and pure white
+ * (tests/unit/tokens-contrast.test.ts computes it). Editors can't change it.
+ */
+:root {
+  --section-overlay: 0.9;
+}

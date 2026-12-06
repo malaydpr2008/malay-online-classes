@@ -116,6 +116,9 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Four p
   Admin) applies to the whole tree.
 - Navigation, footer, announcements and site settings: Admin only. Testimonials: Editors too.
   Translations (wagtail-localize): Editors and Admins.
+- Saved blocks #39 (slice 018a, `cms.0021`): reviewed like pages ("Review before publishing").
+  Admin add/change/delete/publish/lock; Content Editor add/change (submits for review); Reviewer
+  change/publish/lock; Writer view (chooses them in articles). Pages show only the live version.
 
 ## Courses (slice 003, `specs/003-course-catalog/contracts/permissions.md`)
 - Course, chapter and lesson pages use the CMS page permissions above (Editors submit for review).

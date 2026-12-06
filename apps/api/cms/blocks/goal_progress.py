@@ -10,7 +10,7 @@ from typing import Any
 
 from wagtail import blocks
 
-from .common import LibraryBlock
+from .common import LibraryBlock, card_style_block
 
 GOAL_SCHEMA = {
     "type": "object",
@@ -56,6 +56,8 @@ class GoalProgressBlock(LibraryBlock):
 
     heading = blocks.CharBlock(required=False, default="", max_length=120)
     goals = blocks.ListBlock(GoalBlock(), min_num=1, max_num=4)
+
+    card_style = card_style_block()
 
     class Meta:
         icon = "pick"

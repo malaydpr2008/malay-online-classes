@@ -64,7 +64,10 @@ def test_home_block_values():
     assert body[4]["type"] == "article_list"  # slice 018
     assert [s["value"] for s in body[6]["value"]["items"]] == [25, 1000, 100]
     buttons = body[8]["value"]["buttons"]
-    assert [button["style"] for button in buttons] == ["primary", "secondary"]
+    assert [(b["style"], b["size"], b["icon"]) for b in buttons] == [
+        ("solid", "lg", "arrow-right"),
+        ("outline", "lg", None),
+    ]
     assert buttons[0]["link"]["href"] == "/institute"
     assert buttons[1]["link"]["href"].startswith("https://wa.me/919468739118?text=")
     faq = body[-1]["value"]
@@ -172,6 +175,7 @@ def test_columns_nest_simple_blocks():
     assert [item["properties"]["type"]["enum"][0] for item in nested] == [
         "rich_text", "heading", "callout", "quote", "video", "image_text",
         "figure", "code", "math", "table", "downloads",  # slice 003
+        "button_row",  # slice 018a
     ]  # fmt: skip
 
 

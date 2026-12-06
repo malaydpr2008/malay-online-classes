@@ -93,6 +93,8 @@ def stream_schema(block: blocks.StreamBlock, components: dict[str, Schema]) -> S
             "required": ["type", "id", "value"],
         }
         for child_name, child in block.child_blocks.items()
+        # placements the API replaces with the block they hold (saved blocks, slice 018a R1)
+        if not getattr(child, "api_transparent", False)
     ]
     return {"type": "array", "items": {"oneOf": items}}
 

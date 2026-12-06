@@ -150,10 +150,12 @@ export function bandSample(locale: Locale): PageBlock[] {
         title: t.batches,
         body: "",
         buttons: [
-          { link: link(t.see, "/institute"), style: "primary" },
+          { link: link(t.see, "/institute"), style: "solid", size: "lg", icon: "arrow-right" },
           {
             link: { label: t.whatsapp, href: "https://wa.me/910000000000?text=Hello", external: true },
-            style: "secondary",
+            style: "outline",
+            size: "lg",
+            icon: null,
           },
         ],
         image: null,
@@ -164,12 +166,21 @@ export function bandSample(locale: Locale): PageBlock[] {
   return blocks.map((item) => ({ ...item, id: `band-${item.type}` }) as unknown as PageBlock);
 }
 
-/** Every block type with each of its variants (themes are applied by the gallery page). */
-export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[]> {
+/** The samples of every block but the button row (slice 018a adds card-style variants and button rows below). */
+function baseSamples(locale: Locale): Omit<Record<BlockType, GallerySample[]>, "button_row"> {
   const t = TEXT[locale];
-  const cta = (label: string, href: string, style: "primary" | "secondary" = "primary"): Schemas["Cta"] => ({
+  // "primary"/"secondary": the looks buttons had before slice 018a (frozen by tests/unit/legacy-markup.test.tsx)
+  const cta = (
+    label: string,
+    href: string,
+    look: "primary" | "secondary" = "primary",
+    size: Schemas["Cta"]["size"] = "lg",
+  ): Schemas["Cta"] => ({
     link: link(label, href),
-    style,
+    ...(look === "primary"
+      ? { style: "solid" as const, icon: "arrow-right" as const }
+      : { style: "outline" as const, icon: null }),
+    size,
   });
   const rich = `<h2>${t.title}</h2><p>${t.paragraph} <a href="/courses">${t.more}</a></p><ul><li>${t.feature[0]}</li><li>${t.feature[1]}</li></ul><blockquote>${t.quote}</blockquote>`;
   const testimonials = [0, 1, 2].map((i) => ({
@@ -179,7 +190,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
     photo: i === 0 ? image(3, `${t.person} 1`) : null,
   }));
 
-  const samples: Record<BlockType, GallerySample[]> = {
+  const samples: Omit<Record<BlockType, GallerySample[]>, "button_row"> = {
     hero: (["centered", "split-image", "gradient-mesh"] as const).map((variant) => ({
       label: variant,
       block: block("hero", {
@@ -200,6 +211,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
     feature_grid: (["icon", "image", "numbered", "group"] as const).map((style) => ({
       label: style,
       block: block("feature_grid", {
+        card_style: "elevated",
         heading: t.title,
         // "group": a grid under a section heading (slice 017's program groups)
         heading_level: style === "group" ? "h3" : "h2",
@@ -230,7 +242,14 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
     ],
     testimonials: (["carousel", "masonry", "single"] as const).map((variant) => ({
       label: variant,
-      block: block("testimonials", { variant, heading: t.title, source: "manual", count: 3, items: testimonials }),
+      block: block("testimonials", {
+        card_style: "elevated",
+        variant,
+        heading: t.title,
+        source: "manual",
+        count: 3,
+        items: testimonials,
+      }),
     })),
     timeline: (["vertical", "horizontal"] as const).map((variant) => ({
       label: variant,
@@ -253,7 +272,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         eyebrow: t.eyebrow,
         title: t.title,
         body: `<p>${t.paragraph}</p>`,
-        cta: cta(t.more, "/about"),
+        cta: cta(t.more, "/about", "primary", "md"),
       }),
     })),
     gallery: (["grid", "masonry", "lightbox"] as const).map((variant) => ({
@@ -317,16 +336,29 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         }),
       },
     ],
-    cta_banner: (["simple", "with-image", "gradient"] as const).map((variant) => ({
-      label: variant,
-      block: block("cta_banner", {
-        variant,
-        title: t.title,
-        body: t.subtitle,
-        buttons: [cta(t.primary, "/courses"), cta(t.secondary, "/institute", "secondary")],
-        image: variant === "with-image" ? image(2, t.caption) : null,
-      }),
-    })),
+    cta_banner: [
+      ...(["simple", "with-image", "gradient"] as const).map((variant) => ({
+        label: variant,
+        block: block("cta_banner", {
+          variant,
+          title: t.title,
+          body: t.subtitle,
+          buttons: [cta(t.primary, "/courses"), cta(t.secondary, "/institute", "secondary")],
+          image: variant === "with-image" ? image(2, t.caption) : null,
+        }),
+      })),
+      // a saved block (#39) reaches the web as the block it holds (slice 018a, research R1)
+      {
+        label: "saved block",
+        block: block("cta_banner", {
+          variant: "gradient",
+          title: t.title,
+          body: t.subtitle,
+          buttons: [cta(t.primary, "/courses")],
+          image: null,
+        }),
+      },
+    ],
     announcement: (["info", "success", "urgent"] as const).map((level) => ({
       label: level,
       block: block("announcement", {
@@ -360,6 +392,16 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
         })) as BlockValue<"columns">["columns"],
       }),
     })),
+    // slice 018a: every layout (themes are applied by the gallery), alignments, heading, background photo
+    section: [
+      ...(["1", "1-1", "2-1", "1-2", "1-1-1", "1-1-1-1"] as const).map((layout) => ({
+        label: layout,
+        block: sectionSample(t, layout, "start", false, layout === "2-1"),
+      })),
+      { label: "2-1, centred", block: sectionSample(t, "2-1", "center", false, false) },
+      { label: "1-2, bottom", block: sectionSample(t, "1-2", "end", false, false) },
+      { label: "background photo", block: sectionSample(t, "1-1", "center", true, true) },
+    ],
     // slice 003
     figure: [{ label: "with caption", block: block("figure", { image: image(2, t.caption), caption: t.caption }) }],
     code: [
@@ -485,11 +527,16 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
     goal_progress: [
       {
         label: "one goal",
-        block: block("goal_progress", { heading: t.title, goals: [sampleGoal(t, 0, 50000, 12500)] }),
+        block: block("goal_progress", {
+          card_style: "elevated",
+          heading: t.title,
+          goals: [sampleGoal(t, 0, 50000, 12500)],
+        }),
       },
       {
         label: "two goals, one reached",
         block: block("goal_progress", {
+          card_style: "elevated",
           heading: t.title,
           goals: [sampleGoal(t, 0, 50000, 12500), sampleGoal(t, 1, 20000, 24000)],
         }),
@@ -499,6 +546,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
       {
         label: "single",
         block: block("instructor_spotlight", {
+          card_style: "elevated",
           variant: "single",
           heading: t.title,
           source: "all",
@@ -508,6 +556,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
       {
         label: "grid",
         block: block("instructor_spotlight", {
+          card_style: "elevated",
           variant: "grid",
           heading: t.title,
           source: "all",
@@ -532,6 +581,7 @@ export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[
       {
         label: "three supporters",
         block: block("supporters_wall", {
+          card_style: "elevated",
           heading: t.title,
           limit: 24,
           entries: [0, 1, 2].map((i) => ({
@@ -772,4 +822,74 @@ function samplePath(t: Text): Schemas["PathCard"] {
     path: "/paths",
     fallback: false,
   };
+}
+
+/** A Section with text, a callout and an image + text split in its columns (slice 018a). */
+function sectionSample(
+  t: Text,
+  layout: BlockValue<"section">["layout"],
+  align: BlockValue<"section">["align"],
+  photo: boolean,
+  heading: boolean,
+): PageBlock {
+  const count = layout.split("-").length;
+  const nested = (i: number) =>
+    i % 3 === 1
+      ? {
+          type: "callout",
+          id: `s${i}`,
+          value: { kind: "tip", title: "", body: `<p>${t.callout}</p>`, options: OPTIONS },
+        }
+      : i % 3 === 2
+        ? {
+            type: "figure",
+            id: `s${i}`,
+            value: { image: image(2, t.caption), caption: t.caption, options: OPTIONS },
+          }
+        : {
+            type: "rich_text",
+            id: `s${i}`,
+            value: { body: `<h3>${t.feature[i % 3]}</h3><p>${t.paragraph}</p>`, options: OPTIONS },
+          };
+  return block("section", {
+    heading: heading ? { eyebrow: t.eyebrow, title: t.title, subtitle: t.subtitle, align: "start" } : null,
+    layout,
+    align,
+    background: photo ? image(1, "") : null,
+    columns: Array.from({ length: count }, (_, i) => ({ blocks: [nested(i)] })) as BlockValue<"section">["columns"],
+  });
+}
+
+/** Every block type with each of its variants (themes are applied by the gallery page). */
+export function gallerySamples(locale: Locale): Record<BlockType, GallerySample[]> {
+  const t = TEXT[locale];
+  const samples = baseSamples(locale);
+  const grid = samples.instructor_spotlight.find((s) => s.label === "grid")!;
+  return {
+    ...samples,
+    // slice 018a: card styles (the samples above are "elevated", the standard look)
+    feature_grid: [...samples.feature_grid, ...withCardStyles(samples.feature_grid[0]!)],
+    testimonials: [...samples.testimonials, ...withCardStyles(samples.testimonials[1]!)],
+    instructor_spotlight: [...samples.instructor_spotlight, ...withCardStyles(grid)],
+    goal_progress: [...samples.goal_progress, ...withCardStyles(samples.goal_progress[1]!)],
+    supporters_wall: [...samples.supporters_wall, ...withCardStyles(samples.supporters_wall[0]!)],
+    button_row: (["solid", "outline", "ghost", "link"] as const).map((style) => ({
+      label: style,
+      block: block("button_row", {
+        align: style === "ghost" ? "center" : "start",
+        buttons: [
+          { link: link(t.more, "/courses"), style, size: "sm", icon: "download" },
+          { link: link(t.more, "/courses"), style, size: "md", icon: null },
+          { link: link(t.more, "/courses"), style, size: "lg", icon: "arrow-right" },
+        ],
+      }),
+    })),
+  };
+}
+
+function withCardStyles(sample: GallerySample): GallerySample[] {
+  return (["outlined", "plain"] as const).map((card_style) => ({
+    label: `${sample.label}, ${card_style} cards`,
+    block: { ...sample.block, value: { ...sample.block.value, card_style } } as PageBlock,
+  }));
 }

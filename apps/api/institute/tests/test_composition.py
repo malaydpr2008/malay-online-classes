@@ -52,7 +52,7 @@ def texts(value: Any) -> set[str]:
     """Every non-empty string a visitor could read (labels, titles, bodies), skipping settings."""
     skip = {"type", "variant", "source", "style", "align", "level", "heading_level", "columns",
             "icon", "theme", "spacing", "width", "anchor_id", "visible_on", "url", "alt",
-            "prefix"}  # fmt: skip
+            "prefix", "size", "card_style"}  # fmt: skip
     found: set[str] = set()
     if isinstance(value, dict):
         for key, item in value.items():

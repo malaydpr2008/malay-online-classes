@@ -4,6 +4,12 @@ Content is built from **StreamField blocks** in Wagtail. Each block has exactly 
 component in `apps/web/src/blocks/<BlockName>.tsx`, registered in `blocks/registry.ts`. Use the
 `new-cms-block` skill to scaffold all the pieces at once.
 
+## Status (slice 018a)
+Built: **38 Section**, **39 Saved block**, **40 Button row**, button styles and card styles (see "Layout tools" below).
+Editors choose and arrange; the tokens decide the look. Existing pages keep their look: stored `primary` buttons read as
+solid / large / arrow, `secondary` as outline / large; grid blocks default to the `elevated` (current) card. Contract:
+`specs/018a-layout-tools/contracts/blocks.md`.
+
 ## Status (slice 017)
 Built: **28 Contact & map** (`contact_map`: the Partner institute's address, hours, WhatsApp, Call and "Get directions";
 **no embedded map**: directions open Google Maps, owner 2026-12-04) and new **36 Institute gallery**
@@ -107,6 +113,9 @@ and **require alt text**.
 | 35 | **Supporters wall** | donors who asked to be shown and an Admin approved: name, message, month (never an amount) | Donate page |
 | 36 | **Institute gallery** | tabs: institute photos, student work (filter by program), films (play on tap); from `/institute/gallery` | Institute page |
 | 37 | **Article list** (slice 018, built) | source: `latest` · `category` · `tag` · `manual`; 3–6 cards; grid · list; "More articles"; nothing while the blog is a draft | Home ("From the blog"), articles, any page |
+| 38 | **Section** (slice 018a, built) | optional heading; layout `1` · `1-1` · `2-1` · `1-2` · `1-1-1` · `1-1-1-1` (stack on phones, follow the width they have); align top · centre · bottom; optional background photo under the `--section-overlay` token; 1–4 column streams | Landing pages, articles (text column) |
+| 39 | **Saved block** (slice 018a, built) | a chooser for a `SavedBlock` snippet (one block, reviewed like pages, translated); the API sends the block it holds, live version, reader's language else English, else nothing | Any page, article or Section column |
+| 40 | **Button row** (slice 018a, built) | 1–3 buttons (style, size, icon); align start · centre · end | Pages, articles, Columns, Section columns |
 
 **Lesson-only subset:** Rich text, Callout, Code, Math, Table, Tabs, Image, Video embed, Quote,
 Download list, Accordion. These keep lessons consistent and printable.
@@ -115,17 +124,27 @@ Download list, Accordion. These keep lessons consistent and printable.
 Divider, CTA banner, Course carousel, Article list and UPI donation card. Page-level blocks (Hero, Announcement,
 Continue learning, institute and donation-page blocks) stay out of articles.
 
-## Planned layout tools (slice 018a; owner, 2026-12-05)
+## Layout tools (slice 018a, built; owner, 2026-12-05)
 More layout freedom for editors **inside** the design system: editors choose and arrange, the tokens decide the look.
 No free colours, fonts or sizes (AA contrast, Devanagari line-height and the JS budget stay guaranteed).
-- **Section** (#38): a full-width band (any shared theme, optional background image with a token overlay) holding a
-  grid of nested blocks in set layouts: 1 · ½+½ · ⅔+⅓ · ⅓+⅔ · ⅓×3 · ¼×4, stacking on phones; vertical alignment.
-  Extends what block 33 Columns does.
-- **Saved block** (#39): a snippet holding one composed block (a CTA, a banner, a promo); pages place it with a
-  chooser. Edit it once and every page using it updates (revalidation follows the snippet's save).
-- **Button styles** for every link button: `solid` · `outline` · `ghost` · `link`, sizes S/M/L, optional icon from a
-  fixed list. **Card styles** for grid blocks: `plain` · `outlined` · `elevated`.
-- New ideas for blocks keep coming through development (`new-cms-block`), tested in both languages and themes.
+- **Section** (#38) extends what block 33 Columns does (Columns stays for existing content).
+- **Saved block** (#39): edit it once (Saved blocks menu, submitted for review); every page placing it shows the new
+  live version after publishing (the website refetches, 10 s rule). A saved block can't hold Hero, Announcement,
+  Continue learning or another placement.
+- **Button styles** for every CMS button (hero, CTA banner, image + text, button row): `solid` · `outline` · `ghost` ·
+  `link`, sizes S/M/L, optional icon from a fixed list (arrows after the label, others before).
+- **Card styles** for feature grid, testimonials, instructor spotlight (grid), goal progress and supporters wall:
+  `plain` · `outlined` · `elevated` (default).
+
+| Where | Section | Saved block | Button row |
+|---|---|---|---|
+| Pages (`PageBodyBlock`) | ✓ (columns: page set minus Hero, Announcement, Continue learning, Section, Columns) | ✓ | ✓ |
+| Articles (`ArticleBodyBlock`) | ✓ in the text column (columns: article set minus Section, Columns) | ✓ | ✓ |
+| Section columns | — (never nested; a saved block holding a Section is refused there) | ✓ | ✓ |
+| Columns (#33) | — | — | ✓ |
+| Lessons, course about | — | — | — |
+
+New ideas for blocks keep coming through development (`new-cms-block`), tested in both languages and themes.
 
 ## Design guidelines
 - Each block renders well in **all** themes and in both languages (Devanagari line-height).

@@ -309,20 +309,80 @@ class ImageBlock(blocks.StructBlock):
         return IMAGE_SCHEMA
 
 
+# Button choices (slice 018a, research R8). The web maps each icon name to its component
+# (`blocks/icons.ts` BUTTON_ICONS; a test keeps both lists equal). Arrows sit after the label.
+BUTTON_STYLES = [
+    ("solid", "Solid (saffron)"),
+    ("outline", "Outline"),
+    ("ghost", "Ghost (text, tinted on hover)"),
+    ("link", "Link (underlined text)"),
+]
+BUTTON_SIZES = [("sm", "Small"), ("md", "Medium"), ("lg", "Large")]
+SIZE_HELP = "Small suits dense rows on wide screens; use medium or large on phones."
+BUTTON_ICONS = [
+    ("arrow-right", "Arrow"),
+    ("external-link", "External link"),
+    ("download", "Download"),
+    ("play", "Play"),
+    ("whatsapp", "WhatsApp"),
+    ("phone", "Phone"),
+    ("mail", "Email"),
+    ("map-pin", "Map pin"),
+    ("calendar", "Calendar"),
+    ("heart", "Heart"),
+    ("book-open", "Book"),
+]
+# Buttons saved before slice 018a: "primary" and "secondary" keep today's look when read.
+LEGACY_BUTTON_STYLES = {"primary": ("solid", "arrow-right"), "secondary": ("outline", "")}
+# the two looks seeds and content helpers write: solid with an arrow, and outline (both large)
+SOLID: dict[str, str] = {"style": "solid", "size": "lg", "icon": "arrow-right"}
+OUTLINE: dict[str, str] = {"style": "outline", "size": "lg", "icon": ""}
+
+
 class CtaBlock(blocks.StructBlock):
+    """A button: a link plus style, size and an optional icon from fixed lists (FR-017, FR-018)."""
+
     api_component = "Cta"
 
     link = LinkBlock()
-    style = blocks.ChoiceBlock(
-        choices=[("primary", "Primary"), ("secondary", "Secondary")], default="primary"
+    style = blocks.ChoiceBlock(choices=BUTTON_STYLES, default="solid")
+    size = blocks.ChoiceBlock(
+        choices=BUTTON_SIZES,
+        default="lg",
+        help_text=SIZE_HELP,
     )
+    icon = blocks.ChoiceBlock(choices=BUTTON_ICONS, required=False, default="")
 
     class Meta:
         label = "Button"
 
-    def __init__(self, *args: Any, optional: bool = True, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, optional: bool = True, legacy_size: str = "lg", **kwargs: Any
+    ) -> None:
         self.optional = optional
+        # the size buttons of this placement had before sizes were a choice (image + text: medium)
+        self.legacy_size = legacy_size
         super().__init__(*args, **kwargs)
+        if legacy_size != "lg":  # new buttons there start at the same size as the old ones
+            size = blocks.ChoiceBlock(
+                choices=BUTTON_SIZES,
+                default=legacy_size,
+                help_text=SIZE_HELP,
+            )
+            size.set_name("size")
+            self.child_blocks["size"] = size
+
+    def _upgrade(self, value: Any) -> Any:
+        if isinstance(value, dict) and value.get("style") in LEGACY_BUTTON_STYLES:
+            style, icon = LEGACY_BUTTON_STYLES[value["style"]]
+            return {**value, "style": style, "size": self.legacy_size, "icon": icon}
+        return value
+
+    def to_python(self, value: Any) -> Any:
+        return super().to_python(self._upgrade(value))
+
+    def bulk_to_python(self, values: Any) -> Any:
+        return super().bulk_to_python([self._upgrade(value) for value in values])
 
     def clean(self, value: Any) -> Any:
         value = super().clean(value)
@@ -335,7 +395,14 @@ class CtaBlock(blocks.StructBlock):
 
     def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any] | None:
         link = self.child_blocks["link"].get_api_representation(value.get("link"), context)
-        return {"link": link, "style": value.get("style") or "primary"} if link else None
+        if not link:
+            return None
+        return {
+            "link": link,
+            "style": value.get("style") or "solid",
+            "size": value.get("size") or self.legacy_size,
+            "icon": value.get("icon") or None,
+        }
 
     @classmethod
     def api_schema(cls, components: dict[str, Schema]) -> Schema:
@@ -343,10 +410,24 @@ class CtaBlock(blocks.StructBlock):
             "type": "object",
             "properties": {
                 "link": ref("Link"),
-                "style": {"type": "string", "enum": ["primary", "secondary"]},
+                "style": {"type": "string", "enum": [key for key, _label in BUTTON_STYLES]},
+                "size": {"type": "string", "enum": [key for key, _label in BUTTON_SIZES]},
+                "icon": nullable({"type": "string", "enum": [key for key, _label in BUTTON_ICONS]}),
             },
-            "required": ["link", "style"],
+            "required": ["link", "style", "size", "icon"],
         }
+
+
+CARD_STYLES = [
+    ("elevated", "Elevated (border and soft shadow, the standard look)"),
+    ("outlined", "Outlined (border, no shadow)"),
+    ("plain", "Plain (no border, on the band)"),
+]
+
+
+def card_style_block() -> blocks.ChoiceBlock:
+    """A grid block's card style (FR-021); content stored before slice 018a reads as elevated."""
+    return blocks.ChoiceBlock(choices=CARD_STYLES, default="elevated", label="Card style")
 
 
 class LibraryBlock(blocks.StructBlock):

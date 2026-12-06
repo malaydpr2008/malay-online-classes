@@ -65,6 +65,12 @@ pages mirror them. `CoursesIndexPage` and `AnswersIndexPage` arrive with slices 
 `AnswersIndexPage` are Wagtail pages with a `body` StreamField of blocks (see
 `06-cms-blocks.md`).
 
+**Saved blocks (slice 018a, `specs/018a-layout-tools/data-model.md`):** snippet `SavedBlock` (translatable, draft/live,
+revisions, locking, workflow "Review before publishing", preview): `name` (translatable), `purpose` (synchronised),
+`content` (exactly one block from the page set minus Hero, Announcement, Continue learning and placements). Pages,
+articles and Section columns hold placements (`saved_block`: the English snippet's id); the API resolves each to the
+live version in the reader's language, else English, else nothing. Wagtail's reference index lists the usage.
+
 **Blog (slice 018, `apps/api/blog/`; `docs/05-information-architecture.md` § Blog, ADR-0016):** `BlogIndexPage` (one per language,
 optional intro `body`) → `ArticlePage` (title, slug, dek, cover image, `body` with the article block set, category,
 tags, ordered authors, featured flag, optional social image; `reading_minutes` derived on save, never edited). An

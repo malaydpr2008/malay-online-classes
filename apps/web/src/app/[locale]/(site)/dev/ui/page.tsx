@@ -6,7 +6,9 @@ import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses, Spinner } from "@/components/ui/button";
-import { Card, CardBody, CardFooter, CardHeader, CardMedia } from "@/components/ui/card";
+import { Card, CardBody, CardFooter, CardHeader, CardMedia, type CardVariant } from "@/components/ui/card";
+import { CtaButton } from "@/components/cms/CmsLink";
+import { BUTTON_ICONS } from "@/blocks/icons";
 import { Checkbox, Radio, Switch } from "@/components/ui/choice";
 import { Dialog, DialogBody, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -146,7 +148,7 @@ export default async function DesignSystemPage({ params }: Props) {
   const ui = await getTranslations("ui");
   const empty = await getTranslations("empty");
 
-  const sampleCard = (variant: "default" | "interactive" | "muted") => (
+  const sampleCard = (variant: CardVariant) => (
     <Card variant={variant} as="article">
       <CardMedia>
         <div className="block-gradient grid size-full place-items-center text-2xl font-bold text-text">
@@ -285,6 +287,25 @@ export default async function DesignSystemPage({ params }: Props) {
               <Spinner />
             </Button>
           </div>
+          {/* slice 018a: the CMS buttons editors place, every style × size with and without an icon */}
+          {(["solid", "outline", "ghost", "link"] as const).map((style) => (
+            <div key={style} className="flex flex-wrap items-center gap-3" data-ui="cms-buttons">
+              <span className="w-20 font-mono text-xs text-muted">cms {style}</span>
+              {(["lg", "md", "sm"] as const).flatMap((size) => [
+                <CtaButton key={`${size}-plain`} cta={{ link: cmsLink(s("more")), style, size, icon: null }} />,
+                <CtaButton
+                  key={`${size}-icon`}
+                  cta={{ link: cmsLink(s("start")), style, size, icon: "arrow-right" }}
+                />,
+              ])}
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="w-20 font-mono text-xs text-muted">cms icons</span>
+            {(Object.keys(BUTTON_ICONS) as (keyof typeof BUTTON_ICONS)[]).map((icon) => (
+              <CtaButton key={icon} cta={{ link: cmsLink(icon), style: "outline", size: "md", icon }} />
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -305,6 +326,9 @@ export default async function DesignSystemPage({ params }: Props) {
           {sampleCard("default")}
           {sampleCard("interactive")}
           {sampleCard("muted")}
+          {/* slice 018a: the editor's card styles (elevated = default) */}
+          {sampleCard("outlined")}
+          {sampleCard("plain")}
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <SkeletonCard />
@@ -611,4 +635,9 @@ export default async function DesignSystemPage({ params }: Props) {
       </Section>
     </div>
   );
+}
+
+/** A link for the CMS button samples (to this page, so axe and keyboard checks stay on it). */
+function cmsLink(label: string) {
+  return { label, href: "/dev/ui#ui-buttons", external: false };
 }

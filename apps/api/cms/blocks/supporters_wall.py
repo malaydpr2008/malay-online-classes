@@ -6,7 +6,7 @@ from typing import Any
 
 from wagtail import blocks
 
-from .common import LibraryBlock
+from .common import LibraryBlock, card_style_block
 
 ENTRY_SCHEMA = {
     "type": "object",
@@ -25,6 +25,8 @@ class SupportersWallBlock(LibraryBlock):
 
     heading = blocks.CharBlock(required=False, default="", max_length=120)
     limit = blocks.IntegerBlock(min_value=6, max_value=60, default=24)
+
+    card_style = card_style_block()
 
     class Meta:
         icon = "group"

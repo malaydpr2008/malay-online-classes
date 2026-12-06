@@ -8,6 +8,9 @@ const variants = {
     "border border-border bg-surface shadow-sm transition-[box-shadow,border-color] duration-[var(--duration-base)] " +
     "ease-[var(--ease-standard)] hover:border-border-strong hover:shadow-card-hover focus-within:shadow-card-hover",
   muted: "bg-surface-2",
+  // editor card styles on grid blocks (slice 018a): "elevated" is `default`
+  outlined: "border border-border bg-surface",
+  plain: "bg-transparent",
 } as const;
 
 export type CardVariant = keyof typeof variants;
