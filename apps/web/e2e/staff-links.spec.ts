@@ -80,11 +80,14 @@ test("a Writer gets the workspace link but no edit link on a course they may not
   await expect(page.getByRole("link", { name: en.staff.adminWorkspace })).toBeVisible();
 });
 
+// the sweeps open 20 pages each: give them the slow-test time
 test("a visitor sees no staff links and asks nothing", async ({ page }) => {
+  test.slow();
   await noStaffLinks(page);
 });
 
 test("a Learner sees no staff links and asks nothing", async ({ page }) => {
+  test.slow();
   await signUpAndVerify(page, "staff-links");
   await noStaffLinks(page);
   await page.goto("/");
