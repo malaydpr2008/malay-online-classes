@@ -1,0 +1,56 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% if rows %}
+<p class="workspace-note w-mb-4">{{ total }} Hindi version{{ total|pluralize }} behind English. Update the Hindi and publish it, or press “Up to date” when the English change needs no Hindi change.</p>
+<div class="workspace-table-wrap">
+  <table class="listing" data-testid="hindi-table">
+    <caption class="w-sr-only">Hindi versions to update</caption>
+    <thead>
+      <tr>
+        <th scope="col">Hindi title</th>
+        <th scope="col">Type</th>
+        <th scope="col">English published</th>
+        <th scope="col">Hindi last updated</th>
+        <th scope="col"><span class="w-sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% timezone "Asia/Kolkata" %}
+      {% for row in rows %}
+      <tr data-testid="hindi-row">
+        <td class="title"><a href="{{ row.edit_url }}" lang="hi">{{ row.hindi }}</a></td>
+        <td>{{ row.type_label }}</td>
+        <td>{{ row.english_changed_at|date:"j M Y, H:i" }}{% if row.english_by %} by {{ row.english_by }}{% endif %}</td>
+        <td>{{ row.hindi_updated_at|date:"j M Y, H:i"|default:"Never published" }}</td>
+        <td>
+          <div class="w-flex w-flex-wrap w-gap-2">
+            <a class="button button-small" href="{{ row.edit_url }}">Edit Hindi</a>
+            <a class="button button-small button-secondary" href="{{ row.english_url }}">Open English</a>
+            <form method="post" action="{% url 'workspace:hindi_mark' row.kind row.hindi.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="p" value="{{ page.number }}">
+              <button type="submit" class="button button-small button-secondary">Up to date</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      {% endtimezone %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="w-mt-6 w-flex w-gap-4" aria-label="Pages">
+  {% if page.has_previous %}<a class="button button-secondary" href="?p={{ page.previous_page_number }}">Newer</a>{% endif %}
+  <span class="workspace-note">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="button button-secondary" href="?p={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="workspace-calm" data-testid="hindi-empty">Every Hindi page is up to date.</p>
+{% endif %}
+</div>
+{% endblock %}

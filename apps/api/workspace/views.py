@@ -1,4 +1,5 @@
-"""The workspace's report pages (US4, US5). Read-only: every view answers GET only."""
+"""The workspace's report pages (US4, US5). Read-only: every view answers GET only, except the
+"Up to date" mark of Hindi to update (slice 018c), a POST that only writes a log entry."""
 
 from __future__ import annotations
 
@@ -8,19 +9,22 @@ from datetime import datetime, time, timedelta
 from typing import Any
 
 from django import forms
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
+from django.shortcuts import redirect
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from wagtail.admin.views.generic.base import WagtailAdminTemplateMixin
 
 from accounts import audit as account_audit
 from accounts.models import AuthEvent
 
-from . import audit, learners, metrics, periods
-from .models import VIEW_AUDIT, VIEW_COURSE_ANALYTICS, VIEW_LEARNERS
+from . import audit, hindi, learners, metrics, periods
+from .models import UPDATE_HINDI, VIEW_AUDIT, VIEW_COURSE_ANALYTICS, VIEW_LEARNERS
 from .scope import courses_for, scope_key, sees_all_courses
 
 SORTS = {
@@ -276,3 +280,34 @@ class AuditView(WorkspacePage):
             params["before"] = older.isoformat()
         context.update(form=form, rows=rows, older=params.urlencode() if older else "")
         return context
+
+
+class HindiToUpdateView(WorkspacePage):
+    """Hindi pages and Saved blocks whose English a person published later (slice 018c US3)."""
+
+    template_name = "workspace/hindi.html"
+    permission = UPDATE_HINDI
+    header_icon = "globe"
+    page_title = "Hindi to update"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        paginator = Paginator(hindi.waiting(self.request.user), PAGE_SIZE)
+        page = paginator.get_page(self.request.GET.get("p"))
+        context.update(page=page, rows=page.object_list, total=paginator.count)
+        return context
+
+
+PAGE_SIZE = 50
+
+
+@require_POST
+def mark_up_to_date(request: HttpRequest, kind: str, pk: int) -> HttpResponse:
+    """Takes one item off the list until a person publishes the English again (FR-017)."""
+    if not (request.user.is_active and request.user.has_perm(UPDATE_HINDI)):
+        raise PermissionDenied
+    hindi.mark(request.user, kind, pk)
+    messages.success(request, "Marked up to date")
+    url = reverse("workspace:hindi")
+    page = request.POST.get("p", "")
+    return redirect(f"{url}?p={page}" if page.isdigit() else url)

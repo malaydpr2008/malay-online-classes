@@ -222,7 +222,10 @@ def test_the_dashboard_stays_within_its_query_ceiling(waiting, django_assert_max
     client = client_for(roles.ADMIN)
     with django_assert_max_num_queries(70):  # cold: metrics computed, session, permissions, menu
         html(client)
-    with django_assert_max_num_queries(45):  # warm: the numbers come from the cache
+    # warm: the numbers come from the cache. Slice 018c adds a fixed few (never per row): the
+    # Hindi to update count (pages, saved blocks) and the quick actions' sections (home, courses,
+    # blogs)
+    with django_assert_max_num_queries(50):
         html(client)
 
 
@@ -281,6 +284,7 @@ def test_admin_menu_is_grouped_by_job_in_order(algebra):
         "shares",
         "learners",
         "audit",
+        "hindi-to-update",  # slice 018c
         "users-and-roles",
         "comments-to-review",
         "suggested-questions",
@@ -298,11 +302,13 @@ def test_admin_menu_is_grouped_by_job_in_order(algebra):
         (
             roles.REVIEWER,
             {"dashboard", "explorer", "content", "courses", "community"},
-            {"donations", "settings", "course-analytics", "learners", "audit", "shares"},
+            {"donations", "settings", "course-analytics", "learners", "audit", "shares",
+             "hindi-to-update"},
         ),
         (
             roles.CONTENT_EDITOR,
-            {"dashboard", "explorer", "content", "courses", "community", "suggested-questions"},
+            {"dashboard", "explorer", "content", "courses", "community", "suggested-questions",
+             "hindi-to-update"},
             {"donations", "comments-to-review", "course-analytics", "learners", "audit"},
         ),
         (
