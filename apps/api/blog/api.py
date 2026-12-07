@@ -10,7 +10,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Count, F, QuerySet
+from django.db.models import Count, QuerySet
 from rest_framework.exceptions import NotFound
 
 from cms.api import og_image
@@ -278,8 +278,9 @@ def article_payload(slug: str, language: str) -> dict[str, Any]:
 
 
 def feed_payload(language: str) -> dict[str, Any]:
-    """The latest live articles written in `language` (originals and translations, no fallbacks).
-    A draft blog has an empty feed (contracts/api.md)."""
+    """The latest articles of `language`'s blog, as its pages list them: the reader's version, or
+    the other language's where theirs is missing, so no article drops out for language (owner,
+    2026-12-08). A draft blog has an empty feed (contracts/api.md)."""
     from .content import TITLES
 
     index = public.blog(language)
@@ -293,11 +294,9 @@ def feed_payload(language: str) -> dict[str, Any]:
     if index is None:
         return data
     pages = list(
-        public.public_articles()
-        .filter(locale__language_code=language)
+        public.listed(language)
         .select_related("category", "locale")
-        .prefetch_related("article_authors__author")
-        .order_by(F("published_at").desc(nulls_last=True), "-pk")[:FEED_SIZE]
+        .prefetch_related("article_authors__author")[:FEED_SIZE]
     )
     categories = public.localized([p.category for p in pages], language)
     authors = _authors_of(pages, language)
