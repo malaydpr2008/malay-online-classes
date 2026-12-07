@@ -12,7 +12,7 @@ from wagtail.admin.menu import MenuItem
 
 from . import attention, hindi, menu
 from .models import UPDATE_HINDI, VIEW_AUDIT, VIEW_COURSE_ANALYTICS, VIEW_LEARNERS
-from .panels import AttentionPanel, ChecklistPanel, KpiPanel
+from .panels import AttentionPanel, ChecklistPanel, KpiPanel, QuickActionsPanel
 
 # Wagtail's own panels that stay on the dashboard (FR-007): content waiting for this person's
 # review, their own submissions, their recent edits and the pages they locked
@@ -32,7 +32,7 @@ def workspace_css() -> str:
 @hooks.register("construct_homepage_panels")
 def dashboard_panels(request: Any, panels: list[Any]) -> None:
     kept = [panel for panel in panels if getattr(panel, "name", "") in KEEP]
-    panels[:] = [ChecklistPanel(), AttentionPanel(), KpiPanel(), *kept]
+    panels[:] = [QuickActionsPanel(), ChecklistPanel(), AttentionPanel(), KpiPanel(), *kept]
 
 
 @hooks.register("register_admin_urls")

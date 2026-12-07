@@ -10,6 +10,8 @@ from wagtail.admin.filters import WagtailFilterSet
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
+from workspace import quick_actions
+
 from .models import Announcement, Footer, NavigationMenu, SavedBlock, Testimonial
 from .richtext import CmsPageLinkHandler
 
@@ -104,3 +106,20 @@ for viewset in (
     SavedBlockViewSet,
 ):
     register_snippet(viewset)
+
+
+# ── Dashboard quick action (slice 018c US4): a standard page under the English home ───────────
+
+
+def _new_page_url(request: Any) -> str | None:
+    from django.urls import reverse
+
+    from .models import HomePage
+
+    home = HomePage.objects.filter(locale__language_code="en").first()
+    if home is None or not home.permissions_for_user(request.user).can_add_subpage():
+        return None
+    return reverse("wagtailadmin_pages:add", args=["cms", "standardpage", home.pk])
+
+
+quick_actions.register(key="page", label="New page", icon="doc-empty", order=20, url=_new_page_url)

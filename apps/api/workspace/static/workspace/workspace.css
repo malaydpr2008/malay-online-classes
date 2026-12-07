@@ -80,6 +80,16 @@
   font-size: 0.875rem;
 }
 
+/* Slice 018c: the dashboard's first row of quick actions */
+.workspace-quick-actions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .workspace-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));

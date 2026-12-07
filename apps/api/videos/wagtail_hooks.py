@@ -15,7 +15,7 @@ from wagtail.admin.ui.tables import Column, StatusTagColumn
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import DeleteView, SnippetViewSet
 
-from workspace import attention
+from workspace import attention, quick_actions
 
 from . import admin_views
 from .admin_panels import PANELS, VideoAssetForm
@@ -112,4 +112,31 @@ attention.register(
     count=lambda user: VideoAsset.objects.filter(status=Status.FAILED).count(),
     allowed=lambda user: bool(user.is_active and user.has_perm("videos.change_videoasset")),
     url=_failed_url,
+)
+
+
+# ── Dashboard quick actions (slice 018c US4): the upload page and the YouTube form ────────────
+
+
+def _video_url(name: str) -> Any:
+    def url(request: Any) -> str | None:
+        from django.urls import reverse
+
+        viewset = VideoAsset.snippet_viewset  # type: ignore[attr-defined]
+        if not viewset.permission_policy.user_has_permission(request.user, "add"):
+            return None
+        return reverse(viewset.get_url_name(name))
+
+    return url
+
+
+quick_actions.register(
+    key="video-upload", label="Upload video", icon="upload", order=40, url=_video_url("add")
+)
+quick_actions.register(
+    key="video-youtube",
+    label="Add YouTube video",
+    icon="media",
+    order=41,
+    url=_video_url("youtube"),
 )

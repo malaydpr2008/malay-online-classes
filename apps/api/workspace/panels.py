@@ -7,9 +7,20 @@ from typing import Any
 from django.urls import reverse
 from wagtail.admin.ui.components import Component
 
-from . import attention, checklist, metrics, periods, preferences
+from . import attention, checklist, metrics, periods, preferences, quick_actions
 from .models import VIEW_KPIS
 from .scope import courses_for
+
+
+class QuickActionsPanel(Component):
+    """The first row: the forms this person may open in one click (slice 018c US4)."""
+
+    name = "workspace_quick_actions"
+    template_name = "workspace/panels/quick_actions.html"
+    order = 0
+
+    def get_context_data(self, parent_context: Any) -> dict[str, Any]:
+        return {"actions": quick_actions.shown(parent_context["request"])}
 
 
 class AttentionPanel(Component):
