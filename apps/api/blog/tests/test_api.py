@@ -165,17 +165,28 @@ def test_list_query_count_does_not_grow(anon, pages):
     assert queries() <= few
 
 
-def test_feed_has_only_articles_written_in_that_language(anon, pages):
+def test_feed_falls_back_to_the_other_language_both_ways(anon, pages):
+    """No article drops out of a feed for language (owner, 2026-12-08): each language's feed has
+    every article once, in its own version where there is one, else the other language's."""
     both = article("Both", "both-languages")
     translate(both, title="दोनों")
     article("English only", "english-only")
     article("केवल हिंदी", "hindi-only", language="hi")
     hindi = get(anon, "/api/v1/blog/feed/", locale="hi").json()
-    assert [i["title"] for i in hindi["items"]] == ["केवल हिंदी", "दोनों"]
-    assert hindi["items"][0]["link"] == "/hi/blog/hindi-only" and hindi["link"] == "/hi/blog"
+    assert {i["title"] for i in hindi["items"]} == {"केवल हिंदी", "दोनों", "English only"}
+    links = {i["title"]: i["link"] for i in hindi["items"]}
+    assert links["English only"] == "/hi/blog/english-only" and hindi["link"] == "/hi/blog"
     english = get(anon, "/api/v1/blog/feed/").json()
-    assert {i["title"] for i in english["items"]} == {"Both", "English only"}
-    assert english["items"][0]["authors"] == ["Asha Verma"]
+    assert {i["title"] for i in english["items"]} == {"Both", "English only", "केवल हिंदी"}
+    assert {i["title"]: i["link"] for i in english["items"]}["केवल हिंदी"] == "/blog/hindi-only"
+    assert {i["title"]: i["authors"] for i in english["items"]}["English only"] == ["Asha Verma"]
+
+
+def test_feed_links_open_the_fallback_article(anon, pages):
+    article("English only", "english-only")
+    article("केवल हिंदी", "hindi-only", language="hi")
+    assert get(anon, "/api/v1/blog/articles/english-only/", locale="hi").status_code == 200
+    assert get(anon, "/api/v1/blog/articles/hindi-only/").status_code == 200
 
 
 def test_feed_keeps_the_latest_fifty(anon, pages):

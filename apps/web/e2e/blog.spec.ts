@@ -87,7 +87,9 @@ test("each list shows the other language's articles with a language badge", asyn
   await expect(hindiOnly.getByText("हिंदी", { exact: true })).toHaveAttribute("lang", "hi");
 });
 
-test("feeds: each language lists only its own articles", async ({ page }) => {
+// Owner, 2026-12-08: no article drops out for language. Each feed lists every article once, in the
+// reader's language where it exists, else the other one (the seed has fewer than 50 articles).
+test("feeds: each language lists every article, falling back to the other language", async ({ page }) => {
   for (const [path, language, own, other] of [
     ["/blog/feed.xml", "en", "Why fractions matter", "पढ़ने की आदत कैसे बनाएँ"],
     ["/hi/blog/feed.xml", "hi", "पढ़ने की आदत कैसे बनाएँ", "Why fractions matter"],
@@ -102,7 +104,7 @@ test("feeds: each language lists only its own articles", async ({ page }) => {
     expect(items.length).toBeGreaterThan(5);
     expect(items.length).toBeLessThanOrEqual(50);
     expect(items).toContain(own);
-    expect(items).not.toContain(other);
+    expect(items).toContain(other); // only in the other language: it stands in
     expect(xml).toContain(`<language>${language}</language>`);
   }
   await page.goto("/blog");

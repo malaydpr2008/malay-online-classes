@@ -319,7 +319,7 @@ over everything else.
   minute). "New article (English/Hindi)" sits in the Blog menu; "Articles to review" is an attention kind.
 - Engagement kind `article` (likes, comments, linked authors get the comment email in their language); search kind
   `article`; cards `article` and `blog` (`sharing.cards`); sitemap section `blog`; RSS `/blog/feed.xml` and
-  `/hi/blog/feed.xml` (rewritten to `app/feeds/blog/[locale]`, latest 50 of that language).
+  `/hi/blog/feed.xml` (rewritten to `app/feeds/blog/[locale]`, latest 50 of that blog: the other language stands in where one is missing, as on the list pages).
 - Web: routes under `app/[locale]/(site)/blog/` (list pages `/page/N`, `/category|tag|author/{slug}`), reads via
   `@/lib/blog`. `components/blog/*` are server components; blocks and the shell may import only `ArticleCard` and
   `ArticleList` (ESLint, `blog-guards.test.ts`). One `ArticleCard` everywhere articles are listed.

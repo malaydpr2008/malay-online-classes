@@ -108,7 +108,7 @@ and easy to browse with **thousands of articles**, in English and Hindi. Built b
   reader's comforts: a table of contents from the headings (sticky on desktop, collapsible on phones), a reading
   progress bar and the text-size control. After the body: tags, share bar, likes, author box, three related
   articles, then the discussion.
-- **`/blog/feed.xml`** (and `/hi/blog/feed.xml`): RSS of the latest 50 live articles in that language.
+- **`/blog/feed.xml`** (and `/hi/blog/feed.xml`): RSS of the latest 50 articles of that blog, as its list pages show them: an article missing in that language comes in the other language (owner, 2026-12-08).
 - Articles join global search (`search.engine`, a new kind `article`), the sitemaps (`/sitemaps/blog.xml`) and the
   API-drawn preview cards (kind `article`, unless the editor uploaded a social image).
 
