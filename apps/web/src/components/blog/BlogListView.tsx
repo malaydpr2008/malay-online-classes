@@ -19,6 +19,7 @@ import * as ld from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { ArticleCard } from "./ArticleCard";
 import { ArticleList } from "./ArticleList";
+import { latestList } from "./latest";
 import { Pager } from "./Pager";
 import { EditMark } from "@/components/shell/EditMark";
 
@@ -74,7 +75,7 @@ export async function BlogListView(view: ListView) {
   const title = await titleOf(view, blog, list);
   const home = !list.filter && page === 1;
   const featured = home ? blog.featured : null;
-  const cards = featured ? list.results.filter((card) => card.key !== featured.key) : list.results;
+  const latest = latestList({ home, featured, results: list.results });
   const author = list.filter?.author;
   const base = basePath(view);
   const crumbs = [{ name: blog.title, path: BLOG_PATH }];
@@ -147,13 +148,15 @@ export async function BlogListView(view: ListView) {
         </nav>
       )}
 
-      <section aria-labelledby="blog-list">
-        <h2 id="blog-list" className={home ? "mb-4 text-2xl font-bold text-text" : "sr-only"}>
-          {home ? t("latest") : title}
-        </h2>
-        <ArticleList articles={cards} priorityFirst={!featured} />
-        <Pager base={base} page={page} pages={list.pages} />
-      </section>
+      {latest.show && (
+        <section aria-labelledby="blog-list">
+          <h2 id="blog-list" className={home ? "mb-4 text-2xl font-bold text-text" : "sr-only"}>
+            {home ? t("latest") : title}
+          </h2>
+          <ArticleList articles={latest.cards} priorityFirst={!featured} emptyBack={latest.emptyBack} />
+          <Pager base={base} page={page} pages={list.pages} />
+        </section>
+      )}
 
       {home && blog.tags.length > 0 && (
         <nav aria-labelledby="blog-tags" className="mt-12">
