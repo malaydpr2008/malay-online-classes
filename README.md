@@ -73,6 +73,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
 - **Slice 018b (Editor comfort):** staff open the admin, or the page they are reading, from the website in one
   click; every block in the picker explains itself with a sentence and a picture, every page type says what it is
   for; authors, categories and other snippets get their Hindi copy at once; Hindi titles get English slugs.
+- **Slice 018c (Workspace comfort):** a new page can start from an About, Contact, Subject or Campaign layout in
+  its language; every list in the workspace searches (Announcements also filter by when they show); the dashboard
+  lists Hindi pages whose English a person has published since, and opens with one-click quick actions, each shown
+  only to people who may use it.
 
 ## Getting started
 

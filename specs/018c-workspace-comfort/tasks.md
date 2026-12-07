@@ -87,7 +87,7 @@ No shared blocking work: each story's code lives in its own phase (`cms/starters
 - [X] T025 [P] [US4] Register actions: `apps/api/blog/wagtail_hooks.py` `article-en` "New article (English)" / `article-hi` "New article (Hindi)" (the `NewArticleItem` check per language → `reverse("blog_new_article", args=[lang])`), order 10/11, icon `doc-full`; `apps/api/cms/wagtail_hooks.py` `page` "New page" (English `HomePage` + `can_add_subpage()` → `wagtailadmin_pages:add` `cms`, `standardpage`, home pk), order 20, icon `doc-empty`; `apps/api/courses/wagtail_hooks.py` `course` "New course" (English `CoursesIndexPage` + `can_add_subpage()` → add `courses`, `coursepage`), order 30, icon `list-ul`; `apps/api/videos/wagtail_hooks.py` `video-upload` "Upload video" / `video-youtube` "Add YouTube video" (`VideoViewSet` `permission_policy.user_has_permission(user, "add")` → the viewset's `add` / `youtube` URL names), order 40/41, icon `media`
 - [X] T026 [US4] `apps/api/workspace/panels.py`: `QuickActionsPanel(Component)` (`name="workspace_quick_actions"`, `order=0`, template `workspace/panels/quick_actions.html`: a `nav` with `aria-label="Quick actions"`, Wagtail `button button-secondary` links with icons, `data-testid="workspace-quick-actions"`, renders nothing when empty); `apps/api/workspace/wagtail_hooks.py` `dashboard_panels`: `[QuickActionsPanel(), ChecklistPanel(), AttentionPanel(), KpiPanel(), *kept]`; spacing in `apps/api/workspace/static/workspace/workspace.css` (tokens already there; the colour guard test must stay green)
 - [X] T027 [US4] E2E `apps/web/e2e/admin-workspace-comfort.spec.ts` (import `test`/`expect` from `e2e/helpers/test.ts`; admin sign-in helper as the existing admin specs): (a) Admin dashboard shows the six quick actions; "New page" opens the standard page form; fill title "About template e2e", Start from = About, Save draft; the editor shows the hero and testimonials blocks; record the time from opening the form to the saved draft (SC-001, < 1 min) in `validation.md`; (b) a Writer's dashboard shows only the two article actions; (c) Admin publishes an English seeded page with a Hindi version, the dashboard shows "Hindi to update", the list's Up to date removes it
-- [ ] T028 [US4] Run T023 green, `just verify` (with E2E against the CI stack from the host), commit `feat: dashboard quick actions (018c US4)`
+- [X] T028 [US4] Run T023 green, `just verify` (with E2E against the CI stack from the host), commit `feat: dashboard quick actions (018c US4)`
 
 ---
 
@@ -97,7 +97,7 @@ No shared blocking work: each story's code lives in its own phase (`cms/starters
 - [X] T030 [P] `docs/06-cms-blocks.md` § Page templates: the four compositions (research R2 table), built in `cms/starters.py`; `docs/04-roles-permissions.md`: `workspace.update_hindi` (Super Admin, Admin, Content Editor)
 - [X] T031 [P] `CLAUDE.md`: a short "Workspace comfort (slice 018c)" section (starters, list-search guard and its allow-list, `workspace.hindi` rule + log action, `quick_actions` registry, `seed_workspace --hindi`)
 - [X] T032 `just gen-client` → no diff (OpenAPI unchanged); `just seed-workspace --hindi 2000` + `just workspace-load` timings into `validation.md` (SC-004: < 1 s)
-- [ ] T033 Run quickstart.md steps 1–4 on the dev VM; then `/slice-wrapup`
+- [X] T033 Run quickstart.md steps 1–4 on the dev VM; then `/slice-wrapup`
 
 ## Dependencies
 
