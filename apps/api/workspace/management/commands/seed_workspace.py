@@ -133,19 +133,29 @@ class Command(BaseCommand):
         made = 0
         for number in range(count):
             slug = f"hindi-vol-{number}"
-            if StandardPage.objects.filter(slug=slug, locale=home.locale).exists():
-                continue
+            existing = StandardPage.objects.filter(slug=slug, locale=home.locale).first()
+            if existing is not None:
+                done = StandardPage.objects.filter(
+                    translation_key=existing.translation_key, locale=hindi, live=True
+                ).exists()
+                if done:
+                    continue
+                existing.delete()  # half made by an interrupted run
             page = StandardPage(title=f"Volume page {number}", slug=slug)
             home.add_child(instance=page)
-            page.save_revision(user=person).publish(user=person)
+            # Published as a person, so Wagtail logs it as one; the seed's person has no role
+            self._publish(page, person)
             translation = page.copy_for_translation(hindi).specific
             translation.title = f"वॉल्यूम पेज {number}"
-            translation.save_revision(user=person).publish(user=person)
+            self._publish(translation, person)
             if number % 10 == 0:
-                page = StandardPage.objects.get(pk=page.pk)
-                page.save_revision(user=person).publish(user=person)
+                self._publish(StandardPage.objects.get(pk=page.pk), person)
             made += 1
         self.stdout.write(f"Hindi volume: {made} page pairs added ({count} wanted).")
+
+    @staticmethod
+    def _publish(page: Any, person: Any) -> None:
+        page.save_revision(user=person).publish(user=person, skip_permission_checks=True)
 
     def _volume(self) -> None:
         users = get_user_model()
