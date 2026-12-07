@@ -33,6 +33,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ✅ (`specs/018a-layout-tools/`) |
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
+| 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ⬜ |
 
 ---
 
@@ -261,7 +262,26 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   publishing an English page puts its Hindi version on the dashboard until the Hindi is updated; a role sees only
   the quick actions it may use.
 
-### Then (owner, 2026-12-04): Shreeji Tutorials gallery
+### 018d · No lost content
+- **Owner, 2026-12-08:** "We can not afford to lose content for this dual language issue." Found while answering
+  the owner's report that a published article had vanished (it was live; the Hindi blog was still a draft and the
+  blog page said "No articles here yet" under its only article: fixed in PRs #23 and #27, Hindi blog published).
+- **Rule:** wherever one language is missing, the other stands in, **both ways** (Hindi missing → English;
+  English missing → Hindi), on pages, lists, rows, feeds, sitemaps and search, with the language notice or badge.
+  Already true for blog pages, lists and feeds, and for Hindi-missing CMS pages and courses.
+- **Gaps measured (dev VM probe, 2026-12-08):** a page published only under the Hindi home answers "No page at this
+  path" in both languages (paths follow the English tree); courses, chapters and lessons created only in Hindi have
+  the same gap; `qa.public.public_questions()` reads English originals only, so a Hindi-only Question is never
+  public. Production had no Hindi-only content on 2026-12-08.
+- **Scope:** (1) Hindi-only (or English-only) content of every page kind gets an address and shows in both languages
+  with the notice; a guard test fails for any public read that drops the other language. (2) **Live preview for
+  every page type**: today only `BasePage` types preview (home, standard, legal, blog index, institute, gallery,
+  donate); articles, courses section, courses, chapters, lessons, Answers section and Questions show "This preview
+  has expired" (known since 007: the preview API takes `BasePage` only). Preview renders each with its real page
+  layout; "expired" stays for genuinely old links, with a different message for anything else.
+- **Acceptance:** a Hindi-only page, course and Question are reachable at `/hi/...` and `/...` (fallback notice);
+  every page type's admin preview panel shows the draft; no public read loses content for language (guard test).
+
 `/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,
 films by Malay Dixit) and is published, with any changes the owner wants once it is filled. Photos showing students
 need the guardian-consent tick. Plan it with the owner after 018a: content only, or slice 019 if it needs code.
