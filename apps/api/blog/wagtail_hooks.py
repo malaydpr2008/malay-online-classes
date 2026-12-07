@@ -24,7 +24,8 @@ class BlogCategoryViewSet(SnippetViewSet):
     model = BlogCategory
     icon = "folder-open-inverse"
     list_display = ["name", "slug", "sort_order", "locale"]
-    search_fields = ["name"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Categories"
 
 
@@ -32,7 +33,8 @@ class AuthorViewSet(SnippetViewSet):
     model = Author
     icon = "user"
     list_display = ["name", "slug", "locale"]
-    search_fields = ["name"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Authors"
 
 

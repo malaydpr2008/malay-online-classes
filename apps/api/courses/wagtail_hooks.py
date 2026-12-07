@@ -17,6 +17,8 @@ class SubjectViewSet(SnippetViewSet):
     model = Subject
     icon = "folder-open-inverse"
     list_display = ["name", "slug", "is_archived", "locale"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Subjects"
 
 
@@ -24,6 +26,8 @@ class TagViewSet(SnippetViewSet):
     model = Tag
     icon = "tag"
     list_display = ["name", "slug", "locale"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Tags"
 
 
@@ -31,6 +35,8 @@ class InstructorViewSet(SnippetViewSet):
     model = Instructor
     icon = "user"
     list_display = ["name", "title", "locale"]
+    search_fields = ["name", "title"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Instructors"
 
 
@@ -38,6 +44,8 @@ class LearningPathViewSet(SnippetViewSet):
     model = LearningPath
     icon = "list-ol"
     list_display = ["title", "level", "featured", "locale"]
+    search_fields = ["title"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Learning paths"
 
 

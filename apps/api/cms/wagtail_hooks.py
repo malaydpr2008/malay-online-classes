@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from typing import Any
 
+import django_filters  # type: ignore[import-untyped]
+from django.db.models import QuerySet
+from django.utils import timezone
 from wagtail import hooks
+from wagtail.admin.filters import WagtailFilterSet
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
@@ -26,6 +30,8 @@ class TestimonialViewSet(SnippetViewSet):
     model = Testimonial
     icon = "openquote"
     list_display = ["name", "role", "locale"]
+    search_fields = ["name", "role", "quote"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     add_to_admin_menu = False
 
 
@@ -33,6 +39,8 @@ class NavigationMenuViewSet(SnippetViewSet):
     model = NavigationMenu
     icon = "list-ul"
     list_display = ["__str__", "locale"]
+    search_fields = ["key"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
 
 
 class FooterViewSet(SnippetViewSet):
@@ -41,10 +49,38 @@ class FooterViewSet(SnippetViewSet):
     list_display = ["__str__", "locale"]
 
 
+class AnnouncementFilterSet(WagtailFilterSet):
+    """Staff think in "now / later / over", not date ranges (018c research R4)."""
+
+    when = django_filters.ChoiceFilter(
+        label="Shows",
+        method="filter_when",
+        empty_label="Any time",
+        choices=[("now", "Showing now"), ("scheduled", "Scheduled"), ("ended", "Ended")],
+    )
+
+    class Meta:
+        model = Announcement
+        fields = ["level"]
+
+    def filter_when(self, queryset: QuerySet[Announcement], name: str, value: str) -> Any:
+        now = timezone.now()
+        if value == "now":
+            return queryset.filter(starts_at__lte=now, ends_at__gt=now)
+        if value == "scheduled":
+            return queryset.filter(starts_at__gt=now)
+        if value == "ended":
+            return queryset.filter(ends_at__lte=now)
+        return queryset
+
+
 class AnnouncementViewSet(SnippetViewSet):
     model = Announcement
     icon = "warning"
     list_display = ["message", "level", "starts_at", "ends_at", "locale"]
+    search_fields = ["message"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
+    filterset_class = AnnouncementFilterSet
 
 
 class SavedBlockViewSet(SnippetViewSet):
@@ -56,7 +92,7 @@ class SavedBlockViewSet(SnippetViewSet):
     menu_name = "saved-blocks"
     add_to_admin_menu = True
     list_display = ["name", "purpose", "locale"]
-    search_fields = ["name"]
+    search_fields = ["name", "purpose"]  # purpose is free text: "footer" finds footer blocks
     search_backend_name = None  # a plain database filter: the model isn't in the search index
 
 
