@@ -138,6 +138,11 @@ each time, click after the page's own prefetches finished; CI-like stack on the 
 
 Both targets hold on the median (< 1 s; < 0.5 s plus the 150 ms typing pause).
 
+**2026-12-07: judged by the second fastest of five, not the median of three.** In GitHub CI the median of
+three failed 3 times in 4 runs on code that didn't change the dialog (e.g. 1182 / 1132 / 713 ms, then
+1805 / 872 / 743 ms), because the other Playwright worker on the runner can only add time. The limits
+(1 s, 0.5 s) are unchanged; one lucky run can't pass and up to three disturbed runs can't fail.
+
 ## US2 · relevance on the judged set (T023, T026)
 
 `manage.py search_eval` with the real model on the CI stack's seeded library (`seed_courses` + `seed_qa`), 2026-11-09.

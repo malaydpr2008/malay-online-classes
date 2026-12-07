@@ -58,6 +58,9 @@ test("like and unlike follow the learner to another device and language", async 
 
 test("a Visitor who presses Like signs in and comes back with it applied", async ({ page }) => {
   const email = await signUpAndVerify(page, "like-visitor");
+  // let the signed-in page finish its requests first: a late answer could set the session cookie again
+  // after the clear, and the Like then went through as signed in (seen in CI, 2026-12-07)
+  await page.waitForLoadState("networkidle");
   await page.context().clearCookies();
   await ready(page, ARTICLE);
   await expect(page.getByTestId("like-lesson")).toBeEnabled();
