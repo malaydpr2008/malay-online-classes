@@ -30,10 +30,13 @@ test("an Admin starts a page from the About template from a quick action", async
   const seconds = (Date.now() - started) / 1000;
   test.info().annotations.push({ type: "SC-001 seconds", description: seconds.toFixed(1) });
   expect(seconds).toBeLessThan(60);
-  // the template filled the body: its placeholders are in the editor's value
-  const html = await page.content();
-  expect(html).toContain("Meet the teachers");
-  expect(html).toContain("What learners say");
+  // the template filled the body: its headings are in the editor's fields. Wagtail's script moves the
+  // saved blocks into inputs, whose values page.content() does not serialise, so read the values.
+  const values = await page
+    .locator("input, textarea")
+    .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value).join("\n"));
+  expect(values).toContain("Meet the teachers");
+  expect(values).toContain("What learners say");
   await expect(page.locator("#id_start_from")).toHaveCount(0); // templates only when creating
 });
 
