@@ -15,7 +15,7 @@ from wagtail.models import TaskState
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
-from workspace import attention
+from workspace import attention, quick_actions
 
 from .models import ArticlePage, Author, BlogCategory, BlogIndexPage
 
@@ -24,7 +24,8 @@ class BlogCategoryViewSet(SnippetViewSet):
     model = BlogCategory
     icon = "folder-open-inverse"
     list_display = ["name", "slug", "sort_order", "locale"]
-    search_fields = ["name"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Categories"
 
 
@@ -32,7 +33,8 @@ class AuthorViewSet(SnippetViewSet):
     model = Author
     icon = "user"
     list_display = ["name", "slug", "locale"]
-    search_fields = ["name"]
+    search_fields = ["name", "slug"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     menu_label = "Authors"
 
 
@@ -112,3 +114,26 @@ attention.register(
     allowed=can_publish_articles,
     url=lambda: reverse("wagtailadmin_reports:workflow_tasks"),
 )
+
+
+# ── Dashboard quick actions (slice 018c US4): the same check as "New article" in the menu ─────
+
+
+def _new_article_url(language: str) -> Any:
+    def url(request: Any) -> str | None:
+        blog = BlogIndexPage.objects.filter(locale__language_code=language).first()
+        if blog is None or not blog.permissions_for_user(request.user).can_add_subpage():
+            return None
+        return reverse("blog_new_article", args=[language])
+
+    return url
+
+
+for _order, _language in enumerate(("en", "hi")):
+    quick_actions.register(
+        key=f"article-{_language}",
+        label=NEW_ARTICLE[_language],
+        icon="doc-full",
+        order=10 + _order,
+        url=_new_article_url(_language),
+    )

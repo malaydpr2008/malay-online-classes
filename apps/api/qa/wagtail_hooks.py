@@ -103,6 +103,8 @@ class SuggestionViewSet(SnippetViewSet):
     menu_order = 275
     add_to_admin_menu = True
     filterset_class = SuggestionFilterSet
+    search_fields = ["title", "details"]  # slice 018c: every list searches
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     copy_view_enabled = False
     inspect_view_enabled = False
     list_per_page = 50

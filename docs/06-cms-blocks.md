@@ -169,7 +169,15 @@ New ideas for blocks keep coming through development (`new-cms-block`), tested i
 
 ## Page templates (starting compositions the admin can clone)
 Home · About · Our Goals & Donate · Institute · Subject landing · Contact · Campaign/landing page.
-**Slice 018c:** About, Contact, Subject landing and Campaign/landing become a "Start from" choice on a new
-standard page (Home, Donate and Institute are single pages that already exist).
+**Slice 018c (built, `cms/starters.py`):** About, Contact, Subject landing and Campaign/landing are a "Start from"
+choice on a new standard page (Home, Donate and Institute are single pages that already exist). Each saves and
+publishes unchanged, so blocks that would need a choice or a photo start in a form that needs none:
+
+| Template | Blocks |
+|---|---|
+| About | Hero (centred) · Rich text (our story) · Feature grid (3 values) · Instructor spotlight (all, grid) · Timeline (3 goals) · Testimonials (latest) · CTA banner |
+| Contact | Heading + intro · Contact & map · FAQ (3) · CTA banner |
+| Subject landing | Hero · Course carousel (newest; its heading asks to choose the subject) · Learning-path showcase (empty until chosen) · Q&A highlights (latest) · FAQ · CTA banner |
+| Campaign / landing | Hero · Section 1-1 (two text columns; add a picture) · Feature grid · Stats (3) · Testimonials · FAQ · Button row |
 **Article templates (slice 018):** Tutorial / How-to · News · Story · Photo essay · List ("7 ways to…"); a new
 article can start from one of them.

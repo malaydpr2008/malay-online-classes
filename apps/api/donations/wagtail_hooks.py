@@ -130,6 +130,8 @@ class DonationsViewSet(SnippetViewSet):
     menu_order = 280
     add_to_admin_menu = True
     filterset_class = DonationFilterSet
+    search_fields = ["name", "message"]  # slice 018c: every list searches
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     copy_view_enabled = False
     inspect_view_enabled = False
     list_per_page = 50

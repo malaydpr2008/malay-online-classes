@@ -16,7 +16,7 @@ from django.core.management.base import BaseCommand
 from core.seeding import refuse_in_production
 from courses.public import public_courses
 from learning.models import LessonProgress
-from workspace import metrics, periods
+from workspace import hindi, metrics, periods
 
 
 def _timed(build: Any) -> float:
@@ -47,3 +47,17 @@ class Command(BaseCommand):
             warm = _timed(lambda p=period: metrics.cached_course_report(p, courses, "all"))
             lines.append(f"course report cold {cold:.0f} ms, warm {warm:.1f} ms")
             self.stdout.write(f"{period.label}: " + "; ".join(lines))
+        self._hindi()
+
+    def _hindi(self) -> None:
+        """Hindi to update (slice 018c SC-004): the dashboard count and the full list."""
+        admin = get_user_model().objects.filter(is_superuser=True).first()
+        if admin is None:
+            self.stdout.write("Hindi to update: no superuser to time with")
+            return
+        counted = _timed(lambda: hindi.count(admin))
+        listed = _timed(lambda: hindi.waiting(admin))
+        self.stdout.write(
+            f"Hindi to update: {hindi.count(admin)} waiting; count {counted:.0f} ms, "
+            f"list {listed:.0f} ms"
+        )

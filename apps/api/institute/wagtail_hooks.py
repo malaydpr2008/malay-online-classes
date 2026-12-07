@@ -21,6 +21,8 @@ class PartnerInstituteViewSet(SnippetViewSet):
     menu_name = "partner-institute"
     add_to_settings_menu = True
     list_display = ["name", "locale"]
+    search_fields = ["name"]
+    search_backend_name = None  # a plain database filter: the model is not in the search index
     edit_handler = ObjectList(
         [
             MultiFieldPanel(

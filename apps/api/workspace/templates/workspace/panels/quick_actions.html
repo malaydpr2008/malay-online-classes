@@ -1,0 +1,12 @@
+{% load wagtailadmin_tags %}
+{% if actions %}
+<nav class="workspace-quick-actions" aria-label="Quick actions" data-testid="workspace-quick-actions">
+    <ul class="workspace-quick-actions__list">
+        {% for action in actions %}
+            <li>
+                <a class="button button-secondary bicolor icon" href="{{ action.url }}" data-testid="quick-{{ action.key }}">{% icon name=action.icon %}{{ action.label }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}

@@ -39,6 +39,13 @@ class Command(BaseCommand):
         parser.add_argument(
             "--volume", action="store_true", help="Add 10,000 Learners and ~500,000 records"
         )
+        parser.add_argument(
+            "--hindi",
+            type=int,
+            default=0,
+            metavar="N",
+            help="Add N English pages with Hindi versions, 1 in 10 behind (slice 018c timing)",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         refuse_in_production("seed_workspace")
@@ -52,6 +59,8 @@ class Command(BaseCommand):
         self._waiting_work()
         if options["volume"]:
             self._volume()
+        if options["hindi"]:
+            self._hindi_volume(options["hindi"])
         cache.clear()  # the five-minute workspace numbers
         self.stdout.write(
             self.style.SUCCESS(
@@ -106,6 +115,47 @@ class Command(BaseCommand):
             cleared_at=None,
             defaults={"detail": "Workspace demo: a problem that is still open"},
         )
+
+    def _hindi_volume(self, count: int) -> None:
+        """`count` English pages under the English home, each with a published Hindi version; a
+        person publishes every tenth English page again, so a tenth are Hindi to update."""
+        from wagtail.models import Locale
+
+        from cms.models import HomePage, StandardPage
+
+        home = HomePage.objects.filter(locale__language_code="en").first()
+        if home is None:
+            raise CommandError("Run seed_cms first: this needs the English home page")
+        person, _ = get_user_model().objects.get_or_create(
+            email=f"hindi-volume@{DOMAIN}", defaults={"full_name": "Hindi Volume Editor"}
+        )
+        hindi = Locale.objects.get(language_code="hi")
+        made = 0
+        for number in range(count):
+            slug = f"hindi-vol-{number}"
+            existing = StandardPage.objects.filter(slug=slug, locale=home.locale).first()
+            if existing is not None:
+                done = StandardPage.objects.filter(
+                    translation_key=existing.translation_key, locale=hindi, live=True
+                ).exists()
+                if done:
+                    continue
+                existing.delete()  # half made by an interrupted run
+            page = StandardPage(title=f"Volume page {number}", slug=slug)
+            home.add_child(instance=page)
+            # Published as a person, so Wagtail logs it as one; the seed's person has no role
+            self._publish(page, person)
+            translation = page.copy_for_translation(hindi).specific
+            translation.title = f"वॉल्यूम पेज {number}"
+            self._publish(translation, person)
+            if number % 10 == 0:
+                self._publish(StandardPage.objects.get(pk=page.pk), person)
+            made += 1
+        self.stdout.write(f"Hindi volume: {made} page pairs added ({count} wanted).")
+
+    @staticmethod
+    def _publish(page: Any, person: Any) -> None:
+        page.save_revision(user=person).publish(user=person, skip_permission_checks=True)
 
     def _volume(self) -> None:
         users = get_user_model()

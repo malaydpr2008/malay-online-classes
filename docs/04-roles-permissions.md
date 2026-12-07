@@ -75,7 +75,7 @@ Seeded by migration (`accounts.roles.WRITER`); page permissions on the two blogs
 - Bootstrap or scripting: `python manage.py grant_role <email> "<Role>" [--revoke]`.
 
 ## Workspace access (slice 015, `workspace/models.py`)
-The staff workspace (`/cms-admin/`) shows each role only what it may use. Four permissions guard the new screens:
+The staff workspace (`/cms-admin/`) shows each role only what it may use. Five permissions guard the new screens:
 
 | Permission | Screen | Roles |
 |---|---|---|
@@ -83,6 +83,7 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Four p
 | `workspace.view_course_analytics` | Reports → Course analytics | Super Admin, Admin (Instructor: see below) |
 | `workspace.view_learners` | Reports → Learners (read-only), Settings → Users and roles (link to `/admin/`) | Super Admin, Admin |
 | `workspace.view_audit` | Reports → Audit (read-only) | Super Admin, Admin |
+| `workspace.update_hindi` (slice 018c) | "Hindi to update" (attention card, Reports item, "Up to date") | Super Admin, Admin, Content Editor |
 
 - "Needs your attention" follows each queue's own permission: comments `engagement.moderate_comment`, suggested
   questions `qa.review_suggestion`, donation reports `donations.review_donationintent`, failed videos
