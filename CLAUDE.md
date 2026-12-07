@@ -353,6 +353,19 @@ over everything else.
   (`just shots-up` in the VM, then `just block-shots` on the host). Every page type has a `page_description`.
   `cms/tests/test_picker_help.py` fails when one is missing.
 
+## Workspace comfort (slice 018c)
+- "Start from" on a new standard page: `cms/starters.py` (`CHOICES`, `TEXTS[en|hi]`, `body()`), applied by
+  `cms.models.StandardPageForm` to an empty body on create only. Templates must pass `PageBodyBlock().clean()`
+  unchanged (`cms/tests/test_starters.py`): no required photo or empty required chooser in a template.
+- Every snippet list sets `search_fields` + `search_backend_name = None` (ORM filter; snippets aren't indexed).
+  `workspace/tests/test_list_search.py` fails for a new list without search (`NO_SEARCH`: explained exceptions only).
+- Hindi to update: `workspace.hindi` (rule from Wagtail's log: English `wagtail.publish` **with a user** vs the
+  Hindi's last publish or its `workspace.hindi_up_to_date` mark, a log action). Jobs that publish must keep
+  `log_action=False` (as `ytsync`) or publish without a user, or they would list Hindi pages. Permission
+  `workspace.update_hindi` (Admin, Content Editor). No table: the mark is the log entry.
+- Dashboard quick actions: `workspace.quick_actions.register(key, label, icon, order, url)` from each app's
+  `wagtail_hooks.py`; `url(request)` makes the form's own permission check and returns None to hide.
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this

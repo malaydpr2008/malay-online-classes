@@ -35,7 +35,7 @@ One Playwright admin spec (create an About page from the template; dashboard qui
 the attention count is one query per item kind (pages, saved blocks) and is read once per request (015 registry).
 Public budgets unchanged (no web change).
 
-**Constraints**: no rule changes (FR-017); staff screens English; template placeholders en/hi; the workspace keeps
+**Constraints**: no rule changes (FR-018); staff screens English; template placeholders en/hi; the workspace keeps
 storing no rows of its own (015 data-model).
 
 **Scale/Scope**: 4 templates, ~15 snippet lists, 1 attention kind, 1 report page + 1 POST action, 6 quick actions.
@@ -51,7 +51,7 @@ storing no rows of its own (015 data-model).
 | III. Test-First Where It Matters | Permission-bearing parts (quick actions per role, Hindi list refusal and mark) tested before wiring; guard test for list search; template validation test. |
 | IV. Content Is Bilingual and Structured | Template placeholders in en and hi (test checks both); Hindi to update exists to keep the two languages in step. |
 | V. Premium, Accessible, Fast | Admin only: Wagtail's own accessible components (buttons, listing, filters); public budgets untouched. |
-| VI. Secure and Private by Default | Quick actions hidden by the same checks as their forms, forms still refuse; Hindi list and mark need `workspace.update_hindi` + edit permission on the item; mark is CSRF POST, audit-logged by kind and number. |
+| VI. Secure and Private by Default | Quick actions hidden by the same checks as their forms, forms still refuse; Hindi list and mark need `workspace.update_hindi` + edit permission on the item; mark is a CSRF POST recorded in Wagtail's log (who, when) on the Hindi item. |
 | VII. Self-Hosted, Reproducible Operations | One data migration (grants), applied by the normal deploy; nothing for `setup_site`. |
 | VIII. Simplicity and Boring Technology | No new table, no index rebuild, no dependency: Wagtail's log, filters and ORM search. |
 | IX. Automate Repetition | Guard tests catch a future list without search and a template block outside the page set. |

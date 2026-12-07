@@ -23,7 +23,7 @@ Every snippet list accepts `q` (part of the name, case-insensitive). Filters:
 | Method · path | Who | Answer |
 |---|---|---|
 | `GET /cms-admin/reports/hindi/` | `workspace.update_hindi` | list, newest English change first, 50 per page; columns: title, type, English published (by whom), Hindi last updated, actions *Edit Hindi*, *View English*, *Up to date* |
-| `POST /cms-admin/reports/hindi/<kind>/<id>/up-to-date/` | same + `change` on that Hindi item | logs the mark, audit record, redirect to the list with "Marked up to date"; 404 for an item not on this person's list |
+| `POST /cms-admin/reports/hindi/<kind>/<id>/up-to-date/` | same + `change` on that Hindi item | logs the mark (Wagtail log entry), redirect to the list with "Marked up to date"; 404 for an item not on this person's list |
 
 Others: Wagtail's permission-denied redirect (as the 015 report pages). Attention kind `hindi`, label "Hindi to
 update", icon `globe`, order 30, links to the list.

@@ -32,8 +32,7 @@ published by a person again → listed. English unpublished or deleted, Hindi de
 ## Up to date mark (log entry)
 
 `PageLogEntry` / `ModelLogEntry`, action `workspace.hindi_up_to_date` (label "Marked up to date with English"),
-`user` = who, `timestamp` = when, on the Hindi item; plus `accounts.audit.record("hindi_marked", actor=user,
-label="page 123" | "saved block 7")`.
+`user` = who, `timestamp` = when, on the Hindi item (shown in its history and Wagtail's site history report).
 
 ## Permission
 

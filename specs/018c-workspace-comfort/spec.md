@@ -28,7 +28,7 @@ Automatic translation of stale Hindi is out.
 
 - Q: What takes a Hindi page off "Hindi to update"? → A: A newer Hindi version being published, or an Admin or
   Editor pressing "Up to date" when the English change needed no Hindi change; saving a Hindi draft does not
-  (FR-012, FR-018).
+  (FR-012, FR-017).
 - Q: Do English changes written by the YouTube sync put the Hindi lesson on the list? → A: No: only English changes
   published by a person count (FR-009).
 - Q: Besides pages, what does "Hindi to update" track? → A: Pages and Saved blocks (both publish and have Hindi
@@ -78,9 +78,9 @@ get Hindi placeholders; edit an existing page and see no Start from choice.
 
 An Editor looking for the "Mathematics" subject or the "exam-tips" tag types the name into the list's search box and
 finds it, whatever the list: Subjects, Tags, Instructors, Learning paths, Testimonials, Announcements, Saved blocks,
-Navigation menus, Footers, Blog categories, Authors, Videos, and the queues. Lists where narrowing helps also filter:
-Announcements by when they show (showing now, scheduled, ended) and by level, Saved blocks by purpose, translatable
-lists by language.
+Navigation menus, Blog categories, Authors, Videos, and the queues. Lists where narrowing helps also filter:
+Announcements by when they show (showing now, scheduled, ended) and by level, Saved blocks by searching their purpose
+too, translatable lists by language.
 
 **Why this priority**: lists grow with every course and article; scrolling through pages of tags to find one is
 daily friction, and only a few lists search today.
@@ -94,8 +94,8 @@ part of it and see it found; on Announcements, filter "Scheduled" and see only a
    list shows that item (and no unrelated items), whatever its letter case, in English or Hindi.
 2. **Given** the Announcements list, **When** filtered by "Showing now", "Scheduled" or "Ended", **Then** it shows
    only announcements whose show-between dates place them there at the current time.
-3. **Given** the Saved blocks list, **When** filtered by a purpose, **Then** it shows only saved blocks with that
-   purpose.
+3. **Given** the Saved blocks list, **When** a word of a block's purpose is searched ("footer"), **Then** it shows
+   the saved blocks meant for that place.
 4. **Given** a new snippet list added in a later slice without search, **When** the tests run, **Then** a test fails
    and names the list.
 
@@ -181,8 +181,8 @@ today.
 - **Changes made by the YouTube sync** to English lessons (titles, descriptions, order) don't count: only English
   changes published by a person do (owner, 2026-12-07).
 - **Search with Devanagari text** in translatable lists finds Hindi items by their Hindi name.
-- **Search in very short lists** (Footer, Navigation menus: one per language) still works; it is offered for
-  consistency, not need.
+- **Search in very short lists:** Navigation menus search by their key for consistency. Footers are the one list
+  without search: there is one per language and nothing to search by (the guard test names this exception).
 
 ## Requirements *(mandatory)*
 
@@ -216,7 +216,8 @@ today.
   has no name: an announcement's message, a testimonial's person and quote), case-insensitive, matching any part of
   the name.
 - **FR-007**: Lists MUST add filters where they help: Announcements by when they show (Showing now / Scheduled /
-  Ended) and level; Saved blocks by purpose; every translatable list by language.
+  Ended) and level; Saved blocks searched by name and purpose (purpose is free text); every translatable list
+  by language.
 - **FR-008**: A test MUST fail when any snippet list registered in the workspace has no search.
 
 **Hindi to update (US3)**
@@ -230,7 +231,7 @@ today.
   type, when the English was published, when the Hindi was last updated, a link to edit the Hindi version and a
   link to the English version. The list is refused to people who may not see the kind.
 - **FR-012**: The Hindi version's **last update** is the later of: its last publish (its creation, if never
-  published) and the last time someone marked it Up to date (FR-018). Saving a Hindi draft does not count.
+  published) and the last time someone marked it Up to date (FR-017). Saving a Hindi draft does not count.
 - **FR-013**: Covered: every page type that can have a Hindi version (standard, legal, home, institute, donate,
   courses, chapters, lessons, Questions, blog and articles) and Saved blocks. Menus, footers, testimonials and other
   snippets without publishing are not covered. Nothing is translated automatically.
@@ -245,13 +246,13 @@ today.
 - **FR-016**: An action whose target does not exist (no blog, no English home, no courses section) MUST be hidden.
   Hidden actions change nothing about access: their forms refuse exactly as today.
 
-- **FR-018**: Each row MUST offer **Up to date** to people who may edit that Hindi item: it records who marked it and
+- **FR-017**: Each row MUST offer **Up to date** to people who may edit that Hindi item: it records who marked it and
   when (in the audit log), and takes the row off the list until a person publishes the English again. It changes
   no content.
 
 **Throughout**
 
-- **FR-017**: No rule changes: permissions, workflows, publishing, the website and its API stay as they are. The
+- **FR-018**: No rule changes: permissions, workflows, publishing, the website and its API stay as they are. The
   public website ships no new code (budgets untouched).
 
 ### Key Entities

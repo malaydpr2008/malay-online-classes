@@ -200,24 +200,33 @@ found. Each removes typing or guessing; none changes a rule.
   page slugs follow the title.
 - *(018b, built)* **Every page type says what it is for** in "Add child page" (`page_description` on every page type), e.g.
   "Standard page: About, Contact, any free page built from blocks".
-- *(018c)* **New pages can start from a template.** The page templates of `docs/06-cms-blocks.md` (About, Contact, Subject
-  landing, Campaign/landing) become a "Start from" choice on a new standard page, as articles already have.
-- *(018c)* **Every list can be searched**, and filtered where it helps: Tags, Subjects, Instructors, Learning paths,
-  Testimonials, Announcements (by active/scheduled/ended), Saved blocks (by purpose). Today only a few lists search.
-- *(018c)* **Hindi that fell behind** becomes an attention kind: a Hindi page whose English version was published after the
-  Hindi one was last updated, linking to its translation. It shows Admins and Editors the pages to bring up to date.
-- *(018c)* **Quick actions on the dashboard**, each shown only to people allowed to do it: New article, New page, New course,
-  Upload video, Add YouTube video.
+- *(018c, built)* **New pages can start from a template.** A new standard page offers "Start from": About, Contact,
+  Subject landing, Campaign / landing (`cms/starters.py`, compositions in `docs/06-cms-blocks.md`). The chosen layout
+  fills an empty body once, with placeholder text in the page's language; nothing is stored and editing never offers it.
+- *(018c, built)* **Every list can be searched** by name (part of it, any case, English or Hindi); Footers are the one
+  exception (one per language). Announcements also filter by *Shows*: showing now / scheduled / ended, and by level;
+  Saved blocks search their purpose too ("footer" finds footer blocks); translatable lists filter by language.
+  A test fails when a new list has no search.
+- *(018c, built)* **Hindi to update** (attention kind, Reports → Hindi to update): Hindi pages and Saved blocks whose
+  English version **a person** published after the Hindi was last published (YouTube sync changes don't count). Each
+  row links to edit the Hindi and open the English, and has **Up to date** for English changes that need no Hindi
+  change (a typo, a photo): it takes the row off until the English is published again and shows in the Hindi page's
+  history. Saving a Hindi draft keeps the row. Admins and Content Editors (`workspace.update_hindi`), limited to the
+  Hindi pages they may edit.
+- *(018c, built)* **Quick actions on the dashboard**, each shown only when the person passes its form's own check:
+  New article (English), New article (Hindi), New page, New course, Upload video, Add YouTube video. Admins and
+  Content Editors see all six, Writers the two article actions, Reviewers none.
 
 Already there, so in neither slice: autosave and live preview while editing (Wagtail 8.1 defaults), editor
 comments on pages, scheduled publishing, article templates, the attention counts.
 
 **Dashboard (first screen), top to bottom:**
+0. *Quick actions* (slice 018c): the forms this person may open, one click each; nothing when none.
 1. *Getting started* (Super Admin, Admin; while a required step is open): donation details, first subject, first
    video, first course, home page edited, and two optional steps (YouTube playlist, second staff member with 2FA).
    Each step is read from the site's data and links to where it is done. It can be hidden and brought back.
 2. *Needs your attention*: one card per kind of waiting work the person may act on, with its count, linking to the
-   queue filtered to the waiting items. "Everything is handled" when nothing waits.
+   queue filtered to the waiting items. "Everything is handled" when nothing waits. Slice 018c adds *Hindi to update*.
 3. *How the site is doing* (Super Admin, Admin): new learners, active learners, lesson completions with the change
    against the period before, and the five most active courses. Period 7 / 30 / 90 days, remembered per person.
 4. Wagtail's own panels: content awaiting the person's review, their submissions, recent edits, locked pages.

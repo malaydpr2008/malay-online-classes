@@ -27,7 +27,7 @@ Format as in `specs/000-foundation/research.md`: Decision · Rationale · Altern
 - **Rationale:** FR-003 (a draft saves, published unchanged renders). Wagtail defers required *page* fields on draft
   saves, but block validation is not deferred, so a template with an empty required chooser would block the first
   save.
-- **Alternatives:** relaxing block rules for templates (changes a rule, FR-017).
+- **Alternatives:** relaxing block rules for templates (changes a rule, FR-018).
 
 Final compositions (supersede the spec's FR-004 wording where they differ):
 
@@ -60,7 +60,9 @@ Final compositions (supersede the spec's FR-004 wording where they differ):
 - **Decision:** Wagtail already shows a **Locale** filter on translatable snippet lists (generic `IndexView`,
   `locale` handling), so "by language" needs nothing. Announcements get a `WagtailFilterSet` with a `when`
   choice filter (Showing now: `starts_at ≤ now < ends_at`; Scheduled: `starts_at > now`; Ended: `ends_at ≤ now`)
-  and `level`; Saved blocks `list_filter = ["purpose"]`.
+  and `level`. **Saved blocks:** `purpose` turned out to be free text ("where it is meant to go"), not a
+  fixed list, so a filter can't offer choices; instead the list's search covers `name` and `purpose` ("footer"
+  finds blocks meant for the footer). Decided while building US2.
 - **Alternatives:** date-range filters on Announcements (staff think in "now / later / over").
 
 ## R5 · Hindi to update: derived from Wagtail's log, no new table
@@ -73,8 +75,9 @@ Final compositions (supersede the spec's FR-004 wording where they differ):
   - **Hindi last update:** the latest of the Hindi item's `last_published_at`, its latest
     `workspace.hindi_up_to_date` log entry, and (never published) its `wagtail.create` log entry.
   - **Up to date** is a custom log action (`register_log_actions` hook, label "Marked up to date with English"):
-    it shows in the Hindi page's own history and Wagtail's site history, and `accounts.audit.record("hindi_marked",
-    label=f"page {id}")` puts it in the workspace audit (labelled by kind and number, never text, as 015 requires).
+    it shows in the Hindi page's own history and in Wagtail's site history report, with who and when. *Decided
+    while building:* no `AuthEvent` record as well: that trail is for sign-in and account-security events (its
+    choices would need an accounts migration), and the Wagtail log already is the record of content actions.
   - One annotated query per kind (pages, Saved blocks): Hindi rows joined to English rows on `translation_key`
     (English live), `Subquery(Max(timestamp))` on log entries; the count is `.count()` of the same queryset.
 - **Who:** a new permission `workspace.update_hindi` ("Can see and mark Hindi to update") granted to Admin and
