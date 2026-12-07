@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 from typing import Any
 
+from django import forms
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -33,6 +34,7 @@ from wagtail_localize.fields import SynchronizedField
 from core.slugs import SlugFromTitleMixin
 from engagement.profanity import starter_words
 
+from . import starters
 from .blocks import PageBodyBlock, SavedContentBlock
 from .blocks.common import LinkBlock, link_payload
 from .paths import DEFAULT_LANGUAGE, LANGUAGES, RESERVED_SLUGS
@@ -66,6 +68,32 @@ class CmsPageForm(SlugFromTitleMixin, WagtailAdminPageForm):
         if error:
             self.add_error("slug", error)
         return cleaned
+
+
+class StandardPageForm(CmsPageForm):
+    """A new standard page can start from a template (slice 018c, research R1): create only."""
+
+    start_from = forms.ChoiceField(
+        choices=starters.CHOICES,
+        required=False,
+        label="Start from",
+        help_text="Fills an empty page with a starting layout you can change freely",
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:  # templates only when creating
+            self.fields.pop("start_from", None)
+
+    def save(self, commit: bool = True) -> Any:
+        page = super().save(commit=False)
+        template = self.cleaned_data.get("start_from") or ""
+        if template and not page.body:
+            language = self.parent_page.locale.language_code if self.parent_page else "en"
+            page.body = starters.body(template, language)
+        if commit:
+            page.save()
+        return page
 
 
 class BasePage(HeadlessPreviewMixin, Page):
@@ -135,6 +163,12 @@ class StandardPage(BasePage):
     page_description = "A free page built from blocks: About, Contact, a landing page."
     parent_page_types = ["cms.HomePage", "cms.StandardPage"]
     subpage_types = ["cms.StandardPage", "cms.LegalPage"]
+    base_form_class = StandardPageForm
+    content_panels = [
+        *Page.content_panels,
+        FieldPanel("start_from"),  # form-only, on create (StandardPageForm)
+        FieldPanel("body"),
+    ]
 
     class Meta:
         verbose_name = "Standard page"
