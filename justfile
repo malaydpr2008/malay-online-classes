@@ -99,6 +99,10 @@ seed-blog *args: _require-up
 blog-load: _require-up
 	{{dc}} exec api python manage.py blog_timing
 
+# Slice 018d: public read timings in en and hi (catalog, course, lesson, Answers, CMS page, sitemaps; cache misses)
+language-load *args: _require-up
+	{{dc}} exec api python manage.py language_timing {{args}}
+
 # Slice 018a: page API time with saved blocks vs the same content inlined (/landing-sample; seed_cms --layout-sample)
 layout-load: _require-up
 	{{dc}} exec api python manage.py layout_timing
