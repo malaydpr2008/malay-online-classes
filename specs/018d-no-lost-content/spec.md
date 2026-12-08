@@ -250,8 +250,11 @@ languages; then deliberately break one read and see the guard fail.
 
 **Guard (US4)**
 
-- **FR-017**: An automated guard MUST create English-only and Hindi-only items of every page kind and assert that every
-  registered public read returns each item for both languages with the correct shown language and fallback flag.
+- **FR-017**: An automated guard MUST create English-only and Hindi-only items of every page kind that can exist in one
+  language, plus subjects, learning paths and shares, and assert that every registered public read returns each item
+  for both languages with the correct shown language and fallback flag. Single pages that site setup always creates in
+  both languages (home, institute, gallery, donate, blog index) are listed as explained exceptions; a new page type
+  must have fixtures or an explained exception.
 - **FR-018**: A check MUST fail when a public read exists that is not registered with the guard and not listed as an
   explained exception.
 

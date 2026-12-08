@@ -128,6 +128,12 @@ A second test enumerates the public API's URL patterns (views under `/api/v1/` t
 for a view that is neither covered by a registry case nor listed in `NOT_CONTENT` (an explained allow-list: session,
 health, edit-link, tokens…). This is how "a new public read without the fallback" fails (SC-003).
 
+**Out of the one-language fixtures, on purpose:** the home page, the institute page, the gallery, the donate page and
+the two blog index pages. Each is a single page that `setup_site` creates in both languages and that the site cannot
+run without, so a one-language version does not arise; they are still covered by the CMS page-by-path case through
+the shared resolution walk, and they keep their own route tests (017, 009, 018). The registry lists them in
+`ALWAYS_BILINGUAL` with this reason, so a new single-page type must be placed there or given fixtures.
+
 ## R10 · Preview for every page type
 
 **Decision**: `PreviewView` dispatches on the page's class to a preview builder that reuses the public payload builder
@@ -169,6 +175,7 @@ dynamic import wrapper — chosen per view during implementation; guard tests ar
 
 **Decision**: measure before/after with a new `just language-load` (API timings: catalog page 1, rows, course, lesson,
 Answers page 1, Question, CMS page by path, sitemap courses/lessons) at `seed_blog --volume` + `seed_qa --questions
-500` + a new `seed_courses --hindi-only N` volume option. Target SC-004: within 10% of the main-branch numbers.
+500` + `seed_courses --hindi-only N` (N = 200: 200 Hindi-only courses and 100 Hindi-only lessons in bilingual courses), on
+both the `main` baseline run (where they are simply invisible) and the branch run, so both measure the same rows. Target SC-004: within 10% of the main-branch numbers.
 `lead()` adds one anti-join per list; R3's walk adds one query per path segment on CMS pages (ISR, revalidation only).
 No new web dependency; no client component on shared routes; preview views are server components on a dynamic route.

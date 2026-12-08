@@ -26,6 +26,7 @@ video as its poster facade.
 | `cms.preview.unavailableTitle` | This preview couldn't be shown | यह प्रीव्यू नहीं दिखाया जा सका |
 | `cms.preview.unavailableBody` | Save the draft and open the preview again. If it still fails, tell the site admin. | ड्राफ़्ट सेव करें और प्रीव्यू फिर से खोलें। फिर भी न दिखे तो साइट एडमिन को बताएं। |
 
-`cms.fallbackNotice` is removed (replaced by `cms.onlyIn.*`); `blog.onlyIn` / `blog.badge` stay. `just i18n-check`
+`cms.fallbackNotice` is removed (replaced by `cms.onlyIn.*`) and `blog.badge` is removed (replaced by
+`cms.languageBadge.*`, used by the article card and header too); `blog.onlyIn` stays for its article wording. `just i18n-check`
 holds both files in step. Labels reach client components only through the namespaces in `LocaleDocument.tsx` (no new
 client namespace: notice and badge are server markup).

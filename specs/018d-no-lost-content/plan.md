@@ -63,7 +63,8 @@ endpoints registered with the guard, 8 view components extracted from routes, 6 
 ## en/hi strings
 
 See [contracts/web.md § Strings](contracts/web.md): `cms.onlyIn.{en,hi}`, `cms.languageBadge.{en,hi}`,
-`cms.preview.unavailableTitle`, `cms.preview.unavailableBody`; `cms.fallbackNotice` removed. Admin clash message is
+`cms.preview.unavailableTitle`, `cms.preview.unavailableBody`; `cms.fallbackNotice` and `blog.badge` removed (one
+badge key for every kind). Admin clash message is
 English (staff screens).
 
 ## API endpoints
