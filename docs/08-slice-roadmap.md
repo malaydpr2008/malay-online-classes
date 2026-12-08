@@ -33,7 +33,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018a | Layout tools for editors (section/grid, saved blocks, button and card styles) | 018 | ✅ (`specs/018a-layout-tools/`) |
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
-| 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ⬜ |
+| 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | 🟨 (`specs/018d-no-lost-content/`) |
 
 ---
 
