@@ -16,8 +16,10 @@ Inputs: the spec, the dev VM probe of 2026-12-08 (roadmap § 018d), and a read o
   `translation_key → (version to show, fallback?)` for **any** lead language: the reader's-language version when it
   is live and public, else the lead version with `fallback=True`. It no longer returns early for English.
 
-`courses.public.public_courses()`, `public_lessons_by_key()`, `qa.public.public_questions()`, `cms.paths` and the
-search/sitemap readers are rewritten on top of it; their names and call sites stay, so engagement, progress,
+`courses.public.public_courses()`, `public_lessons_by_key()`, `public_subjects()`, `public_paths()` (snippets:
+`lead()` works on any model with `translation_key` and `locale`; for snippets the candidate rule is `is_archived=False`
+or `live=True` instead of the page tree), `qa.public.public_questions()`, `cms.paths` and the search/sitemap readers are
+rewritten on top of it; `localized_snippets` becomes two-way like `serve`; their names and call sites stay, so engagement, progress,
 bookmarks, cards and workspace metrics (all keyed by `translation_key`) follow without their own change.
 
 **Rationale**: the bug is one assumption ("the English row is the item") repeated in ~50 places; most callers already

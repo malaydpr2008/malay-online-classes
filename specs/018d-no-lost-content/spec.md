@@ -177,7 +177,11 @@ languages; then deliberately break one read and see the guard fail.
   lesson (FR-007).
 - **Masterclass in Hindi only**: lives at `/masterclass/{slug}` and `/hi/masterclass/{slug}` like any masterclass.
 - **Hindi section page missing**: the Hindi courses section or Answers section is a draft or absent; Hindi lists still
-  show every public course or Question (the English section stands in), as the blog does after PR #27.
+  show every public course or Question (the English section stands in), as the blog does after PR #27. Items created
+  only in Hindi under that draft section stay hidden until it is published (their own section is part of their public
+  rule, like an article's blog).
+- **English version unpublished, Hindi live**: the Hindi version becomes the lead; English readers see it at the same
+  address with the notice until the English is published again.
 - **Engagement on a one-language item**: likes and comments attach to the item (one target per item, whichever language
   it was created in); when the other version appears they stay attached (they are keyed by the item, not the language).
 - **Old preview links of non-page types** (saved blocks): keep today's behaviour.
@@ -211,7 +215,10 @@ languages; then deliberately break one read and see the guard fail.
   the catalog (and its filters and paging), subject pages, learning paths, home rows and blocks (course listing,
   Q&A highlights, instructor spotlight, testimonials' course links, article list already), "Continue learning" and My
   Learning, the course page's chapter and lesson lists, a lesson's previous/next, related items, similar questions,
-  the Answers list and the staff reports that count public lessons.
+  the Answers list and the staff reports that count public lessons. Subjects and learning paths follow the same rule
+  themselves: one created only in Hindi (or only in English) is listed once in the catalog filters, the subject and
+  path lists and the home rows, and its own page answers in both languages with the notice; its name is shown in the
+  language that exists.
 - **FR-007**: Course totals (lessons, minutes) and course progress MUST count every public lesson of the course once,
   whatever its language.
 - **FR-008**: The language badge and notice MUST use the existing components and wording, in both languages, with no
@@ -271,8 +278,9 @@ languages; then deliberately break one read and see the guard fail.
 
 - **SC-001**: 100% of one-language items of every page kind (both directions) are reachable at both language addresses
   and appear in every list, search and sitemap of their kind (guard test, E2E for page, course and Question).
-- **SC-002**: 100% of page types open a working admin preview of a draft (11 types counted today plus any added later;
-  a test enumerates page types).
+- **SC-002**: 100% of page types open a working admin preview of a draft (14 types today: home, standard, legal, blog
+  index, article, institute, gallery, donate, courses section, course (incl. masterclass), chapter, lesson, Answers
+  section, Question; plus any added later: a test enumerates page types).
 - **SC-003**: Adding a public read without the fallback fails the test suite (demonstrated once by breaking a read).
 - **SC-004**: Visitors see no slower pages: catalog, course, lesson, Answers and home API answers stay within 10% of
   their slice 018c timings at the seeded volume, and the home JS, LCP and CLS budgets hold.
@@ -286,7 +294,9 @@ languages; then deliberately break one read and see the guard fail.
 - A chapter has no page of its own (lesson URLs skip the chapter); its preview shows its course page.
 - Item identity across languages is the translation key already used for progress, likes and bookmarks, so no data
   migration is needed; production has no Hindi-only content to move.
-- Snippets (subjects, tags, instructors, learning paths) already fall back to the original when untranslated; a
-  learning path that exists only in Hindi is in scope for lists (FR-006).
+- Snippets fall back one way only today: an untranslated English subject, tag, instructor or learning path shows in
+  English to Hindi readers, but the public lists of subjects and learning paths read English records only (checked
+  2026-12-08), so one created only in Hindi is lost. That gap is in scope (FR-006). Tags and instructors are not
+  listed on their own and appear only through the items that use them.
 - Previews of saved blocks keep their own route and behaviour (slice 018a).
 - Out of scope: automatic translation; changing who may publish; a "language" filter on lists.

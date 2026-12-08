@@ -39,7 +39,7 @@ preview builders per type and error codes, the guard and its URL-enumeration che
 **Constraints**: public rules unchanged apart from language (FR-019); no new data about people (FR-020); public pages
 stay ISR; previews `no-store`, `noindex`; no client component added to shared routes.
 
-**Scale/Scope**: 11 page types to preview (8 new), ~20 schemas gain `language`, 5 read modules rebuilt, ~25 public
+**Scale/Scope**: 14 page types to preview (7 new; a masterclass is a course format), ~20 schemas gain `language`, 5 read modules rebuilt, ~25 public
 endpoints registered with the guard, 8 view components extracted from routes, 6 strings (en/hi).
 
 ## Constitution Check
@@ -77,7 +77,7 @@ public read; `GET /api/v1/cms/preview/` returns `PreviewPayload` (by `kind`) wit
 | Acceptance | Test |
 |---|---|
 | Hindi-only page reachable at `/x` and `/hi/x` with notice (US1-1) | `cms/tests/test_paths_two_way.py`: resolution walk finds Hindi-only page, English-only page, Hindi page under a parent with a different Hindi slug; `GET cms/pages/?path=` en/hi → `language`, `fallback`, `translations`. E2E `no-lost-content.spec.ts`. |
-| Hindi-only course, lessons, progress (US1-2, 3) | `courses/tests/test_two_way.py`: catalog/rows/subject/path include it once with `language: hi`; course + lesson + masterclass 200 in both locales; progress report on its lesson accepted. E2E: open, play facade, badge in catalog. |
+| Hindi-only course, lessons, progress (US1-2, 3) | `courses/tests/test_two_way.py`: catalog/rows/subject/path include it once with `language: hi`; a Hindi-only subject and learning path are listed and their pages answer in both locales; `/hi/courses` still lists English courses while the Hindi courses section is a draft; course + lesson + masterclass 200 in both locales; progress report on its lesson accepted. E2E: open, play facade, badge in catalog. |
 | Later English version keeps engagement (US1-4) | same file: like + bookmark + progress on Hindi-only, then publish English translation → address unchanged, counts/progress same; renamed English slug → redirect. |
 | hreflang/canonical (US1-5) | `sharing/tests/test_sitemap.py` (locales `["hi"]`); Vitest `seo.test.ts` (fallback canonical to `/hi/...`). |
 | Mixed course (US1-6, Q1) | `courses/tests/test_mixed_tree.py`: merge order with anchors (start, middle, end, Hindi-only chapter); totals count union on every version; prev/next across a Hindi-only lesson. E2E: badge in `algebra-basics` curriculum. |
@@ -127,7 +127,7 @@ apps/api/
 │   ├── serializers.py             # PreviewPayload, language fields
 │   └── tests/test_paths_two_way.py, test_preview_all_types.py
 ├── courses/
-│   ├── public.py                  # public_courses/lessons/chapters on lead(); mixed-tree merge (R4)
+│   ├── public.py                  # public_courses/lessons/chapters, public_subjects/paths on lead(); mixed-tree merge (R4)
 │   ├── api.py                     # builders split: by slug (public) / from object (preview); language fields
 │   ├── totals.py, signals.py      # union totals on every version (R5)
 │   ├── redirects.py               # lead change records a redirect
