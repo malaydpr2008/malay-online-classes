@@ -58,7 +58,10 @@ class InstructorSpotlightBlock(LibraryBlock):
         from courses.public import localized_snippets
 
         data = super().get_api_representation(value, context)
-        english = Instructor.objects.filter(locale__language_code=DEFAULT_LANGUAGE)
+        from core.languages import lead
+
+        # one row per instructor, in any language (slice 018d: one added only in Hindi is shown)
+        english = lead(Instructor.objects.all())
         if value.get("source") == "chosen":
             keys = [item.translation_key for item in value.get("instructors") or [] if item]
             found = {

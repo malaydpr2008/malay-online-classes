@@ -14,6 +14,7 @@ import pytest
 from django.test import Client
 
 from core.public_reads import CASES, Case
+from courses.tests.factories import subject as english_subject
 
 from . import language_fixtures as build
 
@@ -23,6 +24,7 @@ pytestmark = pytest.mark.django_db
 def _items(kind: str) -> dict[str, str]:
     """{language the item exists in: identity the read reports}."""
     build.ensure_site()
+    build.courses_index("hi")
     if kind == "page":
         build.english_only_page()
         build.hindi_only_page()
@@ -35,11 +37,37 @@ def _items(kind: str) -> dict[str, str]:
         build.english_only_course()
         build.hindi_only_course()
         return {"en": "english-only-course/lesson-1-1", "hi": "hindi-sample-course/pehla-path"}
+    if kind == "masterclass":
+        _english_masterclass()
+        build.hindi_only_course("hindi-masterclass", format="masterclass")
+        return {"en": "english-masterclass", "hi": "hindi-masterclass"}
+    if kind == "subject":
+        build.hindi_only_subject()
+        english_subject("English subject", "english-subject")
+        return {"en": "english-subject", "hi": "kala"}
+    if kind == "path":
+        english = build.english_only_course()
+        hindi = build.hindi_only_course()
+        build.learning_path("en", "english-path", [english])
+        build.hindi_only_learning_path([hindi])
+        return {"en": "english-path", "hi": "hindi-path"}
     if kind == "question":
         build.english_only_question()
         build.hindi_only_question()
         return {"en": "english-only-question", "hi": "hindi-sample-question"}
     raise AssertionError(f"no one-language items for kind {kind!r}")
+
+
+def _english_masterclass() -> None:
+    from courses.models import ChapterPage
+    from courses.tests.factories import course, ready_video, video_lesson
+
+    master = course("English masterclass", "english-masterclass", chapters=0, format="masterclass")
+    chapter = ChapterPage(title="Masterclass", slug="masterclass")
+    master.add_child(instance=chapter)
+    chapter.save_revision().publish()
+    video_lesson(chapter, ready_video())
+    master.save_revision().publish()
 
 
 def _params() -> list[Any]:

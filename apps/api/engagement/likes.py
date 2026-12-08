@@ -9,6 +9,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.db.models import Count
 
+from core.languages import anchors
+
 from .models import Like
 from .targets import Target
 
@@ -39,18 +41,30 @@ def count_for(target: Target) -> int:
     return Like.objects.filter(**target.filter).count()
 
 
-def public_counts(model: Any, ids: Iterable[int]) -> dict[int, int | None]:
-    """Public counts for many pages of one type, in one query (course cards)."""
-    ids = list(ids)
+def public_counts(
+    model: Any, pages: Iterable[Any], *, anchored: bool = True
+) -> dict[int, int | None]:
+    """Public counts for many pages of one type (any language version), keyed by the given pages'
+    pks; rows are read at each item's anchor (`targets`), or at the pages themselves when
+    `anchored` is False (articles: their original version, ADR-0016). Two queries (cards)."""
+    pages = list(pages)
+    if anchored:
+        first = anchors(model, [page.translation_key for page in pages])
+    else:
+        first = {page.translation_key: page.pk for page in pages}
     rows = (
         Like.objects.filter(
-            content_type=ContentType.objects.get_for_model(model), object_id__in=ids
+            content_type=ContentType.objects.get_for_model(model),
+            object_id__in=list(first.values()),
         )
         .values("object_id")
         .annotate(total=Count("id"))
     )
     totals = {row["object_id"]: row["total"] for row in rows}
-    return {pk: public_count(totals.get(pk, 0)) for pk in ids}
+    return {
+        page.pk: public_count(totals.get(first.get(page.translation_key, page.pk), 0))
+        for page in pages
+    }
 
 
 def state(user: Any, target: Target) -> dict[str, Any]:

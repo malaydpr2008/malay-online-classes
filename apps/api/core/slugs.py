@@ -51,18 +51,32 @@ class SlugFromTitleMixin:
     """For a Wagtail admin form (page or snippet) with a `slug` field."""
 
     slug_source = "title"
+    # pages: refuse an address another item uses in the other language's tree (slice 018d R6);
+    # a form with its own check of the same rule (articles: `blog.paths.slug_taken`) turns it off
+    check_address_clash = True
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._fill_slug()
 
     def slug_is_free(self, slug: str) -> bool:
-        """Pages: no sibling uses it. Snippet and other forms override this."""
+        """Pages: no sibling uses it, and no other item in the other language's tree has this
+        address (slice 018d research R6). Snippet and other forms override this."""
         form: Any = self
-        parent = form.parent_page if form.instance.pk is None else form.instance.get_parent()
+        parent = self._page_parent()
         if parent is None:
             return True
-        return not parent.get_children().filter(slug=slug).exclude(pk=form.instance.pk).exists()
+        if parent.get_children().filter(slug=slug).exclude(pk=form.instance.pk).exists():
+            return False
+        from .addresses import clash
+
+        return clash(slug, parent, form.instance) is None
+
+    def _page_parent(self) -> Any:
+        form: Any = self
+        if not hasattr(form, "parent_page"):
+            return None
+        return form.parent_page if form.instance.pk is None else form.instance.get_parent()
 
     def _fill_slug(self) -> None:
         form: Any = self
@@ -85,6 +99,15 @@ class SlugFromTitleMixin:
     def clean(self) -> dict[str, Any]:
         cleaned: dict[str, Any] = super().clean()  # type: ignore[misc]
         form: Any = self
+        slug = cleaned.get("slug") or ""
+        parent = self._page_parent()
+        if self.check_address_clash and parent is not None and slug and "slug" not in form._errors:
+            from .addresses import clash, clash_message
+
+            other = clash(slug, parent, form.instance)
+            if other is not None:
+                # one address, one page: in either language (slice 018d FR-004, research R6)
+                form.add_error("slug", clash_message(other))
         if "slug" in form._errors and ascii_slug_error(form.data.get("slug") or ""):
             # a snippet's SlugField refuses it first with Django's wording: say what pages say
             # (FR-017) (page forms allow Unicode in the field and add this message in their own

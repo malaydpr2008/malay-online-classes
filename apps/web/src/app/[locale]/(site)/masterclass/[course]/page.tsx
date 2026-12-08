@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: "video.other",
     translations: data.course.translations,
     fallback: data.course.fallback,
+    contentLocale: data.course.content_locale,
   });
 }
 
@@ -83,7 +84,7 @@ export default async function MasterclassPage({ params }: Props) {
   return (
     <>
       <EditMark pageId={course.page_id} />
-      {course.fallback && <FallbackNotice />}
+      {course.fallback && <FallbackNotice language={course.content_locale} />}
       <div lang={course.fallback ? course.content_locale : undefined}>
         <section aria-labelledby="masterclass-title" className="bg-video text-on-video">
           <div className="mx-auto grid max-w-7xl gap-6 px-0 py-0 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">

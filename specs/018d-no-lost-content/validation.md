@@ -58,3 +58,16 @@ differences under ~30 ms per request are within run-to-run variation.
   `resolve` walk over live versions), so no generic ancestor query is needed.
 - The slug clash check lives in `core.slugs.SlugFromTitleMixin` (every page form uses it; it knows the parent of a
   new page and also steers the automatic slug away from a clash) rather than in each model's `clean()`.
+- **Engagement and progress rows point at the item's anchor** (`core.languages.anchors`: its first-created version,
+  live or not). data-model.md assumed likes, comments, bookmarks and progress were keyed by `translation_key`; they
+  point at a page (`object_id`, `LessonProgress.lesson`), until now always the English source. A Hindi-first item's
+  rows would sit on the Hindi page, and an English version published later would have looked at another page and
+  lost them (caught by `courses/tests/test_two_way.py`). With the anchor, content made before 018d keeps pointing at
+  its English page (nothing migrates), and a Hindi-first item stays on its Hindi page when English arrives. Deleting
+  an anchor moves its rows to the next-oldest version (`engagement.signals`, `learning.signals`). Articles keep their
+  own rule (first public version, ADR-0016). Course progress, My Learning, bookmarks, the learner counts and the
+  workspace funnel read through the anchors; course trees for many courses come from `courses.public.course_trees`
+  (three queries for any number of courses).
+- The one-language demo samples (`seed_courses --hindi-only`) live in their own Hindi-only subject `kala` at level
+  "intermediate", and the mixed-course sample is a new small course `mixed-sample` rather than a lesson added to
+  `algebra-basics`, whose lesson order and counts other E2E specs check (quickstart § 1 updated).

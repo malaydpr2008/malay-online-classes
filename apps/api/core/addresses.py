@@ -14,12 +14,13 @@ only while every ancestor in its own language tree is live (017 FR-019, in both 
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from django.db.models import Q
 from wagtail.models import Page
+from wagtail.query import PageQuerySet
 
-from .languages import DEFAULT_LANGUAGE, lead_version, shown_language
+from .languages import DEFAULT_LANGUAGE, lead, lead_version, shown_language
 
 CLASH_MESSAGE = (
     "Another page already uses this address: “{title}” ({language}). Choose a different slug."
@@ -123,3 +124,26 @@ def clash(slug: str, parent: Page | None, instance: Page | None) -> Page | None:
 def clash_message(page: Any) -> str:
     language = LANGUAGE_NAMES.get(shown_language(page), shown_language(page))
     return CLASH_MESSAGE.format(title=page.title, language=language)
+
+
+def homes() -> list[Page]:
+    """The live home of every language (the site root and its translations)."""
+    root = site_root()
+    if root is None:
+        return []
+    return list(Page.objects.live().filter(translation_key=root.translation_key))
+
+
+def public_pages(*types: type[Page]) -> PageQuerySet:
+    """Live pages of `types` in any language tree, one per item (the lead), leaving out pages under
+    an unpublished page of the same types in their own tree (017 FR-019, both languages)."""
+    found = homes()
+    if not found:
+        return cast(PageQuerySet, Page.objects.none())
+    under = Q()
+    for home in found:
+        under |= Q(path__startswith=home.path)
+    pages = Page.objects.live().filter(under).type(*types)
+    for path in Page.objects.filter(under, live=False).type(*types).values_list("path", flat=True):
+        pages = pages.exclude(path__startswith=path)
+    return cast(PageQuerySet, lead(pages))

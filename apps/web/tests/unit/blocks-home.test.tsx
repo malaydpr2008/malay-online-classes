@@ -210,7 +210,7 @@ describe("CMS page view", () => {
   it("a missing Hindi translation shows the Hindi notice and marks the content as English", () => {
     const fallback = page([HERO], { locale: "hi", content_locale: "en", fallback: true });
     const { container } = renderWith(<CmsPageView page={fallback} locale="hi" />, "hi");
-    expect(screen.getByRole("note")).toHaveTextContent(hi.cms.fallbackNotice);
+    expect(screen.getByRole("note")).toHaveTextContent(hi.cms.onlyIn.en);
     const content = container.querySelector('[data-page-type="standard"]')!;
     expect(content).toHaveAttribute("lang", "en");
     expect(within(content as HTMLElement).getByRole("heading", { level: 1 })).toBeInTheDocument();

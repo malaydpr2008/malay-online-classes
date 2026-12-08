@@ -770,6 +770,7 @@ function sampleCourse(t: Text, i: number): Schemas["CourseCard"] {
     featured: i === 0,
     path: "/courses",
     fallback: false,
+    content_locale: "en",
     like_count: null,
   };
 }
@@ -805,6 +806,7 @@ function sampleQuestion(t: Text, i: number): Schemas["QuestionCard"] {
     like_count: i === 0 ? 31 : null,
     path: "/answers",
     fallback: false,
+    content_locale: "en",
   };
 }
 
@@ -821,6 +823,7 @@ function samplePath(t: Text): Schemas["PathCard"] {
     total_minutes: 90,
     path: "/paths",
     fallback: false,
+    content_locale: "en",
   };
 }
 

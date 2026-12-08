@@ -54,6 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     image: course.seo.image,
     translations: course.translations,
     fallback: course.fallback,
+    contentLocale: course.content_locale,
   });
 }
 
@@ -106,7 +107,7 @@ export default async function CourseLanding({ params }: Props) {
   return (
     <>
       <EditMark pageId={course.page_id} />
-      {course.fallback && <FallbackNotice />}
+      {course.fallback && <FallbackNotice language={course.content_locale} />}
       <div lang={course.fallback ? course.content_locale : undefined}>
         <header className="border-b border-border bg-surface-2">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1fr_minmax(0,26rem)] md:items-center md:py-14">

@@ -1,8 +1,9 @@
 """Canonical public paths (research R4).
 
-Every page is addressed by the path of its *English* page relative to the site root (the English
-HomePage), without a trailing slash: `/`, `/about`, `/legal/privacy`. Hindi pages share the path of
-their English source; the web adds the `/hi` prefix.
+Every page is addressed by a locale-free path without a trailing slash: `/`, `/about`,
+`/legal/privacy`. A page's path is its English page's path when it has a live English version, and
+its own (under its parent's path) when it exists only in Hindi (slice 018d, `core.addresses`). Hindi
+versions share the path; the web adds the `/hi` prefix.
 """
 
 from __future__ import annotations
@@ -43,13 +44,13 @@ def source_page(page: Page) -> Page | None:
 
 
 def canonical_path(page: Page, root: Page | None = None) -> str | None:
-    """`/about` for any language version of the About page; None if it is outside the site."""
-    root = root or site_root()
-    source = source_page(page)
-    if root is None or source is None or not source.url_path.startswith(root.url_path):
-        return None
-    rest = source.url_path[len(root.url_path) :].strip("/")
-    return f"/{rest}" if rest else "/"
+    """`/about` for any language version of the About page; None if it is outside the site.
+
+    Slice 018d: built from the item's lead versions (`core.addresses`), so a page written only in
+    Hindi has an address too (its parent's address + its own slug)."""
+    from core.addresses import address
+
+    return address(page, root)
 
 
 def normalise_path(path: str) -> str:
@@ -58,37 +59,21 @@ def normalise_path(path: str) -> str:
 
 
 def find_live_page(path: str) -> Page | None:
-    """The live English page at a canonical path (specific instance)."""
-    root = site_root()
-    if root is None:
-        return None
-    rest = normalise_path(path).strip("/")
-    url_path = root.url_path + (f"{rest}/" if rest else "")
-    page = (
-        Page.objects.live()
-        .filter(url_path=url_path, locale__language_code=DEFAULT_LANGUAGE)
-        .first()
-    )
-    if page is None:
-        return None
-    # a live page under an unpublished one is not public (017 FR-019: /institute/gallery)
-    if Page.objects.ancestor_of(page).filter(depth__gt=root.depth, live=False).exists():
-        return None
-    return page.specific
+    """The live lead page at a canonical path (specific): English when it is live, otherwise the
+    version that exists (slice 018d). A live page under an unpublished page of its own language is
+    not public (017 FR-019: /institute/gallery)."""
+    from core.addresses import resolve
+
+    return resolve(normalise_path(path))
 
 
 def localized(page: Page, language: str) -> tuple[Page, bool]:
-    """(page to serve, fallback?) — the live translation, or the English page with fallback=True."""
-    if language == DEFAULT_LANGUAGE:
-        return page, False
-    translation = (
-        Page.objects.live()
-        .filter(translation_key=page.translation_key, locale__language_code=language)
-        .first()
-    )
-    if translation is None:
-        return page, True
-    return translation.specific, False
+    """(page to serve, fallback?): the live version in `language`, else `page` with fallback=True.
+    Both ways (slice 018d): an English reader of a Hindi-only page gets it with fallback=True."""
+    from core.languages import serve_one
+
+    served, fallback = serve_one(page, language)
+    return served.specific, fallback
 
 
 def prefixed(path: str, language: str) -> str:

@@ -22,7 +22,7 @@ from functools import cache
 from typing import Any, cast
 
 from django.conf import settings
-from django.db.models import Exists, F, Model, OuterRef, Q, QuerySet
+from django.db.models import Exists, F, Min, Model, OuterRef, Q, QuerySet
 
 DEFAULT_LANGUAGE: str = settings.LANGUAGE_CODE
 
@@ -125,3 +125,38 @@ def lead_version(obj: Any) -> Any:
     same = next((version for version in live if version.pk == obj.pk), None)
     english = live[0] if shown_language(live[0]) == DEFAULT_LANGUAGE else None
     return english or same or live[0]
+
+
+def anchors(model: type[Model], keys: Iterable[Any]) -> dict[Any, int]:
+    """translation_key → the pk of the item's first-created version, live or not: where likes,
+    comments, bookmarks and progress rows point (slice 018d). For content made before 018d that is
+    the English page, as before; for an item written in Hindi first it stays the Hindi page when an
+    English version arrives, so nothing moves. One query."""
+    keys = list(keys)
+    if not keys:
+        return {}
+    rows = (
+        model._default_manager.filter(translation_key__in=keys)
+        .order_by()  # a default ordering (Page: path) would split the GROUP BY
+        .values("translation_key")
+        .annotate(first=Min("pk"))
+        .values_list("translation_key", "first")
+    )
+    return {key: int(first) for key, first in rows}
+
+
+def anchor_of(obj: Any) -> int:
+    """The anchor pk of one version's item (see `anchors`)."""
+    model = getattr(obj, "specific_class", None) or type(obj)
+    return anchors(model, [obj.translation_key]).get(obj.translation_key, int(obj.pk))
+
+
+def next_anchor(obj: Any) -> int | None:
+    """When `obj` is deleted: the pk its item's rows move to (the oldest other version), or None
+    when `obj` was the item's last version or not its anchor (rows elsewhere stay put)."""
+    model = getattr(obj, "specific_class", None) or type(obj)
+    others = model._default_manager.filter(translation_key=obj.translation_key).exclude(pk=obj.pk)
+    first = others.order_by("pk").values_list("pk", flat=True).first()
+    if first is None or first < obj.pk:
+        return None
+    return int(first)

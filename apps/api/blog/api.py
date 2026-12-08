@@ -42,7 +42,7 @@ def _like_counts(pages: list[ArticlePage]) -> dict[UUID, int | None]:
     from engagement.likes import public_counts  # engagement builds on blog targets
 
     originals = public.originals([page.translation_key for page in pages])
-    counts = public_counts(ArticlePage, [page.pk for page in originals.values()])
+    counts = public_counts(ArticlePage, list(originals.values()), anchored=False)
     return {key: counts.get(page.pk) for key, page in originals.items()}
 
 

@@ -16,11 +16,12 @@ from wagtail.models import Page
 
 from blog import public as blog_public
 from cms.blocks.common import image_payload
-from cms.paths import DEFAULT_LANGUAGE
+from core.languages import shown_language
 from courses.models import ChapterPage, CoursePage, LearningPath, LessonPage
 from courses.paths import course_path, learning_path_path, lesson_path
 from courses.public import (
     VISIBLE_LESSON,
+    course_candidates,
     localized_pages,
     localized_snippets,
     public_courses,
@@ -56,7 +57,7 @@ def _public_lesson_keys(keys: list[UUID]) -> set[UUID]:
     """The rule of `courses.public.public_lessons_by_key`, on keys and paths only (3 queries)."""
     lessons = list(
         LessonPage.objects.live()
-        .filter(translation_key__in=keys, locale__language_code=DEFAULT_LANGUAGE)
+        .filter(translation_key__in=keys)  # any language (slice 018d)
         .filter(VISIBLE_LESSON)
         .values_list("translation_key", "path")
     )
@@ -66,7 +67,7 @@ def _public_lesson_keys(keys: list[UUID]) -> set[UUID]:
     )
     course_paths = {path[: -Page.steplen] for path in live_chapters}
     live_courses = set(
-        public_courses().filter(path__in=course_paths).values_list("path", flat=True)
+        course_candidates().filter(path__in=course_paths).values_list("path", flat=True)
     )
     return {
         key
@@ -83,6 +84,7 @@ def _row(kind: str, key: UUID, **fields: Any) -> dict[str, Any]:
         "minutes": None,
         "thumbnail": None,
         "context": "",
+        "content_locale": "en",
         **fields,
     }
 
@@ -105,6 +107,7 @@ def _courses(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
             path=course_path(course),
             thumbnail=image_payload(course.cover, page.cover_alt, THUMB_WIDTHS),
             fallback=fallback,
+            content_locale=shown_language(page),
             lesson_count=course.lesson_count,
             minutes=course.total_minutes,
         )
@@ -132,6 +135,7 @@ def _lessons(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
             path=lesson_path(lesson, course),
             thumbnail=image_payload(video.poster, "", THUMB_WIDTHS) if video else None,
             fallback=fallback,
+            content_locale=shown_language(page),
             minutes=page.duration_minutes,
         )
     return out
@@ -158,6 +162,7 @@ def _questions(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
             path=question_path(question),
             thumbnail=image_payload(video.poster, "", THUMB_WIDTHS) if video else None,
             fallback=fallback,
+            content_locale=shown_language(page),
         )
     return out
 
@@ -181,6 +186,7 @@ def _articles(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
             path=f"/blog/{page.slug}",
             thumbnail=image_payload(page.cover, "", THUMB_WIDTHS),
             fallback=bool(getattr(page, "fallback", False)),
+            content_locale=page.locale.language_code,
             minutes=page.reading_minutes,
         )
     return out
@@ -199,7 +205,8 @@ def _paths(keys: list[UUID], language: str) -> dict[UUID, dict[str, Any]]:
             context=" ".join(shown.description.split())[:120],
             path=learning_path_path(path),
             thumbnail=image_payload(path.cover, shown.cover_alt, THUMB_WIDTHS),
-            fallback=shown.locale_id == path.locale_id and language != "en",
+            fallback=shown_language(shown) != language,
+            content_locale=shown_language(shown),
             lesson_count=path.items.count(),
         )
     return out

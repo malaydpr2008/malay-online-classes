@@ -61,16 +61,14 @@ def share_rows(start: date | None, end: date | None, language: str) -> list[dict
     )
     rows: list[dict[str, Any]] = [dict(row) for row in grouped]
     keys = {row["key"] for row in rows}
-    titles = dict(
-        Page.objects.filter(translation_key__in=keys, locale__language_code="en").values_list(
-            "translation_key", "title"
+    # the English title when there is one, else the other language's (slice 018d)
+    titles: dict[Any, str] = {}
+    for model in (Page, LearningPath):
+        found = model.objects.filter(translation_key__in=keys).values_list(
+            "translation_key", "title", "locale__language_code"
         )
-    )
-    titles |= dict(
-        LearningPath.objects.filter(
-            translation_key__in=keys, locale__language_code="en"
-        ).values_list("translation_key", "title")
-    )
+        for key, title, _code in sorted(found, key=lambda item: item[2] != "en"):
+            titles.setdefault(key, title)
     for row in rows:
         row["title"] = titles.get(row["key"], f"/{row['campaign']}")
         row["kind_label"] = ShareEvent.Kind(row["kind"]).label

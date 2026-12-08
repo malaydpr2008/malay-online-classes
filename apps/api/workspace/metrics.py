@@ -16,7 +16,8 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db.models import Q
 
-from courses.models import CoursePage
+from core.languages import anchors
+from courses.models import CoursePage, LessonPage
 from learning.models import LessonProgress
 from learning.progress import _public_lessons_of
 
@@ -106,9 +107,16 @@ class Structure:
 def structure(courses: list[CoursePage]) -> Structure:
     if not courses:
         return Structure({}, {}, {})
-    by_path = _public_lessons_of(courses)
+    by_key = _public_lessons_of(courses)
+    # progress rows point at each lesson's anchor (slice 018d), so the ids here are anchors
+    first = anchors(
+        LessonPage, [lesson.translation_key for rows in by_key.values() for lesson in rows]
+    )
     lessons = {
-        course.pk: [(lesson.pk, lesson.title) for lesson in by_path.get(course.path, [])]
+        course.pk: [
+            (first[lesson.translation_key], lesson.title)
+            for lesson in by_key.get(course.translation_key, [])
+        ]
         for course in courses
     }
     course_of = {pk: course_id for course_id, rows in lessons.items() for pk, _ in rows}

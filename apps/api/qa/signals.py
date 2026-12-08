@@ -12,7 +12,7 @@ from wagtail.signals import page_published
 
 from . import services
 from .models import QuestionPage
-from .public import english_source, is_public
+from .public import public_lead
 
 
 @receiver(page_published)
@@ -20,6 +20,6 @@ def question_published(sender: Any, instance: Any, **kwargs: Any) -> None:
     page = instance.specific
     if not isinstance(page, QuestionPage):
         return
-    source = english_source(page)
-    if source is not None and is_public(source):
-        services.mark_answered(source)
+    public = public_lead(page)  # slice 018d: any version may be the public one
+    if public is not None:
+        services.mark_answered(public)

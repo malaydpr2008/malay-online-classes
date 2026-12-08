@@ -18,7 +18,6 @@ from wagtail.models import Page
 from wagtail.signals import page_published, page_unpublished, post_page_move
 
 from blog.models import ArticlePage, Author, BlogCategory, BlogIndexPage
-from cms.paths import DEFAULT_LANGUAGE
 from courses.models import ChapterPage, CoursePage, LearningPath, LessonPage, Subject, Tag
 from qa.models import QuestionPage
 
@@ -51,21 +50,14 @@ def _index_now(kind: str, key: UUID) -> None:
 
 
 def _lesson_keys_under(page: Page) -> list[UUID]:
-    """English lessons below a course or chapter (keys are shared by every language)."""
-    source = page if page.locale.language_code == DEFAULT_LANGUAGE else _english(page)
-    if source is None:
-        return []
-    return list(LessonPage.objects.descendant_of(source).values_list("translation_key", flat=True))
-
-
-def _english(page: Page) -> Page | None:
-    return (
-        type(page)
-        .objects.filter(
-            translation_key=page.translation_key, locale__language_code=DEFAULT_LANGUAGE
+    """Lessons below every version of a course or chapter (slice 018d: a lesson may exist in one
+    language only; keys are shared by every language)."""
+    keys: set[UUID] = set()
+    for version in type(page).objects.filter(translation_key=page.translation_key):
+        keys.update(
+            LessonPage.objects.descendant_of(version).values_list("translation_key", flat=True)
         )
-        .first()
-    )
+    return list(keys)
 
 
 def _page_changed(page: Page) -> None:
@@ -140,15 +132,14 @@ def snippet_saved(sender: Any, instance: Any, **kwargs: Any) -> None:
         )
     elif type(instance).__name__ == "VideoAsset" and not kwargs.get("created"):
         # availability or readiness changed: lessons and Questions using it may appear or disappear
-        lessons = LessonPage.objects.filter(video=instance, locale__language_code=DEFAULT_LANGUAGE)
-        questions = QuestionPage.objects.filter(
-            video=instance, locale__language_code=DEFAULT_LANGUAGE
+        lessons = LessonPage.objects.filter(video=instance)  # any language (slice 018d)
+        questions = QuestionPage.objects.filter(video=instance)
+        tasks.schedule_reindex(
+            Kind.LESSON.value, list(lessons.values_list("translation_key", flat=True).distinct())
         )
         tasks.schedule_reindex(
-            Kind.LESSON.value, list(lessons.values_list("translation_key", flat=True))
-        )
-        tasks.schedule_reindex(
-            Kind.QUESTION.value, list(questions.values_list("translation_key", flat=True))
+            Kind.QUESTION.value,
+            list(questions.values_list("translation_key", flat=True).distinct()),
         )
     elif type(instance).__name__ == "SyncedItem" and instance.lesson_key is not None:
         # a lesson whose video left (or rejoined) its playlist is hidden (or shown), not unpublished

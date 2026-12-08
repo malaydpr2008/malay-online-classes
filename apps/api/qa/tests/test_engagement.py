@@ -35,7 +35,10 @@ def test_question_kind_resolves_to_the_english_page(pages):
     found = targets.resolve("question", hi.translation_key)
     assert found is not None and found.page.pk == page.pk
     assert found.course is None and found.path == f"/answers/{page.slug}"
-    page.unpublish()
+    page.unpublish()  # slice 018d: the live Hindi version stands in, likes stay on the anchor
+    found = targets.resolve("question", page.translation_key)
+    assert found is not None and found.page.pk == hi.pk and found.object_id == page.pk
+    hi.unpublish()
     assert targets.resolve("question", page.translation_key) is None
 
 

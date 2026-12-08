@@ -63,6 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: data.lesson.kind === "video" ? "video.other" : "website",
     translations: data.translations,
     fallback: data.lesson.fallback,
+    contentLocale: data.lesson.content_locale,
   });
 }
 
@@ -115,7 +116,9 @@ export default async function LessonReader({ params }: Props) {
     <>
       <div className="reading-progress" aria-hidden="true" />
       <EditMark pageId={data.page_id} />
-      {(body.fallback || data.course.fallback) && <FallbackNotice />}
+      {(body.fallback || data.course.fallback) && (
+        <FallbackNotice language={body.fallback ? body.content_locale : data.course.content_locale} />
+      )}
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div id="reader" lang={body.fallback ? body.content_locale : undefined}>
           <nav aria-label={tCourse("breadcrumb")} className="text-sm text-muted">
@@ -295,7 +298,9 @@ export default async function LessonReader({ params }: Props) {
                 <ChevronLeft aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
                 <span>
                   <span className="block text-xs text-muted">{t("previous")}</span>
-                  <span className="block font-semibold">{prev.title}</span>
+                  <span className="block font-semibold" lang={prev.fallback ? prev.content_locale : undefined}>
+                    {prev.title}
+                  </span>
                 </span>
               </Link>
             ) : (
@@ -305,7 +310,9 @@ export default async function LessonReader({ params }: Props) {
               <Link href={next.path} rel="next" className="lesson-nav justify-end text-end">
                 <span>
                   <span className="block text-xs text-muted">{t("next")}</span>
-                  <span className="block font-semibold">{next.title}</span>
+                  <span className="block font-semibold" lang={next.fallback ? next.content_locale : undefined}>
+                    {next.title}
+                  </span>
                 </span>
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
               </Link>

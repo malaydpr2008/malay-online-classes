@@ -29,8 +29,9 @@ function localesOf(translations: Translations | undefined): Set<string> {
 /**
  * Canonical URL + hreflang alternates for a locale-less path such as "/courses" (FR-016, 008 R10).
  * Alternates appear only when both language versions exist (`translations` from the API; omitted
- * means both, as on listing routes). A Hindi fallback page (English content) is canonical to the
- * English URL and has no alternates. Canonical URLs never carry a query string.
+ * means both, as on listing routes). A fallback page (the content exists only in the other language,
+ * either way since slice 018d) is canonical to that language's URL and has no alternates. Canonical
+ * URLs never carry a query string.
  */
 export function localeAlternates(
   path: string,

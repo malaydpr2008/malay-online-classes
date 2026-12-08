@@ -86,7 +86,8 @@ def test_percent_never_reaches_100_early(learner):
 def test_query_count_does_not_grow_with_courses(learner, django_assert_num_queries):
     site()
     pages = [course(chapters=1, lessons=1, slug=f"c{i}", title=f"C{i}") for i in range(4)]
-    with django_assert_num_queries(3):
+    # versions, chapters, lessons (course_trees), progress rows, lesson anchors (slice 018d)
+    with django_assert_num_queries(5):
         course_progress(learner, pages)
 
 

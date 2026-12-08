@@ -6,12 +6,14 @@ Dev VM, dev stack up (`sudo hc-dev exec malay-online-classes -- just dev-up`), s
 ## 1 · One-language content (US1, US2)
 
 1. `just seed-courses --hindi-only` (new, dev/CI only): publishes a Hindi-only standard page `/hindi-sample`, a
-   Hindi-only course `hindi-sample-course` (1 chapter, 2 lessons, one video), a Hindi-only lesson inside
-   `algebra-basics`'s Hindi version, and (with `seed-qa`) a Hindi-only Question `hindi-sample-question`; plus an
-   English-only standard page `/english-sample` with no Hindi.
+   Hindi-only subject `kala` holding a Hindi-only course `hindi-sample-course` (1 chapter, 2 lessons) and a bilingual
+   course `mixed-sample` whose Hindi version has one more lesson (`hindi-only-lesson`, in the middle), and (with
+   `seed-qa`) a Hindi-only Question `hindi-sample-question`; plus an English-only standard page `/english-sample` with
+   no Hindi. (The samples have their own subject and level "intermediate", so the demo courses' counts and reading
+   order, which other E2E tests check, stay as they were; implementation note, 2026-12-08.)
 2. Open in both locales and check the notice, `lang`, badge and canonical:
    `/hindi-sample`, `/hi/hindi-sample`, `/courses/hindi-sample-course`, one of its lessons, `/answers`,
-   `/answers/hindi-sample-question`, `/courses/algebra-basics` (Hindi-only lesson listed with the badge in its place),
+   `/answers/hindi-sample-question`, `/courses/mixed-sample` (Hindi-only lesson listed with the badge in its place),
    `/english-sample` and `/hi/english-sample`.
 3. Catalog, subject page, search (`hindi sample` and a Hindi word), `/sitemaps/courses.xml` (`hreflang` hi only).
 4. Sign in as a Learner: like the Hindi-only course's lesson, comment on the Question, finish a lesson; the course

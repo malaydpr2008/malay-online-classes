@@ -75,7 +75,7 @@ services:
     # seed_cms --gallery-sample (slice 017: generated photos on /institute/gallery) --layout-sample (018a: /landing-sample) + seed_courses are idempotent: CMS pages, chrome and demo courses exist before web starts;
     # seeding publishes, which indexes (slice 010); search_index --embed adds the pending embeddings;
     # seed_ytsync syncs the recorded playlist (YOUTUBE_FIXTURES is on in ci settings, slice 007a)
-    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms --gallery-sample --layout-sample && python manage.py seed_courses && python manage.py seed_engagement && python manage.py seed_donations && python manage.py seed_blog && python manage.py seed_ytsync && python manage.py search_index --embed && exec gunicorn config.wsgi:application --config python:config.gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_cms --gallery-sample --layout-sample && python manage.py seed_courses --hindi-only && python manage.py seed_engagement && python manage.py seed_donations && python manage.py seed_blog && python manage.py seed_ytsync && python manage.py search_index --embed && exec gunicorn config.wsgi:application --config python:config.gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -110,7 +110,7 @@ services:
     environment: *api-env
     # seed_videos needs ffmpeg (this image) and seed_courses (run by the api before it is healthy);
     # seed_qa needs the seeded videos (slice 007)
-    command: ["sh", "-c", "python manage.py seed_videos && python manage.py seed_qa && exec nice -n 10 celery -A config worker -l INFO -Q video -c 1"]
+    command: ["sh", "-c", "python manage.py seed_videos && python manage.py seed_qa --hindi-only && exec nice -n 10 celery -A config worker -l INFO -Q video -c 1"]
     volumes:
       - media:/srv/media
       - video_originals:/srv/video-originals

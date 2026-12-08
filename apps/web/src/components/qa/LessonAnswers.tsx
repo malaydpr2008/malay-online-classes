@@ -20,7 +20,7 @@ export function LessonAnswers({ items }: { items: Item[] }) {
       </h2>
       <ul className="mt-3 space-y-2">
         {items.map((item) => (
-          <li key={item.key} lang={item.fallback ? "en" : undefined}>
+          <li key={item.key} lang={item.fallback ? item.content_locale : undefined}>
             <Link
               href={item.path}
               prefetch={false}

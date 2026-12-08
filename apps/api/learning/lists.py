@@ -22,10 +22,12 @@ PAGE_SIZE = 12
 
 
 def _started_courses(user: User) -> list[CoursePage]:
-    """The public courses this user has at least one lesson record in."""
+    """The public courses this user has at least one lesson record in (records point at a lesson's
+    anchor, which may sit in any language version of its course: slice 018d)."""
     paths = LessonProgress.objects.filter(user=user).values_list("lesson__path", flat=True)
     course_paths = {path[: -2 * Page.steplen] for path in paths}
-    return list(card_queryset(public_courses().filter(path__in=course_paths)))
+    keys = CoursePage.objects.filter(path__in=course_paths).values("translation_key")
+    return list(card_queryset(public_courses().filter(translation_key__in=keys)))
 
 
 def _newest_first(items: list[CourseProgress]) -> list[CourseProgress]:
@@ -74,11 +76,12 @@ def progress_for_keys(user: User, keys: list[Any], language: str) -> list[dict[s
 def _path_payload(
     path: LearningPath,
     items: list[PathItem],
-    progress: dict[int, CourseProgress],
+    progress: dict[Any, CourseProgress],  # course key → progress
     language: str,
 ) -> dict[str, Any]:
     served = localized_snippets([path], language)[path.translation_key]
-    steps = [progress[item.course_id] for item in items if item.course_id in progress]
+    keys = [item.course.translation_key for item in items]
+    steps = [progress[key] for key in keys if key in progress]
     unfinished = next((step for step in steps if step.status != COMPLETED), None)
     return {
         "key": path.translation_key,
@@ -101,19 +104,24 @@ def _path_payload(
 
 def _path_items(paths: list[LearningPath]) -> dict[int, list[PathItem]]:
     by_path: dict[int, list[PathItem]] = {}
-    for item in PathItem.objects.filter(path__in=paths).order_by("sort_order"):
+    rows = PathItem.objects.filter(path__in=paths).select_related("course").order_by("sort_order")
+    for item in rows:
         by_path.setdefault(item.path_id, []).append(item)
     return by_path
 
 
 def learning_paths(user: User, page: int, language: str) -> dict[str, Any]:
-    started = {course.pk for course in _started_courses(user)}
-    paths = list(public_paths().filter(items__course_id__in=started).distinct().order_by("title"))
-    by_path = _path_items(paths)
-    public = list(
-        public_courses().filter(pk__in={i.course_id for v in by_path.values() for i in v})
+    started = {course.translation_key for course in _started_courses(user)}
+    paths = list(
+        public_paths()
+        .filter(items__course__translation_key__in=started)
+        .distinct()
+        .order_by("title")
     )
-    progress = {item.course.pk: item for item in course_progress(user, public)}
+    by_path = _path_items(paths)
+    keys = {item.course.translation_key for items in by_path.values() for item in items}
+    public = list(public_courses().filter(translation_key__in=keys))
+    progress = {item.course.translation_key: item for item in course_progress(user, public)}
     rows, next_page = paged(paths, page)
     return {
         "count": len(paths),
@@ -130,6 +138,7 @@ def learning_path(user: User, key: Any, language: str) -> dict[str, Any] | None:
     if path is None:
         return None
     items = _path_items([path]).get(path.pk, [])
-    public = list(public_courses().filter(pk__in=[item.course_id for item in items]))
-    progress = {item.course.pk: item for item in course_progress(user, public)}
+    keys = [item.course.translation_key for item in items]
+    public = list(public_courses().filter(translation_key__in=keys))
+    progress = {item.course.translation_key: item for item in course_progress(user, public)}
     return _path_payload(path, items, progress, language)

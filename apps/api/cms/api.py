@@ -202,13 +202,10 @@ def paths_payload() -> list[dict[str, Any]]:
     root = site_root()
     if root is None:
         return []
-    pages = (
-        Page.objects.live()
-        .descendant_of(root, inclusive=True)
-        .filter(locale__language_code=DEFAULT_LANGUAGE)
-        .type(HomePage, StandardPage, LegalPage, InstitutePage)
-        .specific()
-    )
+    from core.addresses import public_pages
+
+    # every language tree, one row per page (slice 018d: a page written only in Hindi is listed)
+    pages = public_pages(HomePage, StandardPage, LegalPage, InstitutePage).specific()
     languages: dict[Any, set[str]] = {}
     for key, code in Page.objects.live().values_list("translation_key", "locale__language_code"):
         languages.setdefault(key, set()).add(code)
@@ -220,7 +217,9 @@ def paths_payload() -> list[dict[str, Any]]:
                 {
                     "path": path,
                     "page_type": page_type(page),
-                    "locales": sorted(languages.get(page.translation_key, {DEFAULT_LANGUAGE})),
+                    "locales": sorted(
+                        languages.get(page.translation_key, {page.locale.language_code})
+                    ),
                     "last_published_at": page.last_published_at,
                 }
             )

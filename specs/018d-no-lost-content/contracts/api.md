@@ -2,16 +2,18 @@
 
 All under `/api/v1/`. OpenAPI regenerated with `just gen-client`; no endpoint is added or removed.
 
-## 1 · `language` beside every `fallback` (research R7)
+## 1 · `content_locale` beside every `fallback` (research R7)
 
-Every schema that has `fallback: boolean` gains `language: "en" | "hi"` (required, read-only): the language of the
-version shown. Affected: `CmsPage`, `CourseCard`, `CourseDetail`, `ChapterRef`, `LessonRef`/`LessonBody`,
+Every schema that has `fallback: boolean` gains `content_locale: "en" | "hi"` (required, read-only): the language of
+the version shown. (Implementation, 2026-12-08: `CmsPage`, `CourseDetail`, `LessonBody` and `QuestionDetail` already
+had a `content_locale` with this meaning, so the field keeps that name everywhere instead of adding `language`; see
+validation.md § Decisions. Below, "`language`" means this field.) Affected: `CmsPage`, `CourseCard`, `CourseDetail`, `ChapterRef`, `LessonRef`/`LessonBody`,
 `LessonCourse`, `LessonDetail`, `Masterclass`, `QuestionCard`, `QuestionDetail`, `LessonQuestion`, `PathCard`,
 `LearningPathDetail`, `Subject`/`SubjectDetail`, `LearningCourse`, `SearchResult`, and block shapes that embed cards
 (`CourseCarouselBlock`, `QaHighlightsBlock`). `ArticleCard`/`ArticleDetail` already carry `shown_language`; they keep
 it (no rename, to avoid churn) and the web reads either.
 
-Meaning, for a reader of language `L`: `fallback = (language != L)`.
+Meaning, for a reader of language `L`: `fallback = (content_locale != L)`.
 
 ## 2 · One-language items are found (FR-001..FR-012)
 

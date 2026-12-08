@@ -30,6 +30,23 @@ describe("localeAlternates", () => {
     expect(localeAlternates("/courses/a", "hi", [{ locale: "en" }], true)).toEqual({ canonical: "/courses/a" });
   });
 
+  // slice 018d: one-language content is served both ways; canonical = the version that exists
+  it("points an English reader of a Hindi-only page at the Hindi URL", () => {
+    expect(localeAlternates("/courses/hindi-sample-course", "en", [{ locale: "hi" }], true, "hi")).toEqual({
+      canonical: "/hi/courses/hindi-sample-course",
+    });
+  });
+
+  it("keeps a Hindi-only page canonical to itself for Hindi readers, without alternates", () => {
+    expect(localeAlternates("/hindi-sample", "hi", [{ locale: "hi" }])).toEqual({ canonical: "/hi/hindi-sample" });
+  });
+
+  it("points a Hindi reader of an English-only page at the English URL", () => {
+    expect(localeAlternates("/english-sample", "hi", [{ locale: "en" }], true, "en")).toEqual({
+      canonical: "/english-sample",
+    });
+  });
+
   it("treats listing routes as bilingual and keeps the home path clean", () => {
     expect(localeAlternates("/", "en")).toEqual({
       canonical: "/",

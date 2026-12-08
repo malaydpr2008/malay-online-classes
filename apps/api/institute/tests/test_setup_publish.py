@@ -82,6 +82,13 @@ def test_a_page_published_once_is_never_touched_again(django_user_model):
     call_command("setup_site")
     page.refresh_from_db()
     assert not page.live  # an unpublish is the owner's choice
+    # slice 018d (spec edge cases): the live Hindi version stands in for English readers…
+    assert resolve("/institute") == 200
+    hindi = institute("hi")
+    hindi.unpublish()
+    call_command("setup_site")
+    hindi.refresh_from_db()
+    assert not hindi.live  # …until it is unpublished too
     assert resolve("/institute") == 404
 
 

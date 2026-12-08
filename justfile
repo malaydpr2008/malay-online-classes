@@ -70,9 +70,10 @@ seed: _require-up
 seed-cms *args: _require-up
 	{{dc}} exec api python manage.py seed_cms {{args}}
 
-# Demo subjects, courses (en + hi) and a learning path (run after seed-cms)
-seed-courses: _require-up
-	{{dc}} exec api python manage.py seed_courses
+# Demo subjects, courses (en + hi) and a learning path (run after seed-cms); `--hindi-only [N]`
+# adds the one-language samples of slice 018d (N Hindi-only courses more for timing)
+seed-courses *args: _require-up
+	{{dc}} exec api python manage.py seed_courses {{args}}
 
 # Demo likes and a discussion (slice 006; development and CI only). `--comments N` adds a long one
 seed-engagement *args: _require-up

@@ -22,7 +22,8 @@ def test_prev_next_cross_chapters():
     assert first["position"] == 1 and first["total"] == 4
     boundary = get("lesson-1-2").json()
     assert boundary["next"]["slug"] == "lesson-2-1"
-    assert boundary["chapter"] == {"slug": "chapter-1", "title": "Chapter 1"}
+    chapter = {"slug": "chapter-1", "title": "Chapter 1", "content_locale": "en"}
+    assert boundary["chapter"] == chapter
     last = get("lesson-2-2").json()
     assert last["next"] is None and last["prev"]["slug"] == "lesson-2-1"
     assert last["course"]["path"] == "/courses/algebra-basics"

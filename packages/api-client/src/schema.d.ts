@@ -1598,12 +1598,27 @@ export interface components {
             subjects: components["schemas"]["SubjectRow"][];
         };
         Chapter: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
+            fallback: boolean;
             lessons: components["schemas"]["LessonRef"][];
             slug: string;
             summary: string;
             title: string;
         };
         ChapterRef: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             slug: string;
             title: string;
         };
@@ -1906,6 +1921,13 @@ export interface components {
         };
         CourseCard: {
             content_language: components["schemas"]["ContentLanguageEnum"];
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             cover: components["schemas"]["Image"] | null;
             fallback: boolean;
             featured: boolean;
@@ -1952,6 +1974,12 @@ export interface components {
             audience: string[];
             chapters: components["schemas"]["Chapter"][];
             content_language: components["schemas"]["ContentLanguageEnum"];
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
             content_locale: components["schemas"]["LanguageEnum"];
             /** Format: date-time */
             content_updated_at: string | null;
@@ -2423,6 +2451,13 @@ export interface components {
             results: components["schemas"]["LearningCourse"][];
         };
         LearningPathDetail: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             course_count: number;
             cover: components["schemas"]["Image"] | null;
             description: string;
@@ -2551,6 +2586,13 @@ export interface components {
             value: components["schemas"]["FaqBlock"];
         };
         LessonCourse: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             fallback: boolean;
             format: components["schemas"]["CourseFormatEnum"];
             /**
@@ -2585,6 +2627,13 @@ export interface components {
         LessonKindEnum: "article" | "resource" | "video";
         /** @description A Question about the lesson's topic (slice 010, FR-021): a link, not a card. */
         LessonQuestion: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             /** @description Subject name */
             context: string;
             fallback: boolean;
@@ -2595,7 +2644,15 @@ export interface components {
             title: string;
         };
         LessonRef: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             duration_minutes: number;
+            fallback: boolean;
             /**
              * Format: uuid
              * @description Stable across renames and language versions
@@ -2942,6 +2999,13 @@ export interface components {
             credit_consent?: boolean;
         };
         PathCard: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             course_count: number;
             cover: components["schemas"]["Image"] | null;
             description: string;
@@ -3034,6 +3098,13 @@ export interface components {
             source: "latest" | "manual";
         };
         QuestionCard: {
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             /** Format: double */
             duration_seconds: number | null;
             fallback: boolean;
@@ -3061,6 +3132,12 @@ export interface components {
             answer: components["schemas"]["LessonBodyBlock"][];
             /** @description 'Priya S.', only with the learner's consent (007 R8) */
             asked_by: string | null;
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
             content_locale: components["schemas"]["LanguageEnum"];
             /** Format: double */
             duration_seconds: number | null;
@@ -3216,6 +3293,13 @@ export interface components {
             semantic: boolean;
         };
         SearchResult: {
+            /**
+             * @description The language the title is shown in (slice 018d)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             /** @description Lesson: course title; Question/course: subject; path: summary */
             context: string;
             /** @description Shown in its original language: not written in the reader's */
@@ -3583,6 +3667,13 @@ export interface components {
         };
         Subject: {
             colour: string;
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             course_count: number;
             fallback: boolean;
             icon: string;
@@ -3597,6 +3688,13 @@ export interface components {
         };
         SubjectDetail: {
             colour: string;
+            /**
+             * @description The language of the version shown (slice 018d: the other one when this is missing)
+             *
+             *     * `en` - English
+             *     * `hi` - हिन्दी
+             */
+            content_locale: components["schemas"]["LanguageEnum"];
             course_count: number;
             fallback: boolean;
             icon: string;

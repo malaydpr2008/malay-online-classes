@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: "video.other",
     translations: data.translations,
     fallback: data.fallback,
+    contentLocale: data.content_locale,
   });
 }
 
@@ -70,7 +71,7 @@ export default async function QuestionPage({ params }: Props) {
   return (
     <>
       <EditMark pageId={data.page_id} />
-      {data.fallback && <FallbackNotice />}
+      {data.fallback && <FallbackNotice language={data.content_locale} />}
       <div lang={data.fallback ? data.content_locale : undefined}>
         <section aria-labelledby="question-title" className="bg-video text-on-video">
           <div className="mx-auto grid max-w-7xl gap-6 px-0 py-0 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">

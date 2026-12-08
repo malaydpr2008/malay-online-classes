@@ -283,7 +283,14 @@
     }
   },
   "cms": {
-    "fallbackNotice": "This page is not available in Hindi yet, so it is shown in English.",
+    "onlyIn": {
+      "en": "This page is available only in English.",
+      "hi": "This page is available only in Hindi."
+    },
+    "languageBadge": {
+      "en": "English",
+      "hi": "हिंदी"
+    },
     "legalMeta": "Version {version} · Last updated {date}",
     "preview": {
       "banner": "Preview — this draft is not published",
@@ -973,10 +980,6 @@
       "title": "No articles here yet",
       "body": "New articles appear here as soon as they are published.",
       "back": "Back to the blog"
-    },
-    "badge": {
-      "en": "English",
-      "hi": "हिंदी"
     },
     "onlyIn": {
       "en": "This article is available only in English.",

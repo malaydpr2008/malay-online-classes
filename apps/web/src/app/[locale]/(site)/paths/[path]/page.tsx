@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     image: path.seo.image,
     translations: path.translations,
     fallback: path.fallback,
+    contentLocale: path.content_locale,
   });
 }
 
@@ -56,8 +57,8 @@ export default async function PathPage({ params }: Props) {
 
   return (
     <>
-      {path.fallback && <FallbackNotice />}
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6" lang={path.fallback ? "en" : undefined}>
+      {path.fallback && <FallbackNotice language={path.content_locale} />}
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6" lang={path.fallback ? path.content_locale : undefined}>
         <nav aria-label={t("title")} className="mb-4 text-sm text-muted">
           <Link href="/paths" className="underline-offset-4 hover:underline">
             {t("title")}

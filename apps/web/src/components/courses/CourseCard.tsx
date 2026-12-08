@@ -3,7 +3,7 @@ import { Picture } from "@/components/cms/Picture";
 import { cardClasses } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { CourseCard as Card } from "@/lib/courses";
-import { FormatBadge } from "./Badges";
+import { FormatBadge, ShownLanguageBadge } from "./Badges";
 import { formatDuration } from "./format";
 import { LikeCount } from "./LikeCount";
 
@@ -16,7 +16,8 @@ const SIZES = {
 /**
  * Course card (docs/02-course-structure.md § 4): cover, format badge, title, instructor, lessons and
  * duration, level. The whole card is one link (the title). The shell script adds a Learner's progress
- * ring (005 research R10). The like count appears only when the API sends one (006 FR-002).
+ * ring (005 research R10). The like count appears only when the API sends one (006 FR-002). A course
+ * shown in the other language carries its language badge (slice 018d).
  */
 export function CourseCard({
   course,
@@ -39,7 +40,7 @@ export function CourseCard({
       data-course-key={course.key}
       data-progress-label={t("percentComplete", { percent: "{percent}" })}
       suppressHydrationWarning
-      lang={course.fallback ? "en" : undefined}
+      lang={course.fallback ? course.content_locale : undefined}
       className={cardClasses({
         variant: "interactive",
         className: "group flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-focus",
@@ -60,6 +61,7 @@ export function CourseCard({
           </div>
         )}
         <FormatBadge format={course.format} className="absolute start-3 top-3" />
+        {course.fallback && <ShownLanguageBadge language={course.content_locale} className="absolute end-3 top-3" />}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-sm font-medium text-muted">{course.subject.name}</p>

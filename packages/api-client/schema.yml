@@ -3044,11 +3044,23 @@ components:
           type: string
         summary:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
         lessons:
           type: array
           items:
             $ref: '#/components/schemas/LessonRef'
       required:
+      - content_locale
+      - fallback
       - lessons
       - slug
       - summary
@@ -3060,7 +3072,16 @@ components:
           type: string
         title:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - slug
       - title
     CheckResult:
@@ -3420,6 +3441,14 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         like_count:
           type:
           - integer
@@ -3427,6 +3456,7 @@ components:
           description: Null below the site's threshold (006 FR-002)
       required:
       - content_language
+      - content_locale
       - cover
       - fallback
       - featured
@@ -3485,6 +3515,14 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         like_count:
           type:
           - integer
@@ -3494,8 +3532,6 @@ components:
           type: integer
           description: 'The Wagtail id of the page version shown (018b: Edit this
             page)'
-        content_locale:
-          $ref: '#/components/schemas/LanguageEnum'
         about:
           type: array
           items:
@@ -4214,6 +4250,14 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         items:
           type: array
           items:
@@ -4225,6 +4269,7 @@ components:
           items:
             $ref: '#/components/schemas/TranslationLink'
       required:
+      - content_locale
       - course_count
       - cover
       - description
@@ -4387,7 +4432,16 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - fallback
       - format
       - key
@@ -4469,7 +4523,16 @@ components:
           description: Subject name
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - context
       - fallback
       - key
@@ -4492,8 +4555,20 @@ components:
           type: integer
         path:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
       required:
+      - content_locale
       - duration_minutes
+      - fallback
       - key
       - kind
       - path
@@ -4852,7 +4927,16 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - course_count
       - cover
       - description
@@ -5041,7 +5125,16 @@ components:
           description: Locale-free path, e.g. /answers/what-is-a-fraction
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - duration_seconds
       - fallback
       - key
@@ -5094,12 +5187,18 @@ components:
           description: Locale-free path, e.g. /answers/what-is-a-fraction
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         page_id:
           type: integer
           description: 'The Wagtail id of the page version shown (018b: Edit this
             page)'
-        content_locale:
-          $ref: '#/components/schemas/LanguageEnum'
         question:
           type: string
         video:
@@ -5450,6 +5549,14 @@ components:
         fallback:
           type: boolean
           description: 'Shown in its original language: not written in the reader''s'
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language the title is shown in (slice 018d)
+
+            * `en` - English
+            * `hi` - हिन्दी
         lesson_count:
           type:
           - integer
@@ -5460,6 +5567,7 @@ components:
           - integer
           - 'null'
       required:
+      - content_locale
       - context
       - fallback
       - key
@@ -5820,8 +5928,17 @@ components:
           type: integer
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
       - colour
+      - content_locale
       - course_count
       - fallback
       - icon
@@ -5856,6 +5973,14 @@ components:
           type: integer
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         intro:
           type: array
           items:
@@ -5868,6 +5993,7 @@ components:
             $ref: '#/components/schemas/TranslationLink'
       required:
       - colour
+      - content_locale
       - course_count
       - fallback
       - icon

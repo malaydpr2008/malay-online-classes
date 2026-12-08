@@ -6,7 +6,7 @@
 
 | Term | Stored as | Rule |
 |---|---|---|
-| Item | the `translation_key` shared by a page's language versions (Wagtail / wagtail-localize) | already the key of progress, likes, comments, bookmarks, search documents, share events |
+| Item | the `translation_key` shared by a page's language versions (Wagtail / wagtail-localize) | the key clients use for progress, likes, comments, bookmarks, search documents, share events; the rows themselves point at the item's **anchor**, its first-created version (`core.languages.anchors`; validation.md § Decisions) |
 | Language version | one `Page` row (`locale`) | public candidate when live and its own-language ancestors are live (research R2) |
 | Lead version | computed (`core.languages.lead`) | English version if it is a public candidate, else the other candidate |
 | Shown version | computed (`core.languages.serve`) | reader's-language candidate, else the lead with `fallback=True`; carries `language` |

@@ -1,4 +1,6 @@
-"""Public, locale-free paths of course content (research R2). The web adds `/hi`."""
+"""Public, locale-free paths of course content (research R2). The web adds `/hi`.
+
+Slugs come from the lead version of each item (slice 018d research R3)."""
 
 from __future__ import annotations
 
@@ -6,17 +8,17 @@ from typing import Any
 
 from wagtail.models import Page
 
-from cms.paths import source_page
+from core.languages import lead_version
 
 
 def _slug(page: Page) -> str:
-    source = source_page(page) or page
-    return str(source.slug)
+    """The slug of the item's lead version: English when it is live, else the one that exists
+    (slice 018d: a course or lesson written only in Hindi has an address too)."""
+    return str(lead_version(page).slug)
 
 
 def is_masterclass(course: Page) -> bool:
-    source = source_page(course) or course
-    return getattr(source.specific, "format", "") == "masterclass"
+    return getattr(lead_version(course).specific, "format", "") == "masterclass"
 
 
 def course_path(course: Page) -> str:

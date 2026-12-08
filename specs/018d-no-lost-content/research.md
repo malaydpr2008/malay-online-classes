@@ -89,10 +89,11 @@ create the same structure in both languages), so the merge runs in Python over a
 **Decision**: `core.addresses.clash(page)` returns the clashing item, or None: same address (R3) as a **different**
 item (other `translation_key`) among the siblings of any version of the parent; for courses, across all courses
 sections and both `/courses` and `/masterclass`; for lessons, within the course union; for Questions, across Answers
-sections; for articles, across both blogs (`blog.public.article_for` looks a slug up in both, so two different
-articles sharing a slug already clash today; `ArticlePage` has no slug check yet — re-checked 2026-12-08).
-`BasePage.clean`, `CoursePageBase.clean`, `QaPageBase.clean` and a new `ArticlePage.clean` raise a field error on
-`slug` naming the clashing page's title. At read time English wins (R3; for articles, the original version, as
+sections; articles already have this check across both blogs (`blog.forms.ArticlePageForm`, `blog.paths.slug_taken`,
+slice 018), so their form keeps it. The check lives in `core.slugs.SlugFromTitleMixin`, which every page form uses
+(it knows a new page's parent and also steers the automatic slug away from a clash); the article form turns the
+mixin's copy off. (Corrected during implementation: the 2026-12-08 re-check looked only at `ArticlePage.clean` and
+wrongly reported that articles had no check.) At read time English wins (R3; for articles, the original version, as
 `article_for` returns today).
 Publishing through workflows and schedules re-checks in the publish signal: a clash found there logs an error and the
 English item keeps the address (never a 500).

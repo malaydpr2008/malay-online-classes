@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from rest_framework import serializers
 
-from cms.serializers import LocaleQuerySerializer, NullableImageField
+from cms.serializers import LANGUAGES_CHOICES, LocaleQuerySerializer, NullableImageField
 
 from .models import Kind
 
@@ -30,6 +30,9 @@ class SearchResultSerializer(serializers.Serializer):
     thumbnail = NullableImageField()
     fallback = serializers.BooleanField(
         help_text="Shown in its original language: not written in the reader's"
+    )
+    content_locale = serializers.ChoiceField(
+        choices=LANGUAGES_CHOICES, help_text="The language the title is shown in (slice 018d)"
     )
     lesson_count = serializers.IntegerField(allow_null=True, help_text="Courses; paths: courses")
     minutes = serializers.IntegerField(allow_null=True)

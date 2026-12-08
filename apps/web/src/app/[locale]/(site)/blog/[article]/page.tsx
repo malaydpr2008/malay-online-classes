@@ -89,7 +89,7 @@ export default async function ArticlePage({ params }: Props) {
     <>
       <ReadingProgress />
       <EditMark pageId={data.page_id} />
-      {data.fallback && <FallbackNotice language={data.shown_language} />}
+      {data.fallback && <FallbackNotice language={data.shown_language} article />}
       <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted">
           <Link href={BLOG_PATH} className="underline-offset-4 hover:underline">
