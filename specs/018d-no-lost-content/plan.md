@@ -135,7 +135,7 @@ apps/api/
 │   ├── management/commands/seed_courses.py   # --hindi-only (dev/CI)
 │   └── tests/test_two_way.py, test_mixed_tree.py
 ├── qa/ public.py, api/views (language), models.py (clash), tests/test_two_way.py
-├── blog/ models.py (clash across languages), api.py (preview builder)
+├── blog/ models.py (new ArticlePage.clean: clash across both blogs), api.py (preview builder)
 ├── search/ documents.py (all live versions, lead first), tests/test_two_way.py
 ├── sharing/ sitemap.py (lead rows, locales), cards (lead version)
 ├── engagement/targets.py, learning/ (lead via public functions; tests only)
@@ -173,9 +173,12 @@ Then `just language-load`, docs (05 § Languages, 02, ADR-0017), CLAUDE.md, `/sl
 ## Risks
 
 - **Breadth**: many callers. Mitigated by keeping public function names and making the guard the definition of done.
-- **wagtail-localize sync**: syncing an English source to Hindi could later overwrite a Hindi-only lesson's position
-  or delete it? Localize only updates translated pages, never Hindi-only ones; verified by a test that syncs the
-  English course after a Hindi-only lesson exists.
+- **wagtail-localize sync**: syncing the English course to Hindi must not move or delete a Hindi-only lesson.
+  Localize updates only pages that are translations of an English source, so it should not; a test syncs the English
+  course after a Hindi-only lesson exists and checks the lesson and its position survive.
+- **Article slug clash (found on re-check)**: two different articles may already share a slug across the two blogs
+  (no check today); the new `ArticlePage.clean` refuses it from now on, and a one-off check in validation lists any
+  existing pair on production (`sudo hc-apps manage` read-only query) for the owner.
 - **View extraction regressions**: moving route bodies into views risks small layout changes; ui-shots for course,
   lesson, Question, article before/after (`just ui-shots courses qa blog`).
 - **Island guard tests** (engagement, qa client, sharing) may need `/cms-preview` handled; preview never imports the
