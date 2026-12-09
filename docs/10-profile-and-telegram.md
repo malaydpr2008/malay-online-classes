@@ -5,7 +5,8 @@ website." The plan first drafted as a separate site (`community.malayonlineclass
 site now: no second website, no second sign-in, no account copies to keep in step. This doc carries its ideas over.
 
 ## 1. Purpose
-People **register** here with name, email, **phone** (required) and a few more details, and get a **profile**
+People **register** here with name, email and **phone** (asked at sign-up, one minute), may add a few more details,
+and get a **profile**
 (badges later). The point is to **connect people to us and then reach them on Telegram**: from the staff workspace,
 staff post announcements, events, media and information to our Telegram groups and channels, manage those groups and
 message registered members.
@@ -13,7 +14,8 @@ message registered members.
 The website is the **register and the control panel**. Telegram is where the conversation happens.
 
 What a person does:
-1. **Register** with name, email, phone, password (or Google/Facebook, then the phone) and the profile details (§3).
+1. **Register** with name, email, phone and password (or Google/Facebook, then name and phone on one screen).
+   Everything else in the profile (§3) is optional, filled whenever they like.
 2. **Profile:** sees and edits it at `/me`. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
    linked and the phone verified, free (§5).
@@ -34,40 +36,44 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 
 | Change | Notes |
 |---|---|
-| **Phone required** (owner D2) | Email sign-up asks for it (India +91 by default, any country, stored E.164). Google/Facebook sign-ins and existing accounts without a phone get a "Complete your profile" step (O2). |
+| **Name and phone at sign-up** (owner D6) | The email sign-up form has name and phone fields (India +91 by default, any country, stored E.164). Google/Facebook sign-ins see one short screen right after (name prefilled, phone). Older accounts without a phone get a gentle card on `/me`, never a block. |
+| **Nothing is forced to read or learn** (owner D6) | Articles, courses, lessons, Answers and every public page stay open to everyone, signed in or not, whatever the profile holds. No step, bar or redirect stands between a person and the content. Only connecting Telegram needs a phone (it is what the bot verifies). |
 | Profile details | §3; new models, no change to `User` beyond the phone rule |
 | Short bio | ≤ 160 chars, on the profile |
 | `phone_verified_at` | Set when the same number is shared from Telegram (§5); a changed phone clears it |
 | Data export and deletion | Include profile answers, the Telegram link, RSVPs and deliveries; deletion unlinks Telegram and (if staff chose "remove on deletion") removes the person from our groups |
 
 ## 3. Profile details
-A fixed set to start (O6); the list is data, so the owner can change it later without code: **ProfileField**
+A set of easy, basic questions, **all optional** (owner D6); the list is data, so the owner can change it later without code: **ProfileField**
 (`key`, `label_en/hi`, `kind` `text`·`choice`·`multi`·`number`·`date`, `choices`, `required`, `shown_if` (simple
 rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON).
 
-| Field | Required | Notes |
+| Field | When asked | Notes |
 |---|---|---|
-| Name, email, phone | yes | The account's own fields |
-| City / town, state | yes | Free-text city; state from a list |
-| I am a | yes | Student · Parent · Teacher · Working professional · Other |
-| Class / course / exam | if Student | From a list (the site's subjects) |
-| School / college / institute | no | Free text; "Shreeji Tutorials" as a choice |
-| Subjects of interest | no | Multi-select (Subjects) |
-| Preferred language | yes | The account's `preferred_language` |
-| How did you hear about us | no | List + other |
-| Photo | no | The account's `avatar` |
-| Short bio | no | ≤ 160 chars |
-| Consent to updates on Telegram | to connect | A `ConsentRecord` (purpose `telegram_updates`, text version) |
+| Name, phone | At sign-up | The account's own fields; email is the login |
+| City / town | Optional | Free text |
+| State | Optional | From a list |
+| I am a | Optional | Student · Parent · Teacher · Working professional · Other |
+| Class / course / exam | Optional (shown for Students) | From a list (the site's subjects) |
+| School / college / institute | Optional | Free text; "Shreeji Tutorials" as a choice |
+| Subjects of interest | Optional | Multi-select (Subjects) |
+| What I want to learn | Optional | Short free text |
+| Preferred language | Optional (defaults to the site language) | The account's `preferred_language` |
+| How did you hear about us | Optional | List + other |
+| Photo | Optional | The account's `avatar` |
+| Short bio | Optional | ≤ 160 chars |
+| Consent to updates on Telegram | When connecting Telegram | A `ConsentRecord` (purpose `telegram_updates`, text version) |
 
-The profile is **complete** when every required field has a value. Learning keeps working while it is not (O2); the
-profile shows a "Complete your profile" bar.
+Each question is one tap or a few words, so a person can fill them in about a minute. There is no "complete" or
+"incomplete" profile: `/me` shows an "Add more about you" card listing the empty questions, which the person can
+dismiss. Staff filters treat an empty answer as "not given".
 
 ## 4. Pages (account pages: client components in `AuthMessages`/`AccountShell`, not the shell; no cost to the home JS budget)
 ```
-/auth/signup        + phone field
-/me/complete        the required details still missing (after sign-up, Google/Facebook, or for older accounts)
+/auth/signup        + name and phone fields
+/auth/welcome       Google/Facebook sign-ins: name (prefilled) and phone on one screen, right after the first sign-in
 /me                 profile: photo, name, "Member since", badges row (hidden until badges exist), details,
-                    Telegram card (Connect / Open our groups / updates on-off), "Complete your profile" bar
+                    Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card (dismissible)
 /me/edit            edit details, phone, photo, bio
 /me/telegram        "Open Telegram" button, the steps in pictures, status refreshes when linked
 ```
@@ -99,7 +105,7 @@ Existing settings (language, password, connected accounts, data export, delete) 
 Staff create the group or channel **in the Telegram app** (≈ 30 seconds) and make the bot an admin with the rights the
 "Add a chat" page lists. Telegram tells the bot (`my_chat_member`) → the chat appears in the workspace with the rights
 it has and those missing. Staff set who it is for (`audience_rule`, e.g. "Class 10 students") and how people join:
-- **Approval** (recommended for groups): the bot approves a linked, complete account that matches the audience;
+- **Approval** (recommended for groups): the bot approves a linked account that matches the audience;
   otherwise declines and, if it can, says "Register at malayonlineclasses.in first", or leaves it for staff.
 - **Personal links:** one per member per chat (limit 1), revoked when used or when the account is deleted.
 - **Open links** for public channels if the owner wants anyone to join.
@@ -183,7 +189,9 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 - A lawyer checks the texts before launch (O3).
 
 ## 9. Success measures
-- New person: registered with a complete profile in **under 2 minutes**; Telegram linked in **under 30 seconds** more.
+- New person: signed up with name and phone in **about 1 minute**; Telegram linked in **under 30 seconds** more.
+- No public page asks for sign-in, a phone or profile details before showing its content (E2E as a visitor and as a
+  new account with an empty profile).
 - A post to 10 chats goes out in **under 1 minute** from one form; delete removes it from all.
 - An announcement to 5,000 linked members finishes in **under 5 minutes** with every failure listed (fake Bot API).
 - No phone number or email reachable by anyone but the member and staff (tests).
@@ -197,15 +205,14 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D3 | No minimum age, no guardian consent for these profiles (institute student records keep `docs/07-institute.md`'s own rule) | 2026-12-08 |
 | D4 | Website only; no mobile apps for this now | 2026-12-08 |
 | D5 | Ranking is a future admin tool; badges "no hurry" | 2026-12-08 |
+| D6 | Nothing is forced to see articles, courses or anything else. Name and phone are asked at sign-up (about a minute); every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
 | O1 | Create the bot (`@BotFather`, 2 minutes) and its name, e.g. `@MalayOnlineClassesBot` | Owner creates it; the token goes only into the server's `.env`, never in chat or the repo | Slice 020 |
-| O2 | How strict is "phone required" for accounts without one (Google/Facebook, older accounts)? | Asked right after sign-in on `/me/complete` and remembered by a bar on `/me`; learning keeps working; Telegram linking needs it | Slice 019 |
 | O3 | Lawyer check of terms, privacy policy and consent texts | Yes, before the Telegram launch | Slice 020 |
 | O4 | Public profile pages (anyone sees name, photo, badges) | Not now | Later |
 | O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
-| O6 | The starting profile questions (§3) | Approve or change the list | Slice 019 |
 | O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
 | O8 | Broadcast soft limit per week | 3 | Slice 022 |
 | O9 | Who may use the Telegram screens | Super Admin and Admin to start (as with every new screen); a "Community manager" role later if needed | Slice 021 |
