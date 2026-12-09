@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "institute",  # slice 016: partner institute record and page (slice 011 adds the domain)
     "blog",  # slice 018: articles, categories, authors, the Writer role
     "profiles",  # slice 019: member profile questions and answers
+    "telegram",  # slice 020: the Telegram bot, member connections and consent
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -208,6 +209,7 @@ REST_FRAMEWORK = {
         "search": "120/min",
         "search_similar": "30/min",
         "edit_link": "60/min",  # 018b: staff only, one per page view
+        "telegram_code": "20/hour",  # slice 020: one-time connect links
     },
 }
 
@@ -235,6 +237,8 @@ SPECTACULAR_SETTINGS = {
         "CheckStatusEnum": ["ok", "fail"],
         "LivenessStatusEnum": ["ok"],
         "LanguageEnum": "accounts.models.User.Language",
+        "ConsentActionEnum": "accounts.models.ConsentRecord.Action",
+        "TelegramPhoneEnum": ["verified", "not_shared", "mismatch"],
         "DataExportStatusEnum": "accounts.models.DataExport.Status",
         "CourseLevelEnum": "courses.models.Level",
         "CourseFormatEnum": "courses.models.Format",
@@ -311,6 +315,8 @@ CELERY_BEAT_SCHEDULE = {
     # search (slice 010, R8): embeddings missed while the worker was down; unused lexicon words
     "search-embed-pending": {"task": "search.embed_pending", "schedule": 120.0},
     "search-prune": {"task": "search.prune", "schedule": crontab(hour=3, minute=40)},  # UTC
+    # slice 020: expired connect codes, and handled-update rows older than a week
+    "telegram-purge": {"task": "telegram.purge", "schedule": crontab(hour=3, minute=50)},  # UTC
     # scheduled go-live and expiry of pages and articles (slice 018, research R11)
     "cms-publish-scheduled": {"task": "cms.publish_scheduled", "schedule": 60.0},
 }
@@ -359,6 +365,14 @@ YOUTUBE_API_KEY = env("YOUTUBE_API_KEY", default="")
 YOUTUBE_DAILY_UNIT_CEILING = env.int("YOUTUBE_DAILY_UNIT_CEILING", default=2000)
 # Recorded responses instead of YouTube (dev, CI and seeds); prod.py forces it off.
 YOUTUBE_FIXTURES = env.bool("YOUTUBE_FIXTURES", default=False)
+# Slice 020: the Telegram bot. No token: the whole feature is off. The token is a server secret:
+# never in git, the database, a page or a log (specs/020-telegram-link/research.md R1, R8).
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", default="MalayOnlineClassesBot")
+# Optional: derived from SECRET_KEY and the token when empty (telegram/access.py)
+TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="")
+# Records calls instead of sending them (tests, dev, CI); prod.py forces it off.
+TELEGRAM_FAKE = False
 DEV_ADMIN_EMAIL = env("DEV_ADMIN_EMAIL", default="")
 DEV_ADMIN_PASSWORD = env("DEV_ADMIN_PASSWORD", default="")
 
@@ -368,6 +382,8 @@ LOGGING = {
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
+    # urllib3 writes request paths at DEBUG, and Telegram's hold the bot token (slice 020 R1)
+    "loggers": {"urllib3": {"level": "WARNING"}},
 }
 
 

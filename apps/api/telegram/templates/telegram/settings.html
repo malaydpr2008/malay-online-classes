@@ -1,0 +1,56 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% if not status.configured %}
+<p class="workspace-calm" data-testid="telegram-off">
+  Telegram is off: the server has no bot token. Add <code>TELEGRAM_BOT_TOKEN</code> on the server;
+  the next deploy starts the bot. Nothing about Telegram shows on the website until then.
+</p>
+{% else %}
+<h2 class="workspace-section__title">The bot</h2>
+<dl class="workspace-facts" data-testid="telegram-status">
+  <dt>Name</dt><dd><a href="https://t.me/{{ bot }}" target="_blank" rel="noreferrer">@{{ bot }}</a></dd>
+  <dt>Receiving messages</dt><dd>{{ status.receiving|yesno:"Yes,No" }}</dd>
+  {% if status.problem %}<dt>Problem</dt><dd>{{ status.problem }}</dd>{% endif %}
+  {% if status.waiting %}<dt>Messages waiting</dt><dd>{{ status.waiting }}</dd>{% endif %}
+  {% if status.last_error %}<dt>Last delivery error</dt><dd>{{ status.last_error }}{% if status.last_error_at %} ({% timezone "Asia/Kolkata" %}{{ status.last_error_at|date:"j M Y, H:i" }}{% endtimezone %}){% endif %}</dd>{% endif %}
+</dl>
+
+<h2 class="workspace-section__title w-mt-6">Members</h2>
+<dl class="workspace-facts" data-testid="telegram-counts">
+  <dt>Connected</dt><dd>{{ counts.connected }}</dd>
+  <dt>Updates turned off</dt><dd>{{ counts.off }}</dd>
+  <dt>Blocked the bot</dt><dd>{{ counts.blocked }}</dd>
+  <dt>Phone verified</dt><dd>{{ counts.verified }}</dd>
+</dl>
+
+<h2 class="workspace-section__title w-mt-6">Test message</h2>
+<p class="workspace-note">
+  Connect your own Telegram under <a href="{{ connect_url }}">My account → Telegram</a> first. If you
+  stopped updates, no test message is sent.
+</p>
+<form method="post" data-testid="telegram-test">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="test">
+  <button type="submit" class="button button-secondary">Send me a test message</button>
+</form>
+
+<h2 class="workspace-section__title w-mt-6">Who sees it</h2>
+<form method="post" data-testid="telegram-switch">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="switch">
+  {% if open_to_members %}
+  <p class="workspace-note" data-testid="telegram-open">Open to all members.</p>
+  <button type="submit" name="open" value="0" class="button button-secondary">Show to staff only</button>
+  {% else %}
+  <p class="workspace-note" data-testid="telegram-staff-only">
+    Only staff see “Connect Telegram” on the website. Open it after the lawyer has checked the texts.
+  </p>
+  <button type="submit" name="open" value="1" class="button">Open to all members</button>
+  {% endif %}
+</form>
+{% endif %}
+</div>
+{% endblock %}

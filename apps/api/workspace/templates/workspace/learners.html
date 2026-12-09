@@ -23,6 +23,20 @@
       {% for value, label in phone_options.items %}<option value="{{ value }}"{% if phone == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
   </div>
+  <div>
+    <label for="learners-verified" class="w-field__label">Phone verified</label>
+    <select id="learners-verified" name="verified">
+      <option value="">Any</option>
+      {% for value, label in verified_options.items %}<option value="{{ value }}"{% if verified == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="learners-telegram" class="w-field__label">Telegram</label>
+    <select id="learners-telegram" name="telegram">
+      <option value="">Any</option>
+      {% for value, label in telegram_options.items %}<option value="{{ value }}"{% if telegram == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
   <details class="w-w-full" data-testid="learners-profile-filters"{% if filtered %} open{% endif %}>
     <summary>Profile answers</summary>
     <div class="w-flex w-flex-wrap w-gap-4 w-items-end w-mt-4">

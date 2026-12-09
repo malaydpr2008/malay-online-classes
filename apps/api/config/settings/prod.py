@@ -25,6 +25,7 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 REQUIRE_RAQM = env.bool("REQUIRE_RAQM", default=True)  # the image installs libraqm0 (008 R1)
 MOC_ENFORCE_PROD_CHECKS = True
 YOUTUBE_FIXTURES = False  # recorded YouTube responses never run for real users (007a R2)
+TELEGRAM_FAKE = False  # real members, real Telegram (020 FR-021)
 
 # Refuse to start at all with unsafe settings (FR-008); `manage.py check` reports the same errors.
 _errors = production_settings_errors(

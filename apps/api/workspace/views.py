@@ -194,7 +194,15 @@ class LearnersView(WorkspacePage):
         query = self.request.GET.get("q", "")[:100]
         role = self.request.GET.get("role", "")
         filters = learner_profiles.parse(self.request.GET)
-        users = learners.search(query, role, filters.phone, filters.answers, filters.texts)
+        users = learners.search(
+            query,
+            role,
+            filters.phone,
+            filters.answers,
+            filters.texts,
+            verified=filters.verified,
+            telegram=filters.telegram,
+        )
         return query, role, filters, users
 
     def get(  # type: ignore[override]  # the CSV streams (StreamingHttpResponse)
@@ -237,6 +245,10 @@ class LearnersView(WorkspacePage):
             base_query=params.urlencode(),
             phone=filters.phone,
             phone_options=learner_profiles.PHONE,
+            verified=filters.verified,
+            verified_options=learner_profiles.VERIFIED,
+            telegram=filters.telegram,
+            telegram_options=learner_profiles.TELEGRAM,
             profile_controls=learner_profiles.controls(filters),
             filtered=filters.active,
             csv_url=f"?{params.urlencode()}&export=csv" if params else "?export=csv",
@@ -268,6 +280,7 @@ class LearnerView(WorkspacePage):
         context.update(
             facts=found,
             profile=learner_profiles.profile_of(found.user),
+            telegram=learner_profiles.TELEGRAM[learner_profiles.telegram_state(found.user)],
             edit_url=reverse("admin:accounts_user_change", args=[found.user.pk]),
             back=reverse("workspace:learners"),
         )

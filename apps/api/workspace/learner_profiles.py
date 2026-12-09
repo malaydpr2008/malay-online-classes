@@ -22,6 +22,14 @@ from profiles.models import ProfileQuestion
 from .periods import KOLKATA
 
 PHONE = {"given": "Phone given", "missing": "No phone"}
+# slice 020 US4: whether the number was proven from Telegram, and the Telegram connection
+VERIFIED = {"yes": "Phone verified", "no": "Not verified"}
+TELEGRAM = {
+    "connected": "Connected",
+    "off": "Updates off",
+    "blocked": "Bot blocked",
+    "missing": "Not connected",
+}
 CSV_CHUNK = 1_000
 
 
@@ -30,15 +38,37 @@ class Filters:
     phone: str = ""
     answers: dict[str, str] = field(default_factory=dict)
     texts: dict[str, str] = field(default_factory=dict)
+    verified: str = ""
+    telegram: str = ""
 
     @property
     def active(self) -> bool:
-        return bool(self.phone or self.answers or self.texts)
+        return bool(self.phone or self.answers or self.texts or self.verified or self.telegram)
+
+
+def _known(params: QueryDict, name: str, options: dict[str, str]) -> str:
+    value = str(params.get(name, ""))
+    return value if value in options else ""
+
+
+def telegram_state(user: Any) -> str:
+    """One of TELEGRAM's keys. A blocked bot says more than "updates off"."""
+    account = getattr(user, "telegram", None)
+    if account is None:
+        return "missing"
+    if account.blocked_at is not None:
+        return "blocked"
+    return "off" if account.updates_off_at is not None else "connected"
 
 
 def parse(params: QueryDict) -> Filters:
-    """`phone`, `a_<key>` and `t_<key>` from the query string; anything else is ignored."""
-    found = Filters(phone=params.get("phone", "") if params.get("phone") in PHONE else "")
+    """`phone`, `verified`, `telegram`, `a_<key>` and `t_<key>` from the query string; anything
+    else is ignored."""
+    found = Filters(
+        phone=_known(params, "phone", PHONE),
+        verified=_known(params, "verified", VERIFIED),
+        telegram=_known(params, "telegram", TELEGRAM),
+    )
     for name in params:
         value = str(params.get(name, "")).strip()[:100]
         if not value:
@@ -104,13 +134,20 @@ def csv_rows(users: QuerySet[Any]) -> Iterator[list[str]]:
         "Joined",
         "Last sign-in",
         "Roles",
+        "Phone verified",
+        "Telegram",
         *(question.label("en") for question in every),
     ]
     ids = list(users.values_list("pk", flat=True))
     model = users.model
     for start in range(0, len(ids), CSV_CHUNK):
         chunk = ids[start : start + CSV_CHUNK]
-        accounts = {u.pk: u for u in model.objects.filter(pk__in=chunk).prefetch_related("groups")}
+        accounts = {
+            u.pk: u
+            for u in model.objects.filter(pk__in=chunk)
+            .select_related("telegram")
+            .prefetch_related("groups")
+        }
         answers = selectors.answers_for(chunk)
         for pk in chunk:
             user = accounts.get(pk)
@@ -124,6 +161,8 @@ def csv_rows(users: QuerySet[Any]) -> Iterator[list[str]]:
                 _day(user.date_joined),
                 _day(user.last_login),
                 "; ".join(sorted(group.name for group in user.groups.all())),
+                "Yes" if user.phone_verified else "",
+                TELEGRAM[telegram_state(user)],
                 *(
                     selectors.words(q, given[q.key], labels[q.key]) if q.key in given else ""
                     for q in every
