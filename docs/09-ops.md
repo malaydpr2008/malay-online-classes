@@ -91,6 +91,20 @@ a 200-video playlist costs 9 units, and the site stops itself at `YOUTUBE_DAILY_
 and the ceiling email the Admins once; the "YouTube sync" admin page shows units used today. Dev and CI read recorded
 responses (`YOUTUBE_FIXTURES`, refused by prod settings).
 
+## Telegram bot (slice 020)
+The bot is [@MalayOnlineClassesBot](https://t.me/MalayOnlineClassesBot), owned by the owner's Telegram account. It is
+not the ops alert bot.
+- **Turn on:** put the token from @BotFather in the server's environment as `TELEGRAM_BOT_TOKEN`, on the server only
+  (never chat, git or another PC). The next deploy registers the bot (`setup_site` runs `telegram_setup`); by hand:
+  `sudo hc-apps setup`. Empty = Telegram is off and nothing about it shows on the site.
+- **Needs:** outbound HTTPS to `api.telegram.org`, and the tunnel must let `POST /api/v1/telegram/webhook/` through
+  without a browser check.
+- **Is it working?** `/cms-admin/` → Settings → Telegram shows the bot, whether it receives messages, Telegram's last
+  delivery error, counts, and a test message button. A missing token, a token of another bot or Telegram being down
+  never fails a deploy.
+- **Replace the token** (leaked, or the bot moved): @BotFather → `/revoke`, put the new one on the server, deploy. The
+  webhook secret follows by itself; members stay connected.
+
 ## Production files (slice 014)
 | What | Where |
 |---|---|

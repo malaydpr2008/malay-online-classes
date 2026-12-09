@@ -1,5 +1,5 @@
 # ADR-0018 · Telegram through one Bot API bot; no user-account login on the server
-- **Status:** Proposed · 2026-12-09 (Owner to accept with slice 020). Carried over from the Community plan
+- **Status:** Accepted · 2026-12-10 (the owner created the bot and approved building slice 020 on it; proposed 2026-12-09). Carried over from the Community plan
   (2026-12-08), which is now part of this site (`docs/10-profile-and-telegram.md` D1).
 
 ## Context

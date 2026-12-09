@@ -102,10 +102,11 @@ dismiss. Staff filters treat an empty answer as "not given". The `phone` column 
 
 ### Linking a member (and verifying the phone for free)
 1. `/me/telegram` → `https://t.me/<bot>?start=<one-time code>` (`LinkCode`, 15 min, single use).
-2. Start → the bot links the Telegram user to the account, in their language.
-3. A **"Share my phone number"** button → if it matches the account's phone, `phone_verified_at` is set; otherwise
-   the bot says so and the profile shows "Phone not verified".
-4. The bot sends the invite links for the chats meant for them and a short welcome.
+2. Start → the bot links the Telegram user to the account, in their language, and names the account (short name and
+   partly hidden email) so a wrong link is noticed ("This is not my account" undoes it).
+3. A **"Share my phone number"** button → if it matches the account's phone, the number is verified; an account
+   without a phone gets it, verified; a different number is neither verified nor kept (D9).
+4. (Slice 021) The bot sends the invite links for the chats meant for them.
 5. `/stop` (or blocking the bot) stops direct messages; the profile shows "Telegram updates off". A profile switch
    does the same.
 
@@ -127,17 +128,20 @@ other chats; our copy is deleted after 24 h. Video: post a YouTube or lesson lin
 (uploads up to 50 MB only if the server agrees, since staff uploads pass the tunnel).
 
 ### Webhook
-`POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a random `secret_token`; a request
-without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT_TOKEN` and
-`TELEGRAM_WEBHOOK_SECRET` only in the server's `.env`, never logged. The ops alert bot (Uptime Kuma, `docs/09-ops.md`)
+`POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a `secret_token`; a request
+without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT_TOKEN`
+is the only secret, in the server's environment and never logged; the webhook secret is derived from it and Django's
+secret key, and a deploy registers both. The ops alert bot (Uptime Kuma, `docs/09-ops.md`)
 stays a separate bot. Tests and CI use a **fake Bot API** (records calls, sends updates).
 
 ## 6. Data (new app `telegram`; profile models in `accounts`)
 Ids, timestamps and admin registration follow the existing apps (`new-api-resource` skill). Text is Unicode (Hindi and
 English).
-- **TelegramAccount** — `user` (1:1), `tg_user_id` (unique), `username`, `first_name`, `language_code`, `linked_at`,
-  `started_bot`, `blocked_bot_at`, `phone_shared` (matched or not).
-- **LinkCode** — one-time code for the start link.
+- **TelegramAccount** — `user` (1:1), `tg_user_id` (unique), `username`, `first_name`, `linked_at`, `updates_off_at`,
+  `blocked_at`, `phone_mismatch_at` (built, slice 020). The verified number is on the account: `User.verified_phone`
+  and `phone_verified_at`; a phone counts as verified only while it equals `verified_phone`.
+- **LinkCode** — one-time code for the start link, stored as a hash (built, slice 020).
+- **TelegramSettings** — one row: open to all members or staff only (D10; built, slice 020).
 - **Chat** — group, supergroup, channel or forum the bot is in: `tg_chat_id`, `kind`, `title`, `username`,
   `bot_rights`, `member_count`, `audience_rule`, `join_mode` (`open_link`·`approval`), `active`.
 - **InviteLink** — `chat`, `user` (null for a shared link), `link`, `expires_at`, `member_limit`, `revoked`.
@@ -155,7 +159,8 @@ English).
   verified, joined chat), `send_at`, `status`, counts (`target`, `sent`, `failed`, `blocked`).
   **BroadcastDelivery** — per member `status`, `error`.
 - **Template** — saved texts (en/hi) for common announcements.
-- **Update** — raw Telegram updates kept 7 days for debugging, then deleted.
+- **HandledUpdate** — the id, kind and outcome of each update, kept 7 days so none is handled twice; never its
+  content (built, slice 020).
 - Later: **InboxMessage** (members' messages to the bot); **Badge**, **MemberBadge** (`given_by`, `visible`);
   **Score** for the owner's ranking tool.
 
@@ -245,5 +250,5 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | Celery: `worker` (default) and `worker-video` (`-Q video`) | Telegram sends run on the default `worker`; no new service |
 | Caddy refuses `/api/v1/internal/*` | Webhook at `/api/v1/telegram/webhook/`, outside it, through the existing tunnel |
 | Public-read guard (`core/public_reads.py`) | New `me/` and webhook endpoints go in `NOT_CONTENT` |
-| Secrets in the server's env; home-cloud Contract lists variables | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` logged in home-cloud's coordination doc when slice 020 starts |
+| Secrets in the server's env; home-cloud Contract lists variables | `TELEGRAM_BOT_TOKEN` (one secret; the webhook's is derived), requested in home-cloud's coordination doc |
 | Staff 2FA policy on `/cms-admin/` | Applies to every Telegram screen unchanged |

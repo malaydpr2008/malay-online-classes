@@ -28,7 +28,7 @@ At most 20 answers a minute to one chat; beyond that updates are handled without
 ## Texts (draft, for the owner's and the lawyer's check)
 | Key | English | हिन्दी |
 |---|---|---|
-| `connected` | This Telegram is now connected to {name} ({email}) on malayonlineclasses.in. Tap "Share my phone number" to verify your number. It's optional. Send /stop any time to stop updates. | यह Telegram अब malayonlineclasses.in पर {name} ({email}) से जुड़ गया है। अपना नंबर सत्यापित करने के लिए "मेरा फ़ोन नंबर साझा करें" दबाएँ। यह ज़रूरी नहीं है। अपडेट बंद करने के लिए कभी भी /stop भेजें। |
+| `connected` | This Telegram is now connected to {account} on malayonlineclasses.in. Tap "Share my phone number" to verify your number. It's optional. Send /stop any time to stop updates. | यह Telegram अब malayonlineclasses.in पर {account} से जुड़ गया है। अपना नंबर सत्यापित करने के लिए "मेरा फ़ोन नंबर साझा करें" दबाएँ। यह ज़रूरी नहीं है। अपडेट बंद करने के लिए कभी भी /stop भेजें। |
 | `phone_verified` | Thank you! Your phone number is verified. | धन्यवाद! आपका फ़ोन नंबर सत्यापित हो गया है। |
 | `phone_saved` | Thank you! We saved this number to your profile and verified it. | धन्यवाद! हमने यह नंबर आपकी प्रोफ़ाइल में जोड़कर सत्यापित कर दिया है। |
 | `phone_mismatch` | This number is different from the one on your profile, so it isn't verified. You can change it at {url} and share again. | यह नंबर आपकी प्रोफ़ाइल के नंबर से अलग है, इसलिए सत्यापित नहीं हुआ। आप इसे {url} पर बदलकर दोबारा साझा कर सकते हैं। |
@@ -42,8 +42,12 @@ At most 20 answers a minute to one chat; beyond that updates are handled without
 | `help` | I send updates from Malay Online Classes. /stop turns them off, /start turns them on, /disconnect removes the connection. | मैं मलय ऑनलाइन क्लासेस के अपडेट भेजता हूँ। /stop से अपडेट बंद, /start से चालू, और /disconnect से कनेक्शन हट जाता है। |
 | `test` | Test message from Malay Online Classes. Telegram is working. | मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है। |
 
-Website consent line: "Send me updates on Telegram. I can stop them any time." / "मुझे Telegram पर अपडेट भेजें। मैं इन्हें कभी भी
-बंद कर सकता/सकती हूँ।"
+`{account}`: "Priya S. (p***@example.com)", or the partly hidden email alone without a name.
+
+Website consent (`me.telegram.consent` + `consentHint`; changing it raises `CONSENT_VERSION`): "Send me updates on
+Telegram" with "New classes, lessons and announcements from Malay Online Classes. You can stop any time, here or by
+sending /stop to our bot." / "मुझे Telegram पर अपडेट भेजें" with "Malay Online Classes की नई कक्षाएँ, पाठ और सूचनाएँ। आप इन्हें
+कभी भी बंद कर सकते हैं: यहाँ से, या हमारे बॉट को /stop भेजकर।"
 
 ## Sending: task `telegram.send` (default queue)
 403 → `blocked_at` set, stop. 429 → wait `retry_after`, not counted as a failure, at most 5 times. Network or 5xx → 3

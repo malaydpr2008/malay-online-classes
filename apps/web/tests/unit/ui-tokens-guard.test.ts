@@ -25,8 +25,8 @@ const ALLOWED: Record<string, string> = {
   "blocks/UpiDonation.tsx|bg-white": "QR quiet zone",
   "blocks/UpiDonation.tsx|#fff": "QR background",
   "blocks/UpiDonation.tsx|#000": "QR modules",
-  "components/account/TwoFactor.tsx|bg-white": "QR quiet zone",
-  "components/account/TwoFactor.tsx|#000": "QR modules",
+  "components/account/QrCode.tsx|bg-white": "QR quiet zone",
+  "components/account/QrCode.tsx|#000": "QR modules",
 };
 
 function files(dir: string): string[] {

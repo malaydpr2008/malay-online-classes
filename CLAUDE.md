@@ -402,9 +402,26 @@ over everything else.
   web `components/account/ProfileDetails` via `@/lib/me` (`getProfile`, `saveProfile`).
 - Staff: Reports → Learners filters (`phone`, `a_<key>`, `t_<key>`), CSV (`?export=csv`, streamed, audited
   `report_exported` with the filter string), Learner page profile (`workspace/learner_profiles.py`).
-- Privacy: export `format_version` 5 (`bio`, `profile_details`, `prompts`); answers leave with the account
+- Privacy: export holds `bio`, `profile_details`, `prompts` (`format_version` 6 since slice 020); answers leave with the account
   (CASCADE). `profiles/tests/test_privacy.py` walks every `/api/v1/` GET as another member and a visitor.
 - `just seed-profiles` (40 `member-NN@seed.example.com`, 5 without a phone; `--volume N`).
+
+## Telegram link (slice 020, `apps/api/telegram/`, ADR-0018, docs/10 §5)
+- One bot, **@MalayOnlineClassesBot**, Bot API only. Off while `TELEGRAM_BOT_TOKEN` is empty (production only; never
+  in git, chat, the DB or a log). Who may connect: `telegram.access` (staff until an Admin opens it in Settings →
+  Telegram, owner D10); it stays optional and never asks first (D6).
+- **Messages we start go through `messages.to_member`** only (connected, updates on, not blocked, account active,
+  checked again when sent). `messages.reply` is for answers in `updates.py` (a test enforces both). Sending is the
+  task `telegram.send`; all HTTP is in `client.call`, whose errors never carry the token or the text.
+- Incoming: `api.webhook` (secret header) → `updates.receive`: each `update_id` once, content never stored or logged.
+  Linking, consent and phone rules live in `linking.py`. Consent changes append a `ConsentRecord` (given/withdrawn).
+- Phone: `User.verified_phone` is the number Telegram proved; `user.phone_verified` is true only while it equals
+  `phone`, so no code has to clear it. A different shared number is never stored (D9).
+- Bot texts: `telegram/texts.py` (en/hi pairs); a changed consent text raises `CONSENT_VERSION`.
+- Dev/CI never call Telegram (`TELEGRAM_FAKE`, refused in production): play the person with `manage.py telegram_fake
+  start|contact|say|sent|fail --chat N`; E2E posts real webhook calls (`e2e/helpers/telegram.ts`). Only
+  `workspace-telegram.spec.ts` may turn the switch: other specs give their member a staff role.
+- `telegram_setup` (run by `setup_site` on each deploy) registers the webhook and commands; it never fails a deploy.
 
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
