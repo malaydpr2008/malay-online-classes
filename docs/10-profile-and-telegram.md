@@ -14,8 +14,8 @@ message registered members.
 The website is the **register and the control panel**. Telegram is where the conversation happens.
 
 What a person does:
-1. **Register** with the existing sign-up (name, email, password; or Google/Facebook), unchanged. Right after, one
-   short screen asks for the phone (and the name, if Google/Facebook gave none). Everything else in the profile (§3)
+1. **Register** with the existing sign-up (name, email, password; or Google/Facebook), unchanged. Once signed up,
+   a welcome card asks for their name and phone on one short screen. Everything else in the profile (§3)
    is optional, filled whenever they like.
 2. **Profile:** sees and edits it at `/me`. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
@@ -38,7 +38,7 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 | Change | Notes |
 |---|---|
 | **Sign-up stays as it is** (owner D7) | The sign-up form (name, email, password, terms), email verification and Google/Facebook sign-in are not changed. |
-| **Phone right after sign-up** (owner D6, D7) | After the first sign-in of a new account (any method), one short screen `/auth/welcome` asks for the phone (India +91 by default, any country, stored E.164) and the name if it is empty, with "Later". Older accounts and anyone who chose "Later" get a gentle card on `/me`, never a block. |
+| **Name and phone once signed up** (owner D6, D7) | Sign-up still ends where it does today (back to the page the person came from; `finish()` in `components/auth/forms.tsx` is not touched). On that page, a **welcome card** (server HTML revealed by the shell script from `window.mocSession`, like the staff links; no JS budget) says "Add your name and phone (1 minute)" and opens `/me/welcome`: name (prefilled), phone (India +91 by default, any country, stored E.164), **Save** or **Later**. It shows while the account has no phone and the person has not chosen Later; after Later, only `/me` keeps a gentle card. Never a redirect or a block. The session answer gains one field, `ask_phone`. |
 | **Nothing is forced to read or learn** (owner D6) | Articles, courses, lessons, Answers and every public page stay open to everyone, signed in or not, whatever the profile holds. No step, bar or redirect stands between a person and the content. Only connecting Telegram needs a phone (it is what the bot verifies). |
 | Profile details | §3; new models, no change to `User` beyond the phone rule |
 | Short bio | ≤ 160 chars, on the profile |
@@ -53,7 +53,7 @@ rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON
 | Field | When asked | Notes |
 |---|---|---|
 | Name | At sign-up (already asked today) | The account's `full_name`; email is the login |
-| Phone | Right after sign-up (`/auth/welcome`) | The account's `phone` |
+| Phone | Once signed up (welcome card → `/me/welcome`) | The account's `phone` (exists today, optional, E.164 checked) |
 | City / town | Optional | Free text |
 | State | Optional | From a list |
 | I am a | Optional | Student · Parent · Teacher · Working professional · Other |
@@ -69,18 +69,20 @@ rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON
 
 Each question is one tap or a few words, so a person can fill them in about a minute. There is no "complete" or
 "incomplete" profile: `/me` shows an "Add more about you" card listing the empty questions, which the person can
-dismiss. Staff filters treat an empty answer as "not given".
+dismiss. Staff filters treat an empty answer as "not given". The `phone` column stays optional in the database
+(`blank=True`, as today): nothing is forced.
 
 ## 4. Pages (account pages: client components in `AuthMessages`/`AccountShell`, not the shell; no cost to the home JS budget)
 ```
-/auth/signup        unchanged
-/auth/welcome       right after a new account's first sign-in (any method): phone, and name if empty; "Later"
-/me                 profile: photo, name, "Member since", badges row (hidden until badges exist), details,
-                    Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card (dismissible)
-/me/edit            edit details, phone, photo, bio
+/auth/*             unchanged (login, signup, verify, reset, callback, error)
+/me                 unchanged settings page; gains a link card to the profile
+/me/welcome         name and phone, Save or Later (from the welcome card)
+/me/profile         profile: photo, name, "Member since" (`date_joined`), badges row (hidden until badges exist),
+                    details, Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card
+/me/profile/edit    edit details, phone, photo, bio
 /me/telegram        "Open Telegram" button, the steps in pictures, status refreshes when linked
 ```
-Existing settings (language, password, connected accounts, data export, delete) stay where they are.
+`/me/learning`, `/me/questions`, `/me/security`, `/me/privacy` stay as they are.
 
 ## 5. Telegram: one bot, Bot API only ([ADR-0018](adr/0018-telegram-bot-api-only.md))
 
@@ -114,7 +116,8 @@ it has and those missing. Staff set who it is for (`audience_rule`, e.g. "Class 
 - **Open links** for public channels if the owner wants anyone to join.
 
 ### Sending reliably
-Celery queue `telegram` with a token bucket: ≤ 25 messages/second overall, ≤ 15/minute per group; honours
+The existing default Celery `worker` (no new queue or service; the server's memory is planned for today's
+services), with a token bucket in Redis: ≤ 25 messages/second overall, ≤ 15/minute per group; honours
 `retry_after` on 429; retries network errors 3 times; a member who blocked the bot is marked and skipped. Every send
 stores Telegram's message ids so edits and deletes work later. Media: the first upload's `file_id` is reused for the
 other chats; our copy is deleted after 24 h. Video: post a YouTube or lesson link, or send from the Telegram app
@@ -127,7 +130,8 @@ without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT
 stays a separate bot. Tests and CI use a **fake Bot API** (records calls, sends updates).
 
 ## 6. Data (new app `telegram`; profile models in `accounts`)
-UUIDv7 ids, `created_at`/`updated_at`. Text is Unicode (Hindi and English).
+Ids, timestamps and admin registration follow the existing apps (`new-api-resource` skill). Text is Unicode (Hindi and
+English).
 - **TelegramAccount** — `user` (1:1), `tg_user_id` (unique), `username`, `first_name`, `language_code`, `linked_at`,
   `started_bot`, `blocked_bot_at`, `phone_shared` (matched or not).
 - **LinkCode** — one-time code for the start link.
@@ -153,17 +157,18 @@ UUIDv7 ids, `created_at`/`updated_at`. Text is Unicode (Hindi and English).
   **Score** for the owner's ranking tool.
 
 ## 7. Staff workspace (`/cms-admin/`, staff 2FA policy as everywhere)
-A new menu group **Telegram** (`workspace/menu.py`), and Members under Reports:
+A new menu group **Telegram** (placed in `workspace/menu.py` `GROUPS`/`ORDER`, which `test_every_item_is_grouped`
+checks), and the existing Learners report grows (no second people list):
 
 | Screen | What |
 |---|---|
-| Reports → **Members** | Grows from Reports → Learners: search and filters on every profile field, Telegram linked, phone verified, joined which chats; member page; CSV export (logged) |
+| Reports → **Learners** (existing) | Gains profile columns and filters on every profile field, Telegram linked, phone verified, joined which chats; its member page shows the profile; CSV export. Same permission (`workspace.view_learners`) and the same audit kinds (`learner_viewed`, `report_exported`) |
 | Telegram → **Chats** | Groups and channels, rights check, member count, audience, join mode, invite links, pending join requests, topics, ban/mute |
 | Telegram → **Posts** | Draft, scheduled, sent; compose one form → many chats (and a forum topic each): formatted text, up to 10 photos, a document, a poll or quiz, link buttons, silent, pin; send now or schedule; preview as Telegram shows it; per-chat results; edit, pin, delete everywhere |
 | Telegram → **Events** | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for linked members) |
 | Telegram → **Broadcasts** | Filter → live "how many people" → send or schedule → progress and failures; warns past the weekly soft limit (O8) |
 | Telegram → **Templates** | Saved texts, en/hi |
-| Dashboard | Members (total, this week, Telegram linked, phone verified); "Needs your attention": pending join requests, failed sends |
+| Dashboard | A KPI row (phone given, Telegram linked, phone verified) beside the existing ones (`workspace.metrics`); "Needs your attention": pending join requests and failed sends through `workspace.attention.register`; "New post" and "New event" through `workspace.quick_actions.register` |
 
 **Automatic posts:** publishing a new course, article or Answer can make a Post (draft for staff to approve, or sent
 at once: the owner's choice per kind) to the chats chosen for that kind. In-process (signals → Celery), no internal API.
@@ -220,3 +225,20 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
 | O8 | Broadcast soft limit per week | 3 | Slice 022 |
 | O9 | Who may use the Telegram screens | Super Admin and Admin to start (as with every new screen); a "Community manager" role later if needed | Slice 021 |
+
+## 11. Fits the current site (checked against the code, 2026-12-09)
+| Current method | How this plan keeps it |
+|---|---|
+| Sign-up, verify, login, social sign-in (`/auth/*`, allauth headless, `@/lib/auth`) | Not changed; no new sign-up field or redirect (D7) |
+| `User` (`full_name`, `phone` optional E.164, `avatar`, `preferred_language`) | Reused as they are; new fields only `phone_verified_at` and `bio` |
+| `/me` settings and its sub-pages | Unchanged; profile at `/me/profile`, welcome at `/me/welcome` |
+| Public pages are ISR, personal bits via the shell script and `window.mocSession` (ADR-0010) | Welcome card is server HTML revealed by the shell script, one more session field; no new client provider, home JS budget unchanged |
+| `ConsentRecord` (append-only, `Purpose.ACCOUNT`) | New purpose `telegram_updates`, nothing else changes |
+| Data export (`accounts/privacy.py`) and deletion with a grace period (`deletion_scheduled_for`) | Export adds profile and Telegram data; Telegram messages stop when deletion is scheduled, the link is removed at deletion |
+| Reports → Learners, `workspace.view_learners`, audit kinds | Extended, not duplicated |
+| Workspace menu, attention and quick-action registries | New items registered the same way |
+| Celery: `worker` (default) and `worker-video` (`-Q video`) | Telegram sends run on the default `worker`; no new service |
+| Caddy refuses `/api/v1/internal/*` | Webhook at `/api/v1/telegram/webhook/`, outside it, through the existing tunnel |
+| Public-read guard (`core/public_reads.py`) | New `me/` and webhook endpoints go in `NOT_CONTENT` |
+| Secrets in the server's env; home-cloud Contract lists variables | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` logged in home-cloud's coordination doc when slice 020 starts |
+| Staff 2FA policy on `/cms-admin/` | Applies to every Telegram screen unchanged |

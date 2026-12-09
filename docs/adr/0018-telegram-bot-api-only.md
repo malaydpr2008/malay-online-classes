@@ -9,7 +9,7 @@ the website. Telegram offers the **Bot API** (bots) and **MTProto** (full user a
 ## Decision
 One bot, owned by this site's API (app `telegram`), using only the Bot API. Groups and channels are created in the
 Telegram app and the bot is added as an admin; everything after that is managed from the staff workspace. Updates
-arrive by webhook (`/api/v1/telegram/webhook/`, secret header); sending runs on the Celery queue `telegram` within
+arrive by webhook (`/api/v1/telegram/webhook/`, secret header); sending runs on the existing default Celery worker within
 Telegram's rate limits.
 
 ## Rejected (for now)
