@@ -290,6 +290,24 @@
       "save": "Save",
       "later": "Later",
       "saved": "Thank you! Your phone number was saved."
+    },
+    "details": {
+      "title": "More about you",
+      "intro": "Every answer is optional. Share what you like: it helps us plan classes and groups for you.",
+      "noteTitle": "Add more about you",
+      "noteBody": "A few taps tell us where you study and what you want to learn. You can skip this.",
+      "noteDismiss": "Hide this note",
+      "loading": "Loading the questions…",
+      "loadFailed": "We couldn't load these questions. Reload the page to try again.",
+      "choose": "Choose…",
+      "bio": "Short bio (optional)",
+      "bioHint": "A line or two about you, up to {limit} characters.",
+      "counter": "{count} of {limit} used.",
+      "bioTooLong": "Keep your bio to {limit} characters. Nothing you typed was lost.",
+      "invalid": "Check this answer.",
+      "failed": "Something went wrong. Please try again.",
+      "save": "Save",
+      "saved": "Saved."
     }
   },
   "cms": {

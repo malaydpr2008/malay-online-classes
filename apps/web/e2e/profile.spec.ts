@@ -76,3 +76,63 @@ test("never on the sign-in pages or the phone page itself, and never for visitor
     await expect(card(page)).toBeHidden();
   }
 });
+
+// ── US2: More about you, all optional (owner D6) ─────────────────────────────────────────
+
+test("answers any part of More about you, keeps it, clears it, and reads it in Hindi", async ({ page }) => {
+  await signUpAndVerify(page, "details");
+  await ready(page, "/me");
+  const details = page.locator("[data-profile-details]");
+  await expect(details.getByText(en.me.details.noteTitle)).toBeVisible();
+
+  await expect(details.getByLabel("Class / course / exam")).toHaveCount(0); // only for Students
+  await details.getByLabel("I am a").selectOption("student");
+  await details.getByLabel("Class / course / exam").selectOption("class-10");
+  await details.getByLabel("City / town").fill("Dungarpur");
+  await details.getByLabel(en.me.details.bio).fill("I like algebra.");
+  await details.getByRole("button", { name: en.me.details.save }).click();
+  await expect(details.getByText(en.me.details.saved)).toBeVisible();
+
+  await page.reload();
+  await expect(details.getByLabel("City / town")).toHaveValue("Dungarpur");
+  await expect(details.getByLabel("Class / course / exam")).toHaveValue("class-10");
+  await expect(details.getByLabel(en.me.details.bio)).toHaveValue("I like algebra.");
+  await expect(details.getByText(en.me.details.noteTitle)).toHaveCount(0); // something is answered
+
+  await details.getByLabel("City / town").fill("");
+  await details.getByRole("button", { name: en.me.details.save }).click();
+  await expect(details.getByText(en.me.details.saved)).toBeVisible();
+  await page.reload();
+  await expect(details.getByLabel("City / town")).toHaveValue("");
+
+  await ready(page, "/hi/me");
+  await expect(page.locator("[data-profile-details]").getByLabel("मैं हूँ")).toHaveValue("student");
+});
+
+test("the note can be hidden for good", async ({ page }) => {
+  await signUpAndVerify(page, "details-note");
+  await ready(page, "/me");
+  const details = page.locator("[data-profile-details]");
+  await details.getByRole("button", { name: en.me.details.noteDismiss }).click();
+  await expect(details.getByText(en.me.details.noteTitle)).toHaveCount(0);
+  await page.reload();
+  await expect(details.getByLabel("I am a")).toBeVisible();
+  await expect(details.getByText(en.me.details.noteTitle)).toHaveCount(0);
+});
+
+test("nothing is forced: a member with an empty profile and a visitor reach every kind of page (SC-002)", async ({
+  page,
+}) => {
+  const pages = ["/", COURSE, ARTICLE, "/blog/how-to-study-maths", "/answers/demo-q01", "/donate"];
+  const visit = async () => {
+    for (const path of pages) {
+      await ready(page, path);
+      await expect(page).toHaveURL(new RegExp(`${path === "/" ? "/" : path}$`));
+      await expect(page.locator("main")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    }
+  };
+  await visit();
+  await signUpAndVerify(page, "details-none");
+  await visit();
+});

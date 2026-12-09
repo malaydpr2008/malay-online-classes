@@ -20,7 +20,7 @@ from .models import ProfileQuestion
 
 class ProfileChoiceSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]  # shadows Field.label (typing only)
 
 
 class ShownIfSerializer(serializers.Serializer):
@@ -31,7 +31,7 @@ class ShownIfSerializer(serializers.Serializer):
 class ProfileQuestionSerializer(serializers.Serializer):
     key = serializers.CharField()
     kind = serializers.ChoiceField(choices=ProfileQuestion.Kind.choices)
-    label = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]  # shadows Field.label (typing only)
     hint = serializers.CharField(allow_blank=True)
     max_length = serializers.IntegerField(allow_null=True)
     shown_if = ShownIfSerializer(allow_null=True)
