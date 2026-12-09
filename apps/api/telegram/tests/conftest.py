@@ -82,7 +82,7 @@ def link(user: Any, chat: int = CHAT) -> TelegramAccount:
     return TelegramAccount.objects.get(user=user)
 
 
-def post(update: Any, **headers: str) -> Any:
+def post(update: Any, **headers: Any) -> Any:
     return Client().post(WEBHOOK, update, content_type="application/json", **(headers or SECRET))
 
 

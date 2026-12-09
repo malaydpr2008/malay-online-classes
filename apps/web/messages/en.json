@@ -197,7 +197,8 @@
       "uploaded": "Your photo was updated.",
       "removed": "Your photo was removed.",
       "phoneMissing": "Add your phone number so we can reach you about classes and updates.",
-      "memberSince": "Member since {date}"
+      "memberSince": "Member since {date}",
+      "phoneVerified": "Verified"
     },
     "security": {
       "title": "Sign-in & security",
@@ -256,13 +257,15 @@
     "privacy": {
       "title": "Privacy",
       "consentsTitle": "What you agreed to",
-      "consentsBody": "We keep this record to show when you accepted our terms and privacy notice.",
+      "consentsBody": "We keep this record to show what you agreed to, and when.",
       "consentLine": "{date}: Terms of use v{terms} and Privacy notice v{privacy}, {source}",
       "source": {
         "email_signup": "via email sign-up",
         "google": "via Google",
         "facebook": "via Facebook",
-        "dummy": "via the test provider"
+        "dummy": "via the test provider",
+        "telegram": "in Telegram",
+        "website": "on the website"
       },
       "consentsEmpty": "No records yet.",
       "exportTitle": "Download my data",
@@ -281,7 +284,11 @@
       "deleteUnderstand": "I understand that my account and data will be deleted after 30 days.",
       "deleteConfirm": "Yes, delete my account",
       "deleted": "Your account is deactivated and will be deleted on {date}. We've emailed you the details. Changed your mind? Just sign in before then.",
-      "home": "Go to the home page"
+      "home": "Go to the home page",
+      "telegramLine": {
+        "given": "{date}: Updates on Telegram: agreed, {source}",
+        "withdrawn": "{date}: Updates on Telegram: stopped, {source}"
+      }
     },
     "welcome": {
       "title": "Add your phone number",
@@ -308,6 +315,44 @@
       "failed": "Something went wrong. Please try again.",
       "save": "Save",
       "saved": "Saved."
+    },
+    "telegram": {
+      "title": "Telegram",
+      "cardBody": "Get updates from us on Telegram, and verify your phone number in one tap. This is optional.",
+      "cardOpen": "Open Telegram settings",
+      "intro": "Connect your Telegram to hear about new classes, lessons and announcements. This is optional: everything on the website works without it.",
+      "loading": "Loading…",
+      "loadFailed": "We couldn’t load this page. Reload it to try again.",
+      "unavailable": "Telegram isn’t available for your account yet.",
+      "consent": "Send me updates on Telegram",
+      "consentHint": "New classes, lessons and announcements from Malay Online Classes. You can stop any time, here or by sending /stop to our bot.",
+      "open": "Open Telegram",
+      "stepsTitle": "What happens next",
+      "step1": "Telegram opens a chat with our bot, {bot}.",
+      "step2": "Press Start.",
+      "step3": "If you like, tap “Share my phone number” to verify your number.",
+      "qrTitle": "On a computer?",
+      "qrBody": "Scan this code with your phone’s camera.",
+      "qrLabel": "QR code that opens our Telegram bot",
+      "waiting": "Waiting for you to press Start in Telegram…",
+      "expired": "This link has expired. Tick the box again to get a new one.",
+      "tooMany": "You have asked for many links. Please try again in an hour.",
+      "failed": "Something went wrong. Please try again.",
+      "connected": "Connected",
+      "connectedAs": "Connected as {name}",
+      "phoneVerified": "Phone verified",
+      "phoneNotShared": "Your phone number isn’t verified yet. If you like, tap “Share my phone number” in our Telegram chat.",
+      "phoneMismatch": "The number you shared is different from the one on your profile, so it isn’t verified. Change the number on your profile, then share it again in Telegram.",
+      "changePhone": "Change my number",
+      "updates": "Updates on Telegram",
+      "updatesHint": "Turn this off and we won’t message you. You stay connected.",
+      "blockedTitle": "Our bot is blocked",
+      "blockedBody": "We can’t send you updates because you blocked our bot in Telegram. To get them again, open the chat and tap Restart or Unblock.",
+      "disconnect": "Disconnect Telegram",
+      "disconnectBody": "We will stop sending updates and forget this Telegram account. A verified phone number stays verified.",
+      "disconnectConfirm": "Yes, disconnect",
+      "cancel": "Cancel",
+      "disconnected": "Telegram is disconnected."
     }
   },
   "cms": {

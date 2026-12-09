@@ -2,6 +2,7 @@
 
 import io
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.conf import settings as django_settings
@@ -22,7 +23,7 @@ def run() -> str:
 def test_it_registers_the_webhook_and_the_commands_in_both_languages(settings):
     settings.SITE_URL = "https://example.in"
     assert "registered" in run()
-    calls = {}
+    calls: dict[str, list[dict[str, Any]]] = {}
     for call in fake.calls():
         calls.setdefault(call["method"], []).append(call["params"])
     [webhook] = calls["setWebhook"]

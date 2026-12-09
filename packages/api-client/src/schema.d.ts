@@ -916,6 +916,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/telegram/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The member's connection: read it, switch updates, disconnect. */
+        get: operations["me_telegram_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description The member's connection: read it, switch updates, disconnect. */
+        delete: operations["me_telegram_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The member's connection: read it, switch updates, disconnect. */
+        patch: operations["me_telegram_update"];
+        trace?: never;
+    };
+    "/api/v1/me/telegram/code/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A one-time link that opens the bot; needs the member's tick (FR-004). */
+        post: operations["me_telegram_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/questions/": {
         parameters: {
             query?: never;
@@ -1899,13 +1935,21 @@ export interface components {
             /** @enum {string} */
             width: "narrow" | "default" | "wide" | "full-bleed";
         };
+        /**
+         * @description * `given` - Given
+         *     * `withdrawn` - Withdrawn
+         * @enum {string}
+         */
+        ConsentActionEnum: "given" | "withdrawn";
         ConsentRecord: {
+            readonly action: components["schemas"]["ConsentActionEnum"];
             /** Format: date-time */
             readonly granted_at: string;
             readonly privacy_version: string;
             readonly purpose: components["schemas"]["PurposeEnum"];
             readonly source: components["schemas"]["SourceEnum"];
             readonly terms_version: string;
+            readonly text_version: string;
         };
         ContactMapBlock: {
             heading: string;
@@ -2885,8 +2929,10 @@ export interface components {
             readonly mfa_enabled: boolean;
             readonly phone: string;
             readonly phone_prompt_later: boolean;
+            readonly phone_verified: boolean;
             readonly preferred_language: components["schemas"]["LanguageEnum"];
             readonly roles: string[];
+            readonly telegram_available: boolean;
         };
         MergeEntryRequest: {
             /** Format: date-time */
@@ -3153,6 +3199,9 @@ export interface components {
         PatchedSuggestionUpdateRequest: {
             credit_consent?: boolean;
         };
+        PatchedTelegramUpdateRequest: {
+            updates?: boolean;
+        };
         PathCard: {
             /**
              * @description The language of the version shown (slice 018d: the other one when this is missing)
@@ -3269,9 +3318,10 @@ export interface components {
         };
         /**
          * @description * `account` - Account (terms & privacy)
+         *     * `telegram_updates` - Updates on Telegram
          * @enum {string}
          */
-        PurposeEnum: "account";
+        PurposeEnum: "account" | "telegram_updates";
         QaError: {
             code: string;
             detail: string;
@@ -3864,9 +3914,11 @@ export interface components {
          *     * `google` - Google
          *     * `facebook` - Facebook
          *     * `dummy` - Dummy (tests)
+         *     * `telegram` - Telegram bot
+         *     * `website` - Website
          * @enum {string}
          */
-        SourceEnum: "email_signup" | "google" | "facebook" | "dummy";
+        SourceEnum: "email_signup" | "google" | "facebook" | "dummy" | "telegram" | "website";
         StatItem: {
             label: string;
             prefix: string;
@@ -4054,6 +4106,32 @@ export interface components {
         TagRef: {
             name: string;
             slug: string;
+        };
+        TelegramCode: {
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uri */
+            url: string;
+        };
+        TelegramCodeRequestRequest: {
+            consent: boolean;
+        };
+        /**
+         * @description * `verified` - verified
+         *     * `not_shared` - not_shared
+         *     * `mismatch` - mismatch
+         * @enum {string}
+         */
+        TelegramPhoneEnum: "verified" | "not_shared" | "mismatch";
+        TelegramState: {
+            blocked: boolean | null;
+            connected: boolean;
+            /** Format: date-time */
+            linked_at: string | null;
+            name: string | null;
+            phone: components["schemas"]["TelegramPhoneEnum"] | components["schemas"]["NullEnum"];
+            updates: boolean | null;
+            username: string | null;
         };
         TestimonialsBlock: {
             /** @enum {string} */
@@ -6313,6 +6391,121 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Session"];
                 };
+            };
+        };
+    };
+    me_telegram_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramState"];
+                };
+            };
+            /** @description Not available */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_telegram_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_telegram_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTelegramUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTelegramUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTelegramUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramState"];
+                };
+            };
+            /** @description Not connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_telegram_code_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramCodeRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelegramCodeRequestRequest"];
+                "multipart/form-data": components["schemas"]["TelegramCodeRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramCode"];
+                };
+            };
+            /** @description Not available */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
