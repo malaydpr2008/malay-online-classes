@@ -23,9 +23,9 @@
 /about, /contact, /{any}  CMS standard pages
 /legal/privacy|terms|refund|cookies
 /auth/login|signup|verify|reset
-/me                       Profile & settings (language, password, connected accounts, data export/delete);
-                          profile page, details and Telegram card from slice 019 (docs/10 §4)
-/me/complete, /me/edit    Required details still missing; edit profile (slice 019)
+/me                       Profile & settings (language, password, connected accounts, data export/delete)
+/me/welcome               Phone number only, from the welcome card once signed up (slice 019, docs/10 §4)
+/me/profile[/edit]        Profile page and editing (slice 019)
 /me/telegram              Connect Telegram (slice 020)
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
