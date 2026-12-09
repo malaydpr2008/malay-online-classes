@@ -59,7 +59,7 @@ for chapter in ChapterPage.objects.child_of(course):
     ensure_translation(chapter, "hi", title=f"भाग {chapter.slug[-1]}")
     for lesson in LessonPage.objects.child_of(chapter):
         ensure_translation(lesson, "hi", title=f"पाठ {lesson.slug}", body=rich("<h2>विचार</h2><p>हिंदी पाठ।</p>"))
-# a fresh copy: ensure_translation publishes via a revision, so `hi` still reads live=False and
+# a fresh copy: ensure_translation publishes via a revision, so hi still reads live=False and
 # unpublish() would do nothing (the Hindi course stayed public: hidden only by the old English-only rule)
 CoursePage.objects.get(pk=hi.pk).unpublish()
 print(course.pk)
