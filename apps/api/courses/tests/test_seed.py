@@ -39,3 +39,25 @@ def test_seed_is_idempotent_and_bilingual():
         "यहाँ से शुरू करें",
         "बीजगणित की बुनियाद के बाद करें",
     ]
+
+
+@pytest.mark.parametrize("locale", ["en", "hi"])
+def test_hindi_only_samples_seed_twice_and_open_in_both_languages(locale, settings):
+    """slice 018d: `seed_courses --hindi-only` (the CI stack runs it) and `seed_qa --hindi-only`."""
+    from courses.tests.factories import ready_video
+
+    settings.CMS_REVALIDATE_SECRET = ""
+    call_command("seed_cms", verbosity=0)
+    ready_video()
+    for _ in range(2):
+        call_command("seed_courses", "--hindi-only", verbosity=0)
+        call_command("seed_qa", "--hindi-only", verbosity=0)
+    client = Client()
+    for url in ("/api/v1/courses/hindi-sample-course/", "/api/v1/courses/mixed-sample/",
+                "/api/v1/questions/hindi-sample-question/"):  # fmt: skip
+        assert client.get(url, {"locale": locale}).status_code == 200, url
+    mixed = client.get("/api/v1/courses/mixed-sample/", {"locale": locale}).json()
+    slugs = [lesson["slug"] for c in mixed["chapters"] for lesson in c["lessons"]]
+    assert slugs == ["lesson-1", "hindi-only-lesson", "lesson-2"]
+    page = client.get("/api/v1/cms/pages/resolve/", {"path": "/hindi-sample", "locale": locale})
+    assert page.status_code == 200

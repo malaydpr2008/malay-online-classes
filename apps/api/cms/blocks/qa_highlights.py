@@ -43,8 +43,6 @@ class QaHighlightsBlock(LibraryBlock):
         label = "Q&A highlights"
 
     def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any]:
-        from wagtail.models import Page
-
         from qa.public import public_questions
         from qa.selectors import card_queryset, question_cards
 
@@ -52,17 +50,10 @@ class QaHighlightsBlock(LibraryBlock):
         limit = value.get("limit") or 4
         queryset = card_queryset(public_questions())
         if value.get("source") == "manual":
-            chosen = []
-            for page in value.get("questions") or []:
-                if page is None:
-                    continue
-                english = Page.objects.filter(
-                    translation_key=page.translation_key, locale__language_code=DEFAULT_LANGUAGE
-                ).first()
-                if english is not None:
-                    chosen.append(english.pk)
-            found = {q.pk: q for q in queryset.filter(pk__in=chosen)}
-            questions = [found[pk] for pk in chosen if pk in found][:limit]
+            # any version chosen stands for its Question's public row (slice 018d: both ways)
+            chosen = [page.translation_key for page in value.get("questions") or [] if page]
+            found = {q.translation_key: q for q in queryset.filter(translation_key__in=chosen)}
+            questions = [found[key] for key in chosen if key in found][:limit]
             data["questions"] = [q.slug for q in questions]
         else:
             questions = list(queryset.order_by("-first_published_at", "-pk")[:limit])

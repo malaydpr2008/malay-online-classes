@@ -31,3 +31,16 @@ export function LanguageBadge({ language }: { language: CourseCard["content_lang
   const t = useTranslations("course.language");
   return <MetaBadge>{t(language)}</MetaBadge>;
 }
+
+/**
+ * The language an item is shown in, on cards and rows served in the other language (`fallback`,
+ * slice 018d: either way). One wording for every kind (`cms.languageBadge`); the API says which.
+ */
+export function ShownLanguageBadge({ language, className }: { language: "en" | "hi"; className?: string }) {
+  const t = useTranslations("cms.languageBadge");
+  return (
+    <Badge variant="neutral" lang={language} className={className}>
+      {t(language)}
+    </Badge>
+  );
+}

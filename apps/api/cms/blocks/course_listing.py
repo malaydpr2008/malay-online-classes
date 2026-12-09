@@ -43,14 +43,13 @@ def _language() -> str:
 
 
 def _source_object(obj: Any) -> Any:
-    """Snippet choosers may hold a translation; filters use the English source."""
+    """Snippet choosers may hold a translation: the item's lead version (English when it exists,
+    else the one that does: slice 018d)."""
     if obj is None:
         return None
-    return (
-        type(obj)
-        .objects.filter(translation_key=obj.translation_key, locale__language_code=DEFAULT_LANGUAGE)
-        .first()
-    )
+    from core.languages import lead_version
+
+    return lead_version(obj)
 
 
 class CourseCarouselBlock(LibraryBlock):
@@ -101,8 +100,6 @@ class CourseCarouselBlock(LibraryBlock):
         return value
 
     def get_api_representation(self, value: Any, context: Any = None) -> dict[str, Any]:
-        from wagtail.models import Page
-
         from courses.api import card_queryset, course_cards
         from courses.paths import subject_path
         from courses.public import public_courses
@@ -113,17 +110,10 @@ class CourseCarouselBlock(LibraryBlock):
         queryset = card_queryset(public_courses())
         see_all: str | None = "/courses"
         if source == "manual":
-            chosen = []
-            for page in value.get("courses") or []:
-                if page is None:
-                    continue
-                english = Page.objects.filter(
-                    translation_key=page.translation_key, locale__language_code=DEFAULT_LANGUAGE
-                ).first()
-                if english is not None:
-                    chosen.append(english.pk)
-            found = {course.pk: course for course in queryset.filter(pk__in=chosen)}
-            courses = [found[pk] for pk in chosen if pk in found][:limit]
+            # by item: a chosen page may be either language's version (slice 018d)
+            chosen = [page.translation_key for page in value.get("courses") or [] if page]
+            found = {c.translation_key: c for c in queryset.filter(translation_key__in=chosen)}
+            courses = [found[key] for key in chosen if key in found][:limit]
         else:
             if source == "featured":
                 queryset = queryset.filter(featured=True).order_by(*RECOMMENDED)
@@ -132,11 +122,19 @@ class CourseCarouselBlock(LibraryBlock):
                 see_all = "/courses?sort=newest"
             elif source == "subject":
                 subject = _source_object(value.get("subject"))
-                queryset = queryset.filter(subject=subject).order_by(*RECOMMENDED)
+                queryset = queryset.filter(
+                    subject__translation_key=getattr(subject, "translation_key", None)
+                ).order_by(*RECOMMENDED)
                 see_all = subject_path(subject) if subject else "/courses"
             elif source == "tag":
                 tag = _source_object(value.get("tag"))
-                queryset = queryset.filter(course_tags__tag=tag).distinct().order_by(*RECOMMENDED)
+                queryset = (
+                    queryset.filter(
+                        course_tags__tag__translation_key=getattr(tag, "translation_key", None)
+                    )
+                    .distinct()
+                    .order_by(*RECOMMENDED)
+                )
             courses = list(queryset[:limit])
         subject, tag = _source_object(value.get("subject")), _source_object(value.get("tag"))
         data["subject"] = subject.slug if subject else None

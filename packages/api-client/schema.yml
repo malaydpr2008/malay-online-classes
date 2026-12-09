@@ -230,10 +230,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CmsPage'
+                $ref: '#/components/schemas/PreviewPayload'
           description: ''
         '404':
           description: preview_expired
+        '409':
+          description: 'preview_unavailable: the draft could not be drawn (logged)'
   /api/v1/cms/saved-block-preview/:
     get:
       operationId: cms_saved_block_preview
@@ -2645,6 +2647,55 @@ components:
         * `info` - info
         * `success` - success
         * `urgent` - urgent
+    AnswersIndexPreview:
+      type: object
+      properties:
+        answers:
+          $ref: '#/components/schemas/AnswersPreview'
+        kind:
+          $ref: '#/components/schemas/AnswersIndexPreviewKindEnum'
+      required:
+      - answers
+      - kind
+    AnswersIndexPreviewKindEnum:
+      enum:
+      - answers_index
+      type: string
+      description: '* `answers_index` - answers_index'
+    AnswersPreview:
+      type: object
+      properties:
+        page_id:
+          type:
+          - integer
+          - 'null'
+          description: The Answers section page (018b)
+        count:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionCard'
+        facets:
+          $ref: '#/components/schemas/QaFacets'
+        title:
+          type: string
+        intro:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+      required:
+      - count
+      - facets
+      - intro
+      - next_page
+      - page_id
+      - results
+      - title
     Applied:
       type: object
       properties:
@@ -2884,6 +2935,21 @@ components:
       - page
       - pages
       - results
+    ArticlePreview:
+      type: object
+      properties:
+        article:
+          $ref: '#/components/schemas/ArticleDetail'
+        kind:
+          $ref: '#/components/schemas/ArticlePreviewKindEnum'
+      required:
+      - article
+      - kind
+    ArticlePreviewKindEnum:
+      enum:
+      - article
+      type: string
+      description: '* `article` - article'
     AuthorPublic:
       type: object
       properties:
@@ -3016,6 +3082,48 @@ components:
       - page
       - page_id
       - results
+    CatalogPreview:
+      type: object
+      properties:
+        page_id:
+          type:
+          - integer
+          - 'null'
+          description: The courses section page (018b)
+        count:
+          type: integer
+        page:
+          type: integer
+        next_page:
+          type:
+          - integer
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseCard'
+        facets:
+          $ref: '#/components/schemas/Facets'
+        applied:
+          allOf:
+          - $ref: '#/components/schemas/Applied'
+          description: The recognised filters (unknown values are dropped)
+        title:
+          type: string
+        intro:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBodyBlock'
+      required:
+      - applied
+      - count
+      - facets
+      - intro
+      - next_page
+      - page
+      - page_id
+      - results
+      - title
     CatalogRows:
       type: object
       properties:
@@ -3044,11 +3152,23 @@ components:
           type: string
         summary:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
         lessons:
           type: array
           items:
             $ref: '#/components/schemas/LessonRef'
       required:
+      - content_locale
+      - fallback
       - lessons
       - slug
       - summary
@@ -3060,7 +3180,16 @@ components:
           type: string
         title:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - slug
       - title
     CheckResult:
@@ -3420,6 +3549,14 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         like_count:
           type:
           - integer
@@ -3427,6 +3564,7 @@ components:
           description: Null below the site's threshold (006 FR-002)
       required:
       - content_language
+      - content_locale
       - cover
       - fallback
       - featured
@@ -3485,6 +3623,14 @@ components:
           description: Locale-free path, e.g. /courses/algebra
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         like_count:
           type:
           - integer
@@ -3494,8 +3640,6 @@ components:
           type: integer
           description: 'The Wagtail id of the page version shown (018b: Edit this
             page)'
-        content_locale:
-          $ref: '#/components/schemas/LanguageEnum'
         about:
           type: array
           items:
@@ -3635,6 +3779,21 @@ components:
       - course
       - last_published_at
       - lessons
+    CoursePreview:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/CourseDetail'
+        kind:
+          $ref: '#/components/schemas/CoursePreviewKindEnum'
+      required:
+      - course
+      - kind
+    CoursePreviewKindEnum:
+      enum:
+      - course
+      type: string
+      description: '* `course` - course'
     CourseProgressDetail:
       type: object
       properties:
@@ -3740,6 +3899,21 @@ components:
       - image
       - noindex
       - title
+    CoursesIndexPreview:
+      type: object
+      properties:
+        catalog:
+          $ref: '#/components/schemas/CatalogPreview'
+        kind:
+          $ref: '#/components/schemas/CoursesIndexPreviewKindEnum'
+      required:
+      - catalog
+      - kind
+    CoursesIndexPreviewKindEnum:
+      enum:
+      - courses_index
+      type: string
+      description: '* `courses_index` - courses_index'
     Cue:
       type: object
       properties:
@@ -4214,6 +4388,14 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         items:
           type: array
           items:
@@ -4225,6 +4407,7 @@ components:
           items:
             $ref: '#/components/schemas/TranslationLink'
       required:
+      - content_locale
       - course_count
       - cover
       - description
@@ -4387,7 +4570,16 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - fallback
       - format
       - key
@@ -4451,6 +4643,21 @@ components:
         * `article` - Article
         * `resource` - Resource
         * `video` - Video
+    LessonPreview:
+      type: object
+      properties:
+        lesson:
+          $ref: '#/components/schemas/LessonDetail'
+        kind:
+          $ref: '#/components/schemas/LessonPreviewKindEnum'
+      required:
+      - kind
+      - lesson
+    LessonPreviewKindEnum:
+      enum:
+      - lesson
+      type: string
+      description: '* `lesson` - lesson'
     LessonQuestion:
       type: object
       description: 'A Question about the lesson''s topic (slice 010, FR-021): a link,
@@ -4469,7 +4676,16 @@ components:
           description: Subject name
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - context
       - fallback
       - key
@@ -4492,8 +4708,20 @@ components:
           type: integer
         path:
           type: string
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
+        fallback:
+          type: boolean
       required:
+      - content_locale
       - duration_minutes
+      - fallback
       - key
       - kind
       - path
@@ -4599,6 +4827,21 @@ components:
       required:
       - course
       - lesson
+    MasterclassPreview:
+      type: object
+      properties:
+        masterclass:
+          $ref: '#/components/schemas/Masterclass'
+        kind:
+          $ref: '#/components/schemas/MasterclassPreviewKindEnum'
+      required:
+      - kind
+      - masterclass
+    MasterclassPreviewKindEnum:
+      enum:
+      - masterclass
+      type: string
+      description: '* `masterclass` - masterclass'
     Me:
       type: object
       properties:
@@ -4739,6 +4982,21 @@ components:
       - locales
       - page_type
       - path
+    PagePreview:
+      type: object
+      properties:
+        page:
+          $ref: '#/components/schemas/CmsPage'
+        kind:
+          $ref: '#/components/schemas/PagePreviewKindEnum'
+      required:
+      - kind
+      - page
+    PagePreviewKindEnum:
+      enum:
+      - page
+      type: string
+      description: '* `page` - page'
     PageTypeEnum:
       enum:
       - home
@@ -4852,7 +5110,16 @@ components:
           type: string
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - course_count
       - cover
       - description
@@ -4957,6 +5224,27 @@ components:
       description: |-
         * `self` - self
         * `youtube` - youtube
+    PreviewPayload:
+      oneOf:
+      - $ref: '#/components/schemas/PagePreview'
+      - $ref: '#/components/schemas/CoursesIndexPreview'
+      - $ref: '#/components/schemas/CoursePreview'
+      - $ref: '#/components/schemas/MasterclassPreview'
+      - $ref: '#/components/schemas/LessonPreview'
+      - $ref: '#/components/schemas/AnswersIndexPreview'
+      - $ref: '#/components/schemas/QuestionPreview'
+      - $ref: '#/components/schemas/ArticlePreview'
+      discriminator:
+        propertyName: kind
+        mapping:
+          page: '#/components/schemas/PagePreview'
+          courses_index: '#/components/schemas/CoursesIndexPreview'
+          course: '#/components/schemas/CoursePreview'
+          masterclass: '#/components/schemas/MasterclassPreview'
+          lesson: '#/components/schemas/LessonPreview'
+          answers_index: '#/components/schemas/AnswersIndexPreview'
+          question: '#/components/schemas/QuestionPreview'
+          article: '#/components/schemas/ArticlePreview'
     PurposeEnum:
       enum:
       - account
@@ -5041,7 +5329,16 @@ components:
           description: Locale-free path, e.g. /answers/what-is-a-fraction
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
+      - content_locale
       - duration_seconds
       - fallback
       - key
@@ -5094,12 +5391,18 @@ components:
           description: Locale-free path, e.g. /answers/what-is-a-fraction
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         page_id:
           type: integer
           description: 'The Wagtail id of the page version shown (018b: Edit this
             page)'
-        content_locale:
-          $ref: '#/components/schemas/LanguageEnum'
         question:
           type: string
         video:
@@ -5179,6 +5482,21 @@ components:
       - next_page
       - page_id
       - results
+    QuestionPreview:
+      type: object
+      properties:
+        question:
+          $ref: '#/components/schemas/QuestionDetail'
+        kind:
+          $ref: '#/components/schemas/QuestionPreviewKindEnum'
+      required:
+      - kind
+      - question
+    QuestionPreviewKindEnum:
+      enum:
+      - question
+      type: string
+      description: '* `question` - question'
     Redirect:
       type: object
       properties:
@@ -5450,6 +5768,14 @@ components:
         fallback:
           type: boolean
           description: 'Shown in its original language: not written in the reader''s'
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language the title is shown in (slice 018d)
+
+            * `en` - English
+            * `hi` - हिन्दी
         lesson_count:
           type:
           - integer
@@ -5460,6 +5786,7 @@ components:
           - integer
           - 'null'
       required:
+      - content_locale
       - context
       - fallback
       - key
@@ -5820,8 +6147,17 @@ components:
           type: integer
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
       required:
       - colour
+      - content_locale
       - course_count
       - fallback
       - icon
@@ -5856,6 +6192,14 @@ components:
           type: integer
         fallback:
           type: boolean
+        content_locale:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            The language of the version shown (slice 018d: the other one when this is missing)
+
+            * `en` - English
+            * `hi` - हिन्दी
         intro:
           type: array
           items:
@@ -5868,6 +6212,7 @@ components:
             $ref: '#/components/schemas/TranslationLink'
       required:
       - colour
+      - content_locale
       - course_count
       - fallback
       - icon

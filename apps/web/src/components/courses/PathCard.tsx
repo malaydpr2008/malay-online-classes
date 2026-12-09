@@ -4,9 +4,11 @@ import { Picture } from "@/components/cms/Picture";
 import { cardClasses } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { PathCard as Card } from "@/lib/courses";
+import { ShownLanguageBadge } from "./Badges";
 import { formatDuration } from "./format";
 
-/** A learning path card (catalog row, course landing, /paths). */
+/** A learning path card (catalog row, course landing, /paths); the language badge when it is shown in
+ * the other language (slice 018d). */
 export function PathCard({ path }: { path: Card }) {
   const t = useTranslations("paths");
   const tLevel = useTranslations("course.level");
@@ -14,12 +16,13 @@ export function PathCard({ path }: { path: Card }) {
   return (
     <article
       data-testid="path-card"
+      lang={path.fallback ? path.content_locale : undefined}
       className={cardClasses({
         variant: "interactive",
         className: "group flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-focus",
       })}
     >
-      <div className="aspect-video overflow-hidden bg-surface-2">
+      <div className="relative aspect-video overflow-hidden bg-surface-2">
         {path.cover ? (
           <Picture
             image={{ ...path.cover, alt: "" }}
@@ -31,6 +34,7 @@ export function PathCard({ path }: { path: Card }) {
             <Route aria-hidden="true" className="size-10" />
           </div>
         )}
+        {path.fallback && <ShownLanguageBadge language={path.content_locale} className="absolute end-3 top-3" />}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-sm font-medium text-muted">{t("eyebrow")}</p>

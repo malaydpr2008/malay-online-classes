@@ -33,6 +33,7 @@ export function ArticleCard({
   headingLevel?: 2 | 3;
 }) {
   const t = useTranslations("blog");
+  const tCms = useTranslations("cms");
   const locale = useLocale();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const lang = article.fallback ? article.shown_language : undefined;
@@ -69,7 +70,7 @@ export function ArticleCard({
         )}
         {article.fallback && (
           <Badge variant="neutral" lang={article.shown_language} className="absolute start-3 top-3">
-            {t(`badge.${article.shown_language}`)}
+            {tCms(`languageBadge.${article.shown_language}`)}
           </Badge>
         )}
       </div>

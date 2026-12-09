@@ -1,5 +1,5 @@
 import { CircleHelp, FileText, Library, Newspaper, Route } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Picture } from "@/components/cms/Picture";
 import type { SearchResult } from "@/lib/search/api";
 
@@ -13,8 +13,8 @@ const ICONS = { course: Library, lesson: FileText, question: CircleHelp, path: R
  */
 export function ResultBody({ result }: { result: SearchResult }) {
   const t = useTranslations("search");
-  // a fallback row is in the other language (an English course for a Hindi reader, a one-language article)
-  const other = useLocale() === "hi" ? "en" : "hi";
+  // a fallback row is in the other language, the one the API names (slice 018d: either way)
+  const other = result.content_locale;
   const Icon = ICONS[result.kind];
   const context =
     result.kind === "lesson" && result.context ? t("lessonIn", { course: result.context }) : result.context;

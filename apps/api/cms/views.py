@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from django.apps import apps
@@ -18,11 +19,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from wagtail_headless_preview.models import PagePreview
 
-from . import api
+from . import api, preview_builders, preview_serializers
 from .blocks import SavedContentBlock
 from .models import SAVED_PREVIEW_CACHE_PREFIX, BasePage
 from .paths import canonical_path, find_live_page, localized
 from .preview import previewing
+from .preview_serializers import PreviewPayloadSerializer
 from .serializers import (
     CmsPageSerializer,
     LocaleQuerySerializer,
@@ -33,6 +35,8 @@ from .serializers import (
     SavedBlockPreviewSerializer,
     SiteChromeSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class PublicCmsView(APIView):
@@ -91,7 +95,13 @@ class PreviewView(PublicCmsView):
     @extend_schema(
         operation_id="cms_preview",
         parameters=[PreviewQuerySerializer],
-        responses={200: CmsPageSerializer, 404: OpenApiResponse(description="preview_expired")},
+        responses={
+            200: PreviewPayloadSerializer,
+            404: OpenApiResponse(description="preview_expired"),
+            409: OpenApiResponse(
+                description="preview_unavailable: the draft could not be drawn (logged)"
+            ),
+        },
     )
     def get(self, request: Request) -> Response:
         query = PreviewQuerySerializer(data=request.query_params)
@@ -115,13 +125,17 @@ class PreviewView(PublicCmsView):
         ) as exc:
             raise NotFound("preview_expired") from exc
         page = preview.as_page()
-        if not isinstance(page, BasePage):
-            raise NotFound("preview_expired")
         language = page.locale.language_code
-        path = (canonical_path(page) if page.pk else None) or f"/{page.slug}"
-        with translation.override(language), previewing():
-            payload = api.page_payload(page, language=language, fallback=False, path=path)
-        response = Response(CmsPageSerializer(payload).data)
+        # slice 018d US3: every page type is drawn with its own layout (cms.preview_builders);
+        # anything that fails is logged and answered "unavailable", never "expired"
+        try:
+            with translation.override(language), previewing():
+                data = preview_serializers.serialize(preview_builders.build(page, language))
+        except Exception:
+            logger.exception("preview failed: page %s (%s)", page.pk, type(page).__name__)
+            response = Response({"detail": "preview_unavailable"}, status=409)
+        else:
+            response = Response(data)
         response["Cache-Control"] = "no-store"
         return response
 

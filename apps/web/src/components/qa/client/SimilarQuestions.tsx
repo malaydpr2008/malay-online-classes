@@ -45,7 +45,7 @@ export function SimilarQuestions({ text, locale, title }: { text: string; locale
                   target="_blank"
                   rel="noopener"
                   className="inline-flex items-center gap-1 text-text underline underline-offset-4"
-                  lang={question.fallback ? "en" : undefined}
+                  lang={question.fallback ? question.content_locale : undefined}
                 >
                   {question.title}
                   <ExternalLink aria-hidden="true" className="size-3.5 shrink-0 text-muted" />

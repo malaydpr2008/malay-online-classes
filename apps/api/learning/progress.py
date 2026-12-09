@@ -4,17 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from functools import reduce
-from operator import or_
 from typing import Any
 
-from django.db.models import Q
-from wagtail.models import Page
-
 from accounts.models import User
-from courses.models import ChapterPage, CoursePage, LessonPage
+from core.languages import anchors
+from courses.models import CoursePage, LessonPage
 from courses.paths import lesson_path
-from courses.public import VISIBLE_LESSON, localized_pages
+from courses.public import course_trees, localized_pages
 
 from .models import LessonProgress
 
@@ -43,17 +39,13 @@ class CourseProgress:
         return self.completed * 100 // self.total if self.total else 0
 
 
-def _public_lessons_of(courses: list[CoursePage]) -> dict[str, list[LessonPage]]:
-    """Course path → its public lessons in reading order (`public_lessons`, many courses)."""
-    under = reduce(or_, (Q(path__startswith=course.path) for course in courses))
-    chapters = set(ChapterPage.objects.live().filter(under).values_list("path", flat=True))
-    lessons = LessonPage.objects.live().filter(under).filter(VISIBLE_LESSON).order_by("path")
-    by_course: dict[str, list[LessonPage]] = {}
-    for lesson in lessons:
-        chapter = lesson.path[: -Page.steplen]
-        if chapter in chapters:
-            by_course.setdefault(chapter[: -Page.steplen], []).append(lesson)
-    return by_course
+def _public_lessons_of(courses: list[CoursePage]) -> dict[Any, list[LessonPage]]:
+    """Course key → its public lessons in reading order (`public_lessons`, many courses: the union
+    of each course's language versions, slice 018d)."""
+    return {
+        key: [lesson for _, lessons in tree for lesson in lessons]
+        for key, tree in course_trees(courses).items()
+    }
 
 
 def _resume(lessons: list[LessonPage], rows: dict[int, LessonProgress]) -> LessonPage | None:
@@ -62,11 +54,11 @@ def _resume(lessons: list[LessonPage], rows: dict[int, LessonProgress]) -> Lesso
         return None
     if not rows:
         return lessons[0]
-    last = max(rows.values(), key=lambda row: row.last_touched_at)
-    if last.completed_at is None:
-        return next(lesson for lesson in lessons if lesson.pk == last.lesson_id)
+    last_pk = max(rows, key=lambda pk: rows[pk].last_touched_at)
+    if rows[last_pk].completed_at is None:
+        return next(lesson for lesson in lessons if lesson.pk == last_pk)
     order = [lesson.pk for lesson in lessons]
-    for lesson in lessons[order.index(last.lesson_id) + 1 :]:
+    for lesson in lessons[order.index(last_pk) + 1 :]:
         row = rows.get(lesson.pk)
         if row is None or row.completed_at is None:
             return lesson
@@ -74,18 +66,25 @@ def _resume(lessons: list[LessonPage], rows: dict[int, LessonProgress]) -> Lesso
 
 
 def course_progress(user: User, courses: list[CoursePage]) -> list[CourseProgress]:
-    """Progress for English public courses, in the given order (a fixed number of queries)."""
+    """Progress for public courses, in the given order (a fixed number of queries). Rows point at
+    each lesson's anchor (`core.languages.anchors`), so any language version finds them."""
     if not courses:
         return []
     lessons_by_course = _public_lessons_of(courses)
-    pks = [lesson.pk for lessons in lessons_by_course.values() for lesson in lessons]
+    keys = [lesson.translation_key for lessons in lessons_by_course.values() for lesson in lessons]
+    by_anchor = {pk: key for key, pk in anchors(LessonPage, keys).items()}
     rows = {
-        row.lesson_id: row for row in LessonProgress.objects.filter(user=user, lesson_id__in=pks)
+        by_anchor[row.lesson_id]: row
+        for row in LessonProgress.objects.filter(user=user, lesson_id__in=list(by_anchor))
     }
     results = []
     for course in courses:
-        lessons = lessons_by_course.get(course.path, [])
-        own = {lesson.pk: rows[lesson.pk] for lesson in lessons if lesson.pk in rows}
+        lessons = lessons_by_course.get(course.translation_key, [])
+        own = {
+            lesson.pk: rows[lesson.translation_key]
+            for lesson in lessons
+            if lesson.translation_key in rows
+        }
         item = CourseProgress(course=course, lessons=lessons, rows=own)
         item.completed = sum(1 for row in own.values() if row.completed_at is not None)
         item.resume = _resume(lessons, own)

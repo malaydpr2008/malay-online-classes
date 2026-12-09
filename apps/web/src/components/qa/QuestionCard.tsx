@@ -1,6 +1,7 @@
 import { CirclePlay } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Picture } from "@/components/cms/Picture";
+import { ShownLanguageBadge } from "@/components/courses/Badges";
 import { LikeCount } from "@/components/courses/LikeCount";
 import { Link } from "@/i18n/navigation";
 import type { QuestionCard as Card } from "@/lib/qa";
@@ -31,7 +32,7 @@ export function QuestionCard({
   return (
     <article
       data-testid="question-card"
-      lang={question.fallback ? "en" : undefined}
+      lang={question.fallback ? question.content_locale : undefined}
       className={cardClasses({
         variant: "interactive",
         className: "group flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-focus",
@@ -52,6 +53,9 @@ export function QuestionCard({
           >
             <CirclePlay className="size-12 opacity-80" />
           </div>
+        )}
+        {question.fallback && (
+          <ShownLanguageBadge language={question.content_locale} className="absolute end-3 top-3" />
         )}
         {length && (
           <span className="absolute end-2 bottom-2 rounded bg-video/85 px-1.5 py-0.5 font-mono text-xs text-on-video tabular-nums">

@@ -2,7 +2,9 @@
 
 Makes the answers section, 30 published Questions across subjects and tags (every third one in
 Hindi too, the first with 25 likes), and one learner's suggestions in every status.
-`--questions N` adds plain published Questions for timing (SC-004). Run after seed_videos.
+`--questions N` adds plain published Questions for timing (SC-004). `--hindi-only` (slice 018d)
+adds `hindi-sample-question`, written only in Hindi (demo-q02 and the others without a Hindi
+version are the English-only ones). Run after seed_videos.
 """
 
 from __future__ import annotations
@@ -18,10 +20,10 @@ from django.utils import timezone
 from wagtail.models import Locale
 
 from cms.site_setup import ensure_translation
-from courses.models import Tag
+from courses.models import Subject, Tag
 from courses.public import public_subjects
 from engagement.models import Like
-from qa.models import QuestionPage, QuestionSuggestion, QuestionTag
+from qa.models import AnswersIndexPage, QuestionPage, QuestionSuggestion, QuestionTag
 from qa.site_setup import ensure_answers_index
 from videos.models import VideoAsset
 
@@ -40,6 +42,8 @@ TOPICS = [
     ("Is zero an even number?", "क्या शून्य सम संख्या है?"),
 ]  # fmt: skip
 TAGS = {"board-exam": "Board exam", "ncert": "NCERT", "basics": "Basics"}
+HINDI_SAMPLE = "hindi-sample-question"
+HINDI_ANSWER = "<p>हाँ: पेज बताता है कि यह किस भाषा में है।</p>"
 ANSWER = "<p>The short version: watch the video, then try the two practice problems below.</p>"
 
 
@@ -48,6 +52,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: Any) -> None:
         parser.add_argument("--questions", type=int, default=0, help="Add N more Questions")
+        parser.add_argument(
+            "--hindi-only", action="store_true", help="Add a Question written only in Hindi"
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         if getattr(settings, "MOC_ENFORCE_PROD_CHECKS", False):
@@ -75,6 +82,8 @@ class Command(BaseCommand):
             made.append(page)
         self._likes(made[0], 25)
         self._suggestions(subjects[0], made[1])
+        if options["hindi_only"]:
+            self._hindi_only(index, videos[0], subjects[0])
         if options["questions"]:
             self._volume(index, videos[0], subjects, tags, options["questions"])
         self.stdout.write(
@@ -107,6 +116,32 @@ class Command(BaseCommand):
         )
         page.refresh_from_db()
         return page
+
+    def _hindi_only(self, index: Any, video: VideoAsset, subject: Any) -> None:
+        """A Question in the Hindi Answers section with no English version (slice 018d US2)."""
+        hindi = Locale.objects.get(language_code="hi")
+        section = AnswersIndexPage.objects.filter(
+            translation_key=index.translation_key, locale=hindi
+        ).first()
+        if section is None or QuestionPage.objects.filter(slug=HINDI_SAMPLE, locale=hindi).exists():
+            return
+        served = (
+            Subject.objects.filter(translation_key=subject.translation_key, locale=hindi).first()
+            or subject
+        )
+        page = QuestionPage(
+            title="क्या केवल हिंदी में लिखा प्रश्न सबको दिखता है?",
+            slug=HINDI_SAMPLE,
+            locale=hindi,
+            question="यह प्रश्न केवल हिंदी में लिखा गया है। अंग्रेज़ी पढ़ने वाले भी इसे देख सकते हैं।",
+            video=video,
+            subject=served,
+            answer=[{"type": "rich_text", "value": {"body": HINDI_ANSWER,
+                     "options": {"theme": "default", "spacing": "md", "width": "narrow",
+                                 "anchor_id": "", "visible_on": "all"}}}],
+        )  # fmt: skip
+        section.add_child(instance=page)
+        page.save_revision().publish()
 
     def _likes(self, page: QuestionPage, total: int) -> None:
         users = get_user_model()

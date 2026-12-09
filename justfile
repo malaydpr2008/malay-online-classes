@@ -70,9 +70,10 @@ seed: _require-up
 seed-cms *args: _require-up
 	{{dc}} exec api python manage.py seed_cms {{args}}
 
-# Demo subjects, courses (en + hi) and a learning path (run after seed-cms)
-seed-courses: _require-up
-	{{dc}} exec api python manage.py seed_courses
+# Demo subjects, courses (en + hi) and a learning path (run after seed-cms); `--hindi-only [N]`
+# adds the one-language samples of slice 018d (N Hindi-only courses more for timing)
+seed-courses *args: _require-up
+	{{dc}} exec api python manage.py seed_courses {{args}}
 
 # Demo likes and a discussion (slice 006; development and CI only). `--comments N` adds a long one
 seed-engagement *args: _require-up
@@ -98,6 +99,10 @@ seed-blog *args: _require-up
 # Blog list and article timings at the current volume (slice 018 SC-002; after `just seed-blog --volume N`)
 blog-load: _require-up
 	{{dc}} exec api python manage.py blog_timing
+
+# Slice 018d: public read timings in en and hi (catalog, course, lesson, Answers, CMS page, sitemaps; cache misses)
+language-load *args: _require-up
+	{{dc}} exec api python manage.py language_timing {{args}}
 
 # Slice 018a: page API time with saved blocks vs the same content inlined (/landing-sample; seed_cms --layout-sample)
 layout-load: _require-up

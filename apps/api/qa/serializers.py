@@ -12,6 +12,7 @@ from cms.serializers import (
     TranslationLinkSerializer,
 )
 from courses.serializers import (
+    SHOWN,
     CourseCardSerializer,
     CourseSeoSerializer,
     LessonRefSerializer,
@@ -38,6 +39,7 @@ class QuestionCardSerializer(serializers.Serializer):
     )
     path = serializers.CharField(help_text="Locale-free path, e.g. /answers/what-is-a-fraction")
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class RelatedContentSerializer(serializers.Serializer):
@@ -50,7 +52,6 @@ class QuestionDetailSerializer(QuestionCardSerializer):
     page_id = serializers.IntegerField(
         help_text="The Wagtail id of the page version shown (018b: Edit this page)"
     )
-    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     question = serializers.CharField()
     video = PlayableSerializer()
     answer = LessonBodyField(help_text="Written answer (lesson block set); may be empty")

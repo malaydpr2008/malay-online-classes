@@ -49,6 +49,17 @@ def cover(title: str, colour: tuple[int, int, int]) -> Image:
 class Command(BaseCommand):
     help = "Create demo subjects, tags, an instructor, two courses (en + hi) and a learning path."
 
+    def add_arguments(self, parser: Any) -> None:
+        parser.add_argument(
+            "--hindi-only",
+            nargs="?",
+            type=int,
+            const=0,
+            default=None,
+            metavar="N",
+            help="Also one-language samples (slice 018d); N adds N Hindi-only courses for timing",
+        )
+
     @transaction.atomic
     def handle(self, *args: Any, **options: Any) -> None:
         refuse_in_production("seed_courses")
@@ -67,6 +78,11 @@ class Command(BaseCommand):
             for item in content.COURSES
         }
         self.path(courses)
+        if options.get("hindi_only") is not None:
+            from courses.seed_one_language import seed
+
+            seed(options["hindi_only"])
+            self.stdout.write("One-language samples (slice 018d) are in place.")
         self.stdout.write(self.style.SUCCESS("Course seed complete."))
 
     def translate(self, obj: Any, **fields: Any) -> Any:

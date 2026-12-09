@@ -29,6 +29,8 @@ def test_draft_is_rendered_and_never_cached():
     assert response.status_code == 200
     assert response["Cache-Control"] == "no-store"
     data = response.json()
+    assert data["kind"] == "page"
+    data = data["page"]
     assert data["body"][0]["value"]["title"] == "Unsaved headline"
     assert data["path"] == "/" and data["locale"] == "en"
     # the public page is unchanged
@@ -39,7 +41,7 @@ def test_draft_is_rendered_and_never_cached():
 def test_hindi_draft_previews_in_hindi():
     hi_home = build_site()["hi_home"]
     token = draft_preview(hi_home, "नया शीर्षक")
-    data = get("cms.homepage", token).json()
+    data = get("cms.homepage", token).json()["page"]
     assert data["locale"] == "hi" and data["body"][0]["value"]["title"] == "नया शीर्षक"
 
 

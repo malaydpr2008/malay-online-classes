@@ -15,7 +15,6 @@ from typing import Any
 from uuid import UUID
 
 from blog import public as blog_public
-from cms.paths import DEFAULT_LANGUAGE
 from courses.models import CoursePage, LearningPath, LessonPage, Tag, course_of
 from courses.public import (
     localized_snippet,
@@ -84,11 +83,18 @@ class Version:
         return set(words(_join(self.a, self.b, self.c, self.d)))
 
 
-def _translations(model: type[Any], key: UUID, *, pages: bool = True) -> dict[str, Any]:
-    """Live non-English versions by language code."""
-    qs = model.objects.filter(translation_key=key).exclude(locale__language_code=DEFAULT_LANGUAGE)
+def _translations(model: type[Any], source: Any, *, pages: bool = True) -> dict[str, Any]:
+    """The item's other live versions by language code (every language but `source`'s)."""
+    qs = model.objects.filter(translation_key=source.translation_key).exclude(pk=source.pk)
     qs = qs.live() if pages else qs.filter(live=True)
     return {obj.locale.language_code: obj for obj in qs.select_related("locale")}
+
+
+def _all(model: type[Any], source: Any, *, pages: bool = True) -> list[tuple[str, Any]]:
+    """[(language, version)] for every live version of an item, the public (lead) row first: an
+    item written only in Hindi is indexed in Hindi (slice 018d)."""
+    own = (source.locale.language_code, source)
+    return [own, *_translations(model, source, pages=pages).items()]
 
 
 def _tag_names(tags: Iterable[Tag], language: str) -> str:
@@ -109,7 +115,7 @@ def _course_versions(key: UUID) -> list[Version]:
     tags = [link.tag for link in source.course_tags.select_related("tag")]
     instructors = _join(*(link.instructor.name for link in source.course_instructors.all()))
     out = []
-    for language, page in [(DEFAULT_LANGUAGE, source), *_translations(CoursePage, key).items()]:
+    for language, page in _all(CoursePage, source):
         if language not in LANGUAGES:
             continue
         out.append(
@@ -137,13 +143,12 @@ def _lesson_versions(key: UUID) -> list[Version]:
         return []
     course = course_of(source)
     course_key = course.translation_key if course else None
-    course_titles = {DEFAULT_LANGUAGE: course.title if course else ""}
+    course_titles: dict[str, str] = {}
     if course is not None:
-        translated = _translations(CoursePage, course.translation_key)
-        course_titles.update({lang: p.title for lang, p in translated.items()})
+        course_titles = {lang: p.title for lang, p in reversed(_all(CoursePage, course))}
     transcripts = {t.language: t.text for t in source.transcripts.all()}
     out = []
-    for language, page in [(DEFAULT_LANGUAGE, source), *_translations(LessonPage, key).items()]:
+    for language, page in _all(LessonPage, source):
         if language not in LANGUAGES:
             continue
         out.append(
@@ -151,7 +156,7 @@ def _lesson_versions(key: UUID) -> list[Version]:
                 locale=language,
                 object_id=page.pk,
                 a=page.title,
-                b=course_titles.get(language) or course_titles[DEFAULT_LANGUAGE],
+                b=course_titles.get(language) or (course.title if course else ""),
                 c=_join(stream_text(page.body), page.about_video),
                 d=transcripts.get(language, ""),
                 course_key=course_key,
@@ -166,7 +171,7 @@ def _question_versions(key: UUID) -> list[Version]:
         return []
     tags = [link.tag for link in source.question_tags.select_related("tag")]
     out = []
-    for language, page in [(DEFAULT_LANGUAGE, source), *_translations(QuestionPage, key).items()]:
+    for language, page in _all(QuestionPage, source):
         if language not in LANGUAGES:
             continue
         out.append(
@@ -190,10 +195,7 @@ def _path_versions(key: UUID) -> list[Version]:
     if source is None:
         return []
     out = []
-    for language, path in [
-        (DEFAULT_LANGUAGE, source),
-        *_translations(LearningPath, key, pages=False).items(),
-    ]:
+    for language, path in _all(LearningPath, source, pages=False):
         if language in LANGUAGES:
             out.append(
                 Version(locale=language, object_id=path.pk, a=path.title, b=path.description)
@@ -253,8 +255,8 @@ def public_keys(kind: str) -> list[UUID]:
     if kind == Kind.COURSE:
         return list(public_courses().values_list("translation_key", flat=True))
     if kind == Kind.LESSON:
-        candidates = LessonPage.objects.live().filter(locale__language_code=DEFAULT_LANGUAGE)
-        keys = list(candidates.values_list("translation_key", flat=True))
+        candidates = LessonPage.objects.live()  # every language (slice 018d)
+        keys = list(candidates.values_list("translation_key", flat=True).distinct())
         public: list[UUID] = []
         for start in range(0, len(keys), 500):
             public.extend(public_lessons_by_key(keys[start : start + 500]))

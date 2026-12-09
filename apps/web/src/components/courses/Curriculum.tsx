@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { Chapter, LessonRef } from "@/lib/courses";
 import { formatDuration } from "./format";
 import { cardClasses } from "@/components/ui/card";
+import { ShownLanguageBadge } from "./Badges";
 
 const KIND_ICON = { article: FileText, resource: Download, video: PlayCircle } as const;
 
@@ -23,7 +24,10 @@ function LessonRow({ lesson, current }: { lesson: LessonRef; current: boolean })
       >
         <Icon aria-hidden="true" className="size-4 shrink-0 text-muted" />
         <span className="sr-only">{t(lesson.kind)}: </span>
-        <span className="flex-1">{lesson.title}</span>
+        <span className="flex-1" lang={lesson.fallback ? lesson.content_locale : undefined}>
+          {lesson.title}
+        </span>
+        {lesson.fallback && <ShownLanguageBadge language={lesson.content_locale} />}
         {current && <span className="sr-only">({tLesson("current")})</span>}
         {/* fixed slot: the tick appears without moving anything (005 research R10) */}
         <span data-tick="" className="size-4 shrink-0 text-success">
@@ -38,6 +42,7 @@ function LessonRow({ lesson, current }: { lesson: LessonRef; current: boolean })
 
 /**
  * Chapters → lessons as native disclosures (no JS). The first chapter (or the current lesson's) is open.
+ * A lesson in the other language only (a mixed course, slice 018d) sits in its place with its badge.
  * Used on the course landing page and in the reader's sidebar.
  */
 export function Curriculum({
@@ -67,7 +72,12 @@ export function Curriculum({
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
             <span className="flex-1">
-              <span className={`block font-semibold text-text ${compact ? "text-sm" : ""}`}>{chapter.title}</span>
+              <span
+                lang={chapter.fallback ? chapter.content_locale : undefined}
+                className={`block font-semibold text-text ${compact ? "text-sm" : ""}`}
+              >
+                {chapter.title}
+              </span>
               {!compact && (
                 <span className="block text-sm text-muted">{t("lessons", { count: chapter.lessons.length })}</span>
               )}

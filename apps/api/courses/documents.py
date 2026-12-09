@@ -10,28 +10,19 @@ from django.http import FileResponse, Http404, HttpRequest
 from wagtail.documents.models import Document
 from wagtail.models import Page, ReferenceIndex
 
-from cms.paths import source_page
-
-from .models import CoursePage, LearningPath, LessonPage, Subject, course_of
-from .public import public_chapters, public_courses
+from .models import CoursePage, LearningPath, LessonPage, Subject
+from .public import public_courses, public_lessons_by_key
 
 
 def _page_is_public(page: Page) -> bool:
     page = page.specific
     if not page.live:
         return False
-    source = source_page(page)
-    if source is None or not source.live:
-        return False
-    source = source.specific
-    if isinstance(source, CoursePage):
-        return public_courses().filter(pk=source.pk).exists()
-    if isinstance(source, LessonPage):
-        course = course_of(source)
-        if course is None or not public_courses().filter(pk=course.pk).exists():
-            return False
-        chapter_path = source.path[: -Page.steplen]
-        return any(chapter.path == chapter_path for chapter in public_chapters(course))
+    # slice 018d: any language version of a public item (a lesson may exist in Hindi only)
+    if isinstance(page, CoursePage):
+        return public_courses().filter(translation_key=page.translation_key).exists()
+    if isinstance(page, LessonPage):
+        return page.translation_key in public_lessons_by_key([page.translation_key])
     return True  # CMS pages (Home, Standard, Legal) are public when live
 
 

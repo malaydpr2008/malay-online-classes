@@ -1,7 +1,8 @@
 """Reading Questions (FR-006 to FR-008, research R4, R5). Payloads are allow-listed dicts.
 
-Every builder starts from *English* public Questions (qa.public) and serves the live translation in
-the requested language, falling back to English, as the courses API does.
+Every builder starts from public Questions (qa.public, one lead row each) and serves the live
+version in the requested language, falling back to the other one both ways (slice 018d), as the
+courses API does; `content_locale` names the language shown.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from django.db.models.functions import Coalesce
 
 from cms.blocks.common import image_payload
 from cms.paths import section_page_id
+from core.languages import shown_language
 from courses.api import stream_api, subject_ref, translations
 from courses.models import CoursePage, LessonPage, Subject, Tag
 from courses.public import localized_pages, localized_snippets, public_subjects
@@ -78,7 +80,7 @@ def parse(params: Any) -> ListQuery:
 
 
 def question_cards(questions: list[QuestionPage], language: str) -> list[dict[str, Any]]:
-    """Cards for English public Questions, in the given order, served in `language`."""
+    """Cards for public Questions (lead rows), in the given order, served in `language`."""
     if not questions:
         return []
     ids = [question.pk for question in questions]
@@ -93,7 +95,7 @@ def question_cards(questions: list[QuestionPage], language: str) -> list[dict[st
     for link in links:
         tags_of.setdefault(link.page_id, []).append(link.tag)
     tag_names = localized_snippets([tag for tags in tags_of.values() for tag in tags], language)
-    likes = public_counts(QuestionPage, ids)
+    likes = public_counts(QuestionPage, questions)
     cards = []
     for question in questions:
         page, fallback = served[question.translation_key]
@@ -114,6 +116,7 @@ def question_cards(questions: list[QuestionPage], language: str) -> list[dict[st
                 "like_count": likes[question.pk],
                 "path": question_path(question),
                 "fallback": fallback,
+                "content_locale": shown_language(page),
             }
         )
     return cards
@@ -137,8 +140,14 @@ def _filtered(query: ListQuery) -> QuerySet[QuestionPage]:
 
 def _with_likes(questions: QuerySet[QuestionPage]) -> QuerySet[QuestionPage]:
     content_type = ContentType.objects.get_for_model(QuestionPage)
+    first = (  # the item's anchor, its first-created version (engagement.targets, slice 018d)
+        QuestionPage.objects.filter(translation_key=OuterRef("translation_key"))
+        .order_by("pk")
+        .values("pk")[:1]
+    )
+    questions = questions.annotate(anchor_pk=Subquery(first))
     likes = (
-        Like.objects.filter(content_type=content_type, object_id=OuterRef("pk"))
+        Like.objects.filter(content_type=content_type, object_id=OuterRef("anchor_pk"))
         .order_by()
         .values("object_id")
         .annotate(total=Count("id"))
@@ -233,7 +242,8 @@ def similar_payload(text: str, language: str) -> dict[str, Any]:
 def related(question: QuestionPage, language: str) -> list[dict[str, Any]]:
     """Most shared tags, then same subject, then newest; never itself (R5). Slice 010 (FR-020): the
     places left are filled with the most similar public Questions."""
-    tag_ids = list(QuestionTag.objects.filter(page=question).values_list("tag_id", flat=True))
+    # the page's own rows: an unsaved draft in the admin preview has them in memory (018d US3)
+    tag_ids = [link.tag_id for link in question.question_tags.all()]
     shared = (
         QuestionTag.objects.filter(page_id=OuterRef("pk"), tag_id__in=tag_ids)
         .order_by()
@@ -306,7 +316,7 @@ def detail_payload(question: QuestionPage, language: str) -> dict[str, Any]:
         **card,
         "page_id": served.pk,  # the version shown: its editor (018b)
         "fallback": fallback,
-        "content_locale": served.locale.language_code,
+        "content_locale": shown_language(served),
         "question": served.question,
         "video": playable(question.video, title=served.title),
         "answer": stream_api(served.answer),

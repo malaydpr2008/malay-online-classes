@@ -18,7 +18,7 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <AuthMessages extra={["me", "learning", "course", "duration"]}>
+    <AuthMessages extra={["me", "learning", "course", "duration", "cms.languageBadge"]}>
       <AccountShell>
         <MyLearning />
       </AccountShell>

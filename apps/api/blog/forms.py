@@ -19,6 +19,7 @@ SLUG_RESERVED = "“{slug}” is used by the blog's own pages. Choose another sl
 
 
 class ArticlePageForm(SlugFromTitleMixin, WagtailAdminPageForm):
+    check_address_clash = False  # `slug_taken` below already covers both blogs (slice 018)
     start_from = forms.ChoiceField(
         choices=starters.CHOICES,
         required=False,

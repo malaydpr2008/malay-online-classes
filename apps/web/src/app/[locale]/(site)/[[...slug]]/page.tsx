@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     image: page.seo.image,
     translations: page.translations,
     fallback: page.fallback,
+    contentLocale: page.content_locale,
     noindex: page.seo.noindex,
   });
 }

@@ -18,6 +18,8 @@ from videos.serializers import PlayableSerializer
 
 from .models import ContentLanguage, Format, LessonKind, Level
 
+SHOWN = "The language of the version shown (slice 018d: the other one when this is missing)"
+
 
 class SubjectRefSerializer(serializers.Serializer):
     slug = serializers.CharField()
@@ -62,6 +64,7 @@ class CourseCardSerializer(serializers.Serializer):
     featured = serializers.BooleanField()
     path = serializers.CharField(help_text="Locale-free path, e.g. /courses/algebra")
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
     like_count = serializers.IntegerField(
         allow_null=True, help_text="Null below the site's threshold (006 FR-002)"
     )
@@ -74,12 +77,16 @@ class LessonRefSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=LessonKind.choices)
     duration_minutes = serializers.IntegerField()
     path = serializers.CharField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
+    fallback = serializers.BooleanField()
 
 
 class ChapterSerializer(serializers.Serializer):
     slug = serializers.CharField()
     title = serializers.CharField()
     summary = serializers.CharField(allow_blank=True)
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
+    fallback = serializers.BooleanField()
     lessons = LessonRefSerializer(many=True)
 
 
@@ -95,6 +102,7 @@ class PathCardSerializer(serializers.Serializer):
     total_minutes = serializers.IntegerField(help_text="Sum of the public courses' durations")
     path = serializers.CharField()
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class FaqEntrySerializer(serializers.Serializer):
@@ -117,7 +125,6 @@ class CourseDetailSerializer(CourseCardSerializer):
     page_id = serializers.IntegerField(
         help_text="The Wagtail id of the page version shown (018b: Edit this page)"
     )
-    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES)
     about = CourseAboutField()
     outcomes = serializers.ListField(child=serializers.CharField())
     prerequisites = serializers.ListField(child=serializers.CharField())
@@ -143,6 +150,7 @@ class LessonCourseSerializer(serializers.Serializer):
     format = serializers.ChoiceField(choices=Format.choices)
     path = serializers.CharField()
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class TocEntrySerializer(serializers.Serializer):
@@ -161,6 +169,7 @@ class LessonQuestionSerializer(serializers.Serializer):
         allow_blank=True, help_text="Subject name"
     )
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class LessonBodySerializer(serializers.Serializer):
@@ -194,6 +203,7 @@ class LessonBodySerializer(serializers.Serializer):
 class ChapterRefSerializer(serializers.Serializer):
     slug = serializers.CharField()
     title = serializers.CharField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class LessonDetailSerializer(serializers.Serializer):
@@ -278,6 +288,7 @@ class SubjectSerializer(SubjectRefSerializer):
     short_description = serializers.CharField(allow_blank=True)
     course_count = serializers.IntegerField()
     fallback = serializers.BooleanField()
+    content_locale = serializers.ChoiceField(choices=LANGUAGES_CHOICES, help_text=SHOWN)
 
 
 class SubjectDetailSerializer(SubjectSerializer):

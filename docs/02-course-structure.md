@@ -92,6 +92,14 @@ chapters, Hindi, publishing and slugs. Videos that become unavailable on YouTube
 title, slug, description, cover, ordered courses with optional notes like "Do this after…",
 level, and estimated total hours.
 
+**One-language content and mixed courses (slice 018d, [ADR-0017](adr/0017-two-way-language-fallback.md)):** a
+course, lesson, subject, learning path or Question may exist in English only, Hindi only or both; each is public for
+readers of both languages (the reader's version when live, otherwise the other with a badge or notice). A course's
+curriculum is the **union of its live versions**: a lesson or chapter written in one language only is listed in its
+place (after the item before it in its own version), and `lesson_count` / `total_minutes` count the union. Likes,
+comments, bookmarks and progress point at an item's first-created version, so they stay when the other language is
+added. A Hindi-only course lives under the Hindi courses section and is public while that section is live.
+
 ## 4. Pages and UX
 
 ### Catalog (`/courses`): one page for all types

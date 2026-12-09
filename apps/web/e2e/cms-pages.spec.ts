@@ -41,7 +41,7 @@ test("a page without a Hindi translation: English content with a Hindi notice, m
 
   await page.goto("/hi/e2e-english-only");
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.getByTestId("fallback-notice")).toHaveText(hi.cms.fallbackNotice);
+  await expect(page.getByTestId("fallback-notice")).toHaveText(hi.cms.onlyIn.en);
   await expect(page.locator('[data-page-type="standard"]')).toHaveAttribute("lang", "en");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   // slice 008 (R10): a fallback is canonical to the English page, and neither version claims a Hindi twin

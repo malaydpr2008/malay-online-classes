@@ -55,14 +55,17 @@ def _page_dates(keys: Iterable[Any]) -> dict[Any, tuple[set[str], datetime | Non
 
 
 def _entry(path: str, lastmod: datetime | None, languages: Iterable[str]) -> Entry:
-    return {"path": path, "lastmod": lastmod, "locales": sorted(set(languages) | {"en"})}
+    """`locales`: exactly the languages the content exists in (slice 018d FR-010: a Hindi-only
+    item is listed at `/hi/...` only, as the blog does)."""
+    return {"path": path, "lastmod": lastmod, "locales": sorted(set(languages))}
 
 
 def _from_pages(pages: list[Any], path_of: Callable[[Any], str]) -> list[Entry]:
     info = _page_dates(page.translation_key for page in pages)
     entries = []
     for page in pages:
-        languages, lastmod = info.get(page.translation_key, ({"en"}, page.last_published_at))
+        own = {page.locale.language_code}
+        languages, lastmod = info.get(page.translation_key, (own, page.last_published_at))
         entries.append(_entry(path_of(page), lastmod, languages))
     return entries
 
@@ -76,28 +79,19 @@ def pages_section() -> list[Entry]:
     root = site_root()
     entries: list[Entry] = []
     if root is not None:
-        # a live page under an unpublished one is not public (017 FR-019, cms.paths.find_live_page)
-        hidden = tuple(
-            Page.objects.descendant_of(root).filter(live=False).values_list("path", flat=True)
-        )
-        pages = [
-            page
-            for page in Page.objects.live()
-            .public()
-            .descendant_of(root, inclusive=True)
-            .filter(locale__language_code="en")
-            .type(
-                HomePage, StandardPage, LegalPage, DonatePage, InstitutePage, InstituteGalleryPage
-            )
-            .specific()
-            if not page.noindex and not (hidden and page.path.startswith(hidden))
-        ]
+        from core.addresses import public_pages
+
+        # every language tree, one entry per page at the languages it exists in (slice 018d);
+        # a live page under an unpublished one is not public (017 FR-019)
+        types = (HomePage, StandardPage, LegalPage, DonatePage, InstitutePage, InstituteGalleryPage)
+        pages = [page for page in public_pages(*types).public().specific() if not page.noindex]
         info = _page_dates(page.translation_key for page in pages)
         for page in pages:
             path = canonical_path(page, root)
             if path is None:
                 continue
-            languages, lastmod = info.get(page.translation_key, ({"en"}, page.last_published_at))
+            own = {page.locale.language_code}
+            languages, lastmod = info.get(page.translation_key, (own, page.last_published_at))
             entries.append(_entry(path, lastmod, languages))
     entries += [_entry(path, None, ("en", "hi")) for path in LISTING_ROUTES]
     return entries

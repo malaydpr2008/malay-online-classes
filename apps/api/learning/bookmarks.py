@@ -1,6 +1,7 @@
 """Saved courses and lessons (US5, FR-025). Generic by design (docs/03); only these two are exposed.
 Unpublished items are left out of the list and return with their page; deleted pages take their
-bookmarks with them (signals.py)."""
+bookmarks with them (signals.py). Rows point at the item's anchor, its first-created version
+(`core.languages.anchors`, slice 018d)."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from django.contrib.contenttypes.models import ContentType
 from wagtail.models import Page
 
 from accounts.models import User
+from core.languages import anchor_of, anchors
 from courses.api import card_queryset, course_cards
 from courses.models import CoursePage, LessonPage
 from courses.paths import lesson_path
@@ -35,9 +37,11 @@ def target(kind: str, key: UUID) -> tuple[ContentType, int] | None:
     """The public page a key points at, if any."""
     if kind == COURSE:
         course = public_courses().filter(translation_key=key).first()
-        return (ContentType.objects.get_for_model(CoursePage), course.pk) if course else None
+        if course is None:
+            return None
+        return (ContentType.objects.get_for_model(CoursePage), anchor_of(course))
     lesson = public_lessons_by_key([key]).get(key)
-    return (ContentType.objects.get_for_model(LessonPage), lesson.pk) if lesson else None
+    return (ContentType.objects.get_for_model(LessonPage), anchor_of(lesson)) if lesson else None
 
 
 def save(user: User, kind: str, key: UUID) -> bool:
@@ -51,25 +55,25 @@ def save(user: User, kind: str, key: UUID) -> bool:
 def unsave(user: User, kind: str, key: UUID) -> None:
     """Works for an unpublished item too: a learner can always remove what they saved."""
     model: Any = CoursePage if kind == COURSE else LessonPage
-    page = model.objects.filter(translation_key=key, locale__language_code="en").first()
-    if page is not None:
-        Bookmark.objects.filter(
-            user=user,
-            content_type=ContentType.objects.get_for_model(model),
-            object_id=page.pk,
-        ).delete()
+    pages = model.objects.filter(translation_key=key).values_list("pk", flat=True)  # any language
+    Bookmark.objects.filter(
+        user=user,
+        content_type=ContentType.objects.get_for_model(model),
+        object_id__in=list(pages),
+    ).delete()
 
 
 def saved_in_course(user: User, course: CoursePage, lesson_keys: dict[int, UUID]) -> dict[str, Any]:
     """Which of this course and its public lessons (pk → key) the user saved."""
     types = {name: pk for pk, name in _content_types().items()}
     rows = Bookmark.objects.filter(user=user)
+    by_anchor = {pk: key for key, pk in anchors(LessonPage, lesson_keys.values()).items()}
     return {
-        "saved": rows.filter(content_type_id=types[COURSE], object_id=course.pk).exists(),
+        "saved": rows.filter(content_type_id=types[COURSE], object_id=anchor_of(course)).exists(),
         "saved_lessons": [
-            lesson_keys[pk]
+            by_anchor[pk]
             for pk in rows.filter(
-                content_type_id=types[LESSON], object_id__in=list(lesson_keys)
+                content_type_id=types[LESSON], object_id__in=list(by_anchor)
             ).values_list("object_id", flat=True)
         ],
     }
@@ -84,23 +88,32 @@ def saved_items(user: User, page: int, language: str) -> dict[str, Any]:
     )
     course_ids = [row.object_id for row in rows if types[row.content_type_id] == COURSE]
     lesson_ids = [row.object_id for row in rows if types[row.content_type_id] == LESSON]
-    lesson_keys = LessonPage.objects.filter(pk__in=lesson_ids).values_list(
-        "translation_key", flat=True
+    # rows point at anchors (any language); the public versions are found by key
+    course_keys = dict(
+        CoursePage.objects.filter(pk__in=course_ids).values_list("pk", "translation_key")
     )
-    lessons = {lesson.pk: lesson for lesson in public_lessons_by_key(lesson_keys).values()}
+    lesson_keys = dict(
+        LessonPage.objects.filter(pk__in=lesson_ids).values_list("pk", "translation_key")
+    )
+    lessons: dict[Any, LessonPage] = public_lessons_by_key(lesson_keys.values())
     parent_paths = {lesson.path[: -2 * Page.steplen] for lesson in lessons.values()}
-    courses = list(card_queryset(public_courses().filter(pk__in=course_ids)))
-    parents = list(card_queryset(public_courses().filter(path__in=parent_paths)))
-    by_pk = {course.pk: course for course in courses}
-    by_path = {course.path: course for course in parents}
+    parent_keys = dict(
+        CoursePage.objects.filter(path__in=parent_paths).values_list("path", "translation_key")
+    )
+    wanted = set(course_keys.values()) | set(parent_keys.values())
+    courses = list(card_queryset(public_courses().filter(translation_key__in=wanted)))
+    by_key = {course.translation_key: course for course in courses}
 
     visible: list[tuple[Bookmark, CoursePage, LessonPage | None]] = []
     for row in rows:
-        if types[row.content_type_id] == COURSE and row.object_id in by_pk:
-            visible.append((row, by_pk[row.object_id], None))
-        elif types[row.content_type_id] == LESSON and row.object_id in lessons:
-            lesson = lessons[row.object_id]
-            visible.append((row, by_path[lesson.path[: -2 * Page.steplen]], lesson))
+        if types[row.content_type_id] == COURSE:
+            course = by_key.get(course_keys.get(row.object_id))
+            if course is not None:
+                visible.append((row, course, None))
+        elif (lesson := lessons.get(lesson_keys.get(row.object_id))) is not None:
+            parent = by_key.get(parent_keys.get(lesson.path[: -2 * Page.steplen]))
+            if parent is not None:
+                visible.append((row, parent, lesson))
 
     window, next_page = paged(visible, page)
     unique = list({course.pk: course for _, course, _ in window}.values())

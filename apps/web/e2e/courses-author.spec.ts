@@ -59,7 +59,9 @@ for chapter in ChapterPage.objects.child_of(course):
     ensure_translation(chapter, "hi", title=f"भाग {chapter.slug[-1]}")
     for lesson in LessonPage.objects.child_of(chapter):
         ensure_translation(lesson, "hi", title=f"पाठ {lesson.slug}", body=rich("<h2>विचार</h2><p>हिंदी पाठ।</p>"))
-hi.unpublish()
+# a fresh copy: ensure_translation publishes via a revision, so hi still reads live=False and
+# unpublish() would do nothing (the Hindi course stayed public: hidden only by the old English-only rule)
+CoursePage.objects.get(pk=hi.pk).unpublish()
 print(course.pk)
 `);
 }
@@ -124,9 +126,15 @@ test("an Admin publishes a 3-chapter text course; it is browsable, filterable an
     }
   }
 
-  // unpublishing removes it everywhere within 10 s
+  // unpublishing English keeps the course public in Hindi (slice 018d: no content is lost to language)
   shell(
     `from courses.models import CoursePage\nCoursePage.objects.get(slug="${SLUG}", locale__language_code="en").unpublish()`,
+  );
+  await eventually(browser, `/courses/${SLUG}`, (html, status) => status === 200 && html.includes("भिन्न आसान तरीक़े से"));
+
+  // unpublishing both versions removes it everywhere within 10 s
+  shell(
+    `from courses.models import CoursePage\nCoursePage.objects.get(slug="${SLUG}", locale__language_code="hi").unpublish()`,
   );
   await eventually(browser, `/courses/${SLUG}`, (_html, status) => status === 404);
   await eventually(browser, `/courses?subject=mathematics`, (html) => !html.includes("Fractions made easy"));

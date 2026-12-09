@@ -77,6 +77,10 @@ Feature slices follow [docs/08-slice-roadmap.md](docs/08-slice-roadmap.md).
   its language; every list in the workspace searches (Announcements also filter by when they show); the dashboard
   lists Hindi pages whose English a person has published since, and opens with one-click quick actions, each shown
   only to people who may use it.
+- **Slice 018d (No lost content):** a page, course, lesson or Question written in only one language is public for
+  both readers, at one address, listed once everywhere (catalog, search, sitemaps, home blocks, My Learning) with
+  the language notice; editors preview a draft of every page type in its real layout; a test guards every public
+  read so no language is dropped again.
 
 ## Getting started
 

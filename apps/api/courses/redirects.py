@@ -3,7 +3,8 @@
 Redirects are Wagtail `Redirect` rows with a locale-free `old_path`. Page redirects point at the
 *page*, so the target is computed when the redirect is looked up: chains (A → B → C) resolve in one
 hop and never loop. Snippet pages (subjects, paths) point at a link, updated on later renames.
-Only English (source) pages count: Hindi pages share the English paths.
+English pages count: Hindi versions share the English paths. When an item written in Hindi first
+gets an English version with another slug, the Hindi slug's address redirects to it (slice 018d).
 """
 
 from __future__ import annotations
@@ -149,6 +150,23 @@ def drop_shadowed(sender: Any, instance: Any, **kwargs: Any) -> None:
         path = path_from_url_path(page, page.url_path)
         if path:
             Redirect.objects.filter(old_path=Redirect.normalise_path(path)).delete()
+
+
+@receiver(page_published)
+def record_lead_change(sender: Any, instance: Any, **kwargs: Any) -> None:
+    """An item written in Hindi first had the Hindi slug as its address; when its English version
+    is published under another slug, the English one takes the address (slice 018d research R3), so
+    the old address redirects to it (FR-005)."""
+    page = instance.specific
+    if not _is_english(page) or page.specific_class.__name__ == "ArticlePage":
+        return  # articles keep one address per version (ADR-0016)
+    new_path = path_from_url_path(page, page.url_path)
+    if not new_path or new_path == "/":
+        return
+    base = new_path.rsplit("/", 1)[0]
+    others = Page.objects.live().filter(translation_key=page.translation_key).exclude(pk=page.pk)
+    for slug in set(others.exclude(slug=page.slug).values_list("slug", flat=True)):
+        _record(page, f"{base}/{slug}", new_path)
 
 
 def resolve(path: str) -> str | None:
