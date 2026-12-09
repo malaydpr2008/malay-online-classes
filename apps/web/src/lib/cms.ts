@@ -34,12 +34,24 @@ function uncachedFetch(request: Request): Promise<Response> {
   return fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
 }
 
+/** Reads that time out during `next build` are tried this many times in all (019 validation, § Budgets). */
+const BUILD_ATTEMPTS = 3;
+
+const timedOut = (error: unknown) => (error as { name?: string } | null)?.name === "TimeoutError";
+
+/**
+ * At build time a failed read gives `fallback`, so a build without an API works. A read that only timed out is
+ * tried again first: the API is there, and the fallback would be prerendered (a live page saved as a 404). No API
+ * at all refuses the connection, which is not a timeout, so such builds stay fast.
+ */
 export async function softAtBuild<T>(read: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await read();
-  } catch (error) {
-    if (isBuildPhase()) return fallback;
-    throw error;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await read();
+    } catch (error) {
+      if (!isBuildPhase()) throw error;
+      if (attempt >= BUILD_ATTEMPTS || !timedOut(error)) return fallback;
+    }
   }
 }
 
