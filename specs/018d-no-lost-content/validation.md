@@ -4,7 +4,7 @@
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| SC-001 one-language items reachable and listed | 100 % of kinds, both directions | | ⬜ |
+| SC-001 one-language items reachable and listed | 100 % of kinds, both directions | 49 public reads × en/hi readers × en-only/hi-only items: 98/98 (`core/tests/test_no_lost_content.py`) | ✅ |
 | SC-002 preview for every page type | 14 / 14 types | 14 / 14 (`cms/tests/test_preview_all_types.py`) | ✅ |
 | SC-003 a public read without the fallback fails | demonstrated once | 24/24 Question reads failed on the revert | ✅ |
 | SC-004 no slower reads | within 10 % of `main` (§ Timings) | +0–46 % (4–33 ms), accepted by the owner 2026-12-09; budgets at CI | ⚠️ accepted |
@@ -145,6 +145,41 @@ Addresses shared by different items across the two trees: **0**. Nothing in prod
 release adds no migration that changes content, so the deploy changes no live address.
 
 ## Tests
+
+- `just verify --fast` (dev VM, 2026-12-09, after US4): API **2,273 passed**, 10 skipped (pytest, 104 min); web
+  **59 files, 807 tests passed** (Vitest); ruff, mypy, ESLint, Prettier, typecheck, i18n, gate parity, migrations
+  check, production build, contract (client regenerated, no drift). The timing fixes afterwards were checked with
+  `courses/`, `core/` and the CMS path suites (all passed) and the wrap-up run below.
+- New suites: `core/tests/test_languages.py`, `test_addresses.py`, `test_clash_forms.py`,
+  `test_no_lost_content.py` (+ `public_reads.py`, `url_walk.py`, `language_fixtures.py`);
+  `courses/tests/test_two_way.py`, `test_mixed_tree.py`; `qa/tests/test_two_way.py`; `search/tests/test_two_way.py`;
+  `sharing/tests/test_sitemap_two_way.py`; `cms/tests/test_paths_two_way.py`, `test_preview_all_types.py`; web
+  `tests/unit/cms-preview.test.tsx`; E2E `no-lost-content.spec.ts`, `admin-preview.spec.ts`.
+- E2E from the host against the dev VM's CI stack (`desktop-chromium`, 2026-12-08, after US3): 122 passed, 1 failed
+  (the search dialog's 1 s timing, about 1.18 s host → VM, also before the change; CI decides on GitHub).
+
+## Constitution re-check (after implementation)
+
+| Principle | Result |
+|---|---|
+| I. API-first | The rule lives in the API (`core.languages`, `core.addresses`); payloads say `content_locale`, the web only shows the notice and badge. OpenAPI regenerated (`PreviewPayload`, 409) |
+| II. Vertical slices | specify → clarify (3 owner answers) → plan → tasks → analyze ×2 → implement (4 stories) → converge (no gaps) |
+| III. Test-first | The guard runs every public read for both one-language items in both languages, and fails for an unregistered endpoint or page type; demonstrated on a revert (SC-003) |
+| IV. Bilingual, structured | Content in either language is public for both readers, with the existing notice and badge; nothing is machine-translated |
+| V. Premium, accessible, fast | Same components and wording; `lang` on fallback content. Reads cost 4–33 ms more on the dev VM: measured and accepted by the owner (SC-004 amended); budgets at CI |
+| VI. Secure, private | Preview stays token-gated, `no-store`, noindex and without islands (no like/comment/progress); names unchanged (FR-020) |
+| VII. Self-hosted | No new service, dependency or origin |
+| VIII. Simplicity | No new table or migration: rows are chosen by `translation_key`, anchors are the first-created version |
+| IX. Automate | `seed_courses --hindi-only [N]`, `seed_qa --hindi-only` (CI stack seeds them), `just language-load` |
+
+## Quickstart results per story
+
+| Story | Result |
+|---|---|
+| US1 Hindi-only page and course | ✅ `/hindi-sample` and `hindi-sample-course` open at `/` and `/hi` with the notice; listed in catalog, rows, sitemaps and search (API tests + E2E) |
+| US2 Hindi-only Question | ✅ listed on `/answers` with the badge, opens in both languages, found by the search dialog (E2E) |
+| US3 Preview every type | ✅ 14/14 types; lesson in a draft chapter of a draft course; never-saved page; expired link and 409 messages (API, unit, E2E) |
+| US4 Guard | ✅ 105 guard tests; endpoint walk and page-type check; revert demonstration |
 
 ## Decisions taken while building
 
