@@ -15,7 +15,7 @@ The website is the **register and the control panel**. Telegram is where the con
 
 What a person does:
 1. **Register** with the existing sign-up (name, email, password; or Google/Facebook), unchanged. Once signed up,
-   a welcome card asks for their name and phone on one short screen. Everything else in the profile (§3)
+   a welcome card asks only for their phone (the name is already collected at sign-up). Everything else in the profile (§3)
    is optional, filled whenever they like.
 2. **Profile:** sees and edits it at `/me`. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
@@ -38,7 +38,7 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 | Change | Notes |
 |---|---|
 | **Sign-up stays as it is** (owner D7) | The sign-up form (name, email, password, terms), email verification and Google/Facebook sign-in are not changed. |
-| **Name and phone once signed up** (owner D6, D7) | Sign-up still ends where it does today (back to the page the person came from; `finish()` in `components/auth/forms.tsx` is not touched). On that page, a **welcome card** (server HTML revealed by the shell script from `window.mocSession`, like the staff links; no JS budget) says "Add your name and phone (1 minute)" and opens `/me/welcome`: name (prefilled), phone (India +91 by default, any country, stored E.164), **Save** or **Later**. It shows while the account has no phone and the person has not chosen Later; after Later, only `/me` keeps a gentle card. Never a redirect or a block. The session answer gains one field, `ask_phone`. |
+| **Phone once signed up** (owner D6, D7; the name is already collected: the email form requires it, Google/Facebook fill it) | Sign-up still ends where it does today (back to the page the person came from; `finish()` in `components/auth/forms.tsx` is not touched). On that page, a **welcome card** (server HTML revealed by the shell script from `window.mocSession`, like the staff links; no JS budget) says "Add your phone number" and opens `/me/welcome`: one field, phone (India +91 by default, any country, stored E.164), **Save** or **Later**. It shows while the account has no phone and the person has not chosen Later; after Later, only `/me` keeps a gentle card. Never a redirect or a block. The session answer gains one field, `ask_phone`. |
 | **Nothing is forced to read or learn** (owner D6) | Articles, courses, lessons, Answers and every public page stay open to everyone, signed in or not, whatever the profile holds. No step, bar or redirect stands between a person and the content. Only connecting Telegram needs a phone (it is what the bot verifies). |
 | Profile details | §3; new models, no change to `User` beyond the phone rule |
 | Short bio | ≤ 160 chars, on the profile |
@@ -52,7 +52,7 @@ rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON
 
 | Field | When asked | Notes |
 |---|---|---|
-| Name | At sign-up (already asked today) | The account's `full_name`; email is the login |
+| Name | At sign-up (already required today; Google/Facebook fill it) | The account's `full_name`; email is the login; nothing new to ask |
 | Phone | Once signed up (welcome card → `/me/welcome`) | The account's `phone` (exists today, optional, E.164 checked) |
 | City / town | Optional | Free text |
 | State | Optional | From a list |
@@ -76,7 +76,7 @@ dismiss. Staff filters treat an empty answer as "not given". The `phone` column 
 ```
 /auth/*             unchanged (login, signup, verify, reset, callback, error)
 /me                 unchanged settings page; gains a link card to the profile
-/me/welcome         name and phone, Save or Later (from the welcome card)
+/me/welcome         phone only, Save or Later (from the welcome card)
 /me/profile         profile: photo, name, "Member since" (`date_joined`), badges row (hidden until badges exist),
                     details, Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card
 /me/profile/edit    edit details, phone, photo, bio
@@ -213,7 +213,7 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D3 | No minimum age, no guardian consent for these profiles (institute student records keep `docs/07-institute.md`'s own rule) | 2026-12-08 |
 | D4 | Website only; no mobile apps for this now | 2026-12-08 |
 | D5 | Ranking is a future admin tool; badges "no hurry" | 2026-12-08 |
-| D6 | Nothing is forced to see articles, courses or anything else. Name and phone are asked when a person signs up (about a minute); every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
+| D6 | Nothing is forced to see articles, courses or anything else. The name is already asked at sign-up; only the phone is asked once signed up; every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
 | D7 | The existing sign-up is not disturbed: the phone is asked on its own screen right after it, not in the sign-up form | 2026-12-09 |
 
 | # | Open question | Recommendation | Needed by |
