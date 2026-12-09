@@ -87,7 +87,7 @@ def test_patch_updates_profile(client, user):
 @pytest.mark.parametrize(
     "payload",
     [
-        {"phone": "98765 43210"},
+        {"phone": "12345"},  # Indian-style numbers are accepted since slice 019 (test_phones.py)
         {"preferred_language": "fr"},
         {"full_name": ""},
         {"full_name": "x" * 151},
