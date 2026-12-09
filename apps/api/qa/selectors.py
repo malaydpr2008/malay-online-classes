@@ -242,7 +242,8 @@ def similar_payload(text: str, language: str) -> dict[str, Any]:
 def related(question: QuestionPage, language: str) -> list[dict[str, Any]]:
     """Most shared tags, then same subject, then newest; never itself (R5). Slice 010 (FR-020): the
     places left are filled with the most similar public Questions."""
-    tag_ids = list(QuestionTag.objects.filter(page=question).values_list("tag_id", flat=True))
+    # the page's own rows: an unsaved draft in the admin preview has them in memory (018d US3)
+    tag_ids = [link.tag_id for link in question.question_tags.all()]
     shared = (
         QuestionTag.objects.filter(page_id=OuterRef("pk"), tag_id__in=tag_ids)
         .order_by()

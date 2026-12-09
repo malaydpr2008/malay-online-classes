@@ -100,7 +100,8 @@ over everything else.
   inserts (client-side navigation) and warns. Add `suppressHydrationWarning` to elements the shell script changes.
 - The shell script also applies the theme (no next-themes; `ThemeToggle` stores `theme`) and the reader text size
   before first paint, and hides dismissed announcements. It ships as HTML (a `Providers` prop), not in the JS budget.
-- Paths follow the English page tree; `/hi/...` mirrors them and falls back to English with a notice.
+- Paths follow the item, not the English tree (slice 018d): `/x` and `/hi/x` are one item, its lead's slug; the other
+  language falls back both ways with a notice (`core.addresses`).
 - Optional block text needs `default=""` (wagtail-localize can't extract `None`). Gallery: `/dev/blocks` (dev/CI builds).
 - `just seed-cms` (home, legal, nav, footer; idempotent) · `just cms-revalidate` (force the site to refetch).
 
@@ -109,7 +110,7 @@ over everything else.
   snippets Subject, Tag, Instructor, LearningPath. Structure (subject, tags, instructors, resources, order) is
   synchronised across languages; the API localises snippets via `translation_key`.
 - **Public rule:** read courses only through `courses.public` (`public_courses()`, `public_lessons()`): live course
-  + live chapter + live lesson. Totals (`lesson_count`, `total_minutes`) are recomputed by signals; never edit them.
+  + live chapter + live lesson, under a live section of its own language, one lead row per course (slice 018d). Totals (`lesson_count`, `total_minutes`) are recomputed by signals; never edit them.
 - Lesson URLs skip the chapter (`/courses/{course}/{lesson}`); renames and moves create redirects
   (`courses/redirects.py`, ADR-0008). Routes call `resolveRedirect()` before `notFound()`.
 - The web reads courses via `@/lib/courses` (tag `cms`). Client components are route-local
@@ -365,6 +366,27 @@ over everything else.
   `workspace.update_hindi` (Admin, Content Editor). No table: the mark is the log entry.
 - Dashboard quick actions: `workspace.quick_actions.register(key, label, icon, order, url)` from each app's
   `wagtail_hooks.py`; `url(request)` makes the form's own permission check and returns None to hide.
+
+## No lost content (slice 018d, ADR-0017)
+- Content may exist in English only, Hindi only or both, and is public for both readers. The rule lives in
+  `core.languages`: `lead(qs)` (one row per `translation_key`: English when public, else the version that exists),
+  `serve`/`serve_one` (the reader's live version, else the other with `fallback`), `anchors`/`anchor_of` (likes,
+  comments, bookmarks and progress point at the item's **first-created version**; deleting it moves them on).
+  Payloads say the language shown in `content_locale`; the web adds the notice, the badge and `lang`.
+- Addresses: `core.addresses` (`address`, `resolve`, `clash`). Page forms refuse a slug another item uses in the
+  other tree (`core.slugs.SlugFromTitleMixin`). Course curricula are the union of their versions
+  (`courses.public.course_trees`, three queries for any number of courses).
+- **The guard:** every public read is registered in `core/public_reads.py` (`Case(name, kind, read, endpoints)`) and
+  `core/tests/test_no_lost_content.py` runs it for an English-only and a Hindi-only item in both languages. A new
+  public endpoint must be registered (with its URL names) or listed in `NOT_CONTENT`, or the URL walk fails.
+- **Preview:** `cms/preview_builders.py` draws every page type with its public builder (`{kind, <kind>: payload}`,
+  `cms/preview_serializers.py`); drafts and their draft parents enter course trees via `previewing_pages`. Web views
+  live in `components/{courses,qa,blog}/views/*` and take the route's islands as props; `/cms-preview` passes none.
+  A new page type needs a builder and a factory in `cms/tests/test_preview_all_types.py`.
+- Seeds: `just seed-courses --hindi-only [N]` (pages `/hindi-sample`, `/english-sample`, subject `kala`,
+  `hindi-sample-course`, `mixed-sample` with a Hindi-only middle lesson; N adds volume), `seed_qa --hindi-only`
+  (`hindi-sample-question`). Write sample text as real content: generic text moves meaning search.
+  `just language-load` times the reads.
 
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by

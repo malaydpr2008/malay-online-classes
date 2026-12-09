@@ -1195,6 +1195,29 @@ export interface components {
          * @enum {string}
          */
         AnnouncementLevelEnum: "info" | "success" | "urgent";
+        AnswersIndexPreview: {
+            answers: components["schemas"]["AnswersPreview"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "answers_index";
+        };
+        /**
+         * @description * `answers_index` - answers_index
+         * @enum {string}
+         */
+        AnswersIndexPreviewKindEnum: "answers_index";
+        AnswersPreview: {
+            count: number;
+            facets: components["schemas"]["QaFacets"];
+            intro: components["schemas"]["PageBodyBlock"][];
+            next_page: number | null;
+            /** @description The Answers section page (018b) */
+            page_id: number | null;
+            results: components["schemas"]["QuestionCard"][];
+            title: string;
+        };
         Applied: {
             duration: string[];
             format: string[];
@@ -1421,6 +1444,19 @@ export interface components {
             /** @description Tag slug */
             tag: string | null;
         };
+        ArticlePreview: {
+            article: components["schemas"]["ArticleDetail"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "article";
+        };
+        /**
+         * @description * `article` - article
+         * @enum {string}
+         */
+        ArticlePreviewKindEnum: "article";
         ArticleSectionBlock: {
             /** @enum {string} */
             align: "start" | "center" | "end";
@@ -1591,6 +1627,19 @@ export interface components {
             /** @description The courses section page (018b) */
             page_id: number | null;
             results: components["schemas"]["CourseCard"][];
+        };
+        CatalogPreview: {
+            /** @description The recognised filters (unknown values are dropped) */
+            applied: components["schemas"]["Applied"];
+            count: number;
+            facets: components["schemas"]["Facets"];
+            intro: components["schemas"]["PageBodyBlock"][];
+            next_page: number | null;
+            page: number;
+            /** @description The courses section page (018b) */
+            page_id: number | null;
+            results: components["schemas"]["CourseCard"][];
+            title: string;
         };
         CatalogRows: {
             featured: components["schemas"]["CourseCard"][];
@@ -2041,6 +2090,19 @@ export interface components {
             last_published_at: string | null;
             lessons: string[];
         };
+        CoursePreview: {
+            course: components["schemas"]["CourseDetail"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "course";
+        };
+        /**
+         * @description * `course` - course
+         * @enum {string}
+         */
+        CoursePreviewKindEnum: "course";
         CourseProgressDetail: {
             completed: number;
             /** Format: uuid */
@@ -2080,6 +2142,19 @@ export interface components {
             noindex: boolean;
             title: string;
         };
+        CoursesIndexPreview: {
+            catalog: components["schemas"]["CatalogPreview"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "courses_index";
+        };
+        /**
+         * @description * `courses_index` - courses_index
+         * @enum {string}
+         */
+        CoursesIndexPreviewKindEnum: "courses_index";
         Cta: {
             icon: ("arrow-right" | "external-link" | "download" | "play" | "whatsapp" | "phone" | "mail" | "map-pin" | "calendar" | "heart" | "book-open") | null;
             link: components["schemas"]["Link"];
@@ -2625,6 +2700,19 @@ export interface components {
          * @enum {string}
          */
         LessonKindEnum: "article" | "resource" | "video";
+        LessonPreview: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lesson";
+            lesson: components["schemas"]["LessonDetail"];
+        };
+        /**
+         * @description * `lesson` - lesson
+         * @enum {string}
+         */
+        LessonPreviewKindEnum: "lesson";
         /** @description A Question about the lesson's topic (slice 010, FR-021): a link, not a card. */
         LessonQuestion: {
             /**
@@ -2723,6 +2811,19 @@ export interface components {
             course: components["schemas"]["CourseDetail"];
             lesson: components["schemas"]["LessonBody"];
         };
+        MasterclassPreview: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "masterclass";
+            masterclass: components["schemas"]["Masterclass"];
+        };
+        /**
+         * @description * `masterclass` - masterclass
+         * @enum {string}
+         */
+        MasterclassPreviewKindEnum: "masterclass";
         MathBlock: {
             caption: string;
             latex: string;
@@ -2963,6 +3064,19 @@ export interface components {
             page_type: components["schemas"]["PageTypeEnum"];
             path: string;
         };
+        PagePreview: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "page";
+            page: components["schemas"]["CmsPage"];
+        };
+        /**
+         * @description * `page` - page
+         * @enum {string}
+         */
+        PagePreviewKindEnum: "page";
         /**
          * @description * `home` - home
          *     * `standard` - standard
@@ -3066,6 +3180,7 @@ export interface components {
          * @enum {string}
          */
         PlayableProviderEnum: "self" | "youtube";
+        PreviewPayload: components["schemas"]["PagePreview"] | components["schemas"]["CoursesIndexPreview"] | components["schemas"]["CoursePreview"] | components["schemas"]["MasterclassPreview"] | components["schemas"]["LessonPreview"] | components["schemas"]["AnswersIndexPreview"] | components["schemas"]["QuestionPreview"] | components["schemas"]["ArticlePreview"];
         /**
          * @description * `account` - Account (terms & privacy)
          * @enum {string}
@@ -3176,6 +3291,19 @@ export interface components {
             page_id: number | null;
             results: components["schemas"]["QuestionCard"][];
         };
+        QuestionPreview: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "question";
+            question: components["schemas"]["QuestionDetail"];
+        };
+        /**
+         * @description * `question` - question
+         * @enum {string}
+         */
+        QuestionPreviewKindEnum: "question";
         QuoteBlock: {
             author: string;
             avatar: components["schemas"]["Image"] | null;
@@ -4232,11 +4360,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CmsPage"];
+                    "application/json": components["schemas"]["PreviewPayload"];
                 };
             };
             /** @description preview_expired */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description preview_unavailable: the draft could not be drawn (logged) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

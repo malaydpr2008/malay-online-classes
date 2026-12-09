@@ -119,6 +119,20 @@ that version exists, otherwise in its original language with a small language ba
 the other language's URL of a one-language article shows the article with a notice, as the English fallback does
 today. hreflang only where both versions exist. The slice records the decision as an ADR.
 
+**Languages for every kind (owner, 2026-12-08, slice 018d, ADR-0017).** "We can not afford to lose content for this
+dual language issue." The article rule now holds for **pages, courses, lessons, subjects, learning paths and
+Questions**: content may exist in English only, Hindi only or both, and is public for readers of both languages.
+- **Lists** show each item once: the reader's version when it is live, otherwise the other one with a small badge
+  (`हिंदी` / `English`) and `lang` on the card.
+- **Pages** shown in the other language carry the notice "This page is only in Hindi/English" and `lang` on the
+  content; hreflang and sitemap entries list only the languages that exist.
+- **Addresses** follow the item, not the English tree: `/x` and `/hi/x` are the same item; a Hindi-only item's
+  address is its Hindi slug. Two different items can't share an address across the trees (the admin refuses the
+  slug); an English version published later under another slug redirects the old address.
+- **Courses** may mix: a lesson written only in Hindi appears in its place in the English curriculum, with the badge.
+- **Preview**: the admin preview draws every page type in its own layout (course, lesson, Question, article, the
+  catalog and Answers sections), without likes, discussion, progress or sharing.
+
 **Writers and review (owner, 2026-12-05).** Several staff write. A new **Writer** role writes and edits its own
 articles in the blog only and submits them for review; Reviewer, Admin and Super Admin publish (a Wagtail workflow,
 "Article review"). Publishing can be scheduled (go-live date). An **Author** profile (name, photo, short bio in en/hi)

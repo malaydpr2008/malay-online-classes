@@ -238,6 +238,12 @@ def article_payload(slug: str, language: str) -> dict[str, Any]:
         .prefetch_related("article_authors__author__photo", "article_tags__tag")
         .get(pk=page.pk)
     )
+    return article_detail(page, fallback, language)
+
+
+def article_detail(page: ArticlePage, fallback: bool, language: str) -> dict[str, Any]:
+    """The article page's payload from a version already chosen (public route) or a draft (the
+    admin preview, slice 018d US3)."""
     shown = page.locale.language_code
     page.shown_language, page.fallback = shown, fallback
     card = cards([page], language)[0]

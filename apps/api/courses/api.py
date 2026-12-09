@@ -28,13 +28,10 @@ from .models import (
     ChapterPage,
     CourseInstructor,
     CoursePage,
-    CourseResource,
     CoursesIndexPage,
     LearningPath,
     LessonPage,
-    LessonResource,
     PathItem,
-    RelatedCourse,
 )
 from .paths import course_path, learning_path_path, lesson_path
 from .public import (
@@ -256,26 +253,25 @@ def course_trailer(course: CoursePage, title: str) -> dict[str, Any] | None:
     return {**data, "embed_url": f"/embed/video/{course.trailer.embed_token}"}
 
 
+def _ordered(rows: Iterable[Any]) -> list[Any]:
+    """Inline rows (Orderable) in their editor order; works on a stored page and on an unsaved
+    draft's in-memory rows alike."""
+    return sorted(rows, key=lambda row: (row.sort_order is None, row.sort_order or 0, row.pk or 0))
+
+
 def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
     served, fallback = localized_pages([course], language)[course.translation_key]
     card = course_cards([course], language)[0]
     chapters, order = curriculum(course, language)
     first = order[0] if order else None
-    links = (
-        CourseInstructor.objects.filter(page=course)
-        .select_related("instructor__photo")
-        .order_by("sort_order")
-    )
+    # the page's own relations, so an admin preview shows the draft's choices (slice 018d US3)
+    links = _ordered(course.course_instructors.all())
     instructors = localized_snippets([link.instructor for link in links], language)
     tags = localized_snippets(
         [link.tag for link in course.course_tags.select_related("tag")], language
     )
-    resources = CourseResource.objects.filter(page=course).select_related("document")
-    related_ids = list(
-        RelatedCourse.objects.filter(page=course)
-        .order_by("sort_order")
-        .values_list("course_id", flat=True)
-    )
+    resources = _ordered(course.course_resources.all())
+    related_ids = [link.course_id for link in _ordered(course.related_courses.all())]
     manual = list(public_courses().filter(pk__in=related_ids).values_list("pk", "translation_key"))
     manual_keys = [key for pk in related_ids for found_pk, key in manual if found_pk == pk]
     # slice 010 (FR-019): the Editor's choices first, then the most similar public courses, up to 4
@@ -309,7 +305,7 @@ def course_payload(course: CoursePage, language: str) -> dict[str, Any]:
         "instructors_full": [instructor_ref(i, full=True) for i in instructors.values()],
         "faq": faq,
         "trailer": course_trailer(course, served.title),
-        "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
+        "resources": [document_ref(r.document) for r in resources],
         "chapters": chapters,
         "first_lesson": (
             lesson_ref(*first[:2], course, fallback=shown_language(first[1]) != language)
@@ -338,7 +334,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
     served_chapter = localized_pages([chapter], language)[chapter.translation_key][0]
     body = stream_api(served.body)
     toc = add_heading_ids(body)
-    resources = LessonResource.objects.filter(page=lesson).select_related("document")
+    resources = _ordered(lesson.lesson_resources.all())
 
     def ref(i: int) -> dict[str, Any] | None:
         if 0 <= i < len(order):
@@ -375,7 +371,7 @@ def lesson_payload(course: CoursePage, lesson_slug: str, language: str) -> dict[
             "about_video": served.about_video,
             "body": body,
             "toc": toc,
-            "resources": [document_ref(r.document) for r in resources.order_by("sort_order")],
+            "resources": [document_ref(r.document) for r in resources],
             "allow_comments": lesson.allow_comments,
             "content_locale": shown_language(served),
             "fallback": fallback,

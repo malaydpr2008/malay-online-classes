@@ -29,6 +29,30 @@ TEXT = (
 )
 
 
+def _cover(title: str) -> Any:
+    from courses.management.commands.seed_courses import cover
+
+    return cover(title, (230, 126, 34))
+
+
+# Real lesson text: a generic sample sits close to any query in meaning search (slice 010: a
+# nonsense query matched "A course with one lesson written only in Hindi" at 0.834 ≥ SEMANTIC_MIN).
+MIXED_LESSONS = [
+    (
+        "Mixing poster colours",
+        "<p>Put a drop of yellow on the palette and add blue little by "
+        "little until you get a leaf green. Red and yellow make orange; red and blue make purple. "
+        "Clean the brush in water between colours so they stay bright.</p>",
+    ),
+    (
+        "Shading a mango",
+        "<p>Draw the mango's outline lightly in pencil. Paint the whole fruit "
+        "yellow, then add orange on the side away from the light and a thin green line near the "
+        "stem. Let each layer dry before the next one.</p>",
+    ),
+]
+
+
 def _hi() -> Locale:
     return Locale.objects.get(language_code="hi")
 
@@ -67,6 +91,7 @@ def _course(slug: str, title: str, lessons: int, subject: Subject) -> CoursePage
     course = CoursePage(
         title=title, slug=slug, locale=_hi(), live=False, format="text", level="intermediate",
         content_language="hi", short_description="हिंदी में सीखें, सबके लिए", subject=subject,
+        cover=_cover(title), cover_alt="केसरिया कवर",
         outcomes=content.items("outcome", ["समझें", "अभ्यास करें", "जांचें", "आगे बढ़ें"]),
     )  # fmt: skip
     index.add_child(instance=course)
@@ -108,21 +133,22 @@ def _mixed(subject: Subject) -> CoursePage:
     english = CoursePage.objects.filter(slug="mixed-sample", locale__language_code="en").first()
     if english is None:
         english = CoursePage(
-            title="Mixed sample course", slug="mixed-sample", live=False, format="text",
+            title="Drawing with colour", slug="mixed-sample", live=False, format="text",
             level="intermediate", content_language="en", subject=subject,
-            short_description="A course with one lesson written only in Hindi",
-            outcomes=content.items("outcome", ["Read", "Practise", "Check", "Move on"]),
+            cover=_cover("Drawing with colour"), cover_alt="Saffron cover",
+            short_description="Mix poster colours, shade a mango and paint a village landscape",
+            outcomes=content.items("outcome", ["Mix secondary colours", "Shade round shapes",
+                                               "Paint light and shadow", "Plan a landscape"]),
         )  # fmt: skip
         index.add_child(instance=english)
         revision = english.save_revision()
         chapter = _publish(english, ChapterPage(title="Chapter 1", slug="chapter-1"))
-        for n in (1, 2):
-            lesson = LessonPage(title=f"Lesson {n}", slug=f"lesson-{n}",
-                                body=[content.rich(f"<p>Lesson {n}. {TEXT}</p>" * 4)])  # fmt: skip
+        for n, (title, text) in enumerate(MIXED_LESSONS, start=1):
+            lesson = LessonPage(title=title, slug=f"lesson-{n}", body=[content.rich(text * 3)])
             _publish(chapter, lesson)
         revision.publish()
         english.refresh_from_db()
-    hindi = ensure_translation(english, "hi", title="मिला-जुला नमूना कोर्स")
+    hindi = ensure_translation(english, "hi", title="रंगों से चित्र बनाना")
     for chapter in ChapterPage.objects.child_of(english):
         ensure_translation(chapter, "hi", title="अध्याय 1")
         for lesson in LessonPage.objects.child_of(chapter):

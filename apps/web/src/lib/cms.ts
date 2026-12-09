@@ -77,13 +77,22 @@ export function getSiteChrome(locale: Locale): Promise<SiteChrome | null> {
 }
 
 /** An unsaved draft from the admin's preview; null when the token is invalid or expired. Never cached. */
-export async function getPreview(contentType: string, token: string): Promise<CmsPage | null> {
-  const { data, response } = await serverApi({ fetch: uncachedFetch }).GET("/api/v1/cms/preview/", {
-    params: { query: { content_type: contentType, token } },
-  });
-  if (response.status === 404) return null;
-  if (!data) throw new Error(`CMS: preview failed (HTTP ${response.status})`);
-  return data;
+export type PreviewPayload = Schemas["PreviewPayload"];
+export type PreviewResult = { ok: true; payload: PreviewPayload } | { ok: false; reason: "expired" | "unavailable" };
+
+/** A draft from the content admin's preview (slice 018d US3: every page type). An old or forged token
+ * answers "expired"; anything else that fails, "unavailable" (contracts/web.md). */
+export async function getPreview(contentType: string, token: string): Promise<PreviewResult> {
+  try {
+    const { data, response } = await serverApi({ fetch: uncachedFetch }).GET("/api/v1/cms/preview/", {
+      params: { query: { content_type: contentType, token } },
+    });
+    if (response.status === 404) return { ok: false, reason: "expired" };
+    if (!data) return { ok: false, reason: "unavailable" };
+    return { ok: true, payload: data };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
 }
 
 export type SavedBlockPreview = Schemas["SavedBlockPreview"];

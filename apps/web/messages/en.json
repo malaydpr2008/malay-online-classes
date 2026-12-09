@@ -296,7 +296,9 @@
       "banner": "Preview — this draft is not published",
       "expiredTitle": "This preview has expired",
       "expiredBody": "Preview links work for one hour. Open the preview again from the content admin.",
-      "savedBlock": "Preview of a saved block: {name}"
+      "savedBlock": "Preview of a saved block: {name}",
+      "unavailableTitle": "This preview couldn't be shown",
+      "unavailableBody": "Save the draft and open the preview again. If it still fails, tell the site admin."
     }
   },
   "blocks": {

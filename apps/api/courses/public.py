@@ -10,7 +10,9 @@ version is listed in its place for English readers too.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 from uuid import UUID
 
@@ -148,6 +150,10 @@ def course_trees(courses: Iterable[Page]) -> dict[Any, list[tuple[ChapterPage, l
         for version in versions:
             under |= Q(path__startswith=version.path, depth=version.depth + 1)
     chapters = list(ChapterPage.objects.live().filter(under).order_by("path"))
+    drafts = _previewed.get()
+    if drafts:  # the admin preview places the draft (and its draft parents) in the tree
+        version_paths = {version.path for versions in versions_of.values() for version in versions}
+        chapters = _with_drafts(chapters, drafts, ChapterPage, version_paths)
     lesson_under = Q()
     for chapter in chapters:
         lesson_under |= Q(path__startswith=chapter.path, depth=chapter.depth + 1)
@@ -156,6 +162,11 @@ def course_trees(courses: Iterable[Page]) -> dict[Any, list[tuple[ChapterPage, l
         visible = LessonPage.objects.live().filter(lesson_under).filter(VISIBLE_LESSON)
         for lesson in visible.order_by("path"):
             lessons_of.setdefault(lesson.path[: -Page.steplen], []).append(lesson)
+        if drafts:
+            for chapter in chapters:
+                lessons_of[chapter.path] = _with_drafts(
+                    lessons_of.get(chapter.path, []), drafts, LessonPage, {chapter.path}
+                )
     trees = {}
     for key, versions in versions_of.items():
         by_version = [
@@ -175,6 +186,37 @@ def course_trees(courses: Iterable[Page]) -> dict[Any, list[tuple[ChapterPage, l
                 tree.append((chapter, chapter_lessons))
         trees[key] = tree
     return trees
+
+
+# ── Admin preview (slice 018d US3, FR-016) ──────────────────────────────────────────────────
+
+_previewed: ContextVar[tuple[Page, ...]] = ContextVar("courses_previewed", default=())
+
+
+@contextmanager
+def previewing_pages(*pages: Page) -> Iterator[None]:
+    """Course trees built inside include these drafts in their place (by path), replacing the
+    stored row of the same page; the public checks are skipped for them only."""
+    token = _previewed.set(tuple(pages))
+    try:
+        yield
+    finally:
+        _previewed.reset(token)
+
+
+def _with_drafts[P: Page](
+    rows: list[P], drafts: tuple[Page, ...], model: type[P], parents: set[str]
+) -> list[P]:
+    mine = [
+        draft
+        for draft in drafts
+        if isinstance(draft, model) and draft.path[: -Page.steplen] in parents
+    ]
+    if not mine:
+        return rows
+    replaced = {draft.pk for draft in mine if draft.pk}
+    kept = [row for row in rows if row.pk not in replaced]
+    return sorted([*kept, *mine], key=lambda row: row.path)
 
 
 def public_chapters(course: Page) -> list[ChapterPage]:

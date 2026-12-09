@@ -5,10 +5,10 @@
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
 | SC-001 one-language items reachable and listed | 100 % of kinds, both directions | | ⬜ |
-| SC-002 preview for every page type | 14 / 14 types | | ⬜ |
+| SC-002 preview for every page type | 14 / 14 types | 14 / 14 (`cms/tests/test_preview_all_types.py`) | ✅ |
 | SC-003 a public read without the fallback fails | demonstrated once | | ⬜ |
 | SC-004 no slower reads | within 10 % of `main` (§ Timings) | | ⬜ |
-| SC-005 lesson preview | < 3 s | | ⬜ |
+| SC-005 lesson preview | < 3 s | 596 ms (E2E `admin-preview.spec.ts`, host → dev VM CI stack) | ✅ |
 
 ## CI
 
@@ -42,6 +42,23 @@ differences under ~30 ms per request are within run-to-run variation.
 
 ## Preview per type (SC-002, SC-005)
 
+- `cms/tests/test_preview_all_types.py` enumerates every page type Wagtail registers (14) and fails for a type
+  without a factory or a preview builder. Each type's draft previews with its own `kind`, the draft title in the
+  payload, `Cache-Control: no-store`, no like count and discussion closed. Unsaved new lesson and new Question,
+  a draft lesson in a draft chapter of a draft course, and a chapter draft (its course, draft title in the
+  curriculum) preview too. A failing builder answers 409 `preview_unavailable` with one `ERROR` log line (page id,
+  type), never the exception text; a forged token still answers 404 `preview_expired`.
+- Web: `tests/unit/cms-preview.test.tsx` (each `kind` → its view, with the banner and no islands; video pages in
+  preview mode; expired vs unavailable). E2E `admin-preview.spec.ts` (lesson, course, Question, article drafts in
+  their layouts, no Like or Share, `noindex`; a video lesson shows its poster only; an old link says "expired").
+  Lesson preview visible in **596 ms** (budget 3 s).
+- **No visual change from the view extraction** (T051/T054): `ui-shots` groups `learning`, `engage` and `blog`
+  (the task's `courses`/`qa` names are `learning`/`engage` in `e2e/helpers/routes.ts`) before the extraction (CI
+  stack built from the US1/US2 commit) and after, compared pixel by pixel (`.verify/ui-shots/018d-before|after`).
+  Every page has the same layout; the differences are data from the seed change below: the course page's "Related
+  courses" (the old sample course no longer reads as related to Algebra), the search dialog and results lists, and
+  three catalog cards at 360 px.
+
 ## Production checks
 
 ## Tests
@@ -71,3 +88,20 @@ differences under ~30 ms per request are within run-to-run variation.
 - The one-language demo samples (`seed_courses --hindi-only`) live in their own Hindi-only subject `kala` at level
   "intermediate", and the mixed-course sample is a new small course `mixed-sample` rather than a lesson added to
   `algebra-basics`, whose lesson order and counts other E2E specs check (quickstart § 1 updated).
+- **The mixed-course sample has real text.** With "Mixed sample course / A course with one lesson written only in
+  Hindi / Read, Practise, Check, Move on" the meaning search matched the nonsense query `qqxqqzz` at 0.834, just
+  over `SEMANTIC_MIN` (0.83), and `search-palette.spec.ts` (nothing found offers browsing) failed. The sample is now
+  "Drawing with colour" with real lesson text (slug `mixed-sample` unchanged); the thresholds stay as measured by
+  `search-eval`. Seed text that real Learners never see can still move meaning search: write samples as real content.
+- **Preview builders reuse the public builders with the draft** (`cms/preview_builders.py`). Course trees take the
+  draft lesson or chapter, and its draft parents, through `courses.public.previewing_pages` (placed by tree path,
+  replacing the stored row; public checks skipped for them only). Inline rows (resources, instructors, related
+  courses, Question tags) are read from the page's own relations, so an unsaved draft's choices show and a page
+  without a primary key doesn't break a query.
+- **Views take the islands as props** (`components/*/views/*`): the route passes its like, share, save, progress and
+  discussion islands; the preview passes none. No view imports an island, so the island guards needed no new entry.
+- The admin preview E2E mints tokens as the preview button does (`create_page_preview`, like `cms-preview.spec.ts`)
+  instead of clicking through Wagtail's preview panel; what is tested is the website's drawing of each type.
+- Local E2E from the host: a scratch `docker` shim runs `docker compose exec` in the dev VM (path mapped to
+  `/work/...`) so `manage()`-based specs run; the `mobile-webkit` project can't launch on the host and the SC-005
+  search timing (1.18 s vs 1 s) misses through the host → VM hop both before and after this slice. Both run in CI.
