@@ -67,7 +67,7 @@ over everything else.
 - Locale-aware links: `Link` from `@/i18n/navigation` (never `next/link` in shared components; it adds a chunk to every page).
 - Shell links (header, tab bar, menu) to auth or account routes, and course and path cards, use `prefetch={false}`. Otherwise their chunks are prefetched on every page and break the home JS budget (CI measures ~153,563 B of 153,600 B after slice 001).
 - Use design tokens only (`bg-surface`, `text-muted`, `bg-accent`…). AA contrast is enforced by `tests/unit/tokens-contrast.test.ts`.
-- **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Avoid new global client providers or dependencies on every page.
+- **Performance budgets are enforced in CI:** home JS ≤ 150 KB, CLS ≤ 0.1, LCP ≤ 2.0 s with real throttling (`just lighthouse`). Each check takes the **median of 3 passes** (`aggregationMethod: median`), so one stalled pass on a busy CI runner can't fail a page alone, but a page slow in two passes still fails. Avoid new global client providers or dependencies on every page.
 - Money is integer **paise**. Timezone is `Asia/Kolkata` for display and UTC in the DB.
 - One StreamField block = one React component (use the `new-cms-block` skill).
 - New API resource → use the `new-api-resource` skill (model, serializer, viewset, permissions, tests).
