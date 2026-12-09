@@ -59,7 +59,8 @@ test("Later hides the card for good; /me keeps a quiet reminder", async ({ page 
     await expect(card(page)).toBeHidden();
   }
   await ready(page, "/me");
-  await expect(page.getByText(en.me.profile.phoneMissing)).toBeVisible();
+  // in the page itself: the (hidden) banner above <main> says much the same
+  await expect(page.getByRole("main").getByText(en.me.profile.phoneMissing)).toBeVisible();
 });
 
 test("never on the sign-in pages or the phone page itself, and never for visitors", async ({ page }) => {
