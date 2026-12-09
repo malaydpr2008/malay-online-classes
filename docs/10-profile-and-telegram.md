@@ -17,7 +17,8 @@ What a person does:
 1. **Register** with the existing sign-up (name, email, password; or Google/Facebook), unchanged. Once signed up,
    a welcome card asks only for their phone (the name is already collected at sign-up). Everything else in the profile (§3)
    is optional, filled whenever they like.
-2. **Profile:** sees and edits it at `/me`. Badges come later.
+2. **Profile:** sees and edits it at `/me` (the existing profile page: photo, name, email, phone, language), which
+   gains a "More about you" section. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
    linked and the phone verified, free (§5).
 4. **Join our groups:** personal invite links to the groups and channels meant for them; the bot lets in only
@@ -38,7 +39,7 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 | Change | Notes |
 |---|---|
 | **Sign-up stays as it is** (owner D7) | The sign-up form (name, email, password, terms), email verification and Google/Facebook sign-in are not changed. |
-| **Phone once signed up** (owner D6, D7; the name is already collected: the email form requires it, Google/Facebook fill it) | Sign-up still ends where it does today (back to the page the person came from; `finish()` in `components/auth/forms.tsx` is not touched). On that page, a **welcome card** (server HTML revealed by the shell script from `window.mocSession`, like the staff links; no JS budget) says "Add your phone number" and opens `/me/welcome`: one field, phone (India +91 by default, any country, stored E.164), **Save** or **Later**. It shows while the account has no phone and the person has not chosen Later; after Later, only `/me` keeps a gentle card. Never a redirect or a block. The session answer gains one field, `ask_phone`. |
+| **Phone once signed up** (owner D6, D7; the name is already collected: the email form requires it, Google/Facebook fill it) | Sign-up still ends where it does today (back to the page the person came from; `finish()` in `components/auth/forms.tsx` is not touched). On that page, a **welcome banner** under the header (server HTML revealed by the shell script from `window.mocSession`, like the staff links; no JS budget; in the page flow, so it pushes the page down and never covers content: owner, 2026-12-09) says "Add your phone number" and opens `/me/welcome`: one field, phone (India +91 by default, any country, stored E.164), **Save** or **Later**. It shows while the account has no phone and the person has not chosen Later; after Later, only `/me` keeps a gentle card. Never a redirect or a block. The session answer gains one field, `ask_phone`. |
 | **Nothing is forced to read or learn** (owner D6) | Articles, courses, lessons, Answers and every public page stay open to everyone, signed in or not, whatever the profile holds. No step, bar or redirect stands between a person and the content. Only connecting Telegram needs a phone (it is what the bot verifies). |
 | Profile details | §3; new models, no change to `User` beyond the phone rule |
 | Short bio | ≤ 160 chars, on the profile |
@@ -46,9 +47,12 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 | Data export and deletion | Include profile answers, the Telegram link, RSVPs and deliveries; deletion unlinks Telegram and (if staff chose "remove on deletion") removes the person from our groups |
 
 ## 3. Profile details
-A set of easy, basic questions, **all optional** (owner D6); the list is data, so the owner can change it later without code: **ProfileField**
-(`key`, `label_en/hi`, `kind` `text`·`choice`·`multi`·`number`·`date`, `choices`, `required`, `shown_if` (simple
-rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON).
+A set of easy, basic questions, **all optional** (owner D6); the list is data, so the owner can change it later
+without code. **Built in slice 019** (app `profiles`, `specs/019-member-profiles/data-model.md`):
+**ProfileQuestion** (`key`, `label_en/hi`, `hint_en/hi`, `kind` `text`·`choice`·`multi`·`subjects`, `max_length`,
+`shown_if` (one choice of another question), `sort_order`, `archived`; no `required`: nothing is) with inline
+**ProfileChoice** (stable `key`, `label_en/hi`, `archived`), and **ProfileAnswer** (`user`, `question`, `text` or
+`choices` keys). Settings → Profile questions (Admin) edits them; nothing is deleted, only archived.
 
 | Field | When asked | Notes |
 |---|---|---|
@@ -68,19 +72,18 @@ rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON
 | Consent to updates on Telegram | When connecting Telegram | A `ConsentRecord` (purpose `telegram_updates`, text version) |
 
 Each question is one tap or a few words, so a person can fill them in about a minute. There is no "complete" or
-"incomplete" profile: `/me` shows an "Add more about you" card listing the empty questions, which the person can
+"incomplete" profile: `/me` shows an "Add more about you" note above the empty questions, which the person can
 dismiss. Staff filters treat an empty answer as "not given". The `phone` column stays optional in the database
 (`blank=True`, as today): nothing is forced.
 
 ## 4. Pages (account pages: client components in `AuthMessages`/`AccountShell`, not the shell; no cost to the home JS budget)
 ```
 /auth/*             unchanged (login, signup, verify, reset, callback, error)
-/me                 unchanged settings page; gains a link card to the profile
+/me                 the existing profile page (photo, name, email, phone, language; `ProfileForm`) stays and gains
+                    "Member since", a "More about you" section (the optional questions and bio), a badges row later
+                    and (slice 020) the Telegram card
 /me/welcome         phone only, Save or Later (from the welcome card)
-/me/profile         profile: photo, name, "Member since" (`date_joined`), badges row (hidden until badges exist),
-                    details, Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card
-/me/profile/edit    edit details, phone, photo, bio
-/me/telegram        "Open Telegram" button, the steps in pictures, status refreshes when linked
+/me/telegram        (slice 020) "Open Telegram" button, the steps in pictures, status refreshes when linked
 ```
 `/me/learning`, `/me/questions`, `/me/security`, `/me/privacy` stay as they are.
 
@@ -231,7 +234,7 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 |---|---|
 | Sign-up, verify, login, social sign-in (`/auth/*`, allauth headless, `@/lib/auth`) | Not changed; no new sign-up field or redirect (D7) |
 | `User` (`full_name`, `phone` optional E.164, `avatar`, `preferred_language`) | Reused as they are; new fields only `phone_verified_at` and `bio` |
-| `/me` settings and its sub-pages | Unchanged; profile at `/me/profile`, welcome at `/me/welcome` |
+| `/me` profile page (`ProfileForm`: photo, name, email, phone, language) and its sub-pages | Kept; it gains a "More about you" section; the only new page is `/me/welcome` |
 | Public pages are ISR, personal bits via the shell script and `window.mocSession` (ADR-0010) | Welcome card is server HTML revealed by the shell script, one more session field; no new client provider, home JS budget unchanged |
 | `ConsentRecord` (append-only, `Purpose.ACCOUNT`) | New purpose `telegram_updates`, nothing else changes |
 | Data export (`accounts/privacy.py`) and deletion with a grace period (`deletion_scheduled_for`) | Export adds profile and Telegram data; Telegram messages stop when deletion is scheduled, the link is removed at deletion |

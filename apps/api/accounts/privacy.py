@@ -72,16 +72,24 @@ def questions_export(user: User) -> list[dict[str, Any]]:
     return export_section(user)
 
 
+def profile_details_export(user: User) -> list[dict[str, Any]]:
+    """Answers to the profile questions (019 FR-020); lazy, as learning_export."""
+    from profiles.privacy import export_section
+
+    return export_section(user)
+
+
 def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 4,
+        "format_version": 5,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,
             "full_name": user.full_name,
             "phone": user.phone,
+            "bio": user.bio,
             "preferred_language": user.preferred_language,
             "date_joined": _iso(user.date_joined),
             "last_login": _iso(user.last_login),
@@ -129,6 +137,11 @@ def export_payload(user: User) -> dict[str, Any]:
         "learning": learning_export(user),
         "engagement": engagement_export(user),
         "questions": questions_export(user),
+        "profile_details": profile_details_export(user),
+        "prompts": {
+            "phone_later_at": _iso(user.phone_prompt_later_at),
+            "details_note_dismissed_at": _iso(user.details_note_dismissed_at),
+        },
     }
 
 

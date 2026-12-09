@@ -20,11 +20,49 @@ export async function getMe(): Promise<Me | null> {
 }
 
 export async function updateMe(
-  body: Partial<Pick<Me, "full_name" | "phone" | "preferred_language">>,
+  body: Partial<Pick<Me, "full_name" | "phone" | "preferred_language" | "bio">>,
 ): Promise<{ me?: Me; errors?: FieldErrors }> {
   await getConfig(); // ensures the CSRF cookie
   const { data, error } = await api().PATCH("/api/v1/me/", { body });
   return data ? { me: data } : { errors: (error as FieldErrors) ?? { detail: ["error"] } };
+}
+
+/** The member's answer to a gentle prompt (slice 019): "Later" on the phone card (final) or the details note. */
+async function answerPrompt(prompt: "phone_later" | "details_note"): Promise<boolean> {
+  await getConfig(); // ensures the CSRF cookie
+  const { response } = await api().POST("/api/v1/me/prompts/", { body: { prompt } });
+  return response.ok;
+}
+
+export const laterPhone = () => answerPrompt("phone_later");
+export const dismissDetailsNote = () => answerPrompt("details_note");
+
+// ── More about you (slice 019 US2) ───────────────────────────────────────────────────────────
+
+export type Profile = Schemas["Profile"];
+export type ProfileQuestion = Schemas["ProfileQuestion"];
+/** Text, or the keys of the chosen choices; null / "" / [] clears the answer. */
+export type Answer = string | string[] | null;
+
+/** The active questions worded in `lang` (blank Hindi falls back to English) and the member's answers. */
+export async function getProfile(lang: "en" | "hi"): Promise<Profile | null> {
+  const { data, response } = await api().GET("/api/v1/me/profile/", { params: { query: { lang } } });
+  return response.ok && data ? data : null;
+}
+
+/** Saves only the keys sent; refusals come back by question key and then nothing is saved. */
+export async function saveProfile(
+  answers: Record<string, Answer>,
+  lang: "en" | "hi",
+): Promise<{ profile?: Profile; errors?: FieldErrors }> {
+  await getConfig(); // ensures the CSRF cookie
+  const { data, error, response } = await api().PUT("/api/v1/me/profile/", {
+    params: { query: { lang } },
+    body: { answers },
+  });
+  if (data) return { profile: data };
+  if (response.status === 400) return { errors: (error as { answers?: FieldErrors })?.answers ?? {} };
+  return {};
 }
 
 export async function uploadAvatar(file: File): Promise<{ me?: Me; status: number }> {

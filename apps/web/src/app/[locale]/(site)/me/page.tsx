@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountShell } from "@/components/account/AccountShell";
+import { ProfileDetails } from "@/components/account/ProfileDetails";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { AuthMessages } from "@/components/auth/AuthMessages";
 import type { Locale } from "@/i18n/routing";
@@ -20,6 +21,7 @@ export default async function Page({ params }: Props) {
     <AuthMessages extra={["me"]}>
       <AccountShell>
         <ProfileForm />
+        <ProfileDetails />
       </AccountShell>
     </AuthMessages>
   );

@@ -38,6 +38,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     avatar = models.ImageField(upload_to="avatars/", blank=True)
     # Set when the owner asks for deletion (account deactivated); purged after this moment.
     deletion_scheduled_for = models.DateTimeField(null=True, blank=True)
+    # Slice 019 (member profiles): a short line about themselves, shown to them and to Admins only.
+    bio = models.CharField(max_length=160, blank=True)
+    # Set once when the member chooses "Later" on the phone card: never asked again (spec FR-006).
+    phone_prompt_later_at = models.DateTimeField(null=True, blank=True)
+    # Set once when the member dismisses the "Add more about you" note on /me (FR-014).
+    details_note_dismissed_at = models.DateTimeField(null=True, blank=True)
 
     objects: ClassVar[UserManager] = UserManager()
 
@@ -66,6 +72,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.email = normalize_email(self.email)
         super().save(*args, **kwargs)
+
+    @property
+    def ask_phone(self) -> bool:
+        """The welcome card asks for a phone: none given, "Later" never chosen (019 research R2)."""
+        return not self.phone and self.phone_prompt_later_at is None
 
     def get_full_name(self) -> str:
         return self.full_name or self.email

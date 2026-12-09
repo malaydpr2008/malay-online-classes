@@ -319,6 +319,9 @@ jobs:
           mkdir -p /tmp/mediaroot && ln -sfn "$PWD/media" /tmp/mediaroot/media
           nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/mediaroot > /tmp/media.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent             "http://127.0.0.1:8000/api/v1/cms/pages/resolve/?path=/&locale=en" > /dev/null
+          # The first read of the landing sample encodes its 2400 px photo (AVIF + WebP, several widths). Done during
+          # the build it can pass the web's 3 s limit, and the page is then prerendered as a 404 (019 validation).
+          curl --fail --silent --output /dev/null --write-out 'landing sample, first read: %{time_total} s\n' "http://127.0.0.1:8000/api/v1/cms/pages/resolve/?path=/landing-sample&locale=en"
       - name: Build web
         run: pnpm --filter web build
         env:

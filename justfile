@@ -88,6 +88,10 @@ seed-donations *args: _require-up
 seed-workspace *args: _require-up
 	{{dc}} exec api python manage.py seed_workspace {{args}}
 
+# Demo members with profile answers (slice 019; `--volume N` for timing)
+seed-profiles *args: _require-up
+	{{dc}} exec api python manage.py seed_profiles {{args}}
+
 # Dashboard and course-report timings, cold and warm (slice 015 SC-002; after `just seed-workspace --volume`)
 workspace-load: _require-up
 	{{dc}} exec api python manage.py workspace_timing

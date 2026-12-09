@@ -58,10 +58,19 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ("is_staff", "is_active", "preferred_language", "groups")
     search_fields = ("email", "full_name")
     # staff/superuser flags follow the roles (roles.sync_flags); never edited by hand
-    readonly_fields = ("is_staff", "is_superuser", "date_joined", "last_login")
+    readonly_fields = (
+        "is_staff",
+        "is_superuser",
+        "date_joined",
+        "last_login",
+        "phone_prompt_later_at",
+        "details_note_dismissed_at",
+    )
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Profile", {"fields": ("full_name", "phone", "preferred_language", "avatar")}),
+        ("Profile", {"fields": ("full_name", "phone", "preferred_language", "avatar", "bio")}),
+        # slice 019: the member's own choices on the welcome card and the /me note (read-only)
+        ("Welcome", {"fields": ("phone_prompt_later_at", "details_note_dismissed_at")}),
         ("Roles", {"fields": ("is_active", "groups", "is_staff", "is_superuser")}),
         ("Dates", {"fields": ("last_login", "date_joined", "deletion_scheduled_for")}),
     )

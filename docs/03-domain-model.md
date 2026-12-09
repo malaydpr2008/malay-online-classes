@@ -103,9 +103,13 @@ erDiagram
 `User` has a custom model from day one: email as the login, plus name, phone, preferred language
 and avatar. `ConsentRecord` stores purpose, version, timestamp and IP (DPDP).
 
-**Profiles and Telegram (planned, slices 019–023, `docs/10-profile-and-telegram.md` §2, §3, §6):** the phone is
-asked right after sign-up (D6, D7), `phone_verified_at` and a short bio join the account, and the profile details are data
-(`ProfileField`, `ProfileAnswer`). A new app `telegram` holds `TelegramAccount` (1:1 with `User`), `LinkCode`, `Chat`,
+**Profiles (built, slice 019):** the phone is asked once a person has signed up (D6, D7; never required); the
+account gains `bio`, `phone_prompt_later_at` and `details_note_dismissed_at`. Profile details are data in the app
+`profiles`: `ProfileQuestion` (Admin-edited, archived not deleted) with `ProfileChoice` (stable keys), and
+`ProfileAnswer` (one per member and question; text or choice keys; deleted with the account).
+
+**Telegram (planned, slices 020–023, `docs/10-profile-and-telegram.md` §5, §6):** `phone_verified_at` joins the
+account when Telegram linking verifies the phone. A new app `telegram` holds `TelegramAccount` (1:1 with `User`), `LinkCode`, `Chat`,
 `InviteLink`, `JoinRequest`, `Post`/`PostDelivery`, `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`
 and `Update` (kept 7 days). Badges and ranking scores are reserved for later.
 

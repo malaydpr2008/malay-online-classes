@@ -59,6 +59,10 @@ def test_get_returns_contract_shape(client, user):
         "roles",
         "is_staff",
         "date_joined",
+        # slice 019
+        "bio",
+        "phone_prompt_later",
+        "details_note_dismissed",
     }
     assert body["email"] == "p@x.com" and body["full_name"] == "Priya Shah"
     assert body["roles"] == ["Student"] and body["is_staff"] is False
@@ -83,7 +87,7 @@ def test_patch_updates_profile(client, user):
 @pytest.mark.parametrize(
     "payload",
     [
-        {"phone": "98765 43210"},
+        {"phone": "12345"},  # Indian-style numbers are accepted since slice 019 (test_phones.py)
         {"preferred_language": "fr"},
         {"full_name": ""},
         {"full_name": "x" * 151},

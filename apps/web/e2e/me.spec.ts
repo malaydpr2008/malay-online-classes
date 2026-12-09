@@ -21,12 +21,18 @@ test("edit profile; Hindi preference makes / open in Hindi", async ({ page }) =>
   await expect(page).toHaveURL(/\/hi$/);
 });
 
-test("phone must be in international format", async ({ page }) => {
+test("a phone typed the Indian way is saved in international form; a non-number is refused", async ({ page }) => {
+  // slice 019 research R3: `98765 43210` used to be refused; the API now stores it as +919876543210
   await signUpAndVerify(page, "phone");
   await ready(page, "/me");
-  await page.getByLabel(en.me.profile.phone).fill("98765 43210");
+  await page.getByLabel(en.me.profile.phone).fill("12345");
   await page.getByRole("button", { name: en.me.profile.save }).click();
   await expect(page.getByText(en.me.errors.phone).first()).toBeVisible();
+  await page.getByLabel(en.me.profile.phone).fill("98765 43210");
+  await page.getByRole("button", { name: en.me.profile.save }).click();
+  await expect(page.getByText(en.me.profile.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(en.me.profile.phone)).toHaveValue("+919876543210");
 });
 
 test("avatar upload, validation and removal", async ({ page }) => {

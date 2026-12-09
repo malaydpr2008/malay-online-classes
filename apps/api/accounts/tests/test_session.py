@@ -29,6 +29,7 @@ def test_signed_in_user_gets_their_summary():
             "email": "asha@x.com",
             "avatar_url": None,
             "can_admin": True,  # make_user gives the Admin role by default
+            "ask_phone": True,  # no phone yet (slice 019)
         }
     }
 

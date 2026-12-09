@@ -6,6 +6,7 @@ import type { SiteChrome } from "@/lib/cms";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileTabBar } from "./MobileTabBar";
+import { PhoneCard } from "./PhoneCard";
 import { SkipLink } from "./SkipLink";
 import { StaffLinks } from "./StaffLinks";
 
@@ -33,6 +34,9 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
         />
       )}
       <Header navItems={navItems} />
+      {/* "Add your phone number" for members without one, revealed by the shell script (019): in the flow, so
+          it pushes the page down and covers nothing */}
+      <PhoneCard />
       {/* the footer (always last) carries the room for the fixed mobile tab bar, so nothing ends under it (016a) */}
       <main id="main" tabIndex={-1} className="outline-none">
         {children}

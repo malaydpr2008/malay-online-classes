@@ -28,9 +28,26 @@ class Facts:
     two_factor: bool
 
 
-def search(query: str = "", role: str = "") -> QuerySet[Any]:
-    """Accounts, newest first. Deleted accounts no longer exist, so they can't be found."""
+def search(
+    query: str = "",
+    role: str = "",
+    phone: str = "",
+    answers: dict[str, str] | None = None,
+    texts: dict[str, str] | None = None,
+) -> QuerySet[Any]:
+    """Accounts, newest first. Deleted accounts no longer exist, so they can't be found.
+
+    `phone` is `given` or `missing`; `answers` and `texts` are the profile filters of
+    `profiles.selectors.matching` (slice 019 contracts/workspace.md)."""
+    from profiles.selectors import matching
+
     users = get_user_model().objects.all()
+    if phone == "given":
+        users = users.exclude(phone="")
+    elif phone == "missing":
+        users = users.filter(phone="")
+    if answers or texts:
+        users = matching(users, answers or {}, texts or {})
     query = query.strip()
     if query:
         users = users.filter(Q(email__icontains=query) | Q(full_name__icontains=query))

@@ -11,6 +11,8 @@
 {% timezone "Asia/Kolkata" %}
 <dl class="workspace-facts" data-testid="learner-facts">
   <dt>Email</dt><dd>{{ facts.user.email }}</dd>
+  <dt>Phone</dt><dd>{{ facts.user.phone|default:"Not given" }}</dd>
+  <dt>Bio</dt><dd>{{ facts.user.bio|default:"—" }}</dd>
   <dt>Joined</dt><dd>{{ facts.user.date_joined|date:"j M Y" }}</dd>
   <dt>Last sign-in</dt><dd>{{ facts.last_active|date:"j M Y"|default:"Never" }}</dd>
   <dt>Signs in with</dt><dd>{{ facts.methods|join:", "|default:"—" }}</dd>
@@ -22,6 +24,15 @@
   <dt>Account</dt><dd>{{ facts.user.is_active|yesno:"Active,Deactivated" }}</dd>
 </dl>
 {% endtimezone %}
+<h3 class="w-mt-6">Profile</h3>
+{% if profile %}
+<dl class="workspace-facts" data-testid="learner-profile">
+  {% for line in profile %}<dt>{{ line.question }}{% if line.archived %} <span class="w-text-14">(archived question)</span>{% endif %}</dt><dd>{{ line.answer }}</dd>
+  {% endfor %}
+</dl>
+{% else %}
+<p class="workspace-calm" data-testid="learner-profile-empty">No profile answers. Every question is optional.</p>
+{% endif %}
 <p class="workspace-note w-mt-6">
   A learner's lesson progress, bookmarks and likes are private to them and are not shown to staff.
   Opening this page is recorded in the audit trail.

@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "search",  # slice 010: hybrid search index, embeddings, related content
     "institute",  # slice 016: partner institute record and page (slice 011 adds the domain)
     "blog",  # slice 018: articles, categories, authors, the Writer role
+    "profiles",  # slice 019: member profile questions and answers
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")

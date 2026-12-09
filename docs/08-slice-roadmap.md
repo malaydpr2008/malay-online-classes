@@ -34,7 +34,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
 | 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ✅ (`specs/018d-no-lost-content/`; SC-004 cost accepted: validation.md) |
-| 019 | Member profiles: phone once signed up, optional profile details, profile page, profile filters and export in Reports → Learners | 001, 015 | ⬜ |
+| 019 | Member profiles: phone once signed up, optional profile details, profile page, profile filters and export in Reports → Learners | 001, 015 | ✅ (`specs/019-member-profiles/`; load timing at 10,000 accounts owed: validation.md) |
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ⬜ |
 | 021 | Telegram workspace I: chats, invite links, join requests, posts (compose, schedule, edit, pin, delete) | 020 | ⬜ |
 | 022 | Telegram workspace II: events with reminders and RSVP, broadcasts to members, templates | 021 | ⬜ |
@@ -296,27 +296,37 @@ need the guardian-consent tick. Plan it with the owner after 018a: content only,
 The plan first drafted as a separate community site is part of this site (`docs/10-profile-and-telegram.md`, the
 design, decisions D1–D7 and open questions; ADR-0018). Launch option: profiles (019) can go live before the
 Telegram work, so people start registering early.
-- **019 · Member profiles.** **Read first:** `docs/10` §2–§4, §7 (Learners), §8, §11; slice 001's account contract.
-  Sign-up unchanged (D7); welcome card → `/me/welcome` (phone only, Save or Later); `ProfileField`/`ProfileAnswer`
-  with the starting questions, all optional (D6); `/me/profile`, `/me/profile/edit`, bio; data export and deletion
-  include them; Reports → Learners gains profile filters, the profile on its member page, CSV export (audited). **Acceptance:** sign-up plus phone in
-  about 1 minute, the existing sign-up tests pass unchanged; no public page asks for sign-in, phone or details first (E2E); filters on every field; no account can reach another member's phone or email (tests); the home
-  JS budget unchanged.
-- **020 · Telegram link.** **Read first:** `docs/10` §5, §6 (TelegramAccount, LinkCode, Update), §8; ADR-0018.
-  Spike against the Bot API docs (limits marked *check*); bot client, webhook with secret, fake Bot API for tests and
-  CI, `/me/telegram`, linking, phone sharing and verification, `/stop`, blocked-bot detection, consent record, bot
-  texts en/hi. **Acceptance:** link and verify on a real phone in < 30 s; a different number is not verified;
-  `/stop` stops messages.
-- **021 · Telegram workspace I.** **Read first:** `docs/10` §5 (groups, sending), §6, §7. `my_chat_member` → chats
-  with rights check; audience and join mode; personal invite links; join-request approval for registered members;
-  ban/unban/mute; forum topics; compose, schedule, preview, per-chat results, edit/pin/delete everywhere; sending
-  limits; attention kinds (join requests, failed sends). **Acceptance:** one post to 10 chats in < 1 min; delete
-  removes it from all; a non-member's join request is declined.
-- **022 · Telegram workspace II.** Events with announcement, reminders and RSVP buttons; broadcasts with a live count,
-  schedule, progress, failures and the weekly soft-limit warning (O8); templates. **Acceptance:** 5,000 fake linked
-  members in < 5 min within limits (fake Bot API); RSVP counts match taps.
-- **023 · Automatic posts.** Publishing a new course, article or Answer makes a Post for the chats chosen for that
-  kind, as a draft or sent at once (owner's choice per kind).
+
+### 019 · Member profiles
+**Read first:** `docs/10` §2–§4, §7 (Learners), §8, §11; slice 001's account contract.
+Sign-up unchanged (D7); welcome card → `/me/welcome` (phone only, Save or Later); `ProfileField`/`ProfileAnswer`
+with the starting questions, all optional (D6), as a "More about you" section on the existing `/me`, bio; data export and deletion
+include them; Reports → Learners gains profile filters, the profile on its member page, CSV export (audited). **Acceptance:** sign-up plus phone in
+about 1 minute, the existing sign-up tests pass unchanged; no public page asks for sign-in, phone or details first (E2E); filters on every field; no account can reach another member's phone or email (tests); the home
+JS budget unchanged.
+
+### 020 · Telegram link
+**Read first:** `docs/10` §5, §6 (TelegramAccount, LinkCode, Update), §8; ADR-0018.
+Spike against the Bot API docs (limits marked *check*); bot client, webhook with secret, fake Bot API for tests and
+CI, `/me/telegram`, linking, phone sharing and verification, `/stop`, blocked-bot detection, consent record, bot
+texts en/hi. **Acceptance:** link and verify on a real phone in < 30 s; a different number is not verified;
+`/stop` stops messages.
+
+### 021 · Telegram workspace I
+**Read first:** `docs/10` §5 (groups, sending), §6, §7. `my_chat_member` → chats
+with rights check; audience and join mode; personal invite links; join-request approval for registered members;
+ban/unban/mute; forum topics; compose, schedule, preview, per-chat results, edit/pin/delete everywhere; sending
+limits; attention kinds (join requests, failed sends). **Acceptance:** one post to 10 chats in < 1 min; delete
+removes it from all; a non-member's join request is declined.
+
+### 022 · Telegram workspace II
+Events with announcement, reminders and RSVP buttons; broadcasts with a live count,
+schedule, progress, failures and the weekly soft-limit warning (O8); templates. **Acceptance:** 5,000 fake linked
+members in < 5 min within limits (fake Bot API); RSVP counts match taps.
+
+### 023 · Automatic posts
+Publishing a new course, article or Answer makes a Post for the chats chosen for that
+kind, as a draft or sent at once (owner's choice per kind).
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

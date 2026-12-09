@@ -60,6 +60,7 @@ export const ALL_ROUTES: Route[] = [
   { path: "/me", group: "account", needs: "learner" },
   { path: "/me/security", group: "account", needs: "learner" },
   { path: "/me/privacy", group: "account", needs: "learner" },
+  { path: "/me/welcome", group: "account", needs: "learner" },
 
   // slice 017 (the CI stack publishes a generated gallery sample: seed_cms --gallery-sample)
   { path: "/institute", group: "institute", needs: "none" },

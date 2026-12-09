@@ -16,11 +16,39 @@
       <option value="staff"{% if role == "staff" %} selected{% endif %}>Staff</option>
     </select>
   </div>
+  <div>
+    <label for="learners-phone" class="w-field__label">Phone</label>
+    <select id="learners-phone" name="phone">
+      <option value="">Any</option>
+      {% for value, label in phone_options.items %}<option value="{{ value }}"{% if phone == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <details class="w-w-full" data-testid="learners-profile-filters"{% if filtered %} open{% endif %}>
+    <summary>Profile answers</summary>
+    <div class="w-flex w-flex-wrap w-gap-4 w-items-end w-mt-4">
+      {% for control in profile_controls %}
+      <div>
+        <label for="learners-a-{{ control.key }}" class="w-field__label">{{ control.label }}</label>
+        <select id="learners-a-{{ control.key }}" name="a_{{ control.key }}">
+          <option value="">Any</option>
+          {% for value, label in control.options %}<option value="{{ value }}"{% if control.chosen == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {% if control.text %}
+        <label for="learners-t-{{ control.key }}" class="w-sr-only">{{ control.label }} contains</label>
+        <input type="search" id="learners-t-{{ control.key }}" name="t_{{ control.key }}" value="{{ control.typed }}" maxlength="100" placeholder="Contains…">
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </details>
   <button type="submit" class="button">Search</button>
 </form>
 
 {% if rows %}
-<p class="workspace-note w-mb-4">{{ total }} account{{ total|pluralize }}. Read-only: change a user or their roles in the system admin.</p>
+<div class="workspace-section__head w-mb-4">
+  <p class="workspace-note" data-testid="learners-count">{{ total }} account{{ total|pluralize }}. Read-only: change a user or their roles in the system admin.</p>
+  <a class="button button-secondary" href="{{ csv_url }}" data-testid="learners-csv">Download CSV</a>
+</div>
 <div class="workspace-table-wrap">
   <table class="listing" data-testid="learners-table">
     <caption class="w-sr-only">Accounts</caption>
@@ -28,6 +56,7 @@
       <tr>
         <th scope="col">Name</th>
         <th scope="col">Email</th>
+        <th scope="col">Phone</th>
         <th scope="col">Joined</th>
         <th scope="col">Last sign-in</th>
         <th scope="col">Signs in with</th>
@@ -40,6 +69,7 @@
       <tr>
         <td class="title"><a href="{% url 'workspace:learner' row.user.pk %}">{{ row.user.full_name|default:"(no name)" }}</a></td>
         <td>{{ row.user.email }}</td>
+        <td>{{ row.user.phone|default:"—" }}</td>
         <td>{{ row.user.date_joined|date:"j M Y" }}</td>
         <td>{{ row.user.last_login|date:"j M Y"|default:"Never" }}</td>
         <td>{{ row.methods|join:", "|default:"—" }}</td>
@@ -58,7 +88,7 @@
 </nav>
 {% endif %}
 {% else %}
-<p class="workspace-calm" data-testid="learners-empty">{% if query %}Nobody matches “{{ query }}”.{% else %}No account yet. Learners appear here when they sign up on the website.{% endif %}</p>
+<p class="workspace-calm" data-testid="learners-empty">{% if query or filtered %}Nobody matches these filters.{% else %}No account yet. Learners appear here when they sign up on the website.{% endif %}</p>
 {% endif %}
 </div>
 {% endblock %}

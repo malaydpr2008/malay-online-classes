@@ -27,6 +27,9 @@
  * Staff who may open the admin (`can_admin`, 018b) get the "Admin workspace" item cloned from the hidden
  * `[data-staff-menu]` into the avatar menu, and the floating `[data-staff-edit]` pill when the API says they
  * may edit the page marked `[data-edit-page]` (one request per page id). Nobody else gets a request or a change.
+ * Members without a phone who never chose Later (`ask_phone`, slice 019) get the hidden `[data-phone-card]` shown
+ * (not on `/auth/*` or `/me/welcome`); Add links to `/me/welcome?next=<this page>`, Later records the choice and
+ * hides it for good.
  * Without JavaScript all of these remain working HTML. Elements it changes carry suppressHydrationWarning.
  */
 const SOURCE = function enhance() {
@@ -442,6 +445,26 @@ const SOURCE = function enhance() {
     });
   };
 
+  // ── phone card (019 research R1): members without a phone who never chose Later ─────────
+  let askPhone = false;
+  const phoneCard = () => {
+    const box = doc.querySelector<HTMLElement>("[data-phone-card]");
+    const add = box?.querySelector<HTMLAnchorElement>("[data-phone-add]");
+    const later = box?.querySelector<HTMLButtonElement>("[data-phone-later]");
+    if (!box || !add || !later) return;
+    const path = location.pathname.replace(/^\/hi(?=\/|$)/, "") || "/";
+    const show = askPhone && !path.startsWith("/auth/") && path !== "/me/welcome";
+    if (show) {
+      add.href = `${add.pathname}?next=${encodeURIComponent(location.pathname + location.search)}`;
+      later.onclick = () => {
+        askPhone = false;
+        box.hidden = true;
+        void post("/api/v1/me/prompts/", { prompt: "phone_later" }).catch(() => null);
+      };
+    }
+    if (box.hidden === show) box.hidden = !show;
+  };
+
   const handlers: Record<string, (element: HTMLElement) => boolean> = {
     "continue-learning": continueLearning,
     tabs,
@@ -461,6 +484,7 @@ const SOURCE = function enhance() {
     });
     if (signedIn) rings();
     if (admin) staff();
+    if (signedIn) phoneCard();
   };
 
   let queued = false;
@@ -476,6 +500,7 @@ const SOURCE = function enhance() {
   void session.then((user) => {
     signedIn = Boolean(user);
     admin = Boolean((user as { can_admin?: boolean } | null)?.can_admin);
+    askPhone = Boolean((user as { ask_phone?: boolean } | null)?.ask_phone);
     if (signedIn) schedule();
   });
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", run);

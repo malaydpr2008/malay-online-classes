@@ -1655,6 +1655,63 @@ paths:
           description: ''
         '404':
           description: Not found
+  /api/v1/me/profile/:
+    get:
+      operationId: me_profile_retrieve
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    put:
+      operationId: me_profile_update
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
   /api/v1/me/progress/courses/:
     get:
       operationId: me_progress_courses_list
@@ -1844,6 +1901,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/MergeResult'
           description: ''
+  /api/v1/me/prompts/:
+    post:
+      operationId: me_prompts_create
+      description: |-
+        The member's answer to a gentle prompt (slice 019): "Later" on the phone card (final:
+        never asked again, FR-006) or the "Add more about you" note dismissed (FR-014). Idempotent:
+        the first time is kept.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: Recorded
   /api/v1/me/question-suggestions/:
     get:
       operationId: me_question_suggestions_list
@@ -4889,9 +4973,20 @@ components:
           type: string
           format: date-time
           readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        phone_prompt_later:
+          type: boolean
+          readOnly: true
+        details_note_dismissed:
+          type: boolean
+          readOnly: true
       required:
       - avatar_url
+      - bio
       - date_joined
+      - details_note_dismissed
       - email
       - email_verified
       - full_name
@@ -4900,6 +4995,7 @@ components:
       - is_staff
       - mfa_enabled
       - phone
+      - phone_prompt_later
       - preferred_language
       - roles
     MergeEntryRequest:
@@ -5066,14 +5162,13 @@ components:
           minLength: 1
           maxLength: 150
         phone:
-          oneOf:
-          - type: string
-            pattern: ^\+[1-9]\d{7,14}$
-            maxLength: 20
-          - type: string
-            maxLength: 0
+          type: string
+          maxLength: 32
         preferred_language:
           $ref: '#/components/schemas/LanguageEnum'
+        bio:
+          type: string
+          maxLength: 160
     PatchedSuggestionUpdateRequest:
       type: object
       properties:
@@ -5245,6 +5340,101 @@ components:
           answers_index: '#/components/schemas/AnswersIndexPreview'
           question: '#/components/schemas/QuestionPreview'
           article: '#/components/schemas/ArticlePreview'
+    Profile:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileQuestion'
+        answers:
+          type: object
+          additionalProperties: {}
+      required:
+      - answers
+      - questions
+    ProfileChoice:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+      required:
+      - key
+      - label
+    ProfileQuestion:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ProfileQuestionKindEnum'
+        label:
+          type: string
+        hint:
+          type: string
+        max_length:
+          type:
+          - integer
+          - 'null'
+        shown_if:
+          oneOf:
+          - $ref: '#/components/schemas/ShownIf'
+          - type: 'null'
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileChoice'
+      required:
+      - choices
+      - hint
+      - key
+      - kind
+      - label
+      - max_length
+      - shown_if
+    ProfileQuestionKindEnum:
+      enum:
+      - text
+      - choice
+      - multi
+      - subjects
+      type: string
+      description: |-
+        * `text` - Short text
+        * `choice` - One choice
+        * `multi` - Several choices
+        * `subjects` - Subjects (several, from the site's Subjects)
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            oneOf:
+            - {}
+            - type: 'null'
+      required:
+      - answers
+    PromptEnum:
+      enum:
+      - phone_later
+      - details_note
+      type: string
+      description: |-
+        * `phone_later` - phone_later
+        * `details_note` - details_note
+    PromptRequest:
+      type: object
+      description: |-
+        A member's answer to one of the gentle prompts (slice 019): "Later" on the phone card, or the
+        "Add more about you" note dismissed. The first time is kept.
+      properties:
+        prompt:
+          $ref: '#/components/schemas/PromptEnum'
+      required:
+      - prompt
     PurposeEnum:
       enum:
       - account
@@ -5864,7 +6054,10 @@ components:
           - 'null'
         can_admin:
           type: boolean
+        ask_phone:
+          type: boolean
       required:
+      - ask_phone
       - avatar_url
       - can_admin
       - email
@@ -5909,6 +6102,16 @@ components:
       - key
       - kind
       - language
+    ShownIf:
+      type: object
+      properties:
+        question:
+          type: string
+        choice:
+          type: string
+      required:
+      - choice
+      - question
     SimilarQuestions:
       type: object
       properties:
