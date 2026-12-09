@@ -25,7 +25,7 @@ def test_export_contains_progress_and_bookmarks(api, learner, page):
     )
     api.put(f"/api/v1/me/bookmarks/course/{page.translation_key}/")
     payload = export_payload(learner)
-    assert payload["format_version"] == 4
+    assert payload["format_version"] == 5
     assert payload["learning"]["progress"][0]["lesson"] == lesson.title
     assert payload["learning"]["progress"][0]["percent"] == 40
     assert payload["learning"]["bookmarks"][0]["title"] == page.title
