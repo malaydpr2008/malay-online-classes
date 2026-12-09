@@ -13,7 +13,13 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBase,
+    StreamingHttpResponse,
+)
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -23,7 +29,7 @@ from wagtail.admin.views.generic.base import WagtailAdminTemplateMixin
 from accounts import audit as account_audit
 from accounts.models import AuthEvent
 
-from . import audit, hindi, learners, metrics, periods
+from . import audit, hindi, learner_profiles, learners, metrics, periods
 from .models import UPDATE_HINDI, VIEW_AUDIT, VIEW_COURSE_ANALYTICS, VIEW_LEARNERS
 from .scope import courses_for, scope_key, sees_all_courses
 
@@ -184,11 +190,37 @@ class LearnersView(WorkspacePage):
     header_icon = "group"
     page_title = "Learners"
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        context = super().get_context_data(**kwargs)
+    def found(self) -> tuple[str, str, learner_profiles.Filters, Any]:
         query = self.request.GET.get("q", "")[:100]
         role = self.request.GET.get("role", "")
-        paginator = Paginator(learners.search(query, role), learners.PAGE)
+        filters = learner_profiles.parse(self.request.GET)
+        users = learners.search(query, role, filters.phone, filters.answers, filters.texts)
+        return query, role, filters, users
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        if request.GET.get("export") != "csv":
+            return super().get(request, *args, **kwargs)
+        _, _, _, users = self.found()
+        params = request.GET.copy()
+        params.pop("export", None)
+        params.pop("p", None)
+        account_audit.record(
+            AuthEvent.Event.REPORT_EXPORTED,
+            detail={"report": "learners", "filters": params.urlencode()},
+            request=request,
+        )
+        writer = csv.writer(_Echo(), lineterminator="\n")
+        response = StreamingHttpResponse(
+            (writer.writerow(row) for row in learner_profiles.csv_rows(users)),
+            content_type="text/csv; charset=utf-8",
+        )
+        response["Content-Disposition"] = 'attachment; filename="learners.csv"'
+        return response
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        query, role, filters, users = self.found()
+        paginator = Paginator(users, learners.PAGE)
         page = paginator.get_page(self.request.GET.get("p"))
         users = list(page.object_list)
         methods = learners.methods_of(users)
@@ -201,8 +233,20 @@ class LearnersView(WorkspacePage):
             rows=[{"user": user, "methods": methods[user.pk]} for user in users],
             total=paginator.count,
             base_query=params.urlencode(),
+            phone=filters.phone,
+            phone_options=learner_profiles.PHONE,
+            profile_controls=learner_profiles.controls(filters),
+            filtered=filters.active,
+            csv_url=f"?{params.urlencode()}&export=csv" if params else "?export=csv",
         )
         return context
+
+
+class _Echo:
+    """A file-like object for csv.writer that hands each row back (streamed CSV)."""
+
+    def write(self, value: str) -> str:
+        return value
 
 
 class LearnerView(WorkspacePage):
@@ -221,6 +265,7 @@ class LearnerView(WorkspacePage):
         )
         context.update(
             facts=found,
+            profile=learner_profiles.profile_of(found.user),
             edit_url=reverse("admin:accounts_user_change", args=[found.user.pk]),
             back=reverse("workspace:learners"),
         )
