@@ -66,11 +66,9 @@ def test_the_switch_opens_telegram_and_is_logged(admin):
 
 def test_the_counts(admin, member):
     link(member)
-    quiet = make("quiet@example.com")
-    link(quiet, chat=CHAT + 1)
-    quiet.telegram.refresh_from_db()
-    quiet.telegram.updates_off_at = quiet.telegram.linked_at
-    quiet.telegram.save()
+    quiet = link(make("quiet@example.com"), chat=CHAT + 1)
+    quiet.updates_off_at = quiet.linked_at
+    quiet.save()
     html = page(admin)
     assert "<dt>Connected</dt><dd>2</dd>" in html
     assert "<dt>Updates turned off</dt><dd>1</dd>" in html
@@ -78,13 +76,12 @@ def test_the_counts(admin, member):
 
 def test_the_test_message_obeys_stop(admin, django_capture_on_commit_callbacks):
     user = get_user_model().objects.get(email=ADMIN)
-    link(user)
+    account = link(user)
     with django_capture_on_commit_callbacks(execute=True):
         admin.post(URL, {"action": "test"})
     assert len(fake.texts(CHAT)) == 1
-    user.telegram.refresh_from_db()
-    user.telegram.updates_off_at = user.telegram.linked_at
-    user.telegram.save()
+    account.updates_off_at = account.linked_at
+    account.save()
     with django_capture_on_commit_callbacks(execute=True):
         answer = admin.post(URL, {"action": "test"}, follow=True)
     assert "Nothing was sent" in answer.content.decode()

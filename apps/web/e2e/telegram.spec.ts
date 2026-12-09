@@ -41,8 +41,10 @@ test("connects from the card, verifies the phone, and the open page shows both b
   await expect(page).toHaveURL(/\/me\/telegram$/);
   await expect(page.locator("[data-telegram-open]")).toHaveCount(0); // no link without the tick
 
-  await connect(page, chat);
+  await page.getByRole("checkbox", { name: t.consent }).check();
   await expect(page.getByRole("img", { name: t.qrLabel })).toBeVisible();
+  await noAxeProblems(page);
+  await connect(page, chat);
   // SC-005: within 5 seconds of Start, without a reload
   await expect(page.getByText(t.connectedAs.replace("{name}", "Priya"))).toBeVisible({ timeout: slow(5_000) });
   await expect(page.getByText(t.phoneNotShared)).toBeVisible();
