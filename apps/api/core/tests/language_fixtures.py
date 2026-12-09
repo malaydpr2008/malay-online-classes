@@ -80,6 +80,30 @@ def english_only_page() -> StandardPage:
     return standard_page("en", "english-sample", "English only page")
 
 
+def legal_page(language: str, slug: str, title: str) -> Any:
+    """A published legal page in `language`'s tree only."""
+    from cms.models import LegalPage
+
+    page = LegalPage(
+        title=title,
+        slug=slug,
+        locale=locale(language),
+        version="1",
+        body=[rich_text(f"<p>{title}</p>")],
+    )
+    home(language).add_child(instance=page)
+    page.save_revision().publish()
+    return page
+
+
+def hindi_only_instructor() -> Any:
+    from courses.models import Instructor
+
+    return Instructor.objects.create(
+        name="सीमा शर्मा", title="कला शिक्षिका", bio="चित्रकला सिखाती हैं।", locale=locale("hi")
+    )
+
+
 def hindi_page_under_renamed_parent() -> StandardPage:
     """A Hindi-only page under the Hindi version of an English page whose Hindi slug differs."""
     parent = standard_page("en", "resources", "Resources")

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | SC-001 one-language items reachable and listed | 100 % of kinds, both directions | | ⬜ |
 | SC-002 preview for every page type | 14 / 14 types | 14 / 14 (`cms/tests/test_preview_all_types.py`) | ✅ |
-| SC-003 a public read without the fallback fails | demonstrated once | | ⬜ |
+| SC-003 a public read without the fallback fails | demonstrated once | 24/24 Question reads failed on the revert | ✅ |
 | SC-004 no slower reads | within 10 % of `main` (§ Timings) | | ⬜ |
 | SC-005 lesson preview | < 3 s | 596 ms (E2E `admin-preview.spec.ts`, host → dev VM CI stack) | ✅ |
 
@@ -40,6 +40,33 @@ differences under ~30 ms per request are within run-to-run variation.
 
 ## Guard demonstration (SC-003)
 
+2026-12-09. The guard registers 49 public reads (`core/public_reads.py`), each run for an English-only and a
+Hindi-only item in both reader languages (98 tests), plus three registry checks: every anonymous GET under
+`/api/v1/` is a case or listed in `NOT_CONTENT` (12 explained entries), `NOT_CONTENT` has no stale entries, and
+every concrete page type has one-language fixtures or is in `ALWAYS_BILINGUAL` (8, single section pages).
+105 passed.
+
+Demonstration: `qa.public.public_questions()` reverted locally to
+`question_candidates().filter(locale__language_code="en")` (the pre-018d rule), then
+`pytest core/tests/test_no_lost_content.py -k "question or qa_ or search or share_question"`:
+
+```
+AssertionError: questions_list: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: questions_list: a question that exists only in 'hi' is missing for 'hi' readers
+AssertionError: question_detail: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: sitemap_questions: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: question_card: a question that exists only in 'hi' is missing for 'hi' readers
+AssertionError: engagement_question: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: qa_highlights: a question that exists only in 'hi' is missing for 'hi' readers
+AssertionError: search_questions: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: similar_questions: a question that exists only in 'hi' is missing for 'hi' readers
+AssertionError: search_preview: a question that exists only in 'hi' is missing for 'en' readers
+AssertionError: share_question: a question that exists only in 'hi' is missing for 'hi' readers
+… 24 failures: all 12 Question reads × both reader languages
+```
+
+Restored (`git diff qa/public.py` empty); the guard passes again.
+
 ## Preview per type (SC-002, SC-005)
 
 - `cms/tests/test_preview_all_types.py` enumerates every page type Wagtail registers (14) and fails for a type
@@ -60,6 +87,21 @@ differences under ~30 ms per request are within run-to-run variation.
   three catalog cards at 360 px.
 
 ## Production checks
+
+2026-12-09, read-only (`sudo hc-apps status`; `sudo hc-apps manage shell -c` with selects only). Production runs
+`v2026.12.08-2` (commit `c0123097`, before this slice); every service healthy, API health ok (one status call
+answered "(failed)" and the next ok seconds later: a blip, no alert).
+
+| Kind (live) | Items | Both languages | English only | Hindi only |
+|---|---|---|---|---|
+| Standard pages | 2 | 2 | 0 | 0 |
+| Legal pages | 2 | 2 | 0 | 0 |
+| Courses / lessons | 0 / 0 | – | – | – |
+| Questions | 0 | – | – | – |
+| Articles | 1 | 0 | 1 | 0 |
+
+Addresses shared by different items across the two trees: **0**. Nothing in production is hidden today, and the
+release adds no migration that changes content, so the deploy changes no live address.
 
 ## Tests
 

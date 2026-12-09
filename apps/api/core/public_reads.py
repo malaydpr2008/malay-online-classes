@@ -24,10 +24,10 @@ Shown = dict[str, str | None]
 @dataclass(frozen=True)
 class Case:
     name: str
-    kind: str  # page · course · lesson · question · article · subject · path · share
+    # page, legal, course, lesson, masterclass, question, article, subject, path, instructor
+    kind: str
     read: Callable[[Client, str, list[str]], Shown]
     endpoints: tuple[str, ...] = ()
-    pending: str = ""  # the story that fixes it; the guard marks the case xfail(strict) meanwhile
     notes: str = field(default="", compare=False)
 
 
@@ -285,6 +285,245 @@ def similar_questions(client: Client, language: str, identities: list[str]) -> S
     return found
 
 
+# ── blog (regression cover: slice 018 built its two-way lists; 018d registers them) ──────────
+
+
+def _article_cards(data: Any) -> Shown:
+    rows = (data or {}).get("results", []) if isinstance(data, dict) else (data or [])
+    return {row["slug"]: row.get("shown_language") for row in rows}
+
+
+def blog_articles(client: Client, language: str, identities: list[str]) -> Shown:
+    return _article_cards(_get(client, "/api/v1/blog/articles/", language))
+
+
+def blog_article(client: Client, language: str, identities: list[str]) -> Shown:
+    found: Shown = {}
+    for slug in identities:
+        data = _get(client, f"/api/v1/blog/articles/{slug}/", language)
+        if data:
+            found[slug] = data.get("shown_language")
+    return found
+
+
+def blog_home(client: Client, language: str, identities: list[str]) -> Shown:
+    """The blog home's featured card: the newest article, whichever language it exists in."""
+    from blog.models import ArticlePage
+
+    found: Shown = {}
+    for slug in identities:  # make each item the newest in turn
+        ArticlePage.objects.filter(slug=slug).update(featured=True)
+        data = _get(client, "/api/v1/blog/", language) or {}
+        ArticlePage.objects.filter(slug=slug).update(featured=False)
+        card = data.get("featured") or {}
+        if card.get("slug") == slug:
+            found[slug] = card.get("shown_language")
+    return found
+
+
+def blog_feed(client: Client, language: str, identities: list[str]) -> Shown:
+    data = _get(client, "/api/v1/blog/feed/", language) or {}
+    links = {item["link"].rsplit("/", 1)[-1] for item in data.get("items", [])}
+    return {slug: None for slug in identities if slug in links}
+
+
+def blog_related(client: Client, language: str, identities: list[str]) -> Shown:
+    """Each item lists the other as related: a Hindi-only article is related to English ones."""
+    from blog.models import ArticlePage
+    from blog.public import related
+
+    pages = {page.slug: page for page in ArticlePage.objects.filter(slug__in=identities)}
+    found: Shown = {}
+    for slug, page in pages.items():
+        for row in related(page, language):
+            if row.slug in identities and row.slug != slug:
+                found[row.slug] = getattr(row, "shown_language", None)
+    return found
+
+
+def sitemap_blog(client: Client, language: str, identities: list[str]) -> Shown:
+    return _sitemap(client, "blog", identities, "/blog/")
+
+
+def article_list_block(client: Client, language: str, identities: list[str]) -> Shown:
+    from django.utils import translation
+
+    from cms.blocks.article_list import ArticleListBlock
+
+    block = ArticleListBlock()
+    value = block.to_python({"source": "latest", "count": 12})
+    with translation.override(language):
+        return _article_cards(block.get_api_representation(value)["cards"])
+
+
+def _article_key(slug: str) -> Any:
+    from blog.models import ArticlePage
+
+    return ArticlePage.objects.filter(slug=slug).values_list("translation_key", flat=True).first()
+
+
+def article_card(client: Client, language: str, identities: list[str]) -> Shown:
+    from sharing.cards import resolve_card
+
+    return {
+        slug: None
+        for slug in identities
+        if resolve_card("article", str(_article_key(slug)), language) is not None
+    }
+
+
+def engagement_article(client: Client, language: str, identities: list[str]) -> Shown:
+    from core.languages import shown_language
+    from engagement.targets import resolve
+
+    found: Shown = {}
+    for slug in identities:
+        target = resolve("article", _article_key(slug))
+        if target is not None:
+            found[slug] = shown_language(target.page)
+    return found
+
+
+# ── home blocks that list items ──────────────────────────────────────────────────────────────
+
+
+def course_listing(client: Client, language: str, identities: list[str]) -> Shown:
+    from django.utils import translation
+
+    from cms.blocks.course_listing import CourseCarouselBlock
+
+    block = CourseCarouselBlock()
+    value = block.to_python({"source": "newest", "limit": 12})
+    with translation.override(language):
+        return _cards(block.get_api_representation(value)["cards"])
+
+
+def instructor_spotlight(client: Client, language: str, identities: list[str]) -> Shown:
+    from django.utils import translation
+
+    from cms.blocks.instructor_spotlight import InstructorSpotlightBlock
+
+    block = InstructorSpotlightBlock()
+    value = block.to_python({"source": "all", "variant": "grid"})
+    with translation.override(language):
+        names = {row["name"] for row in block.get_api_representation(value)["instructors"]}
+    return {name: None for name in identities if name in names}
+
+
+# ── signed-in reads: My Learning, Continue learning ──────────────────────────────────────────
+
+
+def _learner_with_both_started(identities: list[str]) -> Any:
+    """A Learner who opened the first lesson of each course (progress at the lesson's anchor)."""
+    from django.contrib.auth import get_user_model
+    from django.utils import timezone
+
+    from core.languages import anchors
+    from courses.models import LessonPage
+    from courses.public import public_course, public_lessons
+    from learning.models import LessonProgress
+
+    user, _ = get_user_model().objects.get_or_create(email="guard-learner@example.com")
+    for slug in identities:
+        course = public_course(slug)
+        if course is None:
+            continue
+        first = public_lessons(course)[0].translation_key
+        LessonProgress.objects.update_or_create(
+            user=user,
+            lesson_id=anchors(LessonPage, [first])[first],
+            defaults={"position": 10, "percent": 20, "last_touched_at": timezone.now()},
+        )
+    return user
+
+
+def my_learning(client: Client, language: str, identities: list[str]) -> Shown:
+    client.force_login(_learner_with_both_started(identities))
+    data = _get(client, "/api/v1/me/learning/courses/", language, status="in_progress")
+    rows = (data or {}).get("results", [])
+    return {row["course"]["slug"]: row["course"].get("content_locale") for row in rows}
+
+
+def continue_learning(client: Client, language: str, identities: list[str]) -> Shown:
+    client.force_login(_learner_with_both_started(identities))
+    data = _get(client, "/api/v1/me/learning/continue/", language)
+    rows = data.get("results", data) if isinstance(data, dict) else (data or [])
+    return {row["course"]["slug"]: row["course"].get("content_locale") for row in rows}
+
+
+# ── staff numbers ────────────────────────────────────────────────────────────────────────────
+
+
+def workspace_lessons(client: Client, language: str, identities: list[str]) -> Shown:
+    """The workspace counts every public lesson of every course, whichever language it is in."""
+    from courses.public import public_courses
+    from workspace.metrics import structure
+
+    courses = list(public_courses().filter(slug__in=identities))
+    shape = structure(courses)
+    return {c.slug: None for c in courses if shape.lessons.get(c.pk)}
+
+
+# ── share recording: the path a share event is filed under ───────────────────────────────────
+
+
+def _share(kind: str, key_of: Callable[[str], Any]) -> Callable[[Client, str, list[str]], Shown]:
+    def read(client: Client, language: str, identities: list[str]) -> Shown:
+        from sharing.events import content_path
+
+        return {
+            identity: None
+            for identity in identities
+            if content_path(kind, key_of(identity)) is not None
+        }
+
+    read.__name__ = f"share_{kind}"
+    return read
+
+
+def _path_key(slug: str) -> Any:
+    from courses.models import LearningPath
+
+    return LearningPath.objects.filter(slug=slug).values_list("translation_key", flat=True).first()
+
+
+# ── static-route lists (the web's generateStaticParams) ──────────────────────────────────────
+
+
+def page_paths(client: Client, language: str, identities: list[str]) -> Shown:
+    data = _get(client, "/api/v1/cms/pages/paths/", language) or []
+    by_path = {row["path"]: row["locales"] for row in data}
+    return {
+        path: (by_path[path][0] if len(by_path[path]) == 1 else None)
+        for path in identities
+        if path in by_path
+    }
+
+
+def course_paths(client: Client, language: str, identities: list[str]) -> Shown:
+    data = _get(client, "/api/v1/courses/paths/", language) or []
+    return {row["course"]: None for row in data}
+
+
+def lesson_paths(client: Client, language: str, identities: list[str]) -> Shown:
+    data = _get(client, "/api/v1/courses/paths/", language) or []
+    return {f"{row['course']}/{lesson}": None for row in data for lesson in row["lessons"]}
+
+
+def search_preview_questions(client: Client, language: str, identities: list[str]) -> Shown:
+    """The search dialog's grouped preview (`/search`), Questions group."""
+    _indexed()
+    paths = {f"/answers/{slug}": slug for slug in identities}
+    found: Shown = {}
+    for query in ("add fractions", "भिन्न जोड़ें"):
+        data = _get(client, "/api/v1/search/", language, q=query) or {}
+        for group in data.get("groups", []):
+            for row in group["results"]:
+                if row["path"] in paths:
+                    found[paths[row["path"]]] = row.get("content_locale")
+    return found
+
+
 CASES: list[Case] = [
     Case("cms_page_by_path", "page", cms_page, ("cms-page-resolve",)),
     Case("sitemap_pages", "page", sitemap_pages, ("seo-sitemap-section",)),
@@ -293,7 +532,12 @@ CASES: list[Case] = [
     Case("course_detail", "course", course_detail, ("courses-detail",)),
     Case("sitemap_courses", "course", sitemap_courses, ("seo-sitemap-section",)),
     Case("course_card", "course", course_card, ("og-card",)),
-    Case("engagement_course", "course", engagement_course, ("me-like", "comments")),
+    Case(
+        "engagement_course",
+        "course",
+        engagement_course,
+        ("me-like", "comments", "engagement-summary"),
+    ),
     Case("masterclass", "masterclass", masterclass, ("masterclasses-detail",)),
     Case("lesson_detail", "lesson", lesson_detail, ("courses-lesson",)),
     Case("sitemap_lessons", "lesson", sitemap_lessons, ("seo-sitemap-section",)),
@@ -311,4 +555,30 @@ CASES: list[Case] = [
     Case("qa_highlights", "question", qa_highlights, ("cms-page-resolve",)),
     Case("search_questions", "question", search_questions, ("search-kind",)),
     Case("similar_questions", "question", similar_questions, ("questions-similar",)),
+    Case("search_preview", "question", search_preview_questions, ("search-preview",)),
+    Case("page_paths", "page", page_paths, ("cms-page-paths",)),
+    Case("legal_by_path", "legal", cms_page, ("cms-page-resolve",)),
+    Case("sitemap_legal", "legal", sitemap_pages, ("seo-sitemap-section",)),
+    Case("legal_paths", "legal", page_paths, ("cms-page-paths",)),
+    Case("course_paths", "course", course_paths, ("courses-paths",)),
+    Case("lesson_paths", "lesson", lesson_paths, ("courses-paths",)),
+    Case("course_listing_block", "course", course_listing, ("cms-page-resolve",)),
+    Case("instructor_spotlight", "instructor", instructor_spotlight, ("cms-page-resolve",)),
+    Case("my_learning", "course", my_learning, ("me-learning-courses",)),
+    Case("continue_learning", "course", continue_learning, ("me-learning-continue",)),
+    Case("workspace_lessons", "course", workspace_lessons),
+    Case("blog_home", "article", blog_home, ("blog-home",)),
+    Case("blog_articles", "article", blog_articles, ("blog-articles",)),
+    Case("blog_article", "article", blog_article, ("blog-article",)),
+    Case("blog_feed", "article", blog_feed, ("blog-feed",)),
+    Case("blog_related", "article", blog_related, ("blog-article",)),
+    Case("sitemap_blog", "article", sitemap_blog, ("seo-sitemap-section",)),
+    Case("article_list_block", "article", article_list_block, ("cms-page-resolve",)),
+    Case("article_card", "article", article_card, ("og-card",)),
+    Case("engagement_article", "article", engagement_article, ("me-like", "comments")),
+    Case("share_course", "course", _share("course", _course_key), ("share-events",)),
+    Case("share_lesson", "lesson", _share("lesson", _lesson_key), ("share-events",)),
+    Case("share_path", "path", _share("path", _path_key), ("share-events",)),
+    Case("share_question", "question", _share("question", _question_key), ("share-events",)),
+    Case("share_article", "article", _share("article", _article_key), ("share-events",)),
 ]

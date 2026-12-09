@@ -67,7 +67,7 @@ read (research R1–R8).
 - [X] T031 [US1] `apps/web/src/components/courses/CourseCard.tsx` (`lang={course.language}`), `components/courses/Badges.tsx` (badge from `language`, never assumed English), lesson list and prev/next in the course and lesson routes, learning path and subject rows, `components/search/client/*` result line (badge), My Learning rows
 - [X] T032 [US1] `apps/web/src/lib/seo.ts` + each route's `generateMetadata` (`[[...slug]]`, `courses/[course]`, `courses/[course]/[lesson]`, `masterclass/[course]`): canonical = the shown version's address (`/hi/...` for Hindi content), hreflang only for existing languages; Vitest `apps/web/tests/unit/seo.test.ts` cases for Hindi-only and English-only
 - [X] T033 [US1] E2E `apps/web/e2e/no-lost-content.spec.ts` (imports `test`/`expect` from `e2e/helpers/test.ts`): `/hindi-sample` and `/hi/hindi-sample` (notice in en only, `lang="hi"` on content), `/hi/english-sample` (notice), catalog card badge for `hindi-sample-course`, course and a lesson in both locales, `mixed-sample` curriculum shows the Hindi-only lesson with the badge in place
-- [ ] T034 [US1] `just verify` (E2E included); commit `feat: Hindi-only pages and courses are public in both languages (018d US1)`
+- [X] T034 [US1] `just verify` (E2E included); commit `feat: Hindi-only pages and courses are public in both languages (018d US1)`
 
 **Checkpoint**: quickstart § 1 for pages and courses passes on the dev stack.
 
@@ -91,7 +91,7 @@ comments).
 - [X] T041 [US2] Register guard cases (questions list, detail, similar, highlights block, search question, sitemap questions, engagement target question) in `core/public_reads.py`; remove US2 `xfail` marks
 - [X] T042 [US2] `just gen-client`; web: Answers list card badge and Question page notice/`lang`/canonical in `apps/web/src/app/[locale]/(site)/answers/page.tsx`, `answers/[question]/page.tsx` and their components (`language` from the API)
 - [X] T043 [US2] E2E in `apps/web/e2e/no-lost-content.spec.ts`: `/answers` badge, `/answers/hindi-sample-question` notice in en, no notice in hi, search finds it from the dialog in en
-- [ ] T044 [US2] `just verify`; commit `feat: Hindi-only Questions are public in both languages (018d US2)`
+- [X] T044 [US2] `just verify`; commit `feat: Hindi-only Questions are public in both languages (018d US2)`
 
 **Checkpoint**: quickstart § 1 for the Question passes; guard has no `xfail` left for US1/US2 kinds.
 
@@ -121,7 +121,7 @@ distinct "couldn't be shown" for anything else (research R10, contracts/api.md �
 - [X] T055 [US3] `apps/web/src/lib/cms.ts` `getPreview` returns `{ ok: true, payload } | { ok: false, reason: "expired" | "unavailable" }`; `apps/web/src/app/[locale]/(site)/cms-preview/page.tsx` dispatches by `kind` to the views with `preview`, keeps the banner, `dynamic = "force-dynamic"`, `noindex`; strings `cms.preview.unavailableTitle`, `cms.preview.unavailableBody` in `messages/en.json` and `hi.json` (contracts/web.md)
 - [X] T056 [US3] Island guard tests (`engagement`, `qa` client, `sharing-guards`, `blog-guards`, `ui-kit-guard`) pass without new allow-list entries; if one needs an entry, add it with its reason
 - [X] T057 [US3] E2E `apps/web/e2e/admin-preview.spec.ts` (host, against the CI stack, staff 2FA helper as `admin-workspace-comfort.spec.ts`): change the draft title of a lesson, a course, a Question and an article, open the preview panel, see the draft title in the type's layout and the banner, no Like button; time the lesson preview (< 3 s, SC-005, noted in validation.md); an expired token URL shows the expired message
-- [ ] T058 [US3] `just verify`; commit `feat: live preview for every page type (018d US3)`
+- [X] T058 [US3] `just verify`; commit `feat: live preview for every page type (018d US3)`
 
 **Checkpoint**: quickstart § 2 passes; every page type previews.
 
@@ -132,10 +132,10 @@ distinct "couldn't be shown" for anything else (research R10, contracts/api.md �
 **Goal**: the guard covers every public read and fails for a new unregistered one (research R9).
 **Independent test**: quickstart § 3.
 
-- [ ] T059 [US4] Register the remaining cases in `apps/api/core/public_reads.py`: blog (list, article, feeds, related, sitemap blog, article list block #37) as regression cover, home blocks that list items (course listing, instructor spotlight, testimonials' course links, Q&A highlights), My Learning rows, "Continue learning" payload, workspace public-lesson metric, share recording (`sharing.events.content_path` for every kind: course, lesson, path, Question, article)
-- [ ] T060 [US4] URL enumeration test in `apps/api/core/tests/test_no_lost_content.py`: walk the URL resolver under `/api/v1/`, collect views whose `GET` allows anonymous users; fail naming the view unless a registry case lists it (`Case.endpoints`) or it is in `NOT_CONTENT` (explained, permanent: session, health, tokens, edit-link, embed ticket…); a third check walks `wagtail.models.get_page_models()` and fails for a concrete page type that has neither one-language fixtures in the registry nor an entry in `ALWAYS_BILINGUAL` (home, institute, gallery, donate, blog index: single pages `setup_site` creates in both languages; reason written beside each, research R9)
-- [ ] T061 [US4] Remove every remaining `xfail`; demonstrate SC-003 once: revert `qa.public.public_questions()` to English-only locally, run the guard, paste the failure lines into validation.md § Guard demonstration, restore
-- [ ] T062 [US4] `just verify --fast`; commit `test: guard every public read against lost languages (018d US4)`
+- [X] T059 [US4] Register the remaining cases in `apps/api/core/public_reads.py`: blog (list, article, feeds, related, sitemap blog, article list block #37) as regression cover, home blocks that list items (course listing, instructor spotlight, testimonials' course links, Q&A highlights), My Learning rows, "Continue learning" payload, workspace public-lesson metric, share recording (`sharing.events.content_path` for every kind: course, lesson, path, Question, article)
+- [X] T060 [US4] URL enumeration test in `apps/api/core/tests/test_no_lost_content.py`: walk the URL resolver under `/api/v1/`, collect views whose `GET` allows anonymous users; fail naming the view unless a registry case lists it (`Case.endpoints`) or it is in `NOT_CONTENT` (explained, permanent: session, health, tokens, edit-link, embed ticket…); a third check walks `wagtail.models.get_page_models()` and fails for a concrete page type that has neither one-language fixtures in the registry nor an entry in `ALWAYS_BILINGUAL` (home, institute, gallery, donate, blog index: single pages `setup_site` creates in both languages; reason written beside each, research R9)
+- [X] T061 [US4] Remove every remaining `xfail`; demonstrate SC-003 once: revert `qa.public.public_questions()` to English-only locally, run the guard, paste the failure lines into validation.md § Guard demonstration, restore
+- [X] T062 [US4] `just verify --fast`; commit `test: guard every public read against lost languages (018d US4)`
 
 ---
 
@@ -144,7 +144,7 @@ distinct "couldn't be shown" for anything else (research R10, contracts/api.md �
 - [ ] T063 `just language-load` after (same seed and volume as T002) into validation.md § Timings; fix anything over +10% (SC-004)
 - [X] T064 [P] Docs: `docs/05-information-architecture.md` § Languages generalised from articles to every page kind (lead version, address, notice, badge, sitemaps); `docs/02-course-structure.md` mixed course trees and totals; `docs/adr/0017-two-way-language-fallback.md` (decision R1–R4, R6; alternatives)
 - [X] T065 [P] `CLAUDE.md`: an "No lost content (slice 018d)" section (rule module `core.languages`, `core.addresses`, guard registry and how to register a read, preview builders, `seed_courses --hindi-only`, `just language-load`); update Courses (003) "Public rule" and CMS (002) "Paths follow the English page tree" lines
-- [ ] T066 Production read-only check (plan § Risks): `sudo hc-apps status`, and with `sudo hc-apps manage` a read-only shell query listing Hindi-only pages/courses/Questions and pairs of different items sharing an address across the two trees (expected none); record in validation.md § Production checks
+- [X] T066 Production read-only check (plan § Risks): `sudo hc-apps status`, and with `sudo hc-apps manage` a read-only shell query listing Hindi-only pages/courses/Questions and pairs of different items sharing an address across the two trees (expected none); record in validation.md § Production checks
 - [ ] T067 Run `/slice-wrapup` (converge, verify, validation.md, roadmap ✅, PR with `full-ci`, merge on green CI)
 
 ## Dependencies
