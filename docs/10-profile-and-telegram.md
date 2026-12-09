@@ -218,10 +218,12 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D5 | Ranking is a future admin tool; badges "no hurry" | 2026-12-08 |
 | D6 | Nothing is forced to see articles, courses or anything else. The name is already asked at sign-up; only the phone is asked once signed up; every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
 | D7 | The existing sign-up is not disturbed: the phone is asked on its own screen right after it, not in the sign-up form | 2026-12-09 |
+| D8 | The bot is **@MalayOnlineClassesBot** (decides O1); its token goes only onto the server | 2026-12-10 |
+| D9 | A number shared in Telegram is saved to a profile that has none, and verified; a number different from the website's is not verified and the website's stays | 2026-12-10 |
+| D10 | Telegram opens to staff first; an Admin opens it to all members in Settings after the lawyer's check (O3) | 2026-12-10 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
-| O1 | Create the bot (`@BotFather`, 2 minutes) and its name, e.g. `@MalayOnlineClassesBot` | Owner creates it; the token goes only into the server's `.env`, never in chat or the repo | Slice 020 |
 | O3 | Lawyer check of terms, privacy policy and consent texts | Yes, before the Telegram launch | Slice 020 |
 | O4 | Public profile pages (anyone sees name, photo, badges) | Not now | Later |
 | O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
