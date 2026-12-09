@@ -1,0 +1,211 @@
+# 10 · Member Profiles & Telegram
+
+**Owner, 2026-12-09:** "We are not creating the community site differently. Indeed we'll enhance profile in our main
+website." The plan first drafted as a separate site (`community.malayonlineclasses.in`, 2026-12-08) is part of this
+site now: no second website, no second sign-in, no account copies to keep in step. This doc carries its ideas over.
+
+## 1. Purpose
+People **register** here with name, email, **phone** (required) and a few more details, and get a **profile**
+(badges later). The point is to **connect people to us and then reach them on Telegram**: from the staff workspace,
+staff post announcements, events, media and information to our Telegram groups and channels, manage those groups and
+message registered members.
+
+The website is the **register and the control panel**. Telegram is where the conversation happens.
+
+What a person does:
+1. **Register** with name, email, phone, password (or Google/Facebook, then the phone) and the profile details (§3).
+2. **Profile:** sees and edits it at `/me`. Badges come later.
+3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
+   linked and the phone verified, free (§5).
+4. **Join our groups:** personal invite links to the groups and channels meant for them; the bot lets in only
+   registered members where a group asks for approval.
+
+What staff do (in `/cms-admin/`, §7): post to many groups and channels at once (text, photos, files, polls),
+schedule, pin, edit, delete; create events with reminders and RSVP; send announcements to linked members (all or a
+filter); manage groups (invite links, join requests, remove/ban, topics); see who is linked and who joined; the
+member list with filters and export.
+
+**Not planned:** a social feed on the website (members' posts, follows): the conversation is on Telegram.
+WhatsApp/SMS sending. Mobile apps for this (the website works on phones).
+
+## 2. Accounts: what changes
+The account is the one from slice 001 (`accounts.User`: email login, `full_name`, `phone` (E.164, optional today),
+`preferred_language`, `avatar`; `ConsentRecord`; data export; deletion). Changes:
+
+| Change | Notes |
+|---|---|
+| **Phone required** (owner D2) | Email sign-up asks for it (India +91 by default, any country, stored E.164). Google/Facebook sign-ins and existing accounts without a phone get a "Complete your profile" step (O2). |
+| Profile details | §3; new models, no change to `User` beyond the phone rule |
+| Short bio | ≤ 160 chars, on the profile |
+| `phone_verified_at` | Set when the same number is shared from Telegram (§5); a changed phone clears it |
+| Data export and deletion | Include profile answers, the Telegram link, RSVPs and deliveries; deletion unlinks Telegram and (if staff chose "remove on deletion") removes the person from our groups |
+
+## 3. Profile details
+A fixed set to start (O6); the list is data, so the owner can change it later without code: **ProfileField**
+(`key`, `label_en/hi`, `kind` `text`·`choice`·`multi`·`number`·`date`, `choices`, `required`, `shown_if` (simple
+rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON).
+
+| Field | Required | Notes |
+|---|---|---|
+| Name, email, phone | yes | The account's own fields |
+| City / town, state | yes | Free-text city; state from a list |
+| I am a | yes | Student · Parent · Teacher · Working professional · Other |
+| Class / course / exam | if Student | From a list (the site's subjects) |
+| School / college / institute | no | Free text; "Shreeji Tutorials" as a choice |
+| Subjects of interest | no | Multi-select (Subjects) |
+| Preferred language | yes | The account's `preferred_language` |
+| How did you hear about us | no | List + other |
+| Photo | no | The account's `avatar` |
+| Short bio | no | ≤ 160 chars |
+| Consent to updates on Telegram | to connect | A `ConsentRecord` (purpose `telegram_updates`, text version) |
+
+The profile is **complete** when every required field has a value. Learning keeps working while it is not (O2); the
+profile shows a "Complete your profile" bar.
+
+## 4. Pages (account pages: client components in `AuthMessages`/`AccountShell`, not the shell; no cost to the home JS budget)
+```
+/auth/signup        + phone field
+/me/complete        the required details still missing (after sign-up, Google/Facebook, or for older accounts)
+/me                 profile: photo, name, "Member since", badges row (hidden until badges exist), details,
+                    Telegram card (Connect / Open our groups / updates on-off), "Complete your profile" bar
+/me/edit            edit details, phone, photo, bio
+/me/telegram        "Open Telegram" button, the steps in pictures, status refreshes when linked
+```
+Existing settings (language, password, connected accounts, data export, delete) stay where they are.
+
+## 5. Telegram: one bot, Bot API only ([ADR-0018](adr/0018-telegram-bot-api-only.md))
+
+### What a bot can and cannot do
+| Can (as an admin with the right permissions) | Cannot |
+|---|---|
+| Post text, photos, albums, documents, polls, quizzes to groups, channels and forum topics; link buttons | **Create a group or channel** |
+| Edit, pin, unpin, delete its own posts | Message a person who has **not pressed Start** |
+| Make and revoke invite links (expiry, member limit, "approval needed") | Find a person by phone number |
+| Approve or decline join requests | **List all members** of a group (only admins, the count, or one person by id) |
+| Ban, unban, mute; set title, description, photo; create and close forum topics | Read messages from before it joined; see ordinary group messages where it is not admin |
+| Message anyone who pressed Start; ask them to share their phone (one tap) | Schedule inside Telegram (our worker schedules) |
+| Receive updates by webhook: joins, leaves, join requests, button taps, messages to the bot | More than about **30 messages a second** overall, about **20 a minute to one group**; uploads over **50 MB** (*check in the spike*) |
+
+### Linking a member (and verifying the phone for free)
+1. `/me/telegram` → `https://t.me/<bot>?start=<one-time code>` (`LinkCode`, 15 min, single use).
+2. Start → the bot links the Telegram user to the account, in their language.
+3. A **"Share my phone number"** button → if it matches the account's phone, `phone_verified_at` is set; otherwise
+   the bot says so and the profile shows "Phone not verified".
+4. The bot sends the invite links for the chats meant for them and a short welcome.
+5. `/stop` (or blocking the bot) stops direct messages; the profile shows "Telegram updates off". A profile switch
+   does the same.
+
+### Groups and channels
+Staff create the group or channel **in the Telegram app** (≈ 30 seconds) and make the bot an admin with the rights the
+"Add a chat" page lists. Telegram tells the bot (`my_chat_member`) → the chat appears in the workspace with the rights
+it has and those missing. Staff set who it is for (`audience_rule`, e.g. "Class 10 students") and how people join:
+- **Approval** (recommended for groups): the bot approves a linked, complete account that matches the audience;
+  otherwise declines and, if it can, says "Register at malayonlineclasses.in first", or leaves it for staff.
+- **Personal links:** one per member per chat (limit 1), revoked when used or when the account is deleted.
+- **Open links** for public channels if the owner wants anyone to join.
+
+### Sending reliably
+Celery queue `telegram` with a token bucket: ≤ 25 messages/second overall, ≤ 15/minute per group; honours
+`retry_after` on 429; retries network errors 3 times; a member who blocked the bot is marked and skipped. Every send
+stores Telegram's message ids so edits and deletes work later. Media: the first upload's `file_id` is reused for the
+other chats; our copy is deleted after 24 h. Video: post a YouTube or lesson link, or send from the Telegram app
+(uploads up to 50 MB only if the server agrees, since staff uploads pass the tunnel).
+
+### Webhook
+`POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a random `secret_token`; a request
+without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_WEBHOOK_SECRET` only in the server's `.env`, never logged. The ops alert bot (Uptime Kuma, `docs/09-ops.md`)
+stays a separate bot. Tests and CI use a **fake Bot API** (records calls, sends updates).
+
+## 6. Data (new app `telegram`; profile models in `accounts`)
+UUIDv7 ids, `created_at`/`updated_at`. Text is Unicode (Hindi and English).
+- **TelegramAccount** — `user` (1:1), `tg_user_id` (unique), `username`, `first_name`, `language_code`, `linked_at`,
+  `started_bot`, `blocked_bot_at`, `phone_shared` (matched or not).
+- **LinkCode** — one-time code for the start link.
+- **Chat** — group, supergroup, channel or forum the bot is in: `tg_chat_id`, `kind`, `title`, `username`,
+  `bot_rights`, `member_count`, `audience_rule`, `join_mode` (`open_link`·`approval`), `active`.
+- **InviteLink** — `chat`, `user` (null for a shared link), `link`, `expires_at`, `member_limit`, `revoked`.
+- **JoinRequest** — `chat`, `tg_user_id`, `user` (if linked), `decision` (`auto_approved`, `auto_declined`,
+  `approved`, `declined`, `pending`), `decided_by`.
+- **Post** — `author`, `kind` (`text`, `photo`, `album`, `document`, `poll`, `quiz`), `text` (Telegram HTML,
+  ≤ 4,096 chars; ≤ 1,024 as a caption), `media[]`, `poll`, `buttons[]`, `silent`, `pin`, `targets[]` (chats, forum
+  topic), `send_at`, `source` (staff / automatic: course, article, answer), `status` (`draft`, `scheduled`,
+  `sending`, `sent`, `partly_failed`, `deleted`). **PostDelivery** — `post`, `chat`, `tg_message_ids[]`, `status`,
+  `error`, `sent_at`.
+- **Event** — `title`, `description`, `starts_at`, `ends_at`, `place` or `online_link`, `cover`, `chats[]`,
+  `reminders` (default 1 day and 1 hour before), `rsvp`, `status`; makes its announcement and reminder Posts.
+  **RSVP** — `event`, `tg_user_id`, `user` (if linked), `answer` (`going`, `maybe`, `not_going`).
+- **Broadcast** — a message to linked members directly: content as in Post, `filter` (profile answers, phone
+  verified, joined chat), `send_at`, `status`, counts (`target`, `sent`, `failed`, `blocked`).
+  **BroadcastDelivery** — per member `status`, `error`.
+- **Template** — saved texts (en/hi) for common announcements.
+- **Update** — raw Telegram updates kept 7 days for debugging, then deleted.
+- Later: **InboxMessage** (members' messages to the bot); **Badge**, **MemberBadge** (`given_by`, `visible`);
+  **Score** for the owner's ranking tool.
+
+## 7. Staff workspace (`/cms-admin/`, staff 2FA policy as everywhere)
+A new menu group **Telegram** (`workspace/menu.py`), and Members under Reports:
+
+| Screen | What |
+|---|---|
+| Reports → **Members** | Grows from Reports → Learners: search and filters on every profile field, Telegram linked, phone verified, joined which chats; member page; CSV export (logged) |
+| Telegram → **Chats** | Groups and channels, rights check, member count, audience, join mode, invite links, pending join requests, topics, ban/mute |
+| Telegram → **Posts** | Draft, scheduled, sent; compose one form → many chats (and a forum topic each): formatted text, up to 10 photos, a document, a poll or quiz, link buttons, silent, pin; send now or schedule; preview as Telegram shows it; per-chat results; edit, pin, delete everywhere |
+| Telegram → **Events** | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for linked members) |
+| Telegram → **Broadcasts** | Filter → live "how many people" → send or schedule → progress and failures; warns past the weekly soft limit (O8) |
+| Telegram → **Templates** | Saved texts, en/hi |
+| Dashboard | Members (total, this week, Telegram linked, phone verified); "Needs your attention": pending join requests, failed sends |
+
+**Automatic posts:** publishing a new course, article or Answer can make a Post (draft for staff to approve, or sent
+at once: the owner's choice per kind) to the chats chosen for that kind. In-process (signals → Celery), no internal API.
+
+Staff screens are in English, like the rest of the workspace.
+
+## 8. Privacy (DPDP Act 2023)
+| Data | Why (shown at sign-up and in the Privacy Policy, en/hi) |
+|---|---|
+| Name, email, phone | Your account; contacting you; checking it's really you on Telegram |
+| Profile details | Sending you the right groups, events and information |
+| Telegram id and username | Sending you updates and invite links on Telegram |
+| Event answers, groups joined | Planning events; knowing who is in which group |
+
+Not collected: location tracking, contacts lists, analytics or ad ids.
+
+- **Consent:** sign-up accepts Terms and Privacy (existing `ConsentRecord`); connecting Telegram has its own tick
+  "Send me updates on Telegram" (recorded with time and text version), withdrawn any time by `/stop` or the switch.
+- **Who sees what:** name, photo, bio and (later) badges are seen by the member and staff (public profiles: O4).
+  Email, phone and details: the member and staff only, never other members. CSV export: Admins, logged. Every staff
+  view of a member's page and every export is an `AuthEvent` (as `learner_viewed`, `report_exported` today).
+- **Rights:** see and edit (profile), download (the existing export), delete (the existing deletion), stop Telegram
+  messages any time. A grievance contact is named on the site (O7).
+- **Telegram rules we keep:** message only people who pressed Start and did not `/stop`; never import phone lists into
+  Telegram; keep broadcasts useful and not too frequent (O8); Telegram's Terms and Bot Developer Terms apply.
+- A lawyer checks the texts before launch (O3).
+
+## 9. Success measures
+- New person: registered with a complete profile in **under 2 minutes**; Telegram linked in **under 30 seconds** more.
+- A post to 10 chats goes out in **under 1 minute** from one form; delete removes it from all.
+- An announcement to 5,000 linked members finishes in **under 5 minutes** with every failure listed (fake Bot API).
+- No phone number or email reachable by anyone but the member and staff (tests).
+- Public pages unchanged: the home JS budget, LCP and CLS stay as they are.
+
+## 10. Decisions
+| # | Decision | Date |
+|---|---|---|
+| D1 | One account for everything; no separate community site and no second sign-in. The `community-malay-online-classes` repo is removed | 2026-12-08, 2026-12-09 |
+| D2 | **Purpose:** register people (name, email, **phone required**, other details), give them a profile (badges later), then reach and manage them on **Telegram** from the website | 2026-12-08 |
+| D3 | No minimum age, no guardian consent for these profiles (institute student records keep `docs/07-institute.md`'s own rule) | 2026-12-08 |
+| D4 | Website only; no mobile apps for this now | 2026-12-08 |
+| D5 | Ranking is a future admin tool; badges "no hurry" | 2026-12-08 |
+
+| # | Open question | Recommendation | Needed by |
+|---|---|---|---|
+| O1 | Create the bot (`@BotFather`, 2 minutes) and its name, e.g. `@MalayOnlineClassesBot` | Owner creates it; the token goes only into the server's `.env`, never in chat or the repo | Slice 020 |
+| O2 | How strict is "phone required" for accounts without one (Google/Facebook, older accounts)? | Asked right after sign-in on `/me/complete` and remembered by a bar on `/me`; learning keeps working; Telegram linking needs it | Slice 019 |
+| O3 | Lawyer check of terms, privacy policy and consent texts | Yes, before the Telegram launch | Slice 020 |
+| O4 | Public profile pages (anyone sees name, photo, badges) | Not now | Later |
+| O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
+| O6 | The starting profile questions (§3) | Approve or change the list | Slice 019 |
+| O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
+| O8 | Broadcast soft limit per week | 3 | Slice 022 |
+| O9 | Who may use the Telegram screens | Super Admin and Admin to start (as with every new screen); a "Community manager" role later if needed | Slice 021 |

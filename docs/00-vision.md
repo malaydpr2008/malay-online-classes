@@ -14,7 +14,10 @@ institute, **Shreeji Tutorials** in Dungarpur, from the same platform (`docs/07-
    instead of registers and spreadsheets.
 4. **Growth:** content that is easy to share on WhatsApp and Facebook, with rich previews,
    good SEO and UPI donations.
-5. **Sustainability:** runs on our own home server at near-zero cost, and is well organized
+5. **Community (owner, 2026-12-08/09):** people register with a phone number and a profile, connect Telegram, and
+   staff reach them and run our Telegram groups, posts, events and announcements from the workspace
+   (`docs/10-profile-and-telegram.md`). No separate community site.
+6. **Sustainability:** runs on our own home server at near-zero cost, and is well organized
    enough to scale content, staff and a future mobile app.
 
 ## Users (personas)
@@ -23,6 +26,7 @@ institute, **Shreeji Tutorials** in Dungarpur, from the same platform (`docs/07-
 | **Learner** (student, often on mobile) | Find a course fast, start in one tap, resume where they left off, read notes in Hindi or English |
 | **Guardian** | See the offline student's attendance, fees and results |
 | **Offline student** | Portal for batches, materials, fee receipts and announcements |
+| **Member** (any registered person) | A profile; Telegram linked in one tap; the right groups, events and announcements |
 | **Admin / owner** | Create courses and pages, upload video, manage everything, see reports |
 | **Content editor / instructor** | Write and edit lessons and pages, with drafts and review |
 | **Front desk / accountant / teacher** | Enquiries and admissions, fee entry and receipts, attendance and results |

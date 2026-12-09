@@ -23,7 +23,10 @@
 /about, /contact, /{any}  CMS standard pages
 /legal/privacy|terms|refund|cookies
 /auth/login|signup|verify|reset
-/me                       Profile & settings (language, password, connected accounts, data export/delete)
+/me                       Profile & settings (language, password, connected accounts, data export/delete);
+                          profile page, details and Telegram card from slice 019 (docs/10 §4)
+/me/complete, /me/edit    Required details still missing; edit profile (slice 019)
+/me/telegram              Connect Telegram (slice 020)
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
 /portal                   Student portal (offline students)
@@ -254,6 +257,7 @@ comments on pages, scheduled publishing, article templates, the attention counts
 | Content | Images, Documents, Menus, footer and more (navigation, footer, testimonials, announcements) |
 | Courses | Subjects, Tags, Instructors, Learning paths, Videos, YouTube sync |
 | Community | Comments to review, Suggested questions (each with its count) |
+| Telegram (planned, slices 021–022) | Chats, Posts, Events, Broadcasts, Templates (`docs/10-profile-and-telegram.md` §7) |
 | Donations | donation reports |
 | Reports | Course analytics, Shares, Learners, Audit, and Wagtail's page reports |
 | Settings | Site settings, Users and roles (opens `/admin/`), workflows, redirects, collections |
