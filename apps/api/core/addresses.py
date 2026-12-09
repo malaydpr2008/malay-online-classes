@@ -70,20 +70,25 @@ def resolve(path: str) -> Page | None:
         return None
     chosen: Page | None = next((p for p in current if p.locale_id == root.locale_id), current[0])
     for segment in [part for part in path.split("/") if part]:
-        children = list(Page.objects.live().filter(_children_of(current)).select_related("locale"))
-        named = [child for child in children if child.slug == segment]
+        # only the children named `segment`, never all children (a home holds thousands)
+        under = Page.objects.live().filter(_children_of(current))
+        named = list(under.filter(slug=segment).select_related("locale"))
         english = [c for c in named if c.locale.language_code == DEFAULT_LANGUAGE]
         if english:
             chosen = english[0]
         else:
-            english_keys = {
-                c.translation_key for c in children if c.locale.language_code == DEFAULT_LANGUAGE
-            }
+            # a Hindi slug is not an address when the item's English version is here (by its slug)
+            english_keys = set(
+                under.filter(
+                    translation_key__in=[c.translation_key for c in named],
+                    locale__language_code=DEFAULT_LANGUAGE,
+                ).values_list("translation_key", flat=True)
+            )
             others = [c for c in named if c.translation_key not in english_keys]
             if not others:
                 return None
             chosen = others[0]
-        current = [c for c in children if c.translation_key == chosen.translation_key]
+        current = list(under.filter(translation_key=chosen.translation_key))
     return chosen.specific if chosen is not None else None
 
 

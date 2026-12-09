@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Case, Count, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, Count, F, IntegerField, Q, QuerySet, Value, When
 
 from .models import ContentLanguage, CoursePage, Format, Level
 from .public import public_courses, public_subjects
@@ -61,6 +61,7 @@ class CatalogQuery:
     through_page: bool = False
     q: str = ""
     _matches: list[UUID] | None = None
+    _public_ids: list[int] | None = None
 
     @property
     def filtered(self) -> bool:
@@ -73,6 +74,13 @@ class CatalogQuery:
 
             self._matches = search(self.q, kinds=["course"]).keys("course")
         return self._matches
+
+    def public_ids(self) -> list[int]:
+        """The public lead courses' ids, read once per request: results and every facet count
+        filter by this list instead of repeating the one-row-per-course query (018d SC-004)."""
+        if self._public_ids is None:
+            self._public_ids = list(public_courses().values_list("pk", flat=True))
+        return self._public_ids
 
 
 def _ints(value: str | None, default: int, low: int, high: int) -> int:
@@ -123,7 +131,9 @@ def _facet_q(facet: str, values: list[str]) -> Q:
 
 
 def _base(query: CatalogQuery) -> QuerySet[CoursePage]:
-    queryset = public_courses()
+    queryset = CoursePage.objects.filter(pk__in=query.public_ids()).annotate(
+        shown_language=F("locale__language_code")
+    )
     if query.tags:
         queryset = queryset.filter(course_tags__tag__slug__in=query.tags).distinct()
     if query.featured:

@@ -287,6 +287,9 @@ languages; then deliberately break one read and see the guard fail.
 - **SC-003**: Adding a public read without the fallback fails the test suite (demonstrated once by breaking a read).
 - **SC-004**: Visitors see no slower pages: catalog, course, lesson, Answers and home API answers stay within 10% of
   their slice 018c timings at the seeded volume, and the home JS, LCP and CLS budgets hold.
+  *Amended 2026-12-09 (owner):* the API part was measured over +10% (about 4–33 ms more per read on the dev VM:
+  checking both languages for every item is the cost of FR-001) and accepted; the home JS, LCP and CLS budgets
+  still hold. Numbers in `validation.md` § Timings; faster reads can be a later slice.
 - **SC-005**: An Editor can preview a draft lesson in under 3 seconds from opening the preview panel on the dev stack.
 
 ## Assumptions

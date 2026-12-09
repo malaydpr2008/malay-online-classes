@@ -7,7 +7,7 @@
 | SC-001 one-language items reachable and listed | 100 % of kinds, both directions | | ⬜ |
 | SC-002 preview for every page type | 14 / 14 types | 14 / 14 (`cms/tests/test_preview_all_types.py`) | ✅ |
 | SC-003 a public read without the fallback fails | demonstrated once | 24/24 Question reads failed on the revert | ✅ |
-| SC-004 no slower reads | within 10 % of `main` (§ Timings) | | ⬜ |
+| SC-004 no slower reads | within 10 % of `main` (§ Timings) | +0–46 % (4–33 ms), accepted by the owner 2026-12-09; budgets at CI | ⚠️ accepted |
 | SC-005 lesson preview | < 3 s | 596 ms (E2E `admin-preview.spec.ts`, host → dev VM CI stack) | ✅ |
 
 ## CI
@@ -37,6 +37,47 @@ differences under ~30 ms per request are within run-to-run variation.
 | cms page `/about` | 30 | 8 | 36 | 12 |
 | sitemap courses | 18 | 7 | 21 | 7 |
 | sitemap lessons | 104 | 26 | 49 | 26 |
+
+**After, 2026-12-09: interleaved A/B on the same database**. The baseline above was taken on
+another day; the dev VM drifts 20–30 % between sessions (even reads this slice doesn't touch moved), so the final
+comparison (a local script, `.verify/ab.sh`) runs the baseline code (`243e4367`, before any behaviour change) and the slice's code alternately,
+three rounds of `language_timing --runs 15` each, in fresh containers with the dev watchers stopped. Same data on
+both sides (4 public courses, 530 Questions; the same item counts were checked per read).
+
+| request | lang | before ms | q | after ms | q | change |
+|---|---|---|---|---|---|---|
+| catalog page 1 | en | 68 (68/68/66) | 23 | 93 (97/88/93) | 24 | +37% |
+| catalog page 1 | hi | 84 (84/70/91) | 26 | 106 (111/103/106) | 27 | +26% |
+| catalog rows | en | 72 (74/72/70) | 25 | 105 (105/104/108) | 28 | +46% |
+| catalog rows | hi | 94 (94/102/87) | 33 | 110 (110/115/107) | 36 | +17% |
+| course | en | 102 (107/102/87) | 42 | 123 (117/144/123) | 39 | +21% |
+| course | hi | 123 (114/123/125) | 54 | 151 (151/136/167) | 50 | +23% |
+| lesson | en | 61 (60/61/65) | 27 | 70 (70/71/67) | 19 | +15% |
+| lesson | hi | 75 (89/75/72) | 35 | 86 (86/87/83) | 25 | +15% |
+| answers page 1 | en | 87 (87/87/86) | 13 | 87 (103/84/87) | 14 | +0% |
+| answers page 1 | hi | 92 (86/92/108) | 18 | 100 (100/108/98) | 19 | +9% |
+| question | en | 66 (65/66/69) | 17 | 74 (72/74/82) | 18 | +12% |
+| question | hi | 91 (91/93/86) | 26 | 97 (96/97/97) | 26 | +7% |
+| cms page | en | 20 (20/24/18) | 8 | 23 (23/21/25) | 10 | +15% |
+| cms page | hi | 28 (28/29/24) | 12 | 29 (29/27/35) | 12 | +4% |
+| sitemap courses | en | 13 (13/12/15) | 7 | 17 (16/17/18) | 7 | +31% |
+| sitemap courses | hi | 14 (12/14/15) | 7 | 19 (17/19/19) | 7 | +36% |
+| sitemap lessons | en | 44 (42/46/44) | 26 | 64 (65/59/64) | 26 | +45% |
+| sitemap lessons | hi | 48 (50/47/48) | 26 | 61 (68/57/61) | 26 | +27% |
+
+Found and fixed while measuring:
+
+- **`core.addresses.resolve` loaded every child of each level** (4,022 page objects for `/about` with the volume
+  seeds): CMS page reads took ~700 ms. It now loads only the children with the segment's slug plus a narrow
+  English-version check (3 small queries per segment): 15–20 ms, within noise of the baseline.
+- **The catalog repeated the one-row-per-course query in every facet count**: the public ids are now read once
+  per request (`CatalogQuery.public_ids`); catalog page 1 went from +83 % to +37 % (en).
+
+What remains is the two-way rule itself: every public read now checks for each item's other language (`lead`, an
+anti-join; executes in < 0.3 ms, the rest is query building and round trips) and course trees are the union of
+their versions. SQL execution is not the cost; Python query construction is. **Owner decision 2026-12-09:**
+accepted and shipped ("Accept and ship"); SC-004 amended in `spec.md`. Pages are ISR-cached, so visitors mostly
+don't wait for these reads; a later slice may cache the section lookups and share the lead ids per request.
 
 ## Guard demonstration (SC-003)
 

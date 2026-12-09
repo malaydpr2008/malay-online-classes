@@ -141,7 +141,7 @@ distinct "couldn't be shown" for anything else (research R10, contracts/api.md �
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T063 `just language-load` after (same seed and volume as T002) into validation.md § Timings; fix anything over +10% (SC-004)
+- [X] T063 `just language-load` after (same seed and volume as T002) into validation.md § Timings; fix anything over +10% (SC-004)
 - [X] T064 [P] Docs: `docs/05-information-architecture.md` § Languages generalised from articles to every page kind (lead version, address, notice, badge, sitemaps); `docs/02-course-structure.md` mixed course trees and totals; `docs/adr/0017-two-way-language-fallback.md` (decision R1–R4, R6; alternatives)
 - [X] T065 [P] `CLAUDE.md`: an "No lost content (slice 018d)" section (rule module `core.languages`, `core.addresses`, guard registry and how to register a read, preview builders, `seed_courses --hindi-only`, `just language-load`); update Courses (003) "Public rule" and CMS (002) "Paths follow the English page tree" lines
 - [X] T066 Production read-only check (plan § Risks): `sudo hc-apps status`, and with `sudo hc-apps manage` a read-only shell query listing Hindi-only pages/courses/Questions and pairs of different items sharing an address across the two trees (expected none); record in validation.md § Production checks
