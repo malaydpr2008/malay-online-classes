@@ -35,12 +35,12 @@ judged every check on one pass picked by first paint and interactive time; a pas
 on a busy runner (blocking time ~1.4 s against ~25 ms in the other two passes) was picked, failing pages whose
 other passes scored 1.0 (article 0.74/1.0/1.0; catalog-hi 0.73/0.94/0.99; earlier 018b, 018c, 018d). Now `median`.
 
-**Build-time 404 fixed in this slice:** the `landing` leg failed in 3 of 6 full runs, because `/landing-sample` (en)
-was prerendered as "not found". Its CMS read timed out (3 s) during `next build` and never appeared in the API's
-log, while the requests around it were answered. None was seen on other branches (~60 runs). Likely trigger, not
-proven: the slice prerenders two more pages (`/me/welcome` en and hi, 76 → 78), which shifts the burst of requests
-on CI's single development server. `softAtBuild` now tries a timed-out read up to three times before giving up;
-builds without an API still fail soft at once, and runtime reads are unchanged (`tests/unit/soft-at-build.test.ts`).
+**`landing` leg, build-time 404 (CI set-up):** it failed in 4 of 7 full runs, because `/landing-sample` (en) was
+prerendered as "not found". The first read of that page encodes its 2400 × 1200 photo as AVIF and WebP at several
+widths; during `next build` that can pass the web's 3 s limit (`lib/cms.ts`), and a failed read at build time counts
+as a missing page. CI now reads the page once before the build, as it already did for the home page, and prints how
+long that took. None was seen on other branches (~60 runs); the slice's two extra prerendered pages (76 → 78) may
+have tipped it, not proven. A retry in `softAtBuild` was tried (a77e358), did not help and was removed.
 
 ## Load (SC-005)
 
