@@ -34,7 +34,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
 | 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ✅ (`specs/018d-no-lost-content/`; SC-004 cost accepted: validation.md) |
-| 019 | Member profiles: name and phone at sign-up, optional profile details, profile page, Reports → Members with filters and export | 001, 015 | ⬜ |
+| 019 | Member profiles: phone right after sign-up, optional profile details, profile page, Reports → Members with filters and export | 001, 015 | ⬜ |
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ⬜ |
 | 021 | Telegram workspace I: chats, invite links, join requests, posts (compose, schedule, edit, pin, delete) | 020 | ⬜ |
 | 022 | Telegram workspace II: events with reminders and RSVP, broadcasts to members, templates | 021 | ⬜ |
@@ -294,13 +294,13 @@ need the guardian-consent tick. Plan it with the owner after 018a: content only,
 
 ### 019–023 · Member profiles & Telegram (owner, 2026-12-08/09)
 The plan first drafted as a separate community site is part of this site (`docs/10-profile-and-telegram.md`, the
-design, decisions D1–D6 and open questions; ADR-0018). Launch option: profiles (019) can go live before the
+design, decisions D1–D7 and open questions; ADR-0018). Launch option: profiles (019) can go live before the
 Telegram work, so people start registering early.
 - **019 · Member profiles.** **Read first:** `docs/10` §2–§4, §7 (Members), §8; slice 001's account contract.
-  Name and phone on the sign-up form and on `/auth/welcome` after a first Google/Facebook sign-in;
+  Sign-up unchanged (D7); `/auth/welcome` asks the phone (and name if empty) after a new account's first sign-in;
   `ProfileField`/`ProfileAnswer` with the starting questions, all optional (D6); `/me` profile page, `/me/edit`, bio; data export and deletion include them; Reports → Members (grows
-  from Learners) with filters on every field, member page, CSV export (audited). **Acceptance:** sign-up with name and
-  phone in about 1 minute; no public page asks for sign-in, phone or details first (E2E); filters on every field; no account can reach another member's phone or email (tests); the home
+  from Learners) with filters on every field, member page, CSV export (audited). **Acceptance:** sign-up plus phone in
+  about 1 minute, the existing sign-up tests pass unchanged; no public page asks for sign-in, phone or details first (E2E); filters on every field; no account can reach another member's phone or email (tests); the home
   JS budget unchanged.
 - **020 · Telegram link.** **Read first:** `docs/10` §5, §6 (TelegramAccount, LinkCode, Update), §8; ADR-0018.
   Spike against the Bot API docs (limits marked *check*); bot client, webhook with secret, fake Bot API for tests and

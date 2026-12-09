@@ -5,8 +5,8 @@ website." The plan first drafted as a separate site (`community.malayonlineclass
 site now: no second website, no second sign-in, no account copies to keep in step. This doc carries its ideas over.
 
 ## 1. Purpose
-People **register** here with name, email and **phone** (asked at sign-up, one minute), may add a few more details,
-and get a **profile**
+People **register** with the site's existing sign-up, add their **phone** on one short screen right after, may add a
+few more details, and get a **profile**
 (badges later). The point is to **connect people to us and then reach them on Telegram**: from the staff workspace,
 staff post announcements, events, media and information to our Telegram groups and channels, manage those groups and
 message registered members.
@@ -14,8 +14,9 @@ message registered members.
 The website is the **register and the control panel**. Telegram is where the conversation happens.
 
 What a person does:
-1. **Register** with name, email, phone and password (or Google/Facebook, then name and phone on one screen).
-   Everything else in the profile (§3) is optional, filled whenever they like.
+1. **Register** with the existing sign-up (name, email, password; or Google/Facebook), unchanged. Right after, one
+   short screen asks for the phone (and the name, if Google/Facebook gave none). Everything else in the profile (§3)
+   is optional, filled whenever they like.
 2. **Profile:** sees and edits it at `/me`. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
    linked and the phone verified, free (§5).
@@ -36,7 +37,8 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 
 | Change | Notes |
 |---|---|
-| **Name and phone at sign-up** (owner D6) | The email sign-up form has name and phone fields (India +91 by default, any country, stored E.164). Google/Facebook sign-ins see one short screen right after (name prefilled, phone). Older accounts without a phone get a gentle card on `/me`, never a block. |
+| **Sign-up stays as it is** (owner D7) | The sign-up form (name, email, password, terms), email verification and Google/Facebook sign-in are not changed. |
+| **Phone right after sign-up** (owner D6, D7) | After the first sign-in of a new account (any method), one short screen `/auth/welcome` asks for the phone (India +91 by default, any country, stored E.164) and the name if it is empty, with "Later". Older accounts and anyone who chose "Later" get a gentle card on `/me`, never a block. |
 | **Nothing is forced to read or learn** (owner D6) | Articles, courses, lessons, Answers and every public page stay open to everyone, signed in or not, whatever the profile holds. No step, bar or redirect stands between a person and the content. Only connecting Telegram needs a phone (it is what the bot verifies). |
 | Profile details | §3; new models, no change to `User` beyond the phone rule |
 | Short bio | ≤ 160 chars, on the profile |
@@ -50,7 +52,8 @@ rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON
 
 | Field | When asked | Notes |
 |---|---|---|
-| Name, phone | At sign-up | The account's own fields; email is the login |
+| Name | At sign-up (already asked today) | The account's `full_name`; email is the login |
+| Phone | Right after sign-up (`/auth/welcome`) | The account's `phone` |
 | City / town | Optional | Free text |
 | State | Optional | From a list |
 | I am a | Optional | Student · Parent · Teacher · Working professional · Other |
@@ -70,8 +73,8 @@ dismiss. Staff filters treat an empty answer as "not given".
 
 ## 4. Pages (account pages: client components in `AuthMessages`/`AccountShell`, not the shell; no cost to the home JS budget)
 ```
-/auth/signup        + name and phone fields
-/auth/welcome       Google/Facebook sign-ins: name (prefilled) and phone on one screen, right after the first sign-in
+/auth/signup        unchanged
+/auth/welcome       right after a new account's first sign-in (any method): phone, and name if empty; "Later"
 /me                 profile: photo, name, "Member since", badges row (hidden until badges exist), details,
                     Telegram card (Connect / Open our groups / updates on-off), "Add more about you" card (dismissible)
 /me/edit            edit details, phone, photo, bio
@@ -189,7 +192,7 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 - A lawyer checks the texts before launch (O3).
 
 ## 9. Success measures
-- New person: signed up with name and phone in **about 1 minute**; Telegram linked in **under 30 seconds** more.
+- New person: signed up and phone added in **about 1 minute**; Telegram linked in **under 30 seconds** more.
 - No public page asks for sign-in, a phone or profile details before showing its content (E2E as a visitor and as a
   new account with an empty profile).
 - A post to 10 chats goes out in **under 1 minute** from one form; delete removes it from all.
@@ -205,7 +208,8 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D3 | No minimum age, no guardian consent for these profiles (institute student records keep `docs/07-institute.md`'s own rule) | 2026-12-08 |
 | D4 | Website only; no mobile apps for this now | 2026-12-08 |
 | D5 | Ranking is a future admin tool; badges "no hurry" | 2026-12-08 |
-| D6 | Nothing is forced to see articles, courses or anything else. Name and phone are asked at sign-up (about a minute); every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
+| D6 | Nothing is forced to see articles, courses or anything else. Name and phone are asked when a person signs up (about a minute); every other profile question is basic, easy and optional (decides O2 and O6) | 2026-12-09 |
+| D7 | The existing sign-up is not disturbed: the phone is asked on its own screen right after it, not in the sign-up form | 2026-12-09 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
