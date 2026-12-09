@@ -14,7 +14,7 @@
       }
     },
     "assert": {
-      "aggregationMethod": "median-run",
+      "aggregationMethod": "median",
       "assertions": {
         "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }]
       }
