@@ -34,6 +34,12 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
 | 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ✅ (`specs/018d-no-lost-content/`; SC-004 cost accepted: validation.md) |
+| 019 | Member profiles: phone required, profile details, profile page, Reports → Members with filters and export | 001, 015 | ⬜ (owner O2, O6) |
+| 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ⬜ |
+| 021 | Telegram workspace I: chats, invite links, join requests, posts (compose, schedule, edit, pin, delete) | 020 | ⬜ |
+| 022 | Telegram workspace II: events with reminders and RSVP, broadcasts to members, templates | 021 | ⬜ |
+| 023 | Automatic Telegram posts for new courses, articles and Answers | 021 | ⬜ |
+| — | Bot inbox (members' messages to the bot) · badges on profiles · ranking tools | 022 | ⏸ (owner: "no hurry") |
 
 ---
 
@@ -284,7 +290,33 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 
 `/institute/gallery` (built in 017, still a draft) gets its content (institute photos, student work by program,
 films by Malay Dixit) and is published, with any changes the owner wants once it is filled. Photos showing students
-need the guardian-consent tick. Plan it with the owner after 018a: content only, or slice 019 if it needs code.
+need the guardian-consent tick. Plan it with the owner after 018a: content only, or the next free slice number if it needs code.
+
+### 019–023 · Member profiles & Telegram (owner, 2026-12-08/09)
+The plan first drafted as a separate community site is part of this site (`docs/10-profile-and-telegram.md`, the
+design, decisions D1–D5 and open questions O1–O9; ADR-0018). Launch option: profiles (019) can go live before the
+Telegram work, so people start registering early.
+- **019 · Member profiles.** **Read first:** `docs/10` §2–§4, §7 (Members), §8; slice 001's account contract.
+  Phone on sign-up and `/me/complete` for accounts without one; `ProfileField`/`ProfileAnswer` with the starting
+  questions; `/me` profile page, `/me/edit`, bio; data export and deletion include them; Reports → Members (grows
+  from Learners) with filters on every field, member page, CSV export (audited). **Acceptance:** a complete profile
+  in under 2 minutes; filters on every field; no account can reach another member's phone or email (tests); the home
+  JS budget unchanged.
+- **020 · Telegram link.** **Read first:** `docs/10` §5, §6 (TelegramAccount, LinkCode, Update), §8; ADR-0018.
+  Spike against the Bot API docs (limits marked *check*); bot client, webhook with secret, fake Bot API for tests and
+  CI, `/me/telegram`, linking, phone sharing and verification, `/stop`, blocked-bot detection, consent record, bot
+  texts en/hi. **Acceptance:** link and verify on a real phone in < 30 s; a different number is not verified;
+  `/stop` stops messages.
+- **021 · Telegram workspace I.** **Read first:** `docs/10` §5 (groups, sending), §6, §7. `my_chat_member` → chats
+  with rights check; audience and join mode; personal invite links; join-request approval for registered members;
+  ban/unban/mute; forum topics; compose, schedule, preview, per-chat results, edit/pin/delete everywhere; sending
+  limits; attention kinds (join requests, failed sends). **Acceptance:** one post to 10 chats in < 1 min; delete
+  removes it from all; a non-member's join request is declined.
+- **022 · Telegram workspace II.** Events with announcement, reminders and RSVP buttons; broadcasts with a live count,
+  schedule, progress, failures and the weekly soft-limit warning (O8); templates. **Acceptance:** 5,000 fake linked
+  members in < 5 min within limits (fake Bot API); RSVP counts match taps.
+- **023 · Automatic posts.** Publishing a new course, article or Answer makes a Post for the chats chosen for that
+  kind, as a draft or sent at once (owner's choice per kind).
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

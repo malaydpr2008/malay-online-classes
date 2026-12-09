@@ -97,6 +97,12 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Five p
   the Learner page shows account facts and no progress. Opening a Learner's page and downloading a report are
   recorded as `AuthEvent` (`learner_viewed`, `report_exported`).
 
+## Member data and Telegram (planned, slices 019–023, `docs/10-profile-and-telegram.md` §7–§8)
+- A member's email, phone and profile details are seen by the member and staff only, never by other members (tests).
+  Opening a member's page and every CSV export are `AuthEvent`s, as for Learners today.
+- New screens start with Super Admin and Admin only (Reports → Members, the Telegram group); who else gets them is
+  open (O9), e.g. a "Community manager" role later. Each screen has one permission, like the workspace's.
+
 ## Admin 2FA policy ([ADR-0006](adr/0006-admin-2fa-policy.md))
 `/admin/` (and, from slice 002, the Wagtail admin) opens only when **all** of these hold:
 
