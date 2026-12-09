@@ -76,8 +76,9 @@ test("unknown filter values are ignored", async ({ page }) => {
 test("subject pages in English and Hindi", async ({ page }) => {
   await page.goto("/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1, name: "Mathematics" })).toBeVisible();
-  // + the seeded video course, masterclass and YouTube-synced course
-  await expect(page.getByTestId("course-card")).toHaveCount(4);
+  // + the seeded video course, masterclass and YouTube-synced course; courses-author.spec.ts may have its own
+  // Mathematics course published for a moment in the other worker
+  await expect(page.getByTestId("course-card").filter({ hasNotText: "Fractions made easy" })).toHaveCount(4);
   await page.goto("/hi/subjects/mathematics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEVANAGARI);
   expect((await page.goto("/subjects/no-such-subject"))?.status()).toBe(404);
