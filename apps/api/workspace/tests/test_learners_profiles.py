@@ -31,9 +31,11 @@ def member(name: str, phone: str = "", **answers: Any) -> Any:
         full_name=name,
         phone=phone,
     )
-    assert (
-        save_answers(user, {key.replace("_", "-"): value for key, value in answers.items()}) == {}
-    )
+    # `klass` stands for the "class" question (a Python keyword)
+    given = {
+        key.replace("_", "-").replace("klass", "class"): value for key, value in answers.items()
+    }
+    assert save_answers(user, given) == {}
     return user
 
 
@@ -45,20 +47,20 @@ def people():
             "Asha",
             "+919800000001",
             i_am=["student"],
-            **{"class": ["class-10"]},
+            klass=["class-10"],
             state=["rajasthan"],
             city="Dungarpur",
         ),
-        "bhavya": member("Bhavya", i_am=["student"], **{"class": ["class-10"]}, state=["gujarat"]),
+        "bhavya": member("Bhavya", i_am=["student"], klass=["class-10"], state=["gujarat"]),
         "chirag": member(
             "Chirag",
             "+919800000003",
             i_am=["student"],
-            **{"class": ["class-12"]},
+            klass=["class-12"],
             state=["rajasthan"],
         ),
         # a class answer kept from when he was a Student: hidden, so it counts as missing
-        "dev": member("Dev", "+919800000004", i_am=["student"], **{"class": ["class-10"]}),
+        "dev": member("Dev", "+919800000004", i_am=["student"], klass=["class-10"]),
         "esha": member("Esha"),
     }
 
