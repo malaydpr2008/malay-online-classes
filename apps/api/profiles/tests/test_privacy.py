@@ -86,7 +86,7 @@ def test_no_endpoint_shows_another_members_private_data(owner, who):
     for route, _ in _gets():
         response = client.get(_path(route, owner.pk))
         raw = (
-            b"".join(response.streaming_content)
+            b"".join(getattr(response, "streaming_content"))  # noqa: B009  (typing only)
             if getattr(response, "streaming", False)
             else response.content
         )

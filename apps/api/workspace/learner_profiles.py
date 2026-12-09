@@ -39,8 +39,8 @@ class Filters:
 def parse(params: QueryDict) -> Filters:
     """`phone`, `a_<key>` and `t_<key>` from the query string; anything else is ignored."""
     found = Filters(phone=params.get("phone", "") if params.get("phone") in PHONE else "")
-    for name, value in params.items():
-        value = value.strip()[:100]
+    for name in params:
+        value = str(params.get(name, "")).strip()[:100]
         if not value:
             continue
         if name.startswith("a_"):

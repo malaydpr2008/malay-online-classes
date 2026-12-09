@@ -197,7 +197,9 @@ class LearnersView(WorkspacePage):
         users = learners.search(query, role, filters.phone, filters.answers, filters.texts)
         return query, role, filters, users
 
-    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+    def get(  # type: ignore[override]  # the CSV streams (StreamingHttpResponse)
+        self, request: HttpRequest, *args: Any, **kwargs: Any
+    ) -> HttpResponseBase:
         if request.GET.get("export") != "csv":
             return super().get(request, *args, **kwargs)
         _, _, _, users = self.found()

@@ -86,10 +86,11 @@ test("an Admin adds a question with Hindi wording; members answer it; archiving 
   await page.getByLabel("Kind").selectOption("choice");
   await page.getByLabel("Question (English)").fill(label);
   await page.getByLabel("Question (Hindi)").fill(`बोर्ड ${key}`);
-  for (const [index, [choiceKey, en_, hi]] of [
+  const choices: [string, string, string][] = [
     ["cbse", "CBSE", "सीबीएसई"],
     ["rbse", "RBSE", "आरबीएसई"],
-  ].entries()) {
+  ];
+  for (const [index, [choiceKey, en_, hi]] of choices.entries()) {
     await page.getByRole("button", { name: "Add choice" }).click();
     await page.locator(`[name="choices-${index}-key"]`).fill(choiceKey);
     await page.locator(`[name="choices-${index}-label_en"]`).fill(en_);

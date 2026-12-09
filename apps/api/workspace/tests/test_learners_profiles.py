@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+from typing import Any
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -23,7 +24,7 @@ pytestmark = pytest.mark.django_db
 User = get_user_model()
 
 
-def member(name: str, phone: str = "", **answers):
+def member(name: str, phone: str = "", **answers: Any) -> Any:
     user = User.objects.create_user(
         email=f"{name.lower()}@example.com",
         password="x-Pass-12345",
