@@ -59,6 +59,10 @@ def test_get_returns_contract_shape(client, user):
         "roles",
         "is_staff",
         "date_joined",
+        # slice 019
+        "bio",
+        "phone_prompt_later",
+        "details_note_dismissed",
     }
     assert body["email"] == "p@x.com" and body["full_name"] == "Priya Shah"
     assert body["roles"] == ["Student"] and body["is_staff"] is False

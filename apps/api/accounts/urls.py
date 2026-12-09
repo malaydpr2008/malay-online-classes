@@ -11,6 +11,7 @@ urlpatterns = [
         name="me-page-edit-link",
     ),
     path("avatar/", views.AvatarView.as_view(), name="me-avatar"),
+    path("prompts/", views.PromptView.as_view(), name="me-prompts"),
     path("consents/", views.ConsentListView.as_view(), name="me-consents"),
     path("export/", views.ExportCreateView.as_view(), name="me-export"),
     path("export/<uuid:id>/", views.ExportDetailView.as_view(), name="me-export-detail"),

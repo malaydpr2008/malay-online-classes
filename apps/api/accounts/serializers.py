@@ -9,6 +9,7 @@ from allauth.mfa.models import Authenticator
 from rest_framework import serializers
 
 from .models import ConsentRecord, DataExport, User
+from .phones import normalize as normalize_phone
 from .roles import role_names
 
 
@@ -18,6 +19,9 @@ class MeSerializer(serializers.ModelSerializer):
     has_usable_password = serializers.SerializerMethodField()
     mfa_enabled = serializers.SerializerMethodField()
     roles = serializers.SerializerMethodField()
+    # slice 019: the member's own choices on the welcome card and the /me note
+    phone_prompt_later = serializers.SerializerMethodField()
+    details_note_dismissed = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -34,6 +38,9 @@ class MeSerializer(serializers.ModelSerializer):
             "roles",
             "is_staff",
             "date_joined",
+            "bio",
+            "phone_prompt_later",
+            "details_note_dismissed",
         ]
         read_only_fields = fields
 
@@ -54,13 +61,30 @@ class MeSerializer(serializers.ModelSerializer):
     def get_roles(self, user: User) -> list[str]:
         return role_names(user)
 
+    def get_phone_prompt_later(self, user: User) -> bool:
+        return user.phone_prompt_later_at is not None
+
+    def get_details_note_dismissed(self, user: User) -> bool:
+        return user.details_note_dismissed_at is not None
+
 
 class MeUpdateSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(max_length=150, min_length=1, allow_blank=False)
+    # declared (not copied from the model) so the E.164 validator runs after `validate_phone`
+    # has turned an Indian-style number into E.164 (slice 019 research R3); the view's
+    # `full_clean` applies the model validator to the result.
+    phone = serializers.CharField(max_length=32, allow_blank=True, required=False)
 
     class Meta:
         model = User
-        fields = ["full_name", "phone", "preferred_language"]
+        fields = ["full_name", "phone", "preferred_language", "bio"]
+
+    def validate_phone(self, value: str) -> str:
+        # typed the Indian way (spaces, leading 0, no +91) → E.164; the model validator decides
+        return normalize_phone(value)
+
+    def validate_bio(self, value: str) -> str:
+        return value.strip()
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         # run the model's field validators (E.164 phone, language choices)
@@ -97,3 +121,10 @@ class ConsentRecordSerializer(serializers.ModelSerializer):
         model = ConsentRecord
         fields = ["purpose", "terms_version", "privacy_version", "source", "granted_at"]
         read_only_fields = fields
+
+
+class PromptSerializer(serializers.Serializer):
+    """A member's answer to one of the gentle prompts (slice 019): "Later" on the phone card, or the
+    "Add more about you" note dismissed. The first time is kept."""
+
+    prompt = serializers.ChoiceField(choices=["phone_later", "details_note"])

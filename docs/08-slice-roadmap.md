@@ -34,7 +34,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018b | Editor comfort (admin links on the site, block and page type help, Hindi snippet copies and slugs) | 018a | ✅ (`specs/018b-editor-comfort/`) |
 | 018c | Workspace comfort (page templates, list search, Hindi to update, dashboard quick actions) | 018b | ✅ (`specs/018c-workspace-comfort/`) |
 | 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ✅ (`specs/018d-no-lost-content/`; SC-004 cost accepted: validation.md) |
-| 019 | Member profiles: phone once signed up, optional profile details, profile page, profile filters and export in Reports → Learners | 001, 015 | 🟨 (`specs/019-member-profiles/`) |
+| 019 | Member profiles: phone once signed up, optional profile details, profile page, profile filters and export in Reports → Learners | 001, 015 | 🟦 (`specs/019-member-profiles/`) |
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ⬜ |
 | 021 | Telegram workspace I: chats, invite links, join requests, posts (compose, schedule, edit, pin, delete) | 020 | ⬜ |
 | 022 | Telegram workspace II: events with reminders and RSVP, broadcasts to members, templates | 021 | ⬜ |
