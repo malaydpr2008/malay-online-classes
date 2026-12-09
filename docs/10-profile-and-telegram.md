@@ -47,9 +47,12 @@ The account is the one from slice 001 (`accounts.User`: email login, `full_name`
 | Data export and deletion | Include profile answers, the Telegram link, RSVPs and deliveries; deletion unlinks Telegram and (if staff chose "remove on deletion") removes the person from our groups |
 
 ## 3. Profile details
-A set of easy, basic questions, **all optional** (owner D6); the list is data, so the owner can change it later without code: **ProfileField**
-(`key`, `label_en/hi`, `kind` `text`·`choice`·`multi`·`number`·`date`, `choices`, `required`, `shown_if` (simple
-rule), `order`, `archived`) and **ProfileAnswer** (`user`, `field`, `value` JSON).
+A set of easy, basic questions, **all optional** (owner D6); the list is data, so the owner can change it later
+without code. **Built in slice 019** (app `profiles`, `specs/019-member-profiles/data-model.md`):
+**ProfileQuestion** (`key`, `label_en/hi`, `hint_en/hi`, `kind` `text`·`choice`·`multi`·`subjects`, `max_length`,
+`shown_if` (one choice of another question), `sort_order`, `archived`; no `required`: nothing is) with inline
+**ProfileChoice** (stable `key`, `label_en/hi`, `archived`), and **ProfileAnswer** (`user`, `question`, `text` or
+`choices` keys). Settings → Profile questions (Admin) edits them; nothing is deleted, only archived.
 
 | Field | When asked | Notes |
 |---|---|---|

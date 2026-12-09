@@ -389,6 +389,23 @@ over everything else.
   (`hindi-sample-question`). Write sample text as real content: generic text moves meaning search.
   `just language-load` times the reads.
 
+## Member profiles (slice 019, `apps/api/profiles/`, docs/10)
+- **Nothing is ever required** (owner D6): no page, course or article waits on a phone or an answer. Sign-up is
+  unchanged (D7, SC-003): never edit the auth specs and tests for profile work.
+- Phone: `accounts.phones.normalize()` turns Indian-style numbers into E.164 (`98765 43210` → `+919876543210`).
+  `User.ask_phone` (no phone and no Later) reaches the web as the session's `ask_phone`; the shell script shows
+  the server-rendered `PhoneCard` (hidden on `/auth/*` and `/me/welcome`). Later is final (`POST me/prompts/`).
+- Questions are data (`ProfileQuestion` + inline `ProfileChoice`, Settings → Profile questions, Admin only, never
+  deleted: archive). Answers store choice **keys** (Subjects: `translation_key`), so rewording changes no answer.
+- Every read goes through `profiles.selectors` (hidden `shown_if` answers are kept but never shown or filtered on);
+  writes through `profiles.services.save_answers` (all or nothing). Member API `GET/PUT /api/v1/me/profile/?lang=`;
+  web `components/account/ProfileDetails` via `@/lib/me` (`getProfile`, `saveProfile`).
+- Staff: Reports → Learners filters (`phone`, `a_<key>`, `t_<key>`), CSV (`?export=csv`, streamed, audited
+  `report_exported` with the filter string), Learner page profile (`workspace/learner_profiles.py`).
+- Privacy: export `format_version` 5 (`bio`, `profile_details`, `prompts`); answers leave with the account
+  (CASCADE). `profiles/tests/test_privacy.py` walks every `/api/v1/` GET as another member and a visitor.
+- `just seed-profiles` (40 `member-NN@seed.example.com`, 5 without a phone; `--volume N`).
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this
