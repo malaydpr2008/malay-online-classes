@@ -809,6 +809,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/prompts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The member's answer to a gentle prompt (slice 019): "Later" on the phone card (final:
+         *     never asked again, FR-006) or the "Add more about you" note dismissed (FR-014). Idempotent:
+         *     the first time is kept.
+         */
+        post: operations["me_prompts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/question-suggestions/": {
         parameters: {
             query?: never;
@@ -2831,8 +2852,10 @@ export interface components {
         };
         Me: {
             readonly avatar_url: string | null;
+            readonly bio: string;
             /** Format: date-time */
             readonly date_joined: string;
+            readonly details_note_dismissed: boolean;
             /**
              * Email address
              * Format: email
@@ -2845,6 +2868,7 @@ export interface components {
             readonly is_staff: boolean;
             readonly mfa_enabled: boolean;
             readonly phone: string;
+            readonly phone_prompt_later: boolean;
             readonly preferred_language: components["schemas"]["LanguageEnum"];
             readonly roles: string[];
         };
@@ -3105,6 +3129,7 @@ export interface components {
             text?: string;
         };
         PatchedMeUpdateRequest: {
+            bio?: string;
             full_name?: string;
             phone?: string;
             preferred_language?: components["schemas"]["LanguageEnum"];
@@ -3181,6 +3206,19 @@ export interface components {
          */
         PlayableProviderEnum: "self" | "youtube";
         PreviewPayload: components["schemas"]["PagePreview"] | components["schemas"]["CoursesIndexPreview"] | components["schemas"]["CoursePreview"] | components["schemas"]["MasterclassPreview"] | components["schemas"]["LessonPreview"] | components["schemas"]["AnswersIndexPreview"] | components["schemas"]["QuestionPreview"] | components["schemas"]["ArticlePreview"];
+        /**
+         * @description * `phone_later` - phone_later
+         *     * `details_note` - details_note
+         * @enum {string}
+         */
+        PromptEnum: "phone_later" | "details_note";
+        /**
+         * @description A member's answer to one of the gentle prompts (slice 019): "Later" on the phone card, or the
+         *     "Add more about you" note dismissed. The first time is kept.
+         */
+        PromptRequest: {
+            prompt: components["schemas"]["PromptEnum"];
+        };
         /**
          * @description * `account` - Account (terms & privacy)
          * @enum {string}
@@ -3650,6 +3688,7 @@ export interface components {
             user: components["schemas"]["SessionUser"] | null;
         };
         SessionUser: {
+            ask_phone: boolean;
             avatar_url: string | null;
             can_admin: boolean;
             /** Format: email */
@@ -5967,6 +6006,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MergeResult"];
                 };
+            };
+        };
+    };
+    me_prompts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PromptRequest"];
+                "multipart/form-data": components["schemas"]["PromptRequest"];
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

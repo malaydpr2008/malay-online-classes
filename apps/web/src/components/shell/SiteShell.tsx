@@ -6,6 +6,7 @@ import type { SiteChrome } from "@/lib/cms";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileTabBar } from "./MobileTabBar";
+import { PhoneCard } from "./PhoneCard";
 import { SkipLink } from "./SkipLink";
 import { StaffLinks } from "./StaffLinks";
 
@@ -47,6 +48,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
       <MobileTabBar navItems={menuOrder(navItems)} />
       {/* staff-only admin links, revealed by the shell script (018b) */}
       <StaffLinks />
+      {/* "Add your phone number" for members without one, revealed by the shell script (019) */}
+      <PhoneCard />
     </>
   );
 }

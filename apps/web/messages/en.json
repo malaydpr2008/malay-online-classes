@@ -184,7 +184,7 @@
       "email": "Email address",
       "emailHint": "Your sign-in email can't be changed here yet.",
       "phone": "Phone (optional)",
-      "phoneHint": "International format, e.g. +919876543210",
+      "phoneHint": "Your 10-digit mobile number, or + and your country code.",
       "language": "Preferred language",
       "languageHint": "The site opens in this language when you visit the home page.",
       "save": "Save changes",
@@ -195,7 +195,9 @@
       "change": "Change photo",
       "remove": "Remove photo",
       "uploaded": "Your photo was updated.",
-      "removed": "Your photo was removed."
+      "removed": "Your photo was removed.",
+      "phoneMissing": "Add your phone number so we can reach you about classes and updates.",
+      "memberSince": "Member since {date}"
     },
     "security": {
       "title": "Sign-in & security",
@@ -246,7 +248,7 @@
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
-      "phone": "Enter the phone number in international format, e.g. +919876543210.",
+      "phone": "Enter a valid phone number: your 10-digit mobile number, or + and your country code.",
       "fullName": "Please enter your name (up to 150 characters).",
       "fileTooLarge": "The image must be 2 MB or smaller.",
       "fileInvalid": "This file is not a valid JPG, PNG or WebP image."
@@ -280,6 +282,14 @@
       "deleteConfirm": "Yes, delete my account",
       "deleted": "Your account is deactivated and will be deleted on {date}. We've emailed you the details. Changed your mind? Just sign in before then.",
       "home": "Go to the home page"
+    },
+    "welcome": {
+      "title": "Add your phone number",
+      "intro": "So we can reach you about classes and updates. Only you and our team can see it.",
+      "phone": "Phone number",
+      "save": "Save",
+      "later": "Later",
+      "saved": "Thank you! Your phone number was saved."
     }
   },
   "cms": {
@@ -1008,5 +1018,13 @@
   "staff": {
     "adminWorkspace": "Admin workspace",
     "editThisPage": "Edit this page"
+  },
+  "welcome": {
+    "card": {
+      "title": "Welcome! Add your phone number",
+      "body": "So we can reach you about classes and updates. It takes a minute.",
+      "add": "Add phone number",
+      "later": "Later"
+    }
   }
 }

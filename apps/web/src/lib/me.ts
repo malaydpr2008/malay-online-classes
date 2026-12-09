@@ -20,12 +20,22 @@ export async function getMe(): Promise<Me | null> {
 }
 
 export async function updateMe(
-  body: Partial<Pick<Me, "full_name" | "phone" | "preferred_language">>,
+  body: Partial<Pick<Me, "full_name" | "phone" | "preferred_language" | "bio">>,
 ): Promise<{ me?: Me; errors?: FieldErrors }> {
   await getConfig(); // ensures the CSRF cookie
   const { data, error } = await api().PATCH("/api/v1/me/", { body });
   return data ? { me: data } : { errors: (error as FieldErrors) ?? { detail: ["error"] } };
 }
+
+/** The member's answer to a gentle prompt (slice 019): "Later" on the phone card (final) or the details note. */
+async function answerPrompt(prompt: "phone_later" | "details_note"): Promise<boolean> {
+  await getConfig(); // ensures the CSRF cookie
+  const { response } = await api().POST("/api/v1/me/prompts/", { body: { prompt } });
+  return response.ok;
+}
+
+export const laterPhone = () => answerPrompt("phone_later");
+export const dismissDetailsNote = () => answerPrompt("details_note");
 
 export async function uploadAvatar(file: File): Promise<{ me?: Me; status: number }> {
   await getConfig();

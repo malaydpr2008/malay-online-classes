@@ -98,6 +98,14 @@ export function ProfileForm() {
             {t("profile.photo")}
           </h2>
           <p className="text-sm text-muted">{t("profile.photoHint")}</p>
+          <p className="text-sm text-muted" data-member-since>
+            {t("profile.memberSince", {
+              date: new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+                dateStyle: "long",
+                timeZone: "Asia/Kolkata",
+              }).format(new Date(me.date_joined)),
+            })}
+          </p>
           <div className="flex flex-wrap gap-2">
             <label className={buttonClasses({ variant: "outline", size: "sm", className: "min-h-11 cursor-pointer" })}>
               {me.avatar_url ? t("profile.change") : t("profile.upload")}
@@ -139,7 +147,8 @@ export function ProfileForm() {
           autoComplete="tel"
           inputMode="tel"
           defaultValue={me.phone}
-          hint={t("profile.phoneHint")}
+          // a quiet reminder while no phone is given (slice 019 FR-006); nothing requires it
+          hint={me.phone ? t("profile.phoneHint") : `${t("profile.phoneMissing")} ${t("profile.phoneHint")}`}
           error={errors.phone}
         />
         <div className="space-y-1.5">

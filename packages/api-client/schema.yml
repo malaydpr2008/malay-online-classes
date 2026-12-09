@@ -1844,6 +1844,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/MergeResult'
           description: ''
+  /api/v1/me/prompts/:
+    post:
+      operationId: me_prompts_create
+      description: |-
+        The member's answer to a gentle prompt (slice 019): "Later" on the phone card (final:
+        never asked again, FR-006) or the "Add more about you" note dismissed (FR-014). Idempotent:
+        the first time is kept.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromptRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: Recorded
   /api/v1/me/question-suggestions/:
     get:
       operationId: me_question_suggestions_list
@@ -4889,9 +4916,20 @@ components:
           type: string
           format: date-time
           readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        phone_prompt_later:
+          type: boolean
+          readOnly: true
+        details_note_dismissed:
+          type: boolean
+          readOnly: true
       required:
       - avatar_url
+      - bio
       - date_joined
+      - details_note_dismissed
       - email
       - email_verified
       - full_name
@@ -4900,6 +4938,7 @@ components:
       - is_staff
       - mfa_enabled
       - phone
+      - phone_prompt_later
       - preferred_language
       - roles
     MergeEntryRequest:
@@ -5066,14 +5105,13 @@ components:
           minLength: 1
           maxLength: 150
         phone:
-          oneOf:
-          - type: string
-            pattern: ^\+[1-9]\d{7,14}$
-            maxLength: 20
-          - type: string
-            maxLength: 0
+          type: string
+          maxLength: 32
         preferred_language:
           $ref: '#/components/schemas/LanguageEnum'
+        bio:
+          type: string
+          maxLength: 160
     PatchedSuggestionUpdateRequest:
       type: object
       properties:
@@ -5245,6 +5283,24 @@ components:
           answers_index: '#/components/schemas/AnswersIndexPreview'
           question: '#/components/schemas/QuestionPreview'
           article: '#/components/schemas/ArticlePreview'
+    PromptEnum:
+      enum:
+      - phone_later
+      - details_note
+      type: string
+      description: |-
+        * `phone_later` - phone_later
+        * `details_note` - details_note
+    PromptRequest:
+      type: object
+      description: |-
+        A member's answer to one of the gentle prompts (slice 019): "Later" on the phone card, or the
+        "Add more about you" note dismissed. The first time is kept.
+      properties:
+        prompt:
+          $ref: '#/components/schemas/PromptEnum'
+      required:
+      - prompt
     PurposeEnum:
       enum:
       - account
@@ -5864,7 +5920,10 @@ components:
           - 'null'
         can_admin:
           type: boolean
+        ask_phone:
+          type: boolean
       required:
+      - ask_phone
       - avatar_url
       - can_admin
       - email
