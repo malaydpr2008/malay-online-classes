@@ -33,7 +33,7 @@ test("a new member lands where sign-up returns them and adds a phone from the ca
 
   await card(page).getByRole("link", { name: en.welcome.card.add }).click();
   await expect(page).toHaveURL(/\/me\/welcome\?next=/);
-  await page.getByLabel(en.me.welcome.phone).fill("098765 43210");
+  await page.getByLabel(en.me.welcome.phone, { exact: true }).fill("098765 43210");
   await page.getByRole("button", { name: en.me.welcome.save }).click();
   await expect(page).toHaveURL(new RegExp(`${COURSE}$`), { timeout: slow(15_000) });
   expect(Date.now() - landed, "landing → phone saved (SC-001)").toBeLessThan(slow(30_000));

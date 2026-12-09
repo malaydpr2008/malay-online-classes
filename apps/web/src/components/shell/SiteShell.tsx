@@ -34,6 +34,9 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
         />
       )}
       <Header navItems={navItems} />
+      {/* "Add your phone number" for members without one, revealed by the shell script (019): in the flow, so
+          it pushes the page down and covers nothing */}
+      <PhoneCard />
       {/* the footer (always last) carries the room for the fixed mobile tab bar, so nothing ends under it (016a) */}
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
@@ -48,8 +51,6 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
       <MobileTabBar navItems={menuOrder(navItems)} />
       {/* staff-only admin links, revealed by the shell script (018b) */}
       <StaffLinks />
-      {/* "Add your phone number" for members without one, revealed by the shell script (019) */}
-      <PhoneCard />
     </>
   );
 }

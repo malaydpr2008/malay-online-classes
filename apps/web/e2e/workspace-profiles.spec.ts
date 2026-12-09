@@ -96,7 +96,7 @@ test("an Admin adds a question with Hindi wording; members answer it; archiving 
     await page.locator(`[name="choices-${index}-label_en"]`).fill(en_);
     await page.locator(`[name="choices-${index}-label_hi"]`).fill(hi);
   }
-  await page.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("navigation", { name: "Actions (footer)" }).getByRole("button").first().click();
   await expect(page.getByText(label).first()).toBeVisible();
 
   const context = await browser.newContext();
@@ -117,7 +117,7 @@ test("an Admin adds a question with Hindi wording; members answer it; archiving 
   await page.goto(`${QUESTIONS}?q=${key}`);
   await page.getByRole("link", { name: label }).click();
   await page.locator('input[name="archived"]').check();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("navigation", { name: "Actions (footer)" }).getByRole("button").first().click();
   await ready(member, "/me");
   await expect(member.locator("[data-profile-details]").getByLabel("I am a")).toBeVisible();
   await expect(member.locator("[data-profile-details]").getByLabel(label)).toHaveCount(0);

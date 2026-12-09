@@ -553,11 +553,3 @@
 [data-gallery-filter]:has(input[value="game-dev"]:checked) [data-program]:not([data-program="game-dev"]) {
   display: none;
 }
-
-/* The phone card (slice 019) sits where the staff "Edit this page" pill sits on phones: while the card is
-   open (the shell script marks <html>), the pill steps aside until the member chooses Add or Later. */
-@media (width < 48rem) {
-  html[data-phone-card-open] [data-staff-edit] {
-    display: none;
-  }
-}

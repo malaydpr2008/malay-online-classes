@@ -459,15 +459,10 @@ const SOURCE = function enhance() {
       later.onclick = () => {
         askPhone = false;
         box.hidden = true;
-        html.removeAttribute("data-phone-card-open");
         void post("/api/v1/me/prompts/", { prompt: "phone_later" }).catch(() => null);
       };
     }
-    if (box.hidden === show) {
-      box.hidden = !show;
-      if (show) html.setAttribute("data-phone-card-open", "");
-      else html.removeAttribute("data-phone-card-open");
-    }
+    if (box.hidden === show) box.hidden = !show;
   };
 
   const handlers: Record<string, (element: HTMLElement) => boolean> = {

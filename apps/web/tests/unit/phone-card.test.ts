@@ -43,7 +43,6 @@ const card = () => document.querySelector<HTMLElement>("[data-phone-card]")!;
 beforeEach(() => {
   localStorage.clear();
   document.body.innerHTML = CARD;
-  document.documentElement.removeAttribute("data-phone-card-open");
   document.cookie = "csrftoken=tok";
   at("/courses/algebra?x=1");
   vi.stubGlobal(
@@ -68,7 +67,6 @@ describe("phone card", () => {
       run();
       await settle();
       expect(card().hidden).toBe(true);
-      expect(document.documentElement.hasAttribute("data-phone-card-open")).toBe(false);
     }
   });
 
@@ -77,7 +75,6 @@ describe("phone card", () => {
     run();
     await settle();
     expect(card().hidden).toBe(false);
-    expect(document.documentElement.hasAttribute("data-phone-card-open")).toBe(true);
     const add = document.querySelector<HTMLAnchorElement>("[data-phone-add]")!;
     expect(add.getAttribute("href")).toBe(`/me/welcome?next=${encodeURIComponent("/courses/algebra?x=1")}`);
   });
@@ -115,6 +112,5 @@ describe("phone card", () => {
     expect(posts[0]!.init?.method).toBe("POST");
     expect(JSON.parse(String(posts[0]!.init?.body))).toEqual({ prompt: "phone_later" });
     expect((posts[0]!.init?.headers as Record<string, string>)["X-CSRFToken"]).toBe("tok");
-    expect(document.documentElement.hasAttribute("data-phone-card-open")).toBe(false);
   });
 });
