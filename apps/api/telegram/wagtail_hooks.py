@@ -15,9 +15,10 @@ from workspace.wagtail_hooks import PermissionMenuItem
 
 from . import joining, posts
 from .models import MANAGE_TELEGRAM, RUN_TELEGRAM
-from .post_admin import PostViewSet, allowed
+from .post_admin import PostViewSet, allowed, name_the_save_button
 
 register_snippet(PostViewSet)
+hooks.register("construct_snippet_action_menu", name_the_save_button)
 
 
 def _post_url(name: str) -> str:

@@ -20,9 +20,10 @@ from django.utils.text import Truncator
 from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.menu import MenuItem
-from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, ObjectList
+from wagtail.admin.panels import FieldPanel, HelpPanel, InlinePanel, MultiFieldPanel, ObjectList
 from wagtail.admin.ui.tables import Column, DateColumn
 from wagtail.permission_policies import ModelPermissionPolicy
+from wagtail.snippets.action_menu import SaveMenuItem
 from wagtail.snippets.views.snippets import (
     CreateView,
     DeleteView,
@@ -156,8 +157,15 @@ BUTTONS = InlinePanel(
     panels=[FieldPanel("label"), FieldPanel("url")],
     help_text="Shown under the message, one a row. Not possible under several photos.",
 )
+NEXT = HelpPanel(
+    "<p>Saving sends nothing. Press “Save and go to sending” at the bottom: the next page shows "
+    "the post as Telegram will, with the buttons to send it to you only, to send it now or to "
+    "schedule it.</p>",
+    heading="How it works",
+)
 WRITE = ObjectList(
     [
+        NEXT,
         FieldPanel("targets"),
         FieldPanel("kind"),
         BODY,
@@ -197,6 +205,26 @@ def _correction(post: Post) -> Any:
     return ObjectList(panels, base_form_class=PostForm).bind_to_model(Post)
 
 
+class SavePostItem(SaveMenuItem):
+    """The form has no send buttons, so its one button says where they are."""
+
+    template_name = "telegram/save_post.html"
+
+    def get_context_data(self, parent_context: Any) -> Any:
+        context = super().get_context_data(parent_context)
+        post = context.get("instance")
+        context["words"] = "Save and go to sending" if not post or post.is_open else "Save"
+        return context
+
+
+def name_the_save_button(menu_items: list[Any], request: HttpRequest, context: Any) -> None:
+    if context["model"] is Post:
+        menu_items[:] = [
+            SavePostItem(order=item.order) if item.name == "action-save" else item
+            for item in menu_items
+        ]
+
+
 class OpensThePost:
     """After saving, the post's own page."""
 
@@ -214,7 +242,10 @@ class OpensThePost:
 
 
 class PostCreateView(OpensThePost, CreateView):
-    success_message = "Saved as a draft. Nothing was sent yet."
+    success_message = (
+        "Saved as a draft. Nothing was sent yet: choose below. You find this post again under "
+        "Telegram → Posts."
+    )
 
     def save_instance(self) -> Any:
         self.form.instance.author = self.request.user
