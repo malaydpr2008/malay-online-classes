@@ -17,6 +17,7 @@ import {
   type TelegramState,
 } from "@/lib/me";
 import { QrCode } from "./QrCode";
+import { TelegramGroups } from "./TelegramGroups";
 
 const POLL_MS = 3000;
 
@@ -110,7 +111,10 @@ export function TelegramConnect() {
       ) : state === "unavailable" ? (
         <Alert>{t("unavailable")}</Alert>
       ) : state.connected ? (
-        <Connected state={state} onUpdates={onUpdates} onDisconnect={onDisconnect} />
+        <>
+          <Connected state={state} onUpdates={onUpdates} onDisconnect={onDisconnect} />
+          <TelegramGroups />
+        </>
       ) : (
         <Connect link={link} waiting={waiting} onTick={onTick} />
       )}

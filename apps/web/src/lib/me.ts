@@ -114,6 +114,18 @@ export async function setTelegramUpdates(updates: boolean): Promise<TelegramStat
   return data ?? null;
 }
 
+export type TelegramGroup = Schemas["TelegramGroup"];
+
+/** The groups and channels this member may join, or null when the call failed. */
+export async function telegramGroups(): Promise<TelegramGroup[] | null> {
+  try {
+    const { data } = await api().GET("/api/v1/me/telegram/groups/");
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function disconnectTelegram(): Promise<boolean> {
   await getConfig();
   const { response } = await api().DELETE("/api/v1/me/telegram/");
