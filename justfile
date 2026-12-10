@@ -92,6 +92,10 @@ seed-workspace *args: _require-up
 seed-profiles *args: _require-up
 	{{dc}} exec api python manage.py seed_profiles {{args}}
 
+# Demo Telegram chats and a draft post (slice 021; after `seed-profiles`; `--volume N` for timing)
+seed-telegram *args: _require-up
+	{{dc}} exec api python manage.py seed_telegram {{args}}
+
 # Dashboard and course-report timings, cold and warm (slice 015 SC-002; after `just seed-workspace --volume`)
 workspace-load: _require-up
 	{{dc}} exec api python manage.py workspace_timing

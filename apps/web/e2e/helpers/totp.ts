@@ -22,6 +22,13 @@ export function totp(secret: string, at = Date.now()): string {
   return value.toString().padStart(6, "0");
 }
 
+/** The code now, with time left to type it and have it checked (the server accepts no code after its 30 s). */
+export async function typableTotp(secret: string): Promise<string> {
+  const left = 30_000 - (Date.now() % 30_000);
+  if (left < 8_000) await new Promise((done) => setTimeout(done, left + 200));
+  return totp(secret);
+}
+
 /** A code that differs from `used` (allauth rejects a code reused within its 30 s window). */
 export async function freshTotp(secret: string, used: string): Promise<string> {
   for (;;) {

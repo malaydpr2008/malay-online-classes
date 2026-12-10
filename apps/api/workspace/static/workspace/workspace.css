@@ -290,3 +290,56 @@ a.workspace-card:focus-visible {
     margin-bottom: 0.625rem;
   }
 }
+
+/* Slice 021: a Telegram post as it will look */
+/* Links inside sentences are told apart by more than their colour; each choice and fold is easy to press */
+.workspace-page p a:not(.button) {
+  text-decoration: underline;
+}
+
+.telegram-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+.workspace-page summary {
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.telegram-bubble {
+  max-width: 26rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.875rem;
+  background: var(--w-color-surface-page);
+  overflow-wrap: anywhere;
+}
+
+.telegram-bubble__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.telegram-bubble__photo {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.telegram-bubble__text {
+  white-space: pre-wrap;
+}
+
+.telegram-bubble__button {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.5rem;
+  text-align: center;
+}

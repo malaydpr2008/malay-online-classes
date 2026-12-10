@@ -317,6 +317,12 @@ CELERY_BEAT_SCHEDULE = {
     "search-prune": {"task": "search.prune", "schedule": crontab(hour=3, minute=40)},  # UTC
     # slice 020: expired connect codes, and handled-update rows older than a week
     "telegram-purge": {"task": "telegram.purge", "schedule": crontab(hour=3, minute=50)},  # UTC
+    # slice 021: scheduled posts and what a stopped worker left; rights and counts of our chats
+    "telegram-due": {"task": "telegram.due", "schedule": 60.0},
+    "telegram-check-chats": {
+        "task": "telegram.check_chats",
+        "schedule": crontab(hour=22, minute=20),  # daily, 03:50 IST
+    },
     # scheduled go-live and expiry of pages and articles (slice 018, research R11)
     "cms-publish-scheduled": {"task": "cms.publish_scheduled", "schedule": 60.0},
 }

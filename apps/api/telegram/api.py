@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 from accounts.models import User
 from accounts.views import AccountWriteThrottle
 
-from . import access, linking, updates
+from . import access, joining, linking, updates
 from .models import TelegramAccount
 
 SECRET_HEADER = "X-Telegram-Bot-Api-Secret-Token"  # noqa: S105  (a header's name)
@@ -142,6 +142,47 @@ class TelegramView(APIView):
         if account is not None:
             linking.disconnect(account, source=linking.Source.WEBSITE)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class TelegramGroupSerializer(serializers.Serializer):
+    title = serializers.CharField()
+    kind = serializers.ChoiceField(choices=["group", "channel"])
+    joining = serializers.ChoiceField(choices=["approval", "open"])
+    state = serializers.ChoiceField(choices=["none", "waiting", "in"])
+    url = serializers.URLField()
+
+
+class TelegramGroupsView(APIView):
+    """The groups and channels this member may join (slice 021, contracts/me-telegram-groups.md)."""
+
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+    @extend_schema(
+        operation_id="me_telegram_groups_list",
+        tags=["me"],
+        responses={
+            200: TelegramGroupSerializer(many=True),
+            404: OpenApiResponse(description="Not available"),
+        },
+    )
+    def get(self, request: Request) -> Response:
+        user = cast(User, request.user)
+        if not access.shown_to(user):
+            raise Http404
+        rows = [
+            {
+                "title": found.chat.title,
+                "kind": "channel" if found.chat.is_channel else "group",
+                "joining": found.chat.join_mode,
+                "state": found.state,
+                "url": found.chat.invite_link,
+            }
+            for found in joining.groups_for(user)
+        ]
+        response = Response(TelegramGroupSerializer(rows, many=True).data)
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class TelegramCodeView(APIView):

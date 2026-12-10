@@ -16,10 +16,11 @@ from django.utils import timezone
 from accounts.tasks import mask_address
 from engagement.names import short_name
 
-from . import linking, texts
+from . import chats, joining, linking, members, texts
 from .linking import Outcome, Person
-from .messages import REMOVE_KEYBOARD, phone_keyboard, reply
+from .messages import REMOVE_KEYBOARD, decline_stranger, phone_keyboard, reply
 from .models import HandledUpdate, TelegramAccount
+from .tasks import let_in
 
 logger = logging.getLogger(__name__)
 Kind = HandledUpdate.Kind
@@ -29,7 +30,13 @@ Result = tuple[str, str]
 def receive(update: dict[str, Any]) -> None:
     """Handles an update once. A bug in a handler is recorded, not raised: otherwise Telegram
     would repeat the same update and hold back those behind it. A lost database does raise, so
-    Telegram tries again."""
+    Telegram tries again.
+
+    What people write in our groups reaches us too, because the bot is an admin there. It is
+    dropped here, before the database (021 FR-023)."""
+    message = update.get("message")
+    if isinstance(message, dict) and not _is_private(message) and not chats.concerns_us(message):
+        return
     with transaction.atomic():
         row, created = HandledUpdate.objects.get_or_create(update_id=int(update["update_id"]))
         if not created:
@@ -55,10 +62,18 @@ def receive(update: dict[str, Any]) -> None:
 def _handle(update: dict[str, Any]) -> Result:
     membership = update.get("my_chat_member")
     if isinstance(membership, dict):
-        return _membership(membership)
+        return _membership(membership) if _is_private(membership) else chats.bot_changed(membership)
+    request = update.get("chat_join_request")
+    if isinstance(request, dict):
+        return _join_request(request)
+    moved = update.get("chat_member")
+    if isinstance(moved, dict):
+        return members.followed(moved)
     message = update.get("message")
-    if not isinstance(message, dict) or not _is_private(message):
+    if not isinstance(message, dict):
         return Kind.IGNORED, Outcome.OK
+    if not _is_private(message):
+        return chats.group_event(message)
     sender = message.get("from") or {}
     if not sender.get("id") or sender.get("is_bot"):
         return Kind.IGNORED, Outcome.OK
@@ -68,10 +83,7 @@ def _handle(update: dict[str, Any]) -> Result:
         .filter(tg_user_id=sender["id"])
         .first()
     )
-    if account is not None:
-        language = account.user.preferred_language
-    else:
-        language = "hi" if str(sender.get("language_code") or "").startswith("hi") else "en"
+    language = _language(sender) if account is None else account.user.preferred_language
     person = Person(
         id=int(sender["id"]),
         first_name=str(sender.get("first_name") or "")[:128],
@@ -97,12 +109,50 @@ def _handle(update: dict[str, Any]) -> Result:
         linking.set_updates(account, on=False, source=linking.Source.TELEGRAM)
         reply(person.id, "updates_off", language)
         return Kind.STOP, Outcome.OK
+    if command == "/groups":
+        _groups(person, account)
+        return Kind.GROUPS, Outcome.OK
     if command == "/disconnect" or " ".join(words) in texts.BUTTONS["not_mine"]:
         linking.disconnect(account, source=linking.Source.TELEGRAM)
         reply(person.id, "disconnected", language, REMOVE_KEYBOARD)
         return Kind.DISCONNECT, Outcome.OK
     reply(person.id, "help", language)
     return Kind.HELP, Outcome.OK
+
+
+def _language(sender: dict[str, Any]) -> str:
+    """A stranger's: what their Telegram is set to."""
+    return "hi" if str(sender.get("language_code") or "").startswith("hi") else "en"
+
+
+def _join_request(request: dict[str, Any]) -> Result:
+    kind, outcome, row = joining.asked(request)
+    if outcome == Outcome.DECLINED:
+        sender = request["from"]
+        language = _language(sender)
+        decline_stranger(
+            int(request["chat"]["id"]),
+            int(sender["id"]),
+            int(request.get("user_chat_id") or sender["id"]),
+            language,
+            texts.site_url("/auth/signup", language),
+        )
+    elif row is not None and outcome == Outcome.APPROVED:
+        row_pk = row.pk
+        transaction.on_commit(lambda: let_in.delay(row_pk))
+    elif row is not None:
+        language = row.user.preferred_language
+        url = texts.site_url("/me", language)
+        reply(int(request["from"]["id"]), "join_waiting", language, chat=row.chat.title, url=url)
+    return kind, outcome
+
+
+def _groups(person: Person, account: TelegramAccount) -> None:
+    lines = [f"• {g.chat.title}: {g.chat.invite_link}" for g in joining.groups_for(account.user)]
+    if lines:
+        reply(person.id, "groups", person.language, list="\n".join(lines[:40]))
+    else:
+        reply(person.id, "groups_none", person.language)
 
 
 def _is_private(part: dict[str, Any]) -> bool:
@@ -144,9 +194,7 @@ def _contact(contact: dict[str, Any], person: Person, account: TelegramAccount) 
 
 
 def _membership(change: dict[str, Any]) -> Result:
-    """The person blocked or unblocked the bot. Groups come with slice 021."""
-    if not _is_private(change):
-        return Kind.IGNORED, Outcome.OK
+    """The person blocked or unblocked the bot."""
     status = (change.get("new_chat_member") or {}).get("status")
     accounts = TelegramAccount.objects.filter(tg_user_id=change["chat"]["id"])
     if status == "kicked":

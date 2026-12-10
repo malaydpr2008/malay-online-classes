@@ -352,7 +352,17 @@
       "disconnectBody": "We will stop sending updates and forget this Telegram account. A verified phone number stays verified.",
       "disconnectConfirm": "Yes, disconnect",
       "cancel": "Cancel",
-      "disconnected": "Telegram is disconnected."
+      "disconnected": "Telegram is disconnected.",
+      "groups": {
+        "title": "Your groups",
+        "intro": "Groups and channels from Malay Online Classes that you can join.",
+        "group": "Group",
+        "channel": "Channel",
+        "join": "Join",
+        "open": "Open",
+        "in": "You’re in",
+        "waiting": "Waiting for our team"
+      }
     }
   },
   "cms": {

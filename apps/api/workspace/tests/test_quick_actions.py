@@ -16,9 +16,10 @@ from workspace import quick_actions
 pytestmark = pytest.mark.django_db
 
 ALL = ["article-en", "article-hi", "page", "course", "video-upload", "video-youtube"]
+ADMIN = [*ALL, "telegram-post"]  # slice 021
 EXPECTED = {
-    roles.SUPER_ADMIN: ALL,
-    roles.ADMIN: ALL,
+    roles.SUPER_ADMIN: ADMIN,
+    roles.ADMIN: ADMIN,
     roles.CONTENT_EDITOR: ALL,
     roles.REVIEWER: [],
     roles.WRITER: ["article-en", "article-hi"],
@@ -30,6 +31,7 @@ LABELS = {
     "course": "New course",
     "video-upload": "Upload video",
     "video-youtube": "Add YouTube video",
+    "telegram-post": "New Telegram post",
 }
 
 
@@ -69,7 +71,13 @@ def test_a_missing_section_hides_its_action(pages: Any) -> None:
     client = _client(roles.ADMIN)
     pages["blog_hi"].delete()
     CoursesIndexPage.objects.filter(locale__language_code="en").delete()
-    assert _shown(client) == ["article-en", "page", "video-upload", "video-youtube"]
+    assert _shown(client) == [
+        "article-en",
+        "page",
+        "video-upload",
+        "video-youtube",
+        "telegram-post",
+    ]
 
 
 def test_a_draft_blog_keeps_new_article(pages: Any) -> None:

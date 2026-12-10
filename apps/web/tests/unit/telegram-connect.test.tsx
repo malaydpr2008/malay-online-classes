@@ -17,6 +17,7 @@ vi.mock("@/lib/me", () => ({
   newTelegramLink: () => api.newTelegramLink(),
   setTelegramUpdates: (on: boolean) => api.setTelegramUpdates(on),
   disconnectTelegram: () => api.disconnectTelegram(),
+  telegramGroups: async () => [], // its own test: telegram-groups.test.tsx
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,

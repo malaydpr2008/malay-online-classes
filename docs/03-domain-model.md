@@ -113,7 +113,9 @@ account gains `bio`, `phone_prompt_later_at` and `details_note_dismissed_at`. Pr
 and outcome, 7 days, never content), `TelegramSettings` (one row). `ConsentRecord` gains `action` (given / withdrawn)
 and `text_version` for the purpose `telegram_updates`.
 
-**Telegram workspace (planned, slices 021–023, `docs/10-profile-and-telegram.md` §5, §6):** `Chat`, `InviteLink`, `JoinRequest`, `Post`/`PostDelivery`, `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`.
+**Telegram workspace I (built, slice 021):** `Chat` (audience, join mode, one link) → `Topic`, `Membership` and
+`JoinRequest` (connected members only); `Post` (with `PostPhoto`, `PostButton`) → `Delivery` (one per chat and topic, sent
+once). Planned (022–023, `docs/10-profile-and-telegram.md` §6): `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`.
 Badges and ranking scores are reserved for later.
 
 ## Institute

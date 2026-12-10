@@ -1,0 +1,99 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz wagtailimages_tags %}
+
+{% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<div class="workspace-section__head">
+  <h2 class="workspace-section__title" data-testid="post-status">{{ post.get_status_display }}{% if post.status == "scheduled" %} for {{ post.send_at|date:"j M Y, H:i" }}{% endif %}</h2>
+  {% if changeable %}<a class="button button-secondary" href="{{ edit_url }}">{% if post.is_open %}Change{% else %}Correct{% endif %}</a>{% endif %}
+</div>
+
+<section class="workspace-section">
+  <h3>As Telegram shows it</h3>
+  <div class="telegram-bubble" data-testid="post-preview">
+    {% if photos %}<div class="telegram-bubble__photos">{% for picture in photos %}{% image picture width-320 class="telegram-bubble__photo" %}{% endfor %}</div>{% endif %}
+    {% if post.kind == "document" and post.document %}<p>📄 {{ post.document.filename }}</p>{% endif %}
+    {% if post.kind == "poll" or post.kind == "quiz" %}
+    <p><strong>{{ post.question }}</strong></p>
+    <ul>{% for answer in post.answers %}<li>{{ answer }}{% if post.kind == "quiz" and forloop.counter == post.correct %} ✓{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+    <div class="telegram-bubble__text">{{ body }}</div>
+    {% endif %}
+    {% for button in buttons %}<a class="telegram-bubble__button" href="{{ button.url }}" target="_blank" rel="noreferrer">{{ button.label }}</a>{% endfor %}
+  </div>
+  <p class="workspace-note">{% if post.silent %}Arrives without a sound. {% endif %}{% if post.pin %}Is pinned in each chat.{% endif %}</p>
+</section>
+
+{% if post.is_open %}
+<section class="workspace-section w-mt-6">
+  <h3>Goes to</h3>
+  {% if targets %}<ul data-testid="post-targets">{% for target in targets %}<li>{{ target.label }}</li>{% endfor %}</ul>
+  {% else %}<p class="workspace-calm">No chat chosen yet. Press “Change” to choose.</p>{% endif %}
+</section>
+<section class="workspace-section w-mt-6">
+  <form method="post">{% csrf_token %}
+    <button type="submit" name="action" value="to_me" class="button button-secondary">Send to me only</button>
+  </form>
+  <details class="w-mt-4">
+    <summary>Send it now to {{ targets|length }} chat{{ targets|length|pluralize }}</summary>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="send" class="button">Yes, send it now</button>
+    </form>
+  </details>
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <label for="post-when" class="w-field__label">Or at a time (India)</label>
+    <input type="datetime-local" id="post-when" name="when" value="{{ post.send_at|date:'Y-m-d\TH:i' }}" required>
+    <button type="submit" name="action" value="schedule" class="button button-secondary">Schedule</button>
+  </form>
+  {% if post.status == "scheduled" %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <button type="submit" name="action" value="unschedule" class="button button-secondary">Don't send it</button>
+  </form>
+  {% endif %}
+</section>
+{% else %}
+<section class="workspace-section w-mt-6">
+  <h3>In each chat</h3>
+  <div class="workspace-table-wrap">
+  <table class="listing" data-testid="post-results">
+    <caption class="w-sr-only">The result in each chat</caption>
+    <thead><tr><th scope="col">Chat</th><th scope="col">Result</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr data-state="{{ row.status }}">
+        <td><a href="{% url 'telegram:chat' row.chat_id %}">{{ row.chat.title }}</a>{% if row.topic %}: {{ row.topic.name }}{% endif %}</td>
+        <td>{{ row.get_status_display }}{% if row.pinned %}, pinned{% endif %}{% if row.error %}. {{ row.error }}{% endif %}{% if row.note %}. Last change: {{ row.note }}{% endif %}</td>
+        <td>{{ row.sent_at|date:"j M, H:i:s"|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if failed or unsure %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    {% if failed %}<button type="submit" name="action" value="retry" class="button">Try the failed ones again</button>{% endif %}
+    {% if unsure %}<button type="submit" name="action" value="retry_unsure" class="button button-secondary">I looked: it isn't there, send again</button>{% endif %}
+    {% if not post.failures_seen_at and not sending %}<button type="submit" name="action" value="seen" class="button button-secondary">Seen, no action</button>{% endif %}
+  </form>
+  {% endif %}
+  {% if post.is_out %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    {% if pinned %}<button type="submit" name="action" value="unpin" class="button button-secondary">Unpin everywhere</button>
+    {% else %}<button type="submit" name="action" value="pin" class="button button-secondary">Pin everywhere</button>{% endif %}
+  </form>
+  <details class="w-mt-4">
+    <summary>Delete it everywhere</summary>
+    <p class="workspace-note">It disappears from every chat. This can't be undone.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="delete" class="button serious">Yes, delete it everywhere</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+{% endtimezone %}
+</div>
+{% endblock %}

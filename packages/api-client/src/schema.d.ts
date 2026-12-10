@@ -952,6 +952,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/telegram/groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The groups and channels this member may join (slice 021, contracts/me-telegram-groups.md). */
+        get: operations["me_telegram_groups_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/questions/": {
         parameters: {
             query?: never;
@@ -2591,6 +2608,12 @@ export interface components {
             variant: "single" | "grid";
         };
         /**
+         * @description * `approval` - approval
+         *     * `open` - open
+         * @enum {string}
+         */
+        JoiningEnum: "approval" | "open";
+        /**
          * @description * `en` - English
          *     * `hi` - हिन्दी
          * @enum {string}
@@ -3919,6 +3942,13 @@ export interface components {
          * @enum {string}
          */
         SourceEnum: "email_signup" | "google" | "facebook" | "dummy" | "telegram" | "website";
+        /**
+         * @description * `none` - none
+         *     * `waiting` - waiting
+         *     * `in` - in
+         * @enum {string}
+         */
+        StateEnum: "none" | "waiting" | "in";
         StatItem: {
             label: string;
             prefix: string;
@@ -4116,6 +4146,20 @@ export interface components {
         TelegramCodeRequestRequest: {
             consent: boolean;
         };
+        TelegramGroup: {
+            joining: components["schemas"]["JoiningEnum"];
+            kind: components["schemas"]["TelegramGroupKindEnum"];
+            state: components["schemas"]["StateEnum"];
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        /**
+         * @description * `group` - group
+         *     * `channel` - channel
+         * @enum {string}
+         */
+        TelegramGroupKindEnum: "group" | "channel";
         /**
          * @description * `verified` - verified
          *     * `not_shared` - not_shared
@@ -6502,6 +6546,32 @@ export interface operations {
             };
             /** @description Already connected */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_telegram_groups_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramGroup"][];
+                };
+            };
+            /** @description Not available */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

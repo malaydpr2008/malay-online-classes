@@ -1,0 +1,160 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+{% if chat.removed_at %}
+<p class="workspace-calm" data-testid="chat-removed">
+  The bot was removed from this chat on {{ chat.removed_at|date:"j M Y, H:i" }}. To use it again, add the bot
+  from <a href="{% url 'telegram:chats' %}">Telegram chats</a>.
+</p>
+{% else %}
+<section class="workspace-section" data-testid="chat-facts">
+  <div class="workspace-section__head">
+    <h2 class="workspace-section__title">{{ chat.title }}</h2>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="check" class="button button-secondary">Check now</button>
+    </form>
+  </div>
+  <dl class="workspace-facts">
+    <dt>Type</dt><dd>{{ chat.get_kind_display }}{% if chat.is_forum %}, with topics{% endif %}</dd>
+    <dt>People</dt><dd>{{ chat.member_count|default_if_none:"Not known yet" }}</dd>
+    <dt>Last checked</dt><dd>{{ chat.checked_at|date:"j M Y, H:i"|default:"Not yet" }}</dd>
+  </dl>
+  {% if missing %}
+  <div data-testid="chat-missing" class="w-mt-4">
+    <p>The bot can't do this here yet:</p>
+    <ul>{% for words in missing %}<li>{{ words }}</li>{% endfor %}</ul>
+    <p class="workspace-note">
+      In Telegram: open the chat → Edit → Administrators → our bot → turn these rights on. This page follows by
+      itself.
+    </p>
+  </div>
+  {% else %}
+  <p class="workspace-note w-mt-4" data-testid="chat-ready">The bot has every right it needs.</p>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Who it is for</h2>
+  <p class="workspace-note">
+    Nothing ticked means every registered member who connected Telegram. Within one question any ticked answer
+    is enough; with several questions all must fit.
+  </p>
+  <form method="post" data-testid="chat-audience">{% csrf_token %}
+    <input type="hidden" name="action" value="audience">
+    {% for question in questions %}
+    <details{% if question.open %} open{% endif %}>
+      <summary>{{ question.label }}</summary>
+      <fieldset>
+        <legend class="w-sr-only">{{ question.label }}</legend>
+        {% for key, label, on in question.choices %}
+        <label class="telegram-choice"><input type="checkbox" name="a_{{ question.key }}" value="{{ key }}"{% if on %} checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </fieldset>
+    </details>
+    {% endfor %}
+    <p><label class="telegram-choice"><input type="checkbox" name="verified" value="1"{% if chat.audience.verified %} checked{% endif %}> Only with a verified phone number</label></p>
+    <button type="submit" class="button">Save</button>
+  </form>
+</section>
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">How people join</h2>
+  <form method="post" data-testid="chat-joining">{% csrf_token %}
+    <input type="hidden" name="action" value="joining">
+    <fieldset>
+      <legend class="w-sr-only">How people join</legend>
+      {% for value, label in join_modes %}
+      <label class="telegram-choice"><input type="radio" name="mode" value="{{ value }}"{% if chat.join_mode == value %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <p class="workspace-note">
+      “The bot approves”: it lets in the members this chat is for, declines people who aren't registered, and
+      leaves the rest to you under <a href="{{ requests_url }}">Join requests</a>{% if waiting %} ({{ waiting }} waiting here){% endif %}.
+    </p>
+    <button type="submit" class="button">Save</button>
+  </form>
+  {% if chat.invite_link %}
+  <p>Link: <a href="{{ chat.invite_link }}" target="_blank" rel="noreferrer" data-testid="chat-link">{{ chat.invite_link }}</a></p>
+  <form method="post">{% csrf_token %}
+    <button type="submit" name="action" value="new_link" class="button button-secondary">New link (the old one stops)</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if chat.is_forum %}
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Topics</h2>
+  {% if topics %}<ul data-testid="chat-topics">{% for topic in topics %}<li>{{ topic.name }}{% if topic.closed %} (closed){% endif %}</li>{% endfor %}</ul>{% endif %}
+  <p class="workspace-note">A topic made in Telegram before the bot came appears after the next message in it.</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="topic">
+    <label for="topic-name" class="w-field__label">New topic</label>
+    <input type="text" id="topic-name" name="name" maxlength="128" required>
+    <button type="submit" class="button button-secondary">Make it</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Registered members here</h2>
+  <p class="workspace-note">
+    Telegram doesn't tell bots who is in a chat, so only people who connected Telegram on the website are
+    listed. For anyone else use the Telegram app.
+  </p>
+  {% if people %}
+  <div class="workspace-table-wrap">
+  <table class="listing" data-testid="chat-people">
+    <caption class="w-sr-only">Registered members in this chat</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">State</th><th scope="col">Since</th><th scope="col">Action</th></tr></thead>
+    <tbody>
+    {% for row, name in people %}
+      <tr>
+        <td><a href="{% url 'workspace:learner' row.user_id %}">{{ name }}</a></td>
+        <td>{% if row.state == "removed" %}Removed{% elif row.is_muted %}Muted until {{ row.muted_until|date:"j M, H:i" }}{% else %}In the chat{% endif %}</td>
+        <td>{{ row.joined_at|date:"j M Y"|default:"—" }}</td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="action" value="person">
+            <input type="hidden" name="person" value="{{ row.pk }}">
+            <label class="w-sr-only" for="what-{{ row.pk }}">What to do with {{ name }}</label>
+            <select id="what-{{ row.pk }}" name="what">
+              {% if row.state == "removed" %}<option value="allow">Allow back</option>
+              {% else %}
+              {% if row.is_muted %}<option value="unmute">Let write again</option>{% endif %}
+              {% if chat.kind == "supergroup" %}
+              <option value="1h">Mute for an hour</option>
+              <option value="1d">Mute for a day</option>
+              <option value="1w">Mute for a week</option>
+              {% endif %}
+              <option value="remove">Remove</option>
+              {% endif %}
+            </select>
+            <button type="submit" class="button button-small button-secondary">Do it</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="workspace-calm" data-testid="chat-nobody">Nobody we know is here yet.</p>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6">
+  <details>
+    <summary>Make the bot leave this chat</summary>
+    <p class="workspace-note">Its links stop working and posts no longer go there. Messages already sent stay.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="leave" class="button serious">Leave the chat</button>
+    </form>
+  </details>
+</section>
+{% endif %}
+{% endtimezone %}
+</div>
+{% endblock %}

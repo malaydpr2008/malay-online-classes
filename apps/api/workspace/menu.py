@@ -31,6 +31,9 @@ GROUPS = (
     ),
     Group("courses", "Courses", "list-ul", ("course-setup", "videos", "youtube-sync")),
     Group("community", "Community", "comment", ("comments-to-review", "suggested-questions")),
+    Group(  # slice 021
+        "telegram", "Telegram", "mail", ("telegram-posts", "telegram-chats", "telegram-requests")
+    ),
 )
 
 # The top level, in order. "explorer" (Pages) stays at the top level: its slide-out page tree
@@ -42,6 +45,7 @@ ORDER = (
     "courses",
     "blog",  # slice 018: categories and authors (articles are in Pages)
     "community",
+    "telegram",
     "donations",
     "reports",
     "settings",

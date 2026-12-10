@@ -224,8 +224,8 @@ def test_the_dashboard_stays_within_its_query_ceiling(waiting, django_assert_max
         html(client)
     # warm: the numbers come from the cache. Slice 018c adds a fixed few (never per row): the
     # Hindi to update count (pages, saved blocks) and the quick actions' sections (home, courses,
-    # blogs)
-    with django_assert_max_num_queries(50):
+    # blogs); slice 021 two counts (join requests, posts that failed)
+    with django_assert_max_num_queries(52):
         html(client)
 
 

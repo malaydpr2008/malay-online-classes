@@ -96,7 +96,8 @@ def test_groups_bots_and_other_updates_are_ignored(member):
     poll = {"update_id": 10**9, "poll": {"id": "1"}}
     for update in (group, robot, poll):
         assert post(update).status_code == 200
-    assert HandledUpdate.objects.filter(kind="ignored").count() == 3
+    # what people write in a group is dropped before the database (021 FR-023)
+    assert HandledUpdate.objects.filter(kind="ignored").count() == 2
     assert TelegramAccount.objects.filter(user=member).exists()
 
 

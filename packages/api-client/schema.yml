@@ -2215,6 +2215,26 @@ paths:
           description: Not available
         '409':
           description: Already connected
+  /api/v1/me/telegram/groups/:
+    get:
+      operationId: me_telegram_groups_list
+      description: The groups and channels this member may join (slice 021, contracts/me-telegram-groups.md).
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelegramGroup'
+          description: ''
+        '404':
+          description: Not available
   /api/v1/questions/:
     get:
       operationId: questions_list
@@ -4509,6 +4529,14 @@ components:
       - name
       - photo
       - title
+    JoiningEnum:
+      enum:
+      - approval
+      - open
+      type: string
+      description: |-
+        * `approval` - approval
+        * `open` - open
     LanguageEnum:
       enum:
       - en
@@ -6459,6 +6487,16 @@ components:
         * `dummy` - Dummy (tests)
         * `telegram` - Telegram bot
         * `website` - Website
+    StateEnum:
+      enum:
+      - none
+      - waiting
+      - in
+      type: string
+      description: |-
+        * `none` - none
+        * `waiting` - waiting
+        * `in` - in
     Subject:
       type: object
       properties:
@@ -6731,6 +6769,34 @@ components:
           type: boolean
       required:
       - consent
+    TelegramGroup:
+      type: object
+      properties:
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/TelegramGroupKindEnum'
+        joining:
+          $ref: '#/components/schemas/JoiningEnum'
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        url:
+          type: string
+          format: uri
+      required:
+      - joining
+      - kind
+      - state
+      - title
+      - url
+    TelegramGroupKindEnum:
+      enum:
+      - group
+      - channel
+      type: string
+      description: |-
+        * `group` - group
+        * `channel` - channel
     TelegramPhoneEnum:
       enum:
       - verified

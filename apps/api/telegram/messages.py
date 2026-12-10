@@ -15,8 +15,8 @@ from django.db import transaction
 from accounts.models import User
 
 from . import texts
-from .models import TelegramAccount
-from .tasks import send
+from .models import JoinRequest, TelegramAccount
+from .tasks import send, turn_away
 
 REPLIES_A_MINUTE = 20
 REMOVE_KEYBOARD: dict[str, Any] = {"remove_keyboard": True}
@@ -50,6 +50,30 @@ def reply(
         return
     body = texts.text(key, language, **params)
     transaction.on_commit(lambda: send.delay(chat_id=chat_id, text=body, markup=markup))
+
+
+def decline_stranger(
+    tg_chat_id: int, tg_user_id: int, private_chat_id: int, language: str, url: str
+) -> None:
+    """Answers someone who isn't registered, then declines them. In this order: Telegram lets us
+    write to a stranger only until their request is decided."""
+    body = "" if _too_many(tg_user_id) else texts.text("join_register", language, url=url)
+    transaction.on_commit(
+        lambda: turn_away.delay(
+            tg_chat_id=tg_chat_id,
+            tg_user_id=tg_user_id,
+            private_chat_id=private_chat_id,
+            text=body,
+        )
+    )
+
+
+def greet(row: JoinRequest) -> None:
+    """The answer to a request the bot approved by itself: the person asked a moment ago."""
+    account = TelegramAccount.objects.filter(user=row.user).first()
+    if account is not None:
+        language = row.user.preferred_language
+        reply(account.tg_user_id, "join_approved", language, chat=row.chat.title)
 
 
 def to_member(user: User, key: str, **params: str) -> bool:

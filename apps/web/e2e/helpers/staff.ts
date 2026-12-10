@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import en from "../../messages/en.json" with { type: "json" };
 import { grantRole, PASSWORD, signUpAndVerify } from "./account";
-import { totp } from "./totp";
+import { typableTotp } from "./totp";
 
 /**
  * A new staff member with the given role who has set up TOTP and used it in this session, ending
@@ -14,7 +14,7 @@ export async function staffWithTwoFactor(page: Page, role: string, next = "/cms-
   await expect(page).toHaveURL(/\/me\/security\?setup=2fa/);
   await page.getByRole("button", { name: en.me.security.setUp }).click();
   const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
-  await page.getByLabel(en.me.security.code).fill(totp(secret));
+  await page.getByLabel(en.me.security.code).fill(await typableTotp(secret));
   await page.getByRole("button", { name: en.me.security.verify }).click();
   const confirm = page.getByRole("form", { name: en.me.security.confirmTitle });
   await confirm.getByLabel(en.me.security.currentPassword).fill(PASSWORD);
