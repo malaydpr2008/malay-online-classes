@@ -13,6 +13,9 @@ threads = 4
 workers = int(os.environ.get("GUNICORN_WORKERS", "3"))
 timeout = 60
 graceful_timeout = 30
+# Longer than the router (Caddy, 2 min) and the web server (4 s) keep an idle connection. With
+# gunicorn's 2 s they could send a request on one the API was just closing: an error page.
+keepalive = 125
 # Recycle a worker now and then to bound slow memory growth; jitter spreads the restarts out.
 max_requests = 2000
 max_requests_jitter = 200
