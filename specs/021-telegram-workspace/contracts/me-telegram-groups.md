@@ -3,7 +3,7 @@
 Signed in; 404 when Telegram isn't shown to this account (as `me/telegram/`). `private, no-store`.
 
 ```json
-[{ "title": "Class 10", "kind": "group", "topics": false, "joining": "approval", "state": "none", "url": "https://t.me/+…" }]
+[{ "title": "Class 10", "kind": "group", "joining": "approval", "state": "none", "url": "https://t.me/+…" }]
 ```
 - `kind`: `group` · `channel`. `joining`: `approval` · `open`. `state`: `none` · `waiting` · `in`.
 - Only chats in use, with joining on and a link, whose audience the member matches, by title. Not connected → `[]`.

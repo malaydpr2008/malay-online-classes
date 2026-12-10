@@ -5,7 +5,9 @@ from __future__ import annotations
 from .client import Outage, RetryAfter, TelegramError
 
 REMOVED = "The bot isn't in this chat any more. Add it again in Telegram."
-SILENCED = "The bot may not post here. Make it an admin with the rights shown on the chat's page."
+SILENCED = (
+    "The bot isn't allowed to do this here. Make it an admin with the rights on the chat's page."
+)
 NO_ANSWER = "Telegram didn't answer. Look in the chat before trying again: the post may be there."
 UNREACHABLE = "Telegram can't be reached right now. Try again in a minute."
 

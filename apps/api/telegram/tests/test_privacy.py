@@ -9,9 +9,10 @@ from django.utils import timezone
 from accounts import privacy
 from accounts.models import ConsentRecord
 from profiles.tests.test_privacy import _gets, _path
-from telegram.models import LinkCode, TelegramAccount
+from telegram.models import Chat, JoinRequest, LinkCode, Membership, TelegramAccount
 
 from .conftest import CHAT, PHONE, api, contact, link, make
+from .groups import GROUP, make_chat
 
 pytestmark = pytest.mark.django_db
 
@@ -74,3 +75,16 @@ def test_deleting_the_account_removes_everything(member):
     assert not TelegramAccount.objects.exists()
     assert not LinkCode.objects.exists()
     assert not ConsentRecord.objects.exists()
+
+
+def test_groups_and_requests_are_exported_and_leave_with_the_connection(member):
+    link(member)
+    here, other = make_chat(title="Class 9"), make_chat(GROUP - 1, title="Class 10")
+    Membership.objects.create(chat=here, user=member, joined_at=timezone.now())
+    JoinRequest.objects.create(chat=other, user=member)
+    found = privacy.export_payload(member)["telegram"]
+    assert [(row["title"], row["state"]) for row in found["groups"]] == [("Class 9", "in")]
+    assert [(r["title"], r["state"]) for r in found["join_requests"]] == [("Class 10", "waiting")]
+    api(member).delete("/api/v1/me/telegram/")
+    assert not Membership.objects.exists() and not JoinRequest.objects.exists()
+    assert Chat.objects.count() == 2

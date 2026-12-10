@@ -69,5 +69,46 @@ def test_the_token_is_in_no_exception_and_no_log(caplog):
     assert TOKEN not in caplog.text
 
 
+# ── slice 021: uploads, refusals in Telegram's words, and "did it arrive?" ───────────────────
+
+
+@responses.activate
+def test_files_go_as_a_form_with_the_rest_as_json():
+    responses.post(URL, json={"ok": True, "result": True})
+    client.call(
+        "sendMessage",
+        files={"photo0": ("photo0.jpg", b"picture-bytes")},
+        chat_id=-5,
+        media=[{"type": "photo", "media": "attach://photo0"}],
+        caption="plain words",
+    )
+    sent = responses.calls[0].request
+    assert sent.headers["Content-Type"].startswith("multipart/form-data")
+    assert b"picture-bytes" in sent.body
+    assert b'[{"type": "photo", "media": "attach://photo0"}]' in sent.body
+    assert b"plain words" in sent.body and b'"plain words"' not in sent.body
+
+
+@responses.activate
+def test_the_reason_is_kept_apart_from_the_message():
+    responses.post(URL, json={"ok": False, "description": "Bad Request: secret"}, status=400)
+    with pytest.raises(client.Refused) as caught:
+        client.call("sendMessage", chat_id=1, text="hi")
+    assert caught.value.reason == "Bad Request: secret"
+    assert "secret" not in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("failure", "maybe_done"),
+    [(requests.ConnectTimeout(), False), (requests.ReadTimeout(), True)],
+)
+@responses.activate
+def test_an_outage_says_whether_it_may_have_arrived(failure, maybe_done):
+    responses.post(URL, body=failure)
+    with pytest.raises(client.Outage) as caught:
+        client.call("sendMessage", chat_id=1, text="hi")
+    assert caught.value.maybe_done is maybe_done
+
+
 def test_urllib3_never_logs_request_paths(settings):
     assert settings.LOGGING["loggers"]["urllib3"]["level"] == "WARNING"
