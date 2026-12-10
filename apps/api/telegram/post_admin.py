@@ -276,9 +276,9 @@ class OfAPost(OpensItsPage):
     for_members: bool
 
     def get_breadcrumbs_items(self) -> list[dict[str, Any]]:
-        items: list[dict[str, Any]] = super().get_breadcrumbs_items()
+        items: list[dict[str, Any]] = super().get_breadcrumbs_items()  # type: ignore[misc]
         if self.for_members:
-            posts_list = reverse(Post.snippet_viewset.get_url_name("list"))  # type: ignore[attr-defined]
+            posts_list = reverse(Post.snippet_viewset.get_url_name("list"))
             for item in items:
                 if item["url"] == posts_list:
                     item.update(url=reverse("telegram:messages"), label="Messages to members")
