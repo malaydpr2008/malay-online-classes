@@ -58,7 +58,7 @@ class EventForm(WithTargets):
             self.add_error("ends_at", "It must end after it starts.")
         if not cleaned.get("place") and not cleaned.get("link") and "link" not in self.errors:
             self.add_error("place", "Say where it is, or give a web link below.")
-        if starts and cleaned.get("title"):
+        if cleaned.get("starts_at") and cleaned.get("title"):  # a refused time is not in it
             self._clean_length(cleaned)
         return cleaned
 
@@ -104,6 +104,10 @@ def _correction() -> Any:
     return ObjectList(
         [*WHAT, *WHERE, FieldPanel("body"), REMIND], base_form_class=EventForm
     ).bind_to_model(Event)
+
+
+def _told(event: Event) -> tuple[str, str]:
+    return event_text.text(event, Post.Part.ANNOUNCEMENT).html, event.link
 
 
 class EventCreateView(OpensItsPage, CreateView):
@@ -153,7 +157,8 @@ class EventEditView(OpensItsPage, EditView):
                 return redirect(event_url(now))
             # answers are counted while a form is open
             form.instance.going, form.instance.maybe, form.instance.not_going = now.numbers
-            correct = now.status == Status.ANNOUNCED and bool(set(form.changed_data) & set(TOLD))
+            # the words decide: the editor sends a text back a little different each time
+            correct = now.status == Status.ANNOUNCED and _told(now) != _told(form.instance)
             if correct:
                 self.success_message = (
                     "Saved. It is being corrected in every chat. To tell people about it, press "

@@ -76,7 +76,7 @@ def test_saving_keeps_a_draft_and_counts_who_gets_it(admin):
     post = Post.objects.get()
     assert (post.to, post.status, post.author.email) == ("members", "draft", ADMIN)
     assert post.audience == {"answers": {}, "verified": False, "chats": [chat.pk]}
-    assert "2 people will get it." in html and "1 more match but won&#x27;t" in html
+    assert "2 people will get it." in html and "1 more match but won't" in html
     assert "1 turned messages off" in html and "नमस्ते" in html
     assert "Send it now to 2 people" in html and f"in {chat.title}" in html
     assert fake.calls(11) == []

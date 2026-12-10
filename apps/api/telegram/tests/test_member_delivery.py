@@ -29,9 +29,9 @@ def _quick(settings, tmp_path, monkeypatch):
 
 @pytest.fixture
 def run(django_capture_on_commit_callbacks):
-    def act(post: Post, action=posts.send, **options) -> Post:
+    def act(post: Post, do=posts.send, /, **options) -> Post:
         with django_capture_on_commit_callbacks(execute=True):
-            action(post, **options)
+            do(post, **options)
         return Post.objects.get(pk=post.pk)
 
     return act
