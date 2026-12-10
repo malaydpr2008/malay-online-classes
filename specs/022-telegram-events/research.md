@@ -46,8 +46,7 @@ From the code on `main` (`8e12a15`) and the Bot API documentation (10.5) and bot
 - The person is `person = HMAC(SECRET_KEY, tg_user_id)`, with `user` for connected members. A visitor's id, name and
   username are never stored; the code can't be turned back and is useless elsewhere. On connecting, the rows with the same
   code get the `user`. Visitors' rows go 30 days after the event; the totals are kept on the event.
-- **If the owner prefers registered members only:** the handler answers a visitor "Register to be counted" and stores
-  nothing; the rest is the same.
+- The owner chose this over counting registered members only (2026-12-11).
 
 ## R6 · The numbers under the buttons
 - **Decision:** the first tap takes a lock in the cache and queues `telegram.refresh_numbers` in 5 seconds; taps until

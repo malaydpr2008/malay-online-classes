@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft, waiting for the owner's approval
+**Status**: Approved by the owner, 2026-12-11
 
 **Input**: "022 · Telegram workspace II. Events with announcement, reminders and RSVP buttons; broadcasts with a live
 count, schedule, progress, failures and the weekly soft-limit warning (O8); templates. Acceptance: 5,000 fake linked
@@ -19,9 +19,10 @@ the menu with buttons; no address to know, and every button says what it does.**
 
 ### Session 2026-12-11
 
-- Q: Whose answer to an event counts? → **For the owner** (recommended: everybody's tap counts, names only of registered
-  members; FR-008).
-- Q: May members who said Going or Maybe get a reminder of their own? → **For the owner** (recommended: yes; FR-011).
+- Q: Whose answer to an event counts? → A (owner): Everybody's tap counts; names are shown only of registered members
+  (FR-008).
+- Q: May members who said Going or Maybe get a reminder of their own? → A (owner): Yes, with the
+  last reminder (FR-011).
 
 Defaults taken, for the owner to correct:
 
@@ -155,13 +156,13 @@ stays as it was.
 - **FR-006**: A tap MUST be answered within 2 seconds in the person's language; the last answer counts; after the start or
   a cancellation nothing changes.
 - **FR-007**: The numbers MUST equal the answers stored, in every chat, within 15 seconds of the last tap.
-- **FR-008**: *(recommended, owner to confirm)* Everybody's tap counts. Of people who aren't connected only an unreadable
+- **FR-008**: Everybody's tap counts. Of people who aren't connected only an unreadable
   code is kept, so that each counts once; it is removed 30 days after the event. They are told they can register to get
   reminders.
 - **FR-009**: Staff MUST see the registered members under each answer, by name, and the number of others.
 - **FR-010**: Each reminder MUST go once to each chat within one minute of its time, with the buttons; reminders whose time
   was before the announcement, or after a cancellation, MUST NOT go.
-- **FR-011**: *(recommended, owner to confirm)* With the last reminder, and for a change or cancellation staff choose to
+- **FR-011**: With the last reminder, and for a change or cancellation staff choose to
   tell, connected members who said Going or Maybe MUST get it themselves, unless they turned messages off. These don't
   count as weekly messages.
 - **FR-012**: Changing an announced event MUST correct its announcement everywhere and move its reminders; the chats can't

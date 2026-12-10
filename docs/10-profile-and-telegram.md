@@ -239,6 +239,8 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D8 | The bot is **@MalayOnlineClassesBot** (decides O1); its token goes only onto the server | 2026-12-10 |
 | D9 | A number shared in Telegram is saved to a profile that has none, and verified; a number different from the website's is not verified and the website's stays | 2026-12-10 |
 | D10 | Telegram opens to staff first; an Admin opens it to all members in Settings after the lawyer's check (O3) | 2026-12-10 |
+| D11 | Everybody's tap on an event counts; names only of registered members, the others as a code that can't be read back | 2026-12-11 |
+| D12 | Members who said Going or Maybe also get the last reminder themselves (off per event, and for whoever turned messages off) | 2026-12-11 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|

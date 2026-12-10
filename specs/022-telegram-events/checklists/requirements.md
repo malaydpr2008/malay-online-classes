@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No open questions remain (two for the owner: FR-008, FR-011)
+- [x] No open questions remain (the owner decided FR-008 and FR-011 on 2026-12-11)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] All acceptance scenarios are defined
