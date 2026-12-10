@@ -57,7 +57,7 @@
   <form method="post" class="w-mt-4">{% csrf_token %}
     <button type="submit" name="action" value="stop" class="button serious">Stop sending</button>
   </form>
-  {% else %}
+  {% elif post.status != "deleted" %}
   <p data-testid="message-got"><strong>{{ got }} {{ got|pluralize:"person,people" }} got it.</strong></p>
   {% endif %}
   {% if results %}
