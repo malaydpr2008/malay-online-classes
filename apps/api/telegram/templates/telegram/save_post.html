@@ -1,0 +1,15 @@
+{% load wagtailadmin_tags %}
+{# Wagtail's own save button (snippets/action_menu/save.html) with our words on it. #}
+<button
+    type="submit"
+    class="button action-save button-longrunning"
+    data-controller="w-progress w-kbd"
+    data-action="w-progress#activate"
+    data-w-kbd-key-value="mod+s"
+    data-w-kbd-scope-value="global"
+    data-w-progress-active-value="Saving…"
+>
+    {% icon name=icon_name classname="button-longrunning__icon" %}
+    {% icon name="spinner" %}
+    <em data-w-progress-target="label">{{ words }}</em>
+</button>

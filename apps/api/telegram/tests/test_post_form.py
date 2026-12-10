@@ -58,6 +58,20 @@ def test_saving_keeps_a_draft_and_shows_it_as_telegram_will(admin):
     assert fake.calls(GROUP) == []
 
 
+def test_the_form_says_where_the_send_buttons_are(admin):
+    button = '<em data-w-progress-target="label">Save and go to sending</em>'
+    html = admin.get(f"{LIST}add/").content.decode()
+    assert button in html and "Saving sends nothing" in html
+    draft, sent = make_post(), make_post(status="sent")
+    assert button in admin.get(f"{LIST}edit/{draft.pk}/").content.decode()
+    html = admin.get(f"{LIST}edit/{sent.pk}/").content.decode()
+    assert button not in html and "Saving sends nothing" not in html
+    assert '<em data-w-progress-target="label">Save</em>' in html
+    assert (
+        "to sending" not in admin.get("/cms-admin/snippets/blog/blogcategory/add/").content.decode()
+    )
+
+
 def test_only_chats_where_the_bot_may_post_are_offered(admin):
     forum = make_chat(title="Forum", is_forum=True)
     open_topic, closed = make_topic(forum), make_topic(forum, "Old", 78)
