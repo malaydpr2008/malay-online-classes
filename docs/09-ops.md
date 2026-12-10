@@ -133,6 +133,10 @@ but keeps the new version); if the new version isn't healthy, the previous image
 `vYYYY.MM.DD`. Rollback: previous image tags are kept, and `just rollback <tag>` restores them. The app side of this
 (`compose.prod.yml`, the recipes, the production Caddyfile) is slice 014.
 
+The web image is built without an API, so pages that need one (`/donate`, `/blog`) are baked into it as "not found".
+The web server refreshes every page once, as soon as the API answers after its start (`lib/refresh-on-start.ts`). If it
+can't within 5 minutes it logs "pages were not refreshed after the start"; publishing any page does the same refresh.
+
 ## Security checklist
 OS auto security updates · SSH key-only access and fail2ban · Docker containers not running as
 root · secrets in `.env` with 600 permissions · Caddy security headers (CSP, HSTS,
