@@ -17,7 +17,12 @@ Docker run there).
 
 ## CI
 
-(filled from the pull request's last run)
+Run 48458935634 (`a0ea2a7`): API, Web, Contract and all 16 Lighthouse legs passed; E2E failed on two tests.
+- `telegram.spec.ts`, the updates switch: a real flaw, it moved back until the API answered. Fixed (shown at once, put
+  back when refused; unit test added).
+- `search-palette.spec.ts` SC-005, search dialog open 1,083 / 1,004 ms against 1,000 ms. Not from this slice (nothing
+  added to public pages): in 28 runs since 2026-12-07 single opens range 653–2,099 ms on every branch, because a second
+  worker shares the runner. **The limit is unchanged**; tests tagged `@alone` now run by themselves after the suite.
 
 ## Budgets
 

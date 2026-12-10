@@ -156,6 +156,19 @@ describe("TelegramConnect", () => {
     expect(screen.getByRole("checkbox")).not.toBeChecked();
   });
 
+  it("moves the switch at once and puts it back when the change is refused", async () => {
+    api.getTelegram.mockResolvedValue(linked);
+    let answer: (state: null) => void = () => {};
+    api.setTelegramUpdates.mockReturnValue(new Promise((done) => (answer = done)));
+    await open();
+    fireEvent.click(screen.getByRole("switch"));
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    answer(null);
+    await pass(0);
+    expect(screen.getByRole("switch")).toBeChecked();
+    expect(screen.getByText(t.failed)).toBeInTheDocument();
+  });
+
   it("explains a block, a mismatch, and Telegram not being offered", async () => {
     api.getTelegram.mockResolvedValue({ ...linked, blocked: true, phone: "mismatch" });
     await open();

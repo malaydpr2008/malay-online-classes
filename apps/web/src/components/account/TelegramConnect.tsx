@@ -76,10 +76,12 @@ export function TelegramConnect() {
 
   async function onUpdates(on: boolean) {
     setError(undefined);
+    const before = state;
+    // shown at once; put back when the API refuses
+    setState((shown) => (shown && typeof shown === "object" ? { ...shown, updates: on } : shown));
     const next = await setTelegramUpdates(on);
-    if (next) return setState(next);
-    setError(t("failed"));
-    void refresh();
+    setState(next ?? before);
+    if (!next) setError(t("failed"));
   }
 
   async function onDisconnect() {

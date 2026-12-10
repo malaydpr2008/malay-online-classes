@@ -222,7 +222,7 @@ e2e:
 # E2E exactly like CI: production images + own Postgres/Redis (compose.ci.yml on :8090)
 e2e-ci:
 	CI_HTTP_PORT=8090 CI_MAILPIT_PORT=8026 CI_SITE_URL=http://127.0.0.1:8090 {{dc_ci}} up -d --build --wait
-	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 pnpm --filter web e2e --workers=2; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
+	E2E_BASE_URL=http://127.0.0.1:8090 MAILPIT_URL=http://127.0.0.1:8026 sh -c "pnpm --filter web e2e --workers=2 --grep-invert @alone && pnpm --filter web e2e --workers=1 --grep @alone"; status=$?; {{dc_ci}} down -v >/dev/null 2>&1; exit $status
 
 # Screenshots of one page group for the Owner (016a): preview|home-shell|learning|engage|account|states.
 # Builds and starts the CI-like stack (left running for the next group; `just ui-shots-down` stops it).
