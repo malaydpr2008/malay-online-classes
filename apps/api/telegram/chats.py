@@ -229,7 +229,9 @@ def set_joining(chat: Chat, mode: str) -> None:
         chat.invite_link, chat.join_mode = "", Chat.JoinMode.OFF
         chat.save(update_fields=["invite_link", "join_mode"])
     if mode != Chat.JoinMode.OFF:
-        asks = {"creates_join_request": True} if mode == Chat.JoinMode.APPROVAL else {}
+        asks: dict[str, Any] = (
+            {"creates_join_request": True} if mode == Chat.JoinMode.APPROVAL else {}
+        )
         made = client.call("createChatInviteLink", chat_id=chat.tg_chat_id, name="Website", **asks)
         chat.invite_link = str(made["invite_link"])
     chat.join_mode = mode

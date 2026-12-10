@@ -83,10 +83,12 @@ def test_files_go_as_a_form_with_the_rest_as_json():
         caption="plain words",
     )
     sent = responses.calls[0].request
-    assert sent.headers["Content-Type"].startswith("multipart/form-data")
-    assert b"picture-bytes" in sent.body
-    assert b'[{"type": "photo", "media": "attach://photo0"}]' in sent.body
-    assert b"plain words" in sent.body and b'"plain words"' not in sent.body
+    body = sent.body
+    assert isinstance(body, bytes)
+    assert "multipart/form-data" in str(sent.headers["Content-Type"])
+    assert b"picture-bytes" in body
+    assert b'[{"type": "photo", "media": "attach://photo0"}]' in body
+    assert b"plain words" in body and b'"plain words"' not in body
 
 
 @responses.activate

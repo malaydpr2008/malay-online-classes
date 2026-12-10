@@ -314,7 +314,7 @@ def _one_change(post: Post, row: Delivery, action: str) -> None:
 
 
 def _correct(post: Post, chat_id: int, message_id: int) -> None:
-    where = {"chat_id": chat_id, "message_id": message_id}
+    where: dict[str, Any] = {"chat_id": chat_id, "message_id": message_id}
     buttons: dict[str, Any] = {}
     if len(post.sent_files) < 2:  # an album has no buttons
         buttons = {"reply_markup": keyboard(post) or {"inline_keyboard": []}}

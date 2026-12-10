@@ -158,7 +158,7 @@ def test_the_schedule_is_indian_time(act):
     assert "Choose the day and time" in act(post, "schedule", when="")
     assert "has passed" in act(post, "schedule", when="2020-01-01T10:00")
     html = act(post, "schedule", when="2090-01-01T10:00")
-    assert post.status == "scheduled" and post.send_at.isoformat().startswith("2090-01-01T04:30")
+    assert post.status == "scheduled" and str(post.send_at).startswith("2090-01-01 04:30")
     assert "1 Jan 2090, 10:00" in html
     act(post, "unschedule")
     assert post.status == "draft"

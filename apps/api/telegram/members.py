@@ -31,7 +31,9 @@ def followed(change: dict[str, Any]) -> tuple[str, str]:
     """`chat_member`: somebody came, left, was limited or removed, in Telegram or by us."""
     new = change.get("new_chat_member") or {}
     chat = Chat.objects.in_use().filter(tg_chat_id=change["chat"]["id"]).first()
-    account = TelegramAccount.objects.filter(tg_user_id=(new.get("user") or {}).get("id")).first()
+    account = TelegramAccount.objects.filter(
+        tg_user_id=(new.get("user") or {}).get("id") or 0
+    ).first()
     if chat is None or account is None:
         return Kind.IGNORED, Outcome.OK
     status = new.get("status")
