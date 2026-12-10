@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { negotiateLocale } from "./i18n/negotiate";
 import { blogPageOneTarget } from "./lib/blog-redirect";
+import { pagesReady } from "./lib/pages-ready";
 import { masterclassTarget } from "./lib/masterclass-redirect";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale, routing } from "./i18n/routing";
 
@@ -32,6 +33,10 @@ function localeOfPath(pathname: string): Locale {
  *   changes, so default-language visitors without a cookie get cacheable responses (no Set-Cookie).
  */
 export default async function proxy(request: NextRequest) {
+  // the first seconds after a deploy only (lib/pages-ready.ts)
+  const starting = pagesReady();
+  if (starting) await starting;
+
   const { pathname } = request.nextUrl;
   const remembered = request.cookies.get(LOCALE_COOKIE)?.value;
 

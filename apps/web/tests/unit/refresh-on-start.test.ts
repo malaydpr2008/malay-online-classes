@@ -43,10 +43,14 @@ describe("refreshOnStart", () => {
   });
 
   it("gives up, and says so, when the API never answers", async () => {
+    const wait = vi.fn((_ms: number) => Promise.resolve());
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("refused"));
     expect(await refreshOnStart({ fetcher, wait })).toBe(false);
-    expect(fetcher).toHaveBeenCalledTimes(60);
+    expect(fetcher).toHaveBeenCalledTimes(100);
+    const waits = wait.mock.calls.map(([ms]) => ms);
+    expect(waits.slice(0, 2)).toEqual([250, 250]);
+    expect(waits.at(-1)).toBe(5000);
     expect(error).toHaveBeenCalledOnce();
   });
 });
