@@ -16,9 +16,10 @@ from workspace import quick_actions
 pytestmark = pytest.mark.django_db
 
 ALL = ["article-en", "article-hi", "page", "course", "video-upload", "video-youtube"]
+ADMIN = [*ALL, "telegram-post"]  # slice 021
 EXPECTED = {
-    roles.SUPER_ADMIN: ALL,
-    roles.ADMIN: ALL,
+    roles.SUPER_ADMIN: ADMIN,
+    roles.ADMIN: ADMIN,
     roles.CONTENT_EDITOR: ALL,
     roles.REVIEWER: [],
     roles.WRITER: ["article-en", "article-hi"],
@@ -30,6 +31,7 @@ LABELS = {
     "course": "New course",
     "video-upload": "Upload video",
     "video-youtube": "Add YouTube video",
+    "telegram-post": "New Telegram post",
 }
 
 

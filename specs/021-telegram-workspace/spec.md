@@ -170,7 +170,7 @@ the audit log.
   whether they are in. Links MUST NOT reach anyone else from us.
 
 **Posts**
-- **FR-013**: A post is one of: text (≤ 4,096 characters), 1–10 photos, a document (≤ 50 MB), a poll or a quiz (2–12
+- **FR-013**: A post is one of: text (≤ 4,096 characters), 1–10 photos, a document (≤ 25 MB, the library's limit), a poll or a quiz (2–12
   options); with formatting (bold, italic, strikethrough, link, quote, bulleted list), up to 6 link buttons, silent, pin.
   Text with photos or a document is ≤ 1,024 characters. Telegram's limits MUST be checked when saving.
 - **FR-014**: Nothing is sent by saving. Sending, scheduling and deleting are separate, confirmed actions on the post's

@@ -1,0 +1,60 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<div class="workspace-page">
+<section class="workspace-section" data-testid="telegram-add">
+  <h2 class="workspace-section__title">Add a chat</h2>
+  {% if connected %}
+  <p class="workspace-note">
+    Make the group or channel in the Telegram app first. Then press a button here: Telegram opens, you pick
+    it, and it appears in this list within seconds.
+  </p>
+  <p>
+    <a class="button" href="{{ add.group }}" target="_blank" rel="noreferrer">Add a group</a>
+    <a class="button button-secondary" href="{{ add.channel }}" target="_blank" rel="noreferrer">Add a channel</a>
+  </p>
+  {% else %}
+  <p class="workspace-calm" data-testid="telegram-connect-first">
+    Connect your own Telegram first, under <a href="{{ connect_url }}">My account → Telegram</a>. The bot
+    stays only where our staff added it, and that is how it knows you.
+  </p>
+  {% endif %}
+</section>
+
+{% if rows %}
+<div class="workspace-table-wrap w-mt-6">
+  <table class="listing" data-testid="telegram-chats">
+    <caption class="w-sr-only">Groups and channels</caption>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Type</th>
+        <th scope="col">People</th>
+        <th scope="col">For</th>
+        <th scope="col">Joining</th>
+        <th scope="col">State</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><a href="{% url 'telegram:chat' row.chat.pk %}">{{ row.chat.title }}</a></td>
+        <td>{{ row.chat.get_kind_display }}{% if row.chat.is_forum %}, with topics{% endif %}</td>
+        <td>{{ row.chat.member_count|default_if_none:"—" }}</td>
+        <td>{{ row.audience }}</td>
+        <td>{{ row.chat.get_join_mode_display }}</td>
+        <td>
+          {% if row.chat.removed_at %}<span class="workspace-tag">The bot was removed</span>
+          {% elif row.missing %}<span class="workspace-tag">{{ row.missing }} right{{ row.missing|pluralize }} missing</span>
+          {% else %}Ready{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="workspace-calm w-mt-6" data-testid="telegram-no-chats">No groups or channels yet.</p>
+{% endif %}
+</div>
+{% endblock %}

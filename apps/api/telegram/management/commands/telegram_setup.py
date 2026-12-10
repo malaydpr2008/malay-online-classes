@@ -11,7 +11,8 @@ from django.urls import reverse
 
 from telegram import access, client, texts
 
-ALLOWED_UPDATES = ["message", "my_chat_member"]
+# slice 021: who asks to join our groups, and who comes and goes there
+ALLOWED_UPDATES = ["message", "my_chat_member", "chat_join_request", "chat_member"]
 
 
 class Command(BaseCommand):

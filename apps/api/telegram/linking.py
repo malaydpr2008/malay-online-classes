@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from accounts.models import ConsentRecord, User, e164_validator
 
-from .models import HandledUpdate, LinkCode, TelegramAccount
+from .models import HandledUpdate, JoinRequest, LinkCode, Membership, TelegramAccount
 from .texts import CONSENT_VERSION
 
 CODE_TTL = timedelta(minutes=15)
@@ -149,7 +149,10 @@ def set_updates(account: TelegramAccount, on: bool, source: str) -> None:
 
 @transaction.atomic
 def disconnect(account: TelegramAccount, source: str) -> None:
-    """Forgets the Telegram account. A verified phone stays verified."""
+    """Forgets the Telegram account and its groups (021 FR-021). A verified phone stays
+    verified."""
+    Membership.objects.filter(user=account.user).delete()
+    JoinRequest.objects.filter(user=account.user).delete()
     if account.updates_off_at is None:
         record_consent(account.user, ConsentRecord.Action.WITHDRAWN, source)
     account.delete()

@@ -31,7 +31,7 @@ class CmsPageLinkHandler(LinkHandler):
         return f'<a href="cms-page:{int(attrs.get("id", 0))}">'
 
 
-def _resolve_page_links(html: str, language: str) -> str:
+def resolve_page_links(html: str, language: str) -> str:
     from wagtail.models import Page
 
     ids = {int(match) for match in _PAGE_HREF.findall(html)}
@@ -49,7 +49,7 @@ def _resolve_page_links(html: str, language: str) -> str:
 def render_rich_text(source: str, language: str | None = None) -> str:
     """DB rich text → safe HTML for the current (or given) language."""
     language = language or translation.get_language() or DEFAULT_LANGUAGE
-    html = _resolve_page_links(expand_db_html(source or ""), language)
+    html = resolve_page_links(expand_db_html(source or ""), language)
     return nh3.clean(
         html,
         tags=ALLOWED_TAGS,

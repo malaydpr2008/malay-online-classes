@@ -1,0 +1,40 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+<p class="workspace-note">
+  Registered members who asked to join a chat that isn't set up for them. The others are handled by the bot:
+  members the chat is for are let in, people who aren't registered are declined.
+</p>
+{% if rows %}
+<div class="workspace-table-wrap w-mt-4">
+  <table class="listing" data-testid="join-requests">
+    <caption class="w-sr-only">Waiting join requests</caption>
+    <thead><tr><th scope="col">Who</th><th scope="col">Chat</th><th scope="col">The chat is for</th><th scope="col">Asked</th><th scope="col">Decide</th></tr></thead>
+    <tbody>
+    {% timezone "Asia/Kolkata" %}
+    {% for row in rows %}
+      <tr>
+        <td><a href="{{ row.learner_url }}">{{ row.name }}</a></td>
+        <td><a href="{% url 'telegram:chat' row.request.chat_id %}">{{ row.request.chat.title }}</a></td>
+        <td>{{ row.audience }}</td>
+        <td>{{ row.request.created_at|date:"j M Y, H:i" }}</td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="request" value="{{ row.request.pk }}">
+            <button type="submit" name="action" value="approve" class="button button-small">Let in</button>
+            <button type="submit" name="action" value="decline" class="button button-small button-secondary">Decline</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    {% endtimezone %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="workspace-calm w-mt-4" data-testid="no-join-requests">Nobody is waiting.</p>
+{% endif %}
+</div>
+{% endblock %}

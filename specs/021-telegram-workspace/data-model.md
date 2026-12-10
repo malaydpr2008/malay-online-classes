@@ -27,7 +27,7 @@ draft ⇄ scheduled ──▶ sending ──▶ sent · partly_failed · failed 
 ```
 
 **Delivery**: `post` · `chat` · `topic` (null) · `status` (`waiting`, `sending`, `sent`, `failed`, `unknown`, `deleted`) ·
-`message_ids` · `file_ids`? no: kept on the post as `sent_files` (JSON) · `error` (plain reason) · `note` (why an edit, pin
+`message_ids` · `error` (plain reason) · `note` (why an edit, pin
 or delete failed) · `pinned` · `tries` · `not_before` · `claimed_at` · `sent_at`. Unique (post, chat, topic), null topics
 equal.
 

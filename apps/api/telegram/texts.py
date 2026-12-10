@@ -74,6 +74,21 @@ TEXTS: dict[str, tuple[str, str]] = {
         "मैं मलय ऑनलाइन क्लासेस के अपडेट भेजता हूँ। /stop से अपडेट बंद, /start से चालू, और "
         "/disconnect से कनेक्शन हट जाता है।",
     ),
+    # joining our groups (slice 021)
+    "join_approved": ("You're in: {chat}.", "आप {chat} में जुड़ गए हैं।"),
+    "join_waiting": (
+        "Thank you! Our team will look at your request to join {chat}. "
+        "Filling in your profile helps: {url}",
+        "धन्यवाद! हमारी टीम {chat} में जुड़ने का आपका अनुरोध देखेगी। अपनी प्रोफ़ाइल भरने से मदद मिलती है: {url}",
+    ),
+    "join_register": (
+        "This group is for registered members. Register at {url}, connect Telegram from your "
+        "account, then tap the link again.",
+        "यह समूह पंजीकृत सदस्यों के लिए है। {url} पर पंजीकरण करें, अपने खाते से Telegram जोड़ें, "
+        "फिर लिंक दोबारा दबाएँ।",
+    ),
+    "groups": ("Your groups:\n\n{list}", "आपके समूह:\n\n{list}"),
+    "groups_none": ("There are no groups for you yet.", "अभी आपके लिए कोई समूह नहीं है।"),
     "test": (
         "Test message from Malay Online Classes. Telegram is working.",
         "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",
@@ -82,6 +97,7 @@ TEXTS: dict[str, tuple[str, str]] = {
 
 # The menu Telegram shows beside the message box
 COMMANDS: dict[str, tuple[str, str]] = {
+    "groups": ("Your groups and how to join", "आपके समूह और उनमें जुड़ने के लिंक"),
     "start": ("Turn updates on", "अपडेट चालू करें"),
     "stop": ("Stop updates", "अपडेट बंद करें"),
     "disconnect": ("Disconnect from the website", "वेबसाइट से कनेक्शन हटाएँ"),
