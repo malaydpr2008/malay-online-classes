@@ -142,6 +142,13 @@ def test_a_new_link_kills_the_old_one():
     assert (chat.join_mode, chat.invite_link) == ("off", "")
 
 
+def test_a_link_already_dead_in_telegram_is_replaced():
+    chat = make_chat(join_mode="open", invite_link="https://t.me/+old")
+    fake.fail_next(GROUP, 400, reason="Bad Request: INVITE_HASH_EXPIRED")
+    chats.set_joining(chat, "open")
+    assert chat.invite_link not in ("", "https://t.me/+old")
+
+
 def test_a_channel_needs_the_right_to_post():
     assert not chats.can_post(make_chat(kind="channel", rights=[]))
     assert chats.can_post(make_chat(GROUP - 1, kind="channel", rights=["can_post_messages"]))

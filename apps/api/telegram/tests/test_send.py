@@ -1,6 +1,7 @@
 """Sending: one door for messages we start, limits, retries, blocked (FR-013, FR-014, FR-020)."""
 
 import logging
+import re
 from pathlib import Path
 from unittest import mock
 
@@ -112,7 +113,7 @@ def test_only_the_bots_answers_use_reply():
         if ".venv" not in path.parts and "tests" not in path.parts
         for text in [path.read_text(encoding="utf-8")]
         if "telegram.messages import" in text or "from .messages import" in text
-        if "reply" in text
+        if re.search(r"reply", text)
     }
     assert users == {"telegram/updates.py"}
     senders = {

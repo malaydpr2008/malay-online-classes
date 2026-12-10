@@ -25,6 +25,7 @@ from wagtail.admin.ui.tables import Column, DateColumn
 from wagtail.permission_policies import ModelPermissionPolicy
 from wagtail.snippets.views.snippets import (
     CreateView,
+    DeleteView,
     EditView,
     IndexView,
     SnippetViewSet,
@@ -200,6 +201,10 @@ class OpensThePost:
     """After saving, the post's own page."""
 
     object: Post
+    success_message: str
+
+    def get_success_message(self, instance: Any = None) -> str:
+        return self.success_message
 
     def get_success_url(self) -> str:
         return post_url(self.object)
@@ -222,6 +227,9 @@ class PostEditView(OpensThePost, EditView):
     def get_panel(self) -> Any:
         return super().get_panel() if self.object.is_open else _correction(self.object)
 
+    def get_form_class(self) -> Any:
+        return self.panel.get_form_class()  # the viewset's own form always has every field
+
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         if self.object.status in (Status.SENDING, Status.DELETED):
             messages.warning(request, "This post can't be changed now.")
@@ -242,6 +250,16 @@ class PostEditView(OpensThePost, EditView):
             response = super().form_valid(form)
             if now.is_out and form.has_changed():
                 posts.change(now, "edit")
+        return response
+
+
+class PostDeleteView(DeleteView):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        """Wagtail asks here only about the model, not about this post."""
+        if not self.user_has_permission_for_instance("delete", self.object):
+            messages.warning(request, "Delete it from the chats first.")
+            return redirect(post_url(self.object))
+        response: HttpResponseBase = super().dispatch(request, *args, **kwargs)
         return response
 
 
@@ -291,6 +309,7 @@ class PostViewSet(SnippetViewSet):
     index_view_class = PostIndexView
     add_view_class = PostCreateView
     edit_view_class = PostEditView
+    delete_view_class = PostDeleteView
     filterset_class = PostFilterSet
     search_fields = ["body", "question"]
     search_backend_name = None  # a plain database filter: the model is not in the search index

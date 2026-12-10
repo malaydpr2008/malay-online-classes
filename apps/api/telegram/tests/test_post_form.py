@@ -226,6 +226,7 @@ def test_the_list_and_its_filters(admin):
 
 def test_a_post_in_a_chat_is_not_deleted_from_the_list(admin):
     out, draft = make_post(make_chat(), status="sent"), make_post()
-    admin.post(f"{LIST}delete/{out.pk}/")
+    kept = admin.post(f"{LIST}delete/{out.pk}/", follow=True).content.decode()
+    assert "Delete it from the chats first" in kept
     admin.post(f"{LIST}delete/{draft.pk}/")
     assert list(Post.objects.all()) == [out]

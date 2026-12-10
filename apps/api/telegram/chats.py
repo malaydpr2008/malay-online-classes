@@ -222,10 +222,13 @@ def _topic(chat: Chat, message: dict[str, Any]) -> None:
 def set_joining(chat: Chat, mode: str) -> None:
     """One way in at a time; the link before it stops working (FR-009). May raise TelegramError."""
     if chat.invite_link:
-        with contextlib.suppress(client.Refused):  # already dead
+        try:
             client.call(
                 "revokeChatInviteLink", chat_id=chat.tg_chat_id, invite_link=chat.invite_link
             )
+        except client.Refused as error:
+            if "rights" in error.reason.lower():
+                raise  # the old link still works, so don't say it stopped
         chat.invite_link, chat.join_mode = "", Chat.JoinMode.OFF
         chat.save(update_fields=["invite_link", "join_mode"])
     if mode != Chat.JoinMode.OFF:
