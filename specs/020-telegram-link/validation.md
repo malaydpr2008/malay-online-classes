@@ -7,7 +7,7 @@ Docker run there).
 
 | Criterion | Target | Measured | Status |
 |---|---|---|---|
-| SC-001 connect and verify on a real phone | < 30 s | Owner's phone test on the live site (quickstart) | ⏳ after the token is on the server |
+| SC-001 connect and verify on a real phone | < 30 s | Owner's phone test on the live site, 2026-12-10: steps done; not timed | ✅ works, time not measured |
 | SC-002 foreign or different numbers | 0 verified or stored | `telegram/tests/test_phone.py` (tables and log searched), `e2e/telegram.spec.ts` | ✅ |
 | SC-003 no messages after stop, block, deletion request | 0 | `telegram/tests/test_send.py`, including between queue and send | ✅ |
 | SC-004 no leaks | 0 responses, 0 log lines | `telegram/tests/test_privacy.py` (every `/api/v1/` GET), `test_client.py` (token) | ✅ |
@@ -35,7 +35,8 @@ tick.
 
 ## Real phone (SC-001)
 
-Owed: the owner's test in `quickstart.md`, once the token is on the server.
+2026-12-10, live site, the owner's own phone and staff account: Settings → Telegram says the bot receives messages, and the
+owner reports the connect steps (tick, Start, share the number) done. The time was not measured.
 
 ## Server
 

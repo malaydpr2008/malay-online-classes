@@ -51,5 +51,5 @@
 - [x] T029 Docs: CLAUDE.md section, `docs/10` (§5, §6, R2 and R8 changes), `docs/03`, `docs/04`, `docs/09-ops.md` (token, replacing it, reading the status page)
 - [x] T030 `full-ci` green; results in validation.md; merge
 - [x] T031 home-cloud request (by PR): the owner types `TELEGRAM_BOT_TOKEN` on the server; outbound `api.telegram.org`; Cloudflare lets the webhook path through
-- [ ] T032 The owner's phone test on the live site (quickstart), recorded in validation.md
+- [X] T032 The owner's phone test on the live site (quickstart), recorded in validation.md
 - [ ] T033 Owner: lawyer's check (O3), grievance contact (O7), then **Open to all members**
