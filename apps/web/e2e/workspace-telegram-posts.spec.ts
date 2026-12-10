@@ -36,7 +36,8 @@ async function write(page: Page, text: string) {
   await box.click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type(text);
-  await expect(box).toContainText(text);
+  // the editor hands its text to the form a quarter of a second after the last key
+  await expect(page.locator('[name="body"]')).toHaveValue(new RegExp(text));
 }
 
 const save = (page: Page) =>
