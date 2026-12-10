@@ -222,6 +222,14 @@ def test_a_post_that_went_out_meanwhile_is_not_overwritten(admin, monkeypatch):
     assert post.status == "sent" and "Late" not in post.body
 
 
+def test_a_post_in_the_list_opens_its_page(admin):
+    draft, sent = make_post(body="<p>Holiday</p>"), make_post(make_chat(), status="sent")
+    html = admin.get(LIST).content.decode()
+    for post in (draft, sent):
+        assert f'<a href="/cms-admin/telegram/posts/{post.pk}/">' in html
+    assert "Send to me only" in admin.get(f"/cms-admin/telegram/posts/{draft.pk}/").content.decode()
+
+
 def test_the_list_and_its_filters(admin):
     make_post(body="<p>Holiday on Monday</p>")
     make_post(body="<p>Later news</p>", status="scheduled", send_at=timezone.now())

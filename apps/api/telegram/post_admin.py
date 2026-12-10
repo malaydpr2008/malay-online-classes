@@ -21,14 +21,13 @@ from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.panels import FieldPanel, HelpPanel, InlinePanel, MultiFieldPanel, ObjectList
-from wagtail.admin.ui.tables import Column, DateColumn
+from wagtail.admin.ui.tables import Column, DateColumn, TitleColumn
 from wagtail.permission_policies import ModelPermissionPolicy
 from wagtail.snippets.action_menu import SaveMenuItem
 from wagtail.snippets.views.snippets import (
     CreateView,
     DeleteView,
     EditView,
-    IndexView,
     SnippetViewSet,
 )
 
@@ -294,11 +293,6 @@ class PostDeleteView(DeleteView):
         return response
 
 
-class PostIndexView(IndexView):
-    def get_edit_url(self, instance: Any) -> str:
-        return post_url(instance)
-
-
 class PostFilterSet(WagtailFilterSet):
     status = django_filters.ChoiceFilter(
         label="Show",
@@ -337,7 +331,6 @@ class PostViewSet(SnippetViewSet):
     menu_name = "telegram-posts"
     menu_order = 291
     add_to_admin_menu = True
-    index_view_class = PostIndexView
     add_view_class = PostCreateView
     edit_view_class = PostEditView
     delete_view_class = PostDeleteView
@@ -350,7 +343,13 @@ class PostViewSet(SnippetViewSet):
     ordering = ["-created_at"]
     edit_handler = WRITE
     list_display = [
-        Column("summary", label="Post", accessor=summary),
+        TitleColumn(  # a plain Column is not a link, even in first place
+            "summary",
+            label="Post",
+            accessor=summary,
+            get_url=post_url,
+            get_title_id=lambda post: f"snippet_{post.pk}_title",
+        ),
         Column("kind", label="Type", accessor=lambda post: post.get_kind_display()),
         Column("status", label="Status", accessor=lambda post: post.get_status_display()),
         Column("chats", label="Chats", accessor=lambda post: len(post.targets)),

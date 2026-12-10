@@ -65,6 +65,11 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
   await expect(page.getByTestId("post-preview")).toContainText("New lesson today");
   await expect(page.getByTestId("post-targets")).toContainText(title);
   expect(sentTo(group)).not.toContain("New lesson today"); // saving never sends
+
+  // left without sending: the list opens it again
+  await page.goto("/cms-admin/snippets/telegram/post/");
+  await page.getByRole("link", { name: "New lesson today" }).first().click();
+  await expect(page.getByTestId("post-targets")).toContainText(title);
   await noAxeProblems(page);
 
   await page.getByRole("button", { name: "Send to me only" }).click();
