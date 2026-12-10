@@ -107,7 +107,11 @@ export function buttonsIn(chat: number) {
 
 /** Somebody taps the button whose words start like this; what Telegram then shows them. */
 export async function tap(page: Page, group: number, words: string, by: number): Promise<string> {
-  const button = buttonsIn(group).find(({ text }) => text.includes(words));
+  // a notice below the announcement may have the link's button only
+  const button = callsTo(group)
+    .flatMap((call) => call.params.reply_markup?.inline_keyboard?.flat() ?? [])
+    .filter(({ text }) => text.includes(words))
+    .at(-1);
   expect(button?.callback_data, `a button “${words}”`).toBeTruthy();
   const answer = await update(page, {
     callback_query: {
