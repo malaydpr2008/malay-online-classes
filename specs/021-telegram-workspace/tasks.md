@@ -35,5 +35,5 @@
 
 ## Phase 6: Wrap-up
 - [X] T021 `seed_telegram`; docs: CLAUDE.md, `docs/10`, `docs/03`, `docs/04`, `docs/09-ops.md`, roadmap
-- [ ] T022 `full-ci` green, validation.md, merge, live check
-- [ ] T023 The owner's try with real groups (quickstart)
+- [x] T022 `full-ci` green, validation.md, merge, live check
+- [x] T023 The owner's try with real groups (quickstart)
