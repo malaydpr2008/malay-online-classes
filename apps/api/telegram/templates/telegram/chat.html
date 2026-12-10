@@ -147,7 +147,7 @@
 
 <section class="workspace-section w-mt-6">
   <details>
-    <summary>Make the bot leave this chat</summary>
+    <summary class="button button-secondary">Make the bot leave this chat</summary>
     <p class="workspace-note">Its links stop working and posts no longer go there. Messages already sent stay.</p>
     <form method="post">{% csrf_token %}
       <button type="submit" name="action" value="leave" class="button serious">Leave the chat</button>

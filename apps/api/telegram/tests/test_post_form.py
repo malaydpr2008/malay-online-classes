@@ -222,6 +222,46 @@ def test_a_post_that_went_out_meanwhile_is_not_overwritten(admin, monkeypatch):
     assert post.status == "sent" and "Late" not in post.body
 
 
+def test_a_post_in_the_list_opens_its_page(admin):
+    chat = make_chat()
+    draft, sent = make_post(chat, body="<p>Holiday</p>"), make_post(chat, status="sent")
+    html = admin.get(LIST).content.decode()
+    for post in (draft, sent):
+        assert f'<a href="/cms-admin/telegram/posts/{post.pk}/">' in html
+    assert (
+        f'class="button button-small" href="/cms-admin/telegram/posts/{draft.pk}/">Send or' in html
+    )
+    assert "data-bulk-action" not in html  # "Delete" beside ticked posts can't reach the chats
+    page = admin.get(f"/cms-admin/telegram/posts/{draft.pk}/").content.decode()
+    assert "Send to me only" in page and '<summary class="button">Send it now to' in page
+    page = admin.get(f"/cms-admin/telegram/posts/{sent.pk}/").content.decode()
+    assert '<summary class="button button-secondary">Delete it everywhere' in page
+    assert "Delete this draft" not in page and f'href="{LIST}"' in page
+
+
+def test_a_draft_without_a_chat_offers_no_send_button(admin):
+    post = make_post()
+    html = admin.get(f"/cms-admin/telegram/posts/{post.pk}/").content.decode()
+    assert "No chat chosen yet" in html and "Send it now to" not in html
+    assert f'href="{LIST}delete/{post.pk}/">Delete this draft' in html
+
+
+def test_the_page_looks_again_after_deleting_until_it_is_done(
+    admin, django_capture_on_commit_callbacks
+):
+    post = make_post(make_chat(), status="sent")
+    url = f"/cms-admin/telegram/posts/{post.pk}/"
+    assert f'content="2;url={url}?wait=4"' in admin.get(f"{url}?wait=5").content.decode()
+    assert f'content="2;url={url}?wait=4"' in admin.get(f"{url}?wait=999").content.decode()
+    for typed in ("0", "-1", "x"):
+        assert 'http-equiv="refresh"' not in admin.get(url, {"wait": typed}).content.decode()
+    with django_capture_on_commit_callbacks(execute=True):
+        assert admin.post(url, {"action": "delete"}).url == f"{url}?wait=5"
+    Post.objects.filter(pk=post.pk).update(status="deleted")
+    html = admin.get(f"{url}?wait=5").content.decode()
+    assert 'http-equiv="refresh"' not in html and "Remove it from the list" in html
+
+
 def test_the_list_and_its_filters(admin):
     make_post(body="<p>Holiday on Monday</p>")
     make_post(body="<p>Later news</p>", status="scheduled", send_at=timezone.now())
