@@ -22,7 +22,7 @@ export SMOKE_HTTP_PORT="$PORT"
 ok() { printf '  ok    %s\n' "$1"; }
 bad() { printf '  FAIL  %s\n' "$1"; FAILURES=$((FAILURES + 1)); }
 check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
-status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1"; }
+status() { curl -s -o /dev/null -w '%{http_code}' --max-time 40 "$1"; } # longer than Caddy waits for an upstream
 headers() { curl -s -D - -o /dev/null --max-time 20 "$1" | tr -d '\r' | tr 'A-Z' 'a-z'; }
 hostpath() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 rand() { head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c "$1"; }

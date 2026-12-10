@@ -284,6 +284,8 @@ build-prod:
 up-prod tag:
 	@bash scripts/prod/guard-host.sh
 	MOC_TAG={{tag}} {{dc_prod}} up -d --wait --remove-orphans
+	@# a changed Caddyfile alone doesn't replace the caddy container; a reload drops no connection
+	MOC_TAG={{tag}} {{dc_prod}} exec -T caddy caddy reload --config /etc/caddy/Caddyfile.prod --adapter caddyfile || echo "caddy keeps its old settings until it is restarted" >&2
 	MOC_TAG={{tag}} {{dc_prod}} ps
 
 # Apply migrations with the given tag (after the server's pre-deploy backup)

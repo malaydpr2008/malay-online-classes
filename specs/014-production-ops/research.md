@@ -114,6 +114,9 @@ answers 404.
 
 ## R7. The maintenance page is Caddy's error handler
 
+**Since 2026-12-10:** Caddy first tries to connect for 20 s (`lb_try_duration`), because every deploy showed this page
+for some seconds while a container was replaced. The page comes only when the wait wasn't enough.
+
 **Decision:** `handle_errors 502 503 504` serves `infra/docker/caddy/maintenance/index.html` with status 503 and
 `Retry-After: 60`, `Cache-Control: no-store`. The page is static HTML with inline CSS (brand colours from the tokens,
 light and dark through `prefers-color-scheme`), no JavaScript, with English and Hindi text one after the other and

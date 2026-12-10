@@ -54,7 +54,7 @@ What the try found, none of it caught by the tests:
 - The form has one button, "Save", and didn't say that sending comes after it (PR #38).
 - The staff list didn't open a post: its first column was no link (PR #39).
 - "Delete it everywhere" looked like plain text, because Wagtail hides the arrow of a fold (PR #39).
-- Left for slice 022: choosing sent posts in the list and pressing Delete is refused with "You don't have permission".
-  It should say: open the post, then "Delete it everywhere".
+- A draft had no button in the list, and the list's own Delete refused sent posts with "You don't have permission". The
+  list has a "Next step" button per post and no tick boxes now (PR #39).
 
 ## Owner

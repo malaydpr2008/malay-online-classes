@@ -29,8 +29,13 @@
 }
 
 # Every upstream gets exactly one X-Forwarded-For: the visitor (Django trusts one proxy, slice 014).
+# A deploy replaces each container, which is away for some seconds: a request that can't connect waits for the
+# new one instead of getting the maintenance page. Only a failed connection is tried again (nothing was sent
+# yet), so a form is never posted twice.
 (upstream) {
 	header_up X-Forwarded-For {client_ip}
+	lb_try_duration 20s
+	lb_try_interval 250ms
 }
 
 :80 {
@@ -106,7 +111,7 @@
 		}
 	}
 
-	# Web or API down or restarting: the bilingual maintenance page (research R7), never a raw error.
+	# Web or API down for longer than the wait above: the bilingual maintenance page (research R7), never a raw error.
 	handle_errors 502 503 504 {
 		import security_headers
 		header {
