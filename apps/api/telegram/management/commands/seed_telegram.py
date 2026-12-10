@@ -1,19 +1,31 @@
-"""Demo groups and posts (slice 021 quickstart). Development and CI only. Idempotent.
+"""Demo groups, posts and events (slice 021 and 022 quickstarts). Development and CI only.
+Idempotent.
 
 Three chats (a class group with topics, a group for everyone and a channel), members of
-`seed_profiles` in the class group, one waiting request and a draft. The chats exist only in the
+`seed_profiles` in the class group, one waiting request, a draft of a post, of a message to
+members and of an event, and a saved text. The chats exist only in the
 fake Telegram. `--volume N` adds N chats for timing.
 """
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from core.seeding import refuse_in_production
-from telegram.models import Chat, JoinRequest, Membership, Post, TelegramAccount, Topic
+from telegram.models import (
+    Chat,
+    Event,
+    JoinRequest,
+    Membership,
+    Post,
+    SavedText,
+    TelegramAccount,
+    Topic,
+)
 
 from .telegram_fake import RIGHTS, describe
 
@@ -67,6 +79,28 @@ class Command(BaseCommand):
                 body="<p><b>New lesson today</b></p><p>Linear equations, at 5 pm.</p>",
                 targets=[str(class_9.pk), str(everyone.pk)],
             )
+            Post.objects.create(
+                to=Post.To.MEMBERS,
+                body="<p>Your class starts again on Monday.</p>",
+                body_hi="<p>आपकी कक्षा सोमवार से फिर शुरू होगी।</p>",
+                audience={"answers": {}, "verified": False, "chats": [class_9.pk]},
+            )
+        if not Event.objects.exists():
+            Event.objects.create(
+                title="Doubt session: linear equations",
+                starts_at=timezone.now() + timedelta(days=3),
+                place="Online",
+                link="https://example.com/meeting",
+                body="<p>Bring your questions.</p>",
+                targets=[str(class_9.pk), str(everyone.pk)],
+            )
+        SavedText.objects.get_or_create(
+            name="Holiday",
+            defaults={
+                "body": "<p>There is no class tomorrow.</p>",
+                "body_hi": "<p>कल कक्षा नहीं होगी।</p>",
+            },
+        )
         for number in range(options["volume"]):
             self._chat(-1_010_000 - number, f"Volume {number}", {})
         self.stdout.write(f"{Chat.objects.count()} chats, {Post.objects.count()} posts")

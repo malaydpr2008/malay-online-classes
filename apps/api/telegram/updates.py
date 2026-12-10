@@ -16,7 +16,7 @@ from django.utils import timezone
 from accounts.tasks import mask_address
 from engagement.names import short_name
 
-from . import chats, joining, linking, members, texts
+from . import answers, chats, joining, linking, members, texts
 from .linking import Outcome, Person
 from .messages import REMOVE_KEYBOARD, decline_stranger, phone_keyboard, reply
 from .models import HandledUpdate, TelegramAccount
@@ -27,23 +27,29 @@ Kind = HandledUpdate.Kind
 Result = tuple[str, str]
 
 
-def receive(update: dict[str, Any]) -> None:
+def receive(update: dict[str, Any]) -> dict[str, Any] | None:
     """Handles an update once. A bug in a handler is recorded, not raised: otherwise Telegram
     would repeat the same update and hold back those behind it. A lost database does raise, so
-    Telegram tries again.
+    Telegram tries again. Returns what Telegram should do at once, if anything: a button under an
+    event waits for its answer (022 R5).
 
     What people write in our groups reaches us too, because the bot is an admin there. It is
     dropped here, before the database (021 FR-023)."""
-    message = update.get("message")
+    message, query = update.get("message"), update.get("callback_query")
     if isinstance(message, dict) and not _is_private(message) and not chats.concerns_us(message):
-        return
+        return None
     with transaction.atomic():
         row, created = HandledUpdate.objects.get_or_create(update_id=int(update["update_id"]))
         if not created:
-            return
+            return None
+        tap = answers.Tap(Kind.IGNORED, Outcome.OK)
         try:
             with transaction.atomic():
-                row.kind, row.outcome = _handle(update)
+                if isinstance(query, dict):
+                    tap = answers.tapped(query)
+                    row.kind, row.outcome = tap.kind, tap.outcome
+                else:
+                    row.kind, row.outcome = _handle(update)
         except (OperationalError, InterfaceError):
             raise
         except Exception as error:
@@ -57,6 +63,10 @@ def receive(update: dict[str, Any]) -> None:
             )
             row.outcome = Outcome.ERROR
         row.save(update_fields=["kind", "outcome"])
+    if not isinstance(query, dict) or not query.get("id"):
+        return None
+    said = {"text": tap.text} if tap.text else {}  # without a text the button just stops waiting
+    return {"method": "answerCallbackQuery", "callback_query_id": str(query["id"]), **said}
 
 
 def _handle(update: dict[str, Any]) -> Result:

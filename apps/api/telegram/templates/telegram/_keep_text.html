@@ -1,0 +1,13 @@
+{% if has_text %}
+<section class="workspace-section w-mt-6">
+  <details>
+    <summary class="button button-secondary">Save this text for later</summary>
+    <p class="workspace-note">You find it under Telegram → Saved texts and can start other posts from it.</p>
+    <form method="post">{% csrf_token %}
+      <label for="text-name" class="w-field__label">Its name</label>
+      <input type="text" id="text-name" name="name" maxlength="80" required>
+      <button type="submit" name="action" value="save_text" class="button button-secondary">Save the text</button>
+    </form>
+  </details>
+</section>
+{% endif %}

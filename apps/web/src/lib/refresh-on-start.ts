@@ -5,13 +5,15 @@
  * "not found". Next serves that copy until something expires it, so right after a deploy visitors got
  * a 404. When the API answers, we send ourselves the signal the CMS sends on publish.
  */
-const TRIES = 60;
+const QUICK_TRIES = 40; // this server itself isn't listening yet at the first one: look again soon
+const QUICK_WAIT_MS = 250;
+const TRIES = QUICK_TRIES + 60;
 const WAIT_MS = 5000;
 const TIMEOUT_MS = 5000;
 
-type Options = { fetcher?: typeof fetch; wait?: () => Promise<void> };
+type Options = { fetcher?: typeof fetch; wait?: (ms: number) => Promise<void> };
 
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, WAIT_MS));
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** True when the pages were refreshed; false without the secret (builds, local runs) or after 5 minutes. */
 export async function refreshOnStart({ fetcher = fetch, wait = pause }: Options = {}): Promise<boolean> {
@@ -20,7 +22,7 @@ export async function refreshOnStart({ fetcher = fetch, wait = pause }: Options 
   const api = process.env.API_INTERNAL_URL ?? "http://api:8000";
   const own = `http://127.0.0.1:${process.env.PORT ?? "3000"}/cms-revalidate`;
   for (let attempt = 0; attempt < TRIES; attempt += 1) {
-    if (attempt > 0) await wait();
+    if (attempt > 0) await wait(attempt <= QUICK_TRIES ? QUICK_WAIT_MS : WAIT_MS);
     try {
       const live = await fetcher(`${api}/api/v1/health/live/`, {
         cache: "no-store",

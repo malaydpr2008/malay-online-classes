@@ -115,7 +115,12 @@ and `text_version` for the purpose `telegram_updates`.
 
 **Telegram workspace I (built, slice 021):** `Chat` (audience, join mode, one link) → `Topic`, `Membership` and
 `JoinRequest` (connected members only); `Post` (with `PostPhoto`, `PostButton`) → `Delivery` (one per chat and topic, sent
-once). Planned (022–023, `docs/10-profile-and-telegram.md` §6): `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`.
+once).
+
+**Telegram workspace II (built, slice 022):** `Event` → `EventAnswer` (one per person; a visitor only as a code) and the
+`Post`s it makes (`event`, `part`). A `Post` with `to=members` → `MemberDelivery` (one per member, sent once, kept 90
+days). `SavedText` starts a post. Details: `docs/10-profile-and-telegram.md` §6.
+
 Badges and ranking scores are reserved for later.
 
 ## Institute

@@ -17,7 +17,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import client, limits, markup, reasons
+from . import client, event_text, limits, markup, reasons
 from .models import Delivery, Post
 from .tasks import RETRY_DELAYS
 
@@ -37,28 +37,49 @@ class Message:
     params: dict[str, Any]
     files: client.Files = field(default_factory=dict)
     count: int = 1  # how many messages Telegram makes of it
+    shown: list[int] | None = None  # an event's numbers, as they are in it
 
 
 # ── What is sent ─────────────────────────────────────────────────────────────────────────────
 
 
 def keyboard(post: Post) -> dict[str, Any] | None:
+    if post.event is not None:
+        return event_text.keyboard(post.event, post.part, post.to)
     rows = [[{"text": button.label, "url": button.url}] for button in post.buttons.all()]
     return {"inline_keyboard": rows} if rows else None
 
 
-def _caption(post: Post) -> dict[str, Any]:
-    body = markup.convert(post.body)
+def body_of(post: Post, language: str = "en") -> markup.Text:
+    """The words of it: an event's are built, a message to members may have Hindi ones."""
+    if post.event is not None:
+        return event_text.text(post.event, post.part)
+    if language == "hi" and post.for_members:
+        hindi = markup.convert(post.body_hi)
+        if hindi.plain:
+            return hindi
+    return markup.convert(post.body)
+
+
+def pictures(post: Post) -> list[Any]:
+    """Its images in order; None for one that was deleted from the library."""
+    if post.event is not None:
+        return [post.event.image] if post.kind == Post.Kind.PHOTOS else []
+    return [photo.image for photo in post.photos.all()]
+
+
+def _caption(post: Post, language: str) -> dict[str, Any]:
+    body = body_of(post, language)
     return {"caption": body.html, "parse_mode": "HTML"} if body.plain else {}
 
 
 def _photo_files(post: Post) -> client.Files:
     files: client.Files = {}
-    for index, photo in enumerate(post.photos.all()):
-        if photo.image is None:
+    for index, image in enumerate(pictures(post)):
+        if image is None:
             raise Incomplete("One of its photos was deleted from the library.")
         try:
-            rendition = photo.image.get_rendition(PHOTO_SPEC)
+            rendition = image.get_rendition(PHOTO_SPEC)
             with rendition.file.open("rb") as file:
                 files[f"photo{index}"] = (f"photo{index}.jpg", file.read())
         except OSError:
@@ -68,19 +89,22 @@ def _photo_files(post: Post) -> client.Files:
     return files
 
 
-def _photos(post: Post) -> Message:
+def _photos(post: Post, language: str) -> Message:
     files = {} if post.sent_files else _photo_files(post)
     media = post.sent_files or [f"attach://{name}" for name in files]
     if len(media) == 1:
-        return Message("sendPhoto", {"photo": media[0], **_caption(post)}, files)
+        return Message("sendPhoto", {"photo": media[0], **_caption(post, language)}, files)
     items: list[dict[str, Any]] = [{"type": "photo", "media": item} for item in media]
-    items[0].update(_caption(post))  # Telegram shows the first one's caption under the album
+    items[0].update(
+        _caption(post, language)
+    )  # Telegram shows the first one's caption under the album
     return Message("sendMediaGroup", {"media": items}, files, count=len(items))
 
 
-def _document(post: Post) -> Message:
+def _document(post: Post, language: str) -> Message:
+    caption = _caption(post, language)
     if post.sent_files:
-        return Message("sendDocument", {"document": post.sent_files[0], **_caption(post)})
+        return Message("sendDocument", {"document": post.sent_files[0], **caption})
     if post.document is None:
         raise Incomplete("It has no document, or it was deleted from the library.")
     try:
@@ -88,7 +112,7 @@ def _document(post: Post) -> Message:
             files = {"file0": (post.document.filename, file.read())}
     except OSError:
         raise Incomplete("Its document couldn't be read from the library.") from None
-    return Message("sendDocument", {"document": "attach://file0", **_caption(post)}, files)
+    return Message("sendDocument", {"document": "attach://file0", **caption}, files)
 
 
 def _poll(post: Post) -> Message:
@@ -106,15 +130,15 @@ def _poll(post: Post) -> Message:
     return Message("sendPoll", params)
 
 
-def build(post: Post) -> Message:
+def build(post: Post, language: str = "en") -> Message:
     if post.kind == Post.Kind.PHOTOS:
-        message = _photos(post)
+        message = _photos(post, language)
     elif post.kind == Post.Kind.DOCUMENT:
-        message = _document(post)
+        message = _document(post, language)
     elif post.kind in (Post.Kind.POLL, Post.Kind.QUIZ):
         message = _poll(post)
     else:
-        body = markup.convert(post.body)
+        body = body_of(post, language)
         if not body.plain:
             raise Incomplete("It has no text.")
         message = Message("sendMessage", {"text": body.html, "parse_mode": "HTML"})
@@ -123,6 +147,8 @@ def build(post: Post) -> Message:
     buttons = keyboard(post)
     if buttons and message.method != "sendMediaGroup":
         message.params["reply_markup"] = buttons
+    if post.event is not None:
+        message.shown = event_text.numbers_on(post.event, post.part, post.to)
     return message
 
 
@@ -134,7 +160,7 @@ def put(message: Message, tg_chat_id: int, thread_id: int | None = None) -> Any:
     return client.call(message.method, files=message.files or None, chat_id=tg_chat_id, **params)
 
 
-def _file_ids(result: Any) -> list[str]:
+def file_ids(result: Any) -> list[str]:
     found = []
     for item in result if isinstance(result, list) else [result]:
         if item.get("photo"):
@@ -153,7 +179,11 @@ def _ready(now: datetime) -> Q:
 
 def run(post_pk: int) -> float | None:
     """Sends to every chat that is ready; the seconds until another one will be, or None."""
-    post = Post.objects.filter(pk=post_pk, status=Post.Status.SENDING).first()
+    post = (
+        Post.objects.select_related("event")
+        .filter(pk=post_pk, status=Post.Status.SENDING, to=Post.To.CHATS)
+        .first()
+    )
     if post is None:
         return None
     waiting = post.deliveries.filter(status=Status.WAITING)
@@ -206,7 +236,7 @@ def _deliver(post: Post, row: Delivery, message: Message) -> None:
     except client.TelegramError as error:
         _set(row, status=Status.FAILED, error=reasons.plain(error))
     else:
-        _sent(post, row, result)
+        _sent(post, row, result, message.shown)
 
 
 def _set(row: Delivery, **changes: Any) -> None:
@@ -220,17 +250,18 @@ def _wait(row: Delivery, seconds: int, tries: int) -> None:
     _set(row, status=Status.WAITING, not_before=later, tries=tries)
 
 
-def _sent(post: Post, row: Delivery, result: Any) -> None:
+def _sent(post: Post, row: Delivery, result: Any, shown: list[int] | None) -> None:
     items = result if isinstance(result, list) else [result]
     _set(
         row,
         status=Status.SENT,
         message_ids=[int(item["message_id"]) for item in items],
         sent_at=timezone.now(),
+        shown=shown,
         error="",
         note="",
     )
-    if not post.sent_files and (found := _file_ids(result)):
+    if not post.sent_files and (found := file_ids(result)):
         post.sent_files = found
         Post.objects.filter(pk=post.pk).update(sent_files=found)
     if post.pin:
@@ -239,9 +270,10 @@ def _sent(post: Post, row: Delivery, result: Any) -> None:
 
 @transaction.atomic
 def finish(post_pk: int) -> None:
-    """Every chat has its answer: what became of the post as a whole."""
+    """Every chat, or every member, has its answer: what became of the post as a whole."""
     post = Post.objects.select_for_update().get(pk=post_pk)
-    states = set(post.deliveries.values_list("status", flat=True))
+    rows: Any = post.member_deliveries if post.for_members else post.deliveries
+    states = set(rows.order_by().values_list("status", flat=True).distinct())
     if post.status != Post.Status.SENDING or states & {Status.WAITING, Status.SENDING}:
         return
     if states & {Status.FAILED, Status.UNKNOWN}:
@@ -252,13 +284,17 @@ def finish(post_pk: int) -> None:
     post.sent_at = post.sent_at or timezone.now()
     post.failures_seen_at = None
     post.save(update_fields=["status", "sent_at", "failures_seen_at"])
+    if post.event_id and not post.for_members:
+        from .answers import queue_refresh
+
+        queue_refresh(post.event_id)  # people tapped while it was still going out
 
 
 # ── After it was sent: correct, pin, unpin, delete everywhere (FR-018) ────────────────────────
 
 
 def change(post_pk: int, action: str) -> None:
-    post = Post.objects.get(pk=post_pk)
+    post = Post.objects.select_related("event").get(pk=post_pk)
     out = post.deliveries.filter(status=Status.SENT)
     for row in out.select_related("chat", "topic"):
         _one_change(post, row, action)
@@ -267,7 +303,7 @@ def change(post_pk: int, action: str) -> None:
         post.save(update_fields=["status", "failures_seen_at"])
 
 
-def _patiently(call: Callable[[], Any]) -> None:
+def patiently(call: Callable[[], Any]) -> None:
     """These calls can be repeated safely, so a short wait or a lost answer is tried again."""
     for _ in range(2):
         if turn := limits.wait_for_turn():
@@ -298,14 +334,15 @@ def _one_change(post: Post, row: Delivery, action: str) -> None:
         ),
         "edit": lambda: _correct(post, chat_id, first),
     }
+    shown = event_text.numbers_on(post.event, post.part, post.to) if post.event else None
     results: dict[str, dict[str, Any]] = {
         "pin": {"pinned": True},
         "unpin": {"pinned": False},
         "delete": {"pinned": False, "status": Status.DELETED},
-        "edit": {},
+        "edit": {"shown": shown},
     }
     try:
-        _patiently(calls[action])
+        patiently(calls[action])
     except client.TelegramError as error:
         if "message is not modified" not in error.reason.lower():
             _set(row, note=reasons.plain(error))
@@ -314,15 +351,18 @@ def _one_change(post: Post, row: Delivery, action: str) -> None:
 
 
 def _correct(post: Post, chat_id: int, message_id: int) -> None:
-    where: dict[str, Any] = {"chat_id": chat_id, "message_id": message_id}
+    method, params = correction(post)
+    client.call(method, chat_id=chat_id, message_id=message_id, **params)
+
+
+def correction(post: Post, language: str = "en") -> tuple[str, dict[str, Any]]:
+    """The call that makes a message already sent say what the post says now."""
     buttons: dict[str, Any] = {}
     if len(post.sent_files) < 2:  # an album has no buttons
         buttons = {"reply_markup": keyboard(post) or {"inline_keyboard": []}}
     if post.kind in (Post.Kind.POLL, Post.Kind.QUIZ):
-        client.call("editMessageReplyMarkup", **where, **buttons)
-    elif post.kind == Post.Kind.TEXT:
-        body = markup.convert(post.body)
-        client.call("editMessageText", **where, text=body.html, parse_mode="HTML", **buttons)
-    else:
-        caption = _caption(post) or {"caption": ""}
-        client.call("editMessageCaption", **where, **caption, **buttons)
+        return "editMessageReplyMarkup", buttons
+    if post.kind == Post.Kind.TEXT:
+        body = body_of(post, language)
+        return "editMessageText", {"text": body.html, "parse_mode": "HTML", **buttons}
+    return "editMessageCaption", {**(_caption(post, language) or {"caption": ""}), **buttons}

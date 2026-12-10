@@ -140,6 +140,17 @@ Photos and documents come from the Wagtail library (documents ≤ 25 MB) and are
 Telegram's `file_id`. Video: post a YouTube or lesson link, or send from the Telegram app. Telegram lets a bot correct
 the text and the buttons of a sent post, not its photos, poll or chats.
 
+### Events and messages to members (built, slice 022)
+An **event** holds the facts; its announcement, reminders (a day and an hour before), changes and cancellation are
+posts whose words are built from the event. Going / Maybe / Can't are buttons under it. Everybody's tap counts once
+(D11): a registered member is shown by name, of anybody else only a code is kept (HMAC of the Telegram id), for 30
+days. The numbers on the buttons follow within seconds, at most every 10 s per group. The last reminder also goes to
+members who said Going or Maybe (D12).
+
+A **message to members** is a post to people instead of chats: everybody connected, or those with certain answers, a
+verified phone, or in certain chats. One row per member, claimed before sending, so nobody gets it twice and whoever
+sends `/stop` halfway gets nothing more. 20 a second, in batches of 10 s, so posts and emails never wait behind it.
+
 ### Webhook
 `POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a `secret_token`; a request
 without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT_TOKEN`
@@ -164,13 +175,12 @@ English).
   Telegram's HTML by `telegram/markup.py`), photos, document, poll fields, buttons, `silent`, `pin`, `targets`, `send_at`,
   `status`, `sent_files`. **Delivery** — the post in one chat (and topic): `status`, `message_ids`, `error`, `note`
   (built, 021).
-- **Event** — `title`, `description`, `starts_at`, `ends_at`, `place` or `online_link`, `cover`, `chats[]`,
-  `reminders` (default 1 day and 1 hour before), `rsvp`, `status`; makes its announcement and reminder Posts.
-  **RSVP** — `event`, `tg_user_id`, `user` (if linked), `answer` (`going`, `maybe`, `not_going`).
-- **Broadcast** — a message to linked members directly: content as in Post, `filter` (profile answers, phone
-  verified, joined chat), `send_at`, `status`, counts (`target`, `sent`, `failed`, `blocked`).
-  **BroadcastDelivery** — per member `status`, `error`.
-- **Template** — saved texts (en/hi) for common announcements.
+- **Event** — `title`, `body`, `image`, `starts_at`, `ends_at`, `place`, `link`, `language`, `targets`, `remind_1d`,
+  `remind_1h`, `tell_people`, `status`, the three totals; its announcement, reminders and notices are Posts with
+  `event` and `part`. **EventAnswer** — `event`, `person` (a code), `user` (if connected), `answer` (built, 022).
+- A message to members is a **Post** with `to=members`, `audience` (`{answers, verified, chats}`) and `body_hi`.
+  **MemberDelivery** — the post for one member: `status`, `message_ids`, `error`; kept 90 days (built, 022).
+- **SavedText** — `name`, `body`, `body_hi`: the start of a post or message (built, 022).
 - **HandledUpdate** — the id, kind and outcome of each update, kept 7 days so none is handled twice; never its
   content (built, slice 020).
 - Later: **InboxMessage** (members' messages to the bot); **Badge**, **MemberBadge** (`given_by`, `visible`);
@@ -186,9 +196,9 @@ checks), and the existing Learners report grows (no second people list):
 | Telegram → **Chats** (built, 021) | Groups and channels, missing rights, member count, audience, join mode and link, topics, registered members (mute, remove, allow back), leave |
 | Telegram → **Join requests** (built, 021) | Registered members a chat isn't set up for: let in or decline |
 | Telegram → **Posts** (built, 021) | Draft, scheduled, sent; one form → many chats (and forum topics): formatted text, up to 10 photos, a document, a poll or quiz, link buttons, silent, pin. Saving never sends: the post's page shows it as Telegram will, sends it to the author only, sends it now or at a time, lists the result per chat, tries failed ones again, corrects, pins and deletes everywhere |
-| Telegram → **Events** | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for linked members) |
-| Telegram → **Broadcasts** | Filter → live "how many people" → send or schedule → progress and failures; warns past the weekly soft limit (O8) |
-| Telegram → **Templates** | Saved texts, en/hi |
+| Telegram → **Events** (built, 022) | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for connected members); change, tell the chats, cancel, delete |
+| Telegram → **Messages to members** (built, 022) | Who gets it → how many people → send or schedule → progress, stop, failures; warns from the 3rd message in 7 days (O8) |
+| Telegram → **Saved texts** (built, 022) | Texts in en/hi to start a post or message with |
 | Dashboard | A KPI row (phone given, Telegram linked, phone verified) beside the existing ones (`workspace.metrics`); "Needs your attention": pending join requests and failed sends through `workspace.attention.register`; "New post" and "New event" through `workspace.quick_actions.register` |
 
 **Automatic posts:** publishing a new course, article or Answer can make a Post (draft for staff to approve, or sent
@@ -239,6 +249,9 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D8 | The bot is **@MalayOnlineClassesBot** (decides O1); its token goes only onto the server | 2026-12-10 |
 | D9 | A number shared in Telegram is saved to a profile that has none, and verified; a number different from the website's is not verified and the website's stays | 2026-12-10 |
 | D10 | Telegram opens to staff first; an Admin opens it to all members in Settings after the lawyer's check (O3) | 2026-12-10 |
+| D11 | Everybody's tap on an event counts; names only of registered members, the others as a code that can't be read back | 2026-12-11 |
+| D12 | Members who said Going or Maybe also get the last reminder themselves (off per event, and for whoever turned messages off) | 2026-12-11 |
+| D13 | Messages to members: a warning, never a block, once 3 went out in 7 days (the recommendation, decides O8) | 2026-12-11 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
@@ -246,7 +259,6 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | O4 | Public profile pages (anyone sees name, photo, badges) | Not now | Later |
 | O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
 | O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
-| O8 | Broadcast soft limit per week | 3 | Slice 022 |
 | O9 | Who may use the Telegram screens | Built (021) for Super Admin and Admin, one permission `telegram.run_telegram`; a "Community manager" role later if needed | Later |
 
 ## 11. Fits the current site (checked against the code, 2026-12-09)

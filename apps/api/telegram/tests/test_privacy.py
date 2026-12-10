@@ -9,10 +9,19 @@ from django.utils import timezone
 from accounts import privacy
 from accounts.models import ConsentRecord
 from profiles.tests.test_privacy import _gets, _path
-from telegram.models import Chat, JoinRequest, LinkCode, Membership, TelegramAccount
+from telegram.models import (
+    Chat,
+    Event,
+    EventAnswer,
+    JoinRequest,
+    LinkCode,
+    MemberDelivery,
+    Membership,
+    TelegramAccount,
+)
 
 from .conftest import CHAT, PHONE, api, contact, link, make
-from .groups import GROUP, make_chat
+from .groups import GROUP, make_chat, make_event, make_post
 
 pytestmark = pytest.mark.django_db
 
@@ -47,7 +56,7 @@ def test_the_export_holds_the_connection_and_every_choice(member, deliver):
     api(member).patch("/api/v1/me/telegram/", {"updates": False}, format="json")
     member.refresh_from_db()
     payload = privacy.export_payload(member)
-    assert payload["format_version"] == 7
+    assert payload["format_version"] == 8
     assert payload["telegram"]["tg_user_id"] == CHAT
     assert payload["telegram"]["updates_off_at"] is not None
     assert payload["profile"]["phone_verified_at"] is not None
@@ -88,3 +97,58 @@ def test_groups_and_requests_are_exported_and_leave_with_the_connection(member):
     api(member).delete("/api/v1/me/telegram/")
     assert not Membership.objects.exists() and not JoinRequest.objects.exists()
     assert Chat.objects.count() == 2
+
+
+# ── slice 022 (FR-021) ───────────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def answered(member):
+    link(member)
+    event = make_event(title="Doubt session", status="announced")
+    event.answers.create(person="me", user=member, answer="going")
+    event.answers.create(person="visitor", answer="going")
+    Event.objects.update(going=2)
+    now = timezone.now()
+    post = make_post(to="members", status="sent", sent_at=now, body="<p>Secret words</p>")
+    MemberDelivery.objects.create(post=post, user=member, status="sent", sent_at=now)
+    other = make_post(to="members", status="sent", sent_at=now)
+    MemberDelivery.objects.create(post=other, user=member, status="off")
+    return event
+
+
+def test_answers_and_messages_are_exported(member, answered):
+    found = privacy.export_payload(member)["telegram"]
+    (event,), (message,) = found["events"], found["messages"]
+    assert (event["title"], event["answer"]) == ("Doubt session", "going")
+    assert message["status"] == "sent" and set(message) == {"status", "sent_at"}
+
+
+def test_disconnecting_takes_them_away_and_the_number_follows(
+    member, answered, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True):
+        api(member).delete("/api/v1/me/telegram/")
+    assert EventAnswer.objects.get().person == "visitor"
+    assert not MemberDelivery.objects.exists()
+    assert Event.objects.get().numbers == [1, 0, 0]
+
+
+def test_so_does_deleting_the_account(member, answered, django_capture_on_commit_callbacks):
+    member.is_active = False
+    member.deletion_scheduled_for = timezone.now() - timedelta(minutes=1)
+    member.save()
+    with django_capture_on_commit_callbacks(execute=True):
+        assert privacy.purge_deleted_accounts() == 1
+    assert Event.objects.get().numbers == [1, 0, 0]
+
+
+def test_records_of_messages_go_after_90_days_and_the_numbers_stay(member, answered):
+    from telegram import tasks
+    from telegram.models import Post
+
+    old = timezone.now() - timedelta(days=91)
+    Post.objects.update(sent_at=old, counts={"sent": 1})
+    tasks.purge.run()
+    assert not MemberDelivery.objects.exists()
+    assert set(Post.objects.values_list("counts__sent", flat=True)) == {1}

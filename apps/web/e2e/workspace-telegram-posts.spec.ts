@@ -1,56 +1,15 @@
 // Slice 021 · the Telegram menu of the staff workspace. US1: a post to a group, corrected and deleted. US2: the bot
 // in a group. US3: a member and a stranger ask to join. Needs the compose.ci.yml stack (fake Telegram).
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
 import { grantRole, ready, signUpAndVerify } from "./helpers/account";
 import { slow } from "./helpers/gate";
-import { staffWithTwoFactor } from "./helpers/staff";
-import { addBot, askToJoin, callsTo, connect, newChat, newGroup, sentTo } from "./helpers/telegram";
+import { askToJoin, callsTo, connect, newChat, sentTo } from "./helpers/telegram";
+import { adminWithGroup, noAxeProblems, save, write } from "./helpers/telegram-staff";
 
 test.skip(({ browserName }) => browserName === "webkit", "account flows run once (desktop Chromium)");
 
-const CHATS = "/cms-admin/telegram/chats/";
 const t = en.me.telegram;
-
-/** An Admin with their own Telegram connected, on Telegram → Chats, with our bot in a new group. */
-async function adminWithGroup(page: Page) {
-  const own = newChat();
-  const group = newGroup();
-  const title = `Class ${group}`;
-  await staffWithTwoFactor(page, "Admin", CHATS);
-  await expect(page.getByTestId("telegram-connect-first")).toBeVisible();
-  await connect(page, own);
-  await expect(page.getByText(t.phoneNotShared)).toBeVisible({ timeout: slow(10_000) });
-  await addBot(page, group, title, own);
-  await page.goto(CHATS);
-  await page.getByTestId("telegram-chats").getByRole("link", { name: title }).click();
-  await expect(page.getByTestId("chat-facts")).toContainText(title);
-  return { own, group, title };
-}
-
-/** Writes into the form's text box; what was there goes. */
-async function write(page: Page, text: string) {
-  const box = page.locator('[data-contentpath="body"] [contenteditable="true"]');
-  await box.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.type(text);
-  // the editor hands its text to the form a quarter of a second after the last key
-  await expect(page.locator('[name="body"]')).toHaveValue(new RegExp(text));
-}
-
-const save = (page: Page) =>
-  page.getByRole("navigation", { name: "Actions (footer)" }).getByRole("button").first().click();
-
-async function noAxeProblems(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .include(".workspace-page")
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
-  // soft: one run names every problem on every page
-  expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.html).join(" ")}`)).toEqual([]);
-}
 
 test("an Admin writes a post, looks at it, sends it to a group, corrects it and deletes it", async ({ page }) => {
   test.setTimeout(slow(180_000));

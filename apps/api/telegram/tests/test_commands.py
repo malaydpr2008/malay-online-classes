@@ -7,7 +7,7 @@ import pytest
 from django.core.management import CommandError, call_command
 
 from accounts import roles
-from telegram.models import Chat, JoinRequest, Membership, Post
+from telegram.models import Chat, Event, JoinRequest, Membership, Post, SavedText
 
 from .groups import GROUP, STAFF_CHAT, connected
 
@@ -44,7 +44,8 @@ def test_the_demo_chats_are_made_once():
     call_command("seed_profiles")
     for _ in range(2):
         call_command("seed_telegram", stdout=StringIO())
-    assert (Chat.objects.count(), Post.objects.count()) == (3, 1)
+    assert (Chat.objects.count(), Post.objects.count()) == (3, 2)
+    assert (Event.objects.count(), SavedText.objects.count()) == (1, 1)
     assert (Membership.objects.count(), JoinRequest.objects.count()) == (4, 1)
     call_command("seed_telegram", volume=5, stdout=StringIO())
     assert Chat.objects.count() == 8

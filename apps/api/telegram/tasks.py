@@ -11,7 +11,16 @@ from celery import shared_task
 from django.utils import timezone
 
 from . import client
-from .models import Chat, HandledUpdate, JoinRequest, LinkCode, Post, TelegramAccount
+from .models import (
+    Chat,
+    Event,
+    HandledUpdate,
+    JoinRequest,
+    LinkCode,
+    MemberDelivery,
+    Post,
+    TelegramAccount,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +28,7 @@ RETRY_DELAYS = (5, 20, 60)  # after a network failure or a 5xx
 MAX_WAITS = 5  # times Telegram may ask us to slow down
 KEEP_UPDATES = timedelta(days=7)
 KEEP_REQUESTS = timedelta(days=90)
+KEEP_MESSAGES = timedelta(days=90)
 
 
 @shared_task(bind=True, name="telegram.send", max_retries=None, ignore_result=True)
@@ -77,7 +87,11 @@ def purge() -> int:
     codes, _ = LinkCode.objects.filter(expires_at__lte=now).delete()
     updates, _ = HandledUpdate.objects.filter(created_at__lte=now - KEEP_UPDATES).delete()
     requests, _ = JoinRequest.objects.filter(decided_at__lte=now - KEEP_REQUESTS).delete()
-    return codes + updates + requests
+    # slice 022: who got which message, and who answered what; the totals stay
+    from . import answers
+
+    messages, _ = MemberDelivery.objects.filter(post__sent_at__lte=now - KEEP_MESSAGES).delete()
+    return codes + updates + requests + messages + answers.purge(now)
 
 
 # ── Slice 021: our chats ─────────────────────────────────────────────────────────────────────
@@ -172,32 +186,76 @@ def deliver(post_pk: int) -> None:
         deliver.apply_async((post_pk,), countdown=wait)
 
 
-@shared_task(name="telegram.change_post", ignore_result=True)
-def change_post(post_pk: int, action: str) -> None:
-    from . import delivery
+@shared_task(name="telegram.message_members", ignore_result=True)
+def message_members(post_pk: int) -> None:
+    """About ten seconds of a message to members, then the next ten (022 research R2)."""
+    from . import member_delivery
 
-    delivery.change(post_pk, action)
+    wait = member_delivery.run(post_pk)
+    if wait is not None:
+        message_members.apply_async((post_pk,), countdown=wait)
+
+
+@shared_task(name="telegram.change_post", ignore_result=True)
+def change_post(post_pk: int, action: str, after: int = 0) -> None:
+    from . import delivery, member_delivery
+
+    if not Post.objects.filter(pk=post_pk, to=Post.To.MEMBERS).exists():
+        delivery.change(post_pk, action)
+        return
+    last = member_delivery.change(post_pk, action, after)
+    if last is not None:
+        change_post.delay(post_pk, action, last)
 
 
 @shared_task(name="telegram.post_to_me", ignore_result=True)
 def post_to_me(post_pk: int, account_pk: int) -> None:
-    """The author's own look at a post before anybody gets it (FR-015)."""
+    """The author's own look at a post before anybody gets it (FR-015); at a message to members
+    in both languages."""
+    post = Post.objects.filter(pk=post_pk).first()
+    if post is not None:
+        _show(post, account_pk, ["en", "hi"] if post.for_members and post.body_hi else ["en"])
+
+
+def _show(post: Post, account_pk: int, languages: list[str]) -> None:
     from . import delivery
 
     account = TelegramAccount.objects.select_related("user").filter(pk=account_pk).first()
-    post = Post.objects.filter(pk=post_pk).first()
-    if account is None or post is None or not account.can_message:
+    if account is None or not account.can_message:
         return
     try:
-        delivery.put(delivery.build(post), account.tg_user_id)
+        for language in languages:
+            delivery.put(delivery.build(post, language), account.tg_user_id)
     except (client.TelegramError, delivery.Incomplete) as error:
         logger.warning("telegram: a post couldn't be shown to its author: %s", error)
 
 
+@shared_task(name="telegram.event_to_me", ignore_result=True)
+def event_to_me(event_pk: int, account_pk: int) -> None:
+    """The author's own look at an event's announcement (022 FR-003)."""
+    from . import events
+
+    event = Event.objects.filter(pk=event_pk).first()
+    if event is not None:
+        _show(events.announcement_of(event), account_pk, ["en"])
+
+
+@shared_task(name="telegram.refresh_numbers", ignore_result=True)
+def refresh_numbers(event_pk: int) -> None:
+    """What is on an event's buttons follows the answers (022 research R6)."""
+    from . import answers
+
+    wait = answers.refresh(event_pk)
+    if wait is not None:
+        refresh_numbers.apply_async((event_pk,), countdown=wait)
+
+
 @shared_task(name="telegram.due", ignore_result=True)
 def due() -> None:
-    """Every minute: scheduled posts whose time has come, and what a stopped worker left."""
-    from . import posts
+    """Every minute: events' announcements and reminders, scheduled posts whose time has come, and
+    what a stopped worker left."""
+    from . import events, posts
 
+    events.due()
     posts.start_due()
     posts.pick_up()

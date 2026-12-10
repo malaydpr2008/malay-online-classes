@@ -90,7 +90,7 @@ def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 7,
+        "format_version": 8,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,

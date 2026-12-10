@@ -34,6 +34,7 @@ def test_it_registers_the_webhook_and_the_commands_in_both_languages(settings):
         "my_chat_member",
         "chat_join_request",
         "chat_member",
+        "callback_query",
     ]
     assert [params.get("language_code") for params in calls["setMyCommands"]] == [None, "hi"]
 

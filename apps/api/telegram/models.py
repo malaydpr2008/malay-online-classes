@@ -79,6 +79,7 @@ class HandledUpdate(models.Model):
         MEMBER = "member"
         TOPIC = "topic"
         GROUPS = "groups"
+        ANSWER = "answer"  # slice 022: a tap under an event
 
     class Outcome(models.TextChoices):
         OK = "ok"
@@ -92,6 +93,8 @@ class HandledUpdate(models.Model):
         DECLINED = "declined"
         WAITING = "waiting"
         LEFT_CHAT = "left_chat"
+        TOO_LATE = "too_late"
+        UNKNOWN_EVENT = "unknown_event"
 
     update_id = models.BigIntegerField(unique=True)
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.IGNORED)
@@ -275,8 +278,13 @@ class JoinRequest(models.Model):
         return f"join request {self.pk}"
 
 
+TEXT_FEATURES = ["bold", "italic", "strikethrough", "link", "ul", "blockquote"]
+
+
 class Post(ClusterableModel):
-    """One message for many chats. Saving never sends; `posts.py` does (FR-014)."""
+    """One message for many chats, or (slice 022) for members themselves. Saving never sends;
+    `posts.py` does (FR-014). An event's posts have `event` and `part`, and no text of their own:
+    `event_text.py` builds it."""
 
     class Kind(models.TextChoices):
         TEXT = "text", "Text"
@@ -293,7 +301,30 @@ class Post(ClusterableModel):
         PARTLY_FAILED = "partly_failed", "Sent, some failed"
         FAILED = "failed", "Failed"
         DELETED = "deleted", "Deleted everywhere"
+        STOPPED = "stopped", "Stopped by staff"
 
+    class To(models.TextChoices):
+        CHATS = "chats", "Groups and channels"
+        MEMBERS = "members", "Members themselves"
+
+    class Part(models.TextChoices):
+        NONE = "", "Not of an event"
+        ANNOUNCEMENT = "announcement", "Announcement"
+        REMINDER_1D = "reminder_1d", "Reminder, a day before"
+        REMINDER_1H = "reminder_1h", "Reminder, an hour before"
+        REMINDER_OLD = "reminder_old", "Reminder, before the time changed"
+        CHANGED = "changed", "Notice of a change"
+        CANCELLED = "cancelled", "Notice that it is cancelled"
+
+    to = models.CharField(max_length=8, choices=To.choices, default=To.CHATS)
+    # for members: a chat's audience plus {"chats": [chat pk]}; empty = every connected member
+    audience = models.JSONField(default=dict, blank=True)
+    event = models.ForeignKey(
+        "Event", null=True, blank=True, on_delete=models.CASCADE, related_name="posts"
+    )
+    part = models.CharField(max_length=12, choices=Part.choices, blank=True, default=Part.NONE)
+    # what became of a message to members, by `MemberDelivery.Status`; kept when its rows are gone
+    counts = models.JSONField(default=dict, blank=True)
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -305,8 +336,14 @@ class Post(ClusterableModel):
     body = RichTextField(
         "Text",
         blank=True,
-        features=["bold", "italic", "strikethrough", "link", "ul", "blockquote"],
+        features=TEXT_FEATURES,
         help_text="Up to 4,096 characters; up to 1,024 with photos or a document.",
+    )
+    body_hi = RichTextField(
+        "Text in Hindi",
+        blank=True,
+        features=TEXT_FEATURES,
+        help_text="If you like. Members who chose Hindi on the website get this one.",
     )
     document = models.ForeignKey(
         "wagtaildocs.Document",
@@ -341,6 +378,16 @@ class Post(ClusterableModel):
         ordering = ["-created_at"]
         verbose_name = "Telegram post"
         default_permissions = ()
+        constraints = [
+            # two workers can't announce, remind or call off twice (022 research R4)
+            models.UniqueConstraint(
+                fields=["event", "part", "to"],
+                condition=models.Q(
+                    part__in=["announcement", "reminder_1d", "reminder_1h", "cancelled"]
+                ),
+                name="telegram_event_part_once",
+            )
+        ]
 
     def __str__(self) -> str:
         return f"Telegram post {self.pk}"  # the audit log's label: never the text
@@ -352,7 +399,15 @@ class Post(ClusterableModel):
 
     @property
     def is_out(self) -> bool:
-        return self.status in (self.Status.SENT, self.Status.PARTLY_FAILED)
+        return self.status in (self.Status.SENT, self.Status.PARTLY_FAILED, self.Status.STOPPED)
+
+    @property
+    def is_scheduled(self) -> bool:
+        return self.status == self.Status.SCHEDULED
+
+    @property
+    def for_members(self) -> bool:
+        return self.to == self.To.MEMBERS
 
     @property
     def answers(self) -> list[str]:
@@ -400,6 +455,7 @@ class Delivery(models.Model):
     error = models.CharField(max_length=255, blank=True)  # why it isn't there
     note = models.CharField(max_length=255, blank=True)  # why a later edit, pin or delete failed
     pinned = models.BooleanField(default=False)
+    shown = models.JSONField(null=True, blank=True)  # an event's numbers as last put there
     tries = models.PositiveSmallIntegerField(default=0)
     not_before = models.DateTimeField(null=True, blank=True)
     claimed_at = models.DateTimeField(null=True, blank=True)
@@ -418,3 +474,206 @@ class Delivery(models.Model):
 
     def __str__(self) -> str:
         return f"delivery {self.pk}"
+
+
+# ── Slice 022: messages to members, events, saved texts (specs/022-telegram-events/data-model.md) ─
+
+
+class MemberDelivery(models.Model):
+    """One message to one member. Claimed before it is sent, so they get it once (research R2)."""
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", "Waiting"
+        SENDING = "sending", "Sending"
+        SENT = "sent", "Got it"
+        BLOCKED = "blocked", "Blocked the bot"
+        OFF = "off", "Turned messages off"
+        FAILED = "failed", "Failed"
+        UNKNOWN = "unknown", "Not sure"
+        STOPPED = "stopped", "Not sent: you stopped it"
+        DELETED = "deleted", "Deleted"
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="member_deliveries")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="telegram_messages"
+    )
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.WAITING)
+    message_ids = models.JSONField(default=list, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+    note = models.CharField(max_length=255, blank=True)  # why a later edit or delete failed
+    tries = models.PositiveSmallIntegerField(default=0)
+    not_before = models.DateTimeField(null=True, blank=True)
+    claimed_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(fields=["post", "user"], name="telegram_member_delivery_once")
+        ]
+        indexes = [models.Index(fields=["post", "status"], name="telegram_member_post_status")]
+
+    def __str__(self) -> str:
+        return f"member delivery {self.pk}"
+
+
+class Event(models.Model):  # type: ignore[django-manager-missing]
+    """Something people can come to. Its announcement, reminders and notices are posts with
+    `event` and `part` (research R4); `events.py` makes them."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SCHEDULED = "scheduled", "Scheduled"
+        ANNOUNCED = "announced", "Announced"
+        CANCELLED = "cancelled", "Cancelled"
+        DELETED = "deleted", "Deleted everywhere"
+
+    class Language(models.TextChoices):
+        ENGLISH = "en", "English"
+        HINDI = "hi", "हिन्दी"
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    title = models.CharField("Name", max_length=120)
+    starts_at = models.DateTimeField("Starts", help_text="India time.")
+    ends_at = models.DateTimeField("Ends", null=True, blank=True, help_text="If you like.")
+    place = models.CharField(
+        max_length=200, blank=True, help_text="Where, for example “Our centre, room 2”."
+    )
+    link = models.URLField(
+        "Web link",
+        max_length=500,
+        blank=True,
+        help_text="For an online event: the meeting or page. It becomes a button.",
+    )
+    body = RichTextField("A few words", blank=True, features=TEXT_FEATURES)
+    image = models.ForeignKey(
+        "wagtailimages.Image",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Picture",
+        help_text="If you like. It can't be changed after the announcement.",
+    )
+    language = models.CharField(
+        max_length=2,
+        choices=Language.choices,
+        default=Language.ENGLISH,
+        help_text="For the day, the time and the buttons. Write the name and text in it too.",
+    )
+    targets = models.JSONField(default=list, blank=True)  # as a post's
+    remind_1d = models.BooleanField("Remind a day before", default=True)
+    remind_1h = models.BooleanField("Remind an hour before", default=True)
+    tell_people = models.BooleanField(
+        "Remind people themselves too",
+        default=True,
+        help_text="Members who tapped Going or Maybe get the last reminder from the bot.",
+    )
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.DRAFT)
+    announce_at = models.DateTimeField(null=True, blank=True)
+    announced_at = models.DateTimeField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    # counted from the answers, and kept when those are deleted
+    going = models.PositiveIntegerField(default=0)
+    maybe = models.PositiveIntegerField(default=0)
+    not_going = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-starts_at"]
+        verbose_name = "Telegram event"
+        default_permissions = ()
+
+    def __str__(self) -> str:
+        return f"Telegram event {self.pk}"  # the audit log's label: never the text
+
+    @property
+    def is_open(self) -> bool:
+        """Not announced yet: everything can still change."""
+        return self.status in (self.Status.DRAFT, self.Status.SCHEDULED)
+
+    @property
+    def is_scheduled(self) -> bool:
+        return self.status == self.Status.SCHEDULED
+
+    @property
+    def has_started(self) -> bool:
+        return self.starts_at <= timezone.now()
+
+    @property
+    def is_over(self) -> bool:
+        return (self.ends_at or self.starts_at) <= timezone.now()
+
+    @property
+    def is_coming(self) -> bool:
+        """Announced, and people can still answer."""
+        return self.status == self.Status.ANNOUNCED and not self.has_started
+
+    @property
+    def numbers(self) -> list[int]:
+        return [self.going, self.maybe, self.not_going]
+
+    @property
+    def state(self) -> str:
+        """For staff: "Over" is not stored."""
+        if self.status == self.Status.ANNOUNCED and self.is_over:
+            return "Over"
+        return self.get_status_display()
+
+
+class EventAnswer(models.Model):
+    """One person's answer. Of people who aren't connected we keep only a code that can't be read
+    back (FR-008), and that only for 30 days."""
+
+    class Answer(models.TextChoices):
+        GOING = "going", "Going"
+        MAYBE = "maybe", "Maybe"
+        NOT_GOING = "not_going", "Can't"
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="answers")
+    person = models.CharField(max_length=64)  # `answers.code_of`
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="telegram_event_answers",
+    )
+    answer = models.CharField(max_length=9, choices=Answer.choices)
+    changed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["pk"]
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(fields=["event", "person"], name="telegram_one_answer")
+        ]
+        indexes = [models.Index(fields=["person"], name="telegram_answer_person")]
+
+    def __str__(self) -> str:
+        return f"event answer {self.pk}"
+
+
+class SavedText(models.Model):
+    """A text to start a post or a message from. What is written with it is a copy."""
+
+    name = models.CharField(max_length=80, unique=True)
+    body = RichTextField("Text", features=TEXT_FEATURES)
+    body_hi = RichTextField("Text in Hindi", blank=True, features=TEXT_FEATURES)
+    created_at = models.DateTimeField(default=timezone.now)
+    changed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "saved text"
+        default_permissions = ()
+
+    def __str__(self) -> str:
+        return self.name

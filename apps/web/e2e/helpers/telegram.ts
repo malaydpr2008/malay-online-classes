@@ -16,12 +16,13 @@ export function newPhone() {
 }
 
 /** One update from Telegram, as it arrives at the website. */
-async function update(page: Page, part: Record<string, unknown>) {
+async function update(page: Page, part: Record<string, unknown>): Promise<string> {
   const response = await page.request.post("/api/v1/telegram/webhook/", {
     headers: { "X-Telegram-Bot-Api-Secret-Token": SECRET },
     data: { update_id: Math.floor(Math.random() * 2 ** 50), ...part },
   });
   expect(response.status(), "the webhook takes the update").toBe(200);
+  return response.text(); // for a tap: what Telegram shows the person
 }
 
 const send = (page: Page, chat: number, message: Record<string, unknown>) =>
@@ -43,7 +44,11 @@ export const sharePhone = (page: Page, chat: number, stored: string) =>
 export function callsTo(chat: number) {
   return JSON.parse(manage("telegram_fake", "sent", "--chat", String(chat))) as {
     method: string;
-    params: { text?: string; user_id?: number };
+    params: {
+      text?: string;
+      user_id?: number;
+      reply_markup?: { inline_keyboard?: { text: string; callback_data?: string }[][] };
+    };
   }[];
 }
 
@@ -91,3 +96,39 @@ export async function connect(page: Page, chat: number) {
   const href = await page.locator("[data-telegram-open]").getAttribute("href");
   await say(page, chat, `/start ${new URL(href!).searchParams.get("start")}`);
 }
+
+// ── events (slice 022) ───────────────────────────────────────────────────────────────────────
+
+/** The words on the buttons under the last message here that has any. */
+export function buttonsIn(chat: number) {
+  const calls = callsTo(chat).filter((call) => call.params.reply_markup?.inline_keyboard?.length);
+  return (calls.at(-1)?.params.reply_markup?.inline_keyboard ?? []).flat();
+}
+
+/** Somebody taps the button whose words start like this; what Telegram then shows them. */
+export async function tap(page: Page, group: number, words: string, by: number): Promise<string> {
+  // a notice below the announcement may have the link's button only
+  const button = callsTo(group)
+    .flatMap((call) => call.params.reply_markup?.inline_keyboard?.flat() ?? [])
+    .filter(({ text }) => text.includes(words))
+    .at(-1);
+  expect(button?.callback_data, `a button “${words}”`).toBeTruthy();
+  const answer = await update(page, {
+    callback_query: {
+      id: String(Math.floor(Math.random() * 1e9)),
+      from: { id: by, first_name: "Priya", is_bot: false, language_code: "en" },
+      data: button!.callback_data,
+    },
+  });
+  return (JSON.parse(answer) as { text?: string }).text ?? "";
+}
+
+/** Somebody is in the group now, as Telegram tells the bot. */
+export const comeIn = (page: Page, group: number, person: number) =>
+  update(page, {
+    chat_member: {
+      chat: { id: group, type: "supergroup" },
+      from: { id: person },
+      new_chat_member: { status: "member", user: { id: person } },
+    },
+  });
