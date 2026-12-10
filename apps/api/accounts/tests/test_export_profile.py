@@ -35,10 +35,10 @@ def member() -> User:
     return user
 
 
-def test_export_v5_holds_bio_answers_and_prompts(member):
+def test_the_export_holds_bio_answers_and_prompts(member):
     ProfileQuestion.objects.filter(key="heard-from").update(archived=True)
     payload = privacy.export_payload(member)
-    assert payload["format_version"] == 5
+    assert payload["format_version"] == 6
     assert payload["profile"]["phone"] == "+919876543210"
     assert payload["profile"]["bio"] == "I like algebra."
     details = {row["question_key"]: row for row in payload["profile_details"]}

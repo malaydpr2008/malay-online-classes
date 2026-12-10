@@ -24,7 +24,10 @@ from django.http import HttpRequest
 from . import audit, roles
 from .models import AuthEvent, ConsentRecord, User
 
-auditlog.register(User, exclude_fields=["password", "last_login"], m2m_fields={"groups"})
+# verified_phone repeats `phone`: the log needs the number once
+auditlog.register(
+    User, exclude_fields=["password", "last_login", "verified_phone"], m2m_fields={"groups"}
+)
 
 
 class RoleAwareUserChangeForm(UserChangeForm):
@@ -65,12 +68,14 @@ class UserAdmin(BaseUserAdmin):
         "last_login",
         "phone_prompt_later_at",
         "details_note_dismissed_at",
+        "phone_verified_at",
     )
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Profile", {"fields": ("full_name", "phone", "preferred_language", "avatar", "bio")}),
         # slice 019: the member's own choices on the welcome card and the /me note (read-only)
         ("Welcome", {"fields": ("phone_prompt_later_at", "details_note_dismissed_at")}),
+        ("Telegram", {"fields": ("phone_verified_at",)}),  # slice 020: set by the bot only
         ("Roles", {"fields": ("is_active", "groups", "is_staff", "is_superuser")}),
         ("Dates", {"fields": ("last_login", "date_joined", "deletion_scheduled_for")}),
     )
@@ -140,7 +145,15 @@ class AuthEventAdmin(ReadOnlyAdmin):
 
 @admin.register(ConsentRecord)
 class ConsentRecordAdmin(ReadOnlyAdmin):
-    list_display = ("granted_at", "user", "purpose", "terms_version", "privacy_version", "source")
-    list_filter = ("purpose", "source", "terms_version")
+    list_display = (
+        "granted_at",
+        "user",
+        "purpose",
+        "action",
+        "terms_version",
+        "privacy_version",
+        "source",
+    )
+    list_filter = ("purpose", "action", "source", "terms_version")
     search_fields = ("user__email",)
     list_select_related = ("user",)

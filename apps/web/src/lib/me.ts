@@ -85,6 +85,41 @@ export async function deleteAvatar(): Promise<boolean> {
   return response.status === 204;
 }
 
+// ── Telegram (slice 020) ────────────────────────────────────────────────────────────────────
+
+export type TelegramState = Schemas["TelegramState"];
+export type TelegramLink = Schemas["TelegramCode"];
+
+/** The member's connection; "unavailable" when Telegram is not offered to them, null when the call failed. */
+export async function getTelegram(): Promise<TelegramState | "unavailable" | null> {
+  try {
+    const { data, response } = await api().GET("/api/v1/me/telegram/");
+    if (response.status === 404) return "unavailable";
+    return response.ok && data ? data : null;
+  } catch {
+    return null; // offline for a moment while the page polls
+  }
+}
+
+/** A link that opens our bot; works once, until `expires_at`. The member has ticked the consent. */
+export async function newTelegramLink(): Promise<{ link?: TelegramLink; status: number }> {
+  await getConfig(); // ensures the CSRF cookie
+  const { data, response } = await api().POST("/api/v1/me/telegram/code/", { body: { consent: true } });
+  return { link: data, status: response.status };
+}
+
+export async function setTelegramUpdates(updates: boolean): Promise<TelegramState | null> {
+  await getConfig();
+  const { data } = await api().PATCH("/api/v1/me/telegram/", { body: { updates } });
+  return data ?? null;
+}
+
+export async function disconnectTelegram(): Promise<boolean> {
+  await getConfig();
+  const { response } = await api().DELETE("/api/v1/me/telegram/");
+  return response.status === 204;
+}
+
 // ── privacy (US5) ───────────────────────────────────────────────────────────────────────────
 
 export type ConsentRecord = Schemas["ConsentRecord"];

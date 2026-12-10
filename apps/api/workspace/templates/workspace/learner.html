@@ -11,7 +11,8 @@
 {% timezone "Asia/Kolkata" %}
 <dl class="workspace-facts" data-testid="learner-facts">
   <dt>Email</dt><dd>{{ facts.user.email }}</dd>
-  <dt>Phone</dt><dd>{{ facts.user.phone|default:"Not given" }}</dd>
+  <dt>Phone</dt><dd>{{ facts.user.phone|default:"Not given" }}{% if facts.user.phone_verified %} (verified){% endif %}</dd>
+  <dt>Telegram</dt><dd>{{ telegram }}</dd>
   <dt>Bio</dt><dd>{{ facts.user.bio|default:"—" }}</dd>
   <dt>Joined</dt><dd>{{ facts.user.date_joined|date:"j M Y" }}</dd>
   <dt>Last sign-in</dt><dd>{{ facts.last_active|date:"j M Y"|default:"Never" }}</dd>

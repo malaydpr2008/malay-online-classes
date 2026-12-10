@@ -2126,6 +2126,95 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+  /api/v1/me/telegram/:
+    get:
+      operationId: me_telegram_retrieve
+      description: 'The member''s connection: read it, switch updates, disconnect.'
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramState'
+          description: ''
+        '404':
+          description: Not available
+    patch:
+      operationId: me_telegram_update
+      description: 'The member''s connection: read it, switch updates, disconnect.'
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTelegramUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTelegramUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTelegramUpdateRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramState'
+          description: ''
+        '409':
+          description: Not connected
+    delete:
+      operationId: me_telegram_destroy
+      description: 'The member''s connection: read it, switch updates, disconnect.'
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/telegram/code/:
+    post:
+      operationId: me_telegram_code_create
+      description: A one-time link that opens the bot; needs the member's tick (FR-004).
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramCodeRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TelegramCodeRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TelegramCodeRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramCode'
+          description: ''
+        '404':
+          description: Not available
+        '409':
+          description: Already connected
   /api/v1/questions/:
     get:
       operationId: questions_list
@@ -3516,12 +3605,27 @@ components:
       - editable_until
       - mine
       - reported
+    ConsentActionEnum:
+      enum:
+      - given
+      - withdrawn
+      type: string
+      description: |-
+        * `given` - Given
+        * `withdrawn` - Withdrawn
     ConsentRecord:
       type: object
       properties:
         purpose:
           allOf:
           - $ref: '#/components/schemas/PurposeEnum'
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/ConsentActionEnum'
+          readOnly: true
+        text_version:
+          type: string
           readOnly: true
         terms_version:
           type: string
@@ -3538,11 +3642,13 @@ components:
           format: date-time
           readOnly: true
       required:
+      - action
       - granted_at
       - privacy_version
       - purpose
       - source
       - terms_version
+      - text_version
     ContentKindEnum:
       enum:
       - course
@@ -4982,6 +5088,12 @@ components:
         details_note_dismissed:
           type: boolean
           readOnly: true
+        phone_verified:
+          type: boolean
+          readOnly: true
+        telegram_available:
+          type: boolean
+          readOnly: true
       required:
       - avatar_url
       - bio
@@ -4996,8 +5108,10 @@ components:
       - mfa_enabled
       - phone
       - phone_prompt_later
+      - phone_verified
       - preferred_language
       - roles
+      - telegram_available
     MergeEntryRequest:
       type: object
       properties:
@@ -5173,6 +5287,11 @@ components:
       type: object
       properties:
         credit_consent:
+          type: boolean
+    PatchedTelegramUpdateRequest:
+      type: object
+      properties:
+        updates:
           type: boolean
     PathCard:
       type: object
@@ -5438,8 +5557,11 @@ components:
     PurposeEnum:
       enum:
       - account
+      - telegram_updates
       type: string
-      description: '* `account` - Account (terms & privacy)'
+      description: |-
+        * `account` - Account (terms & privacy)
+        * `telegram_updates` - Updates on Telegram
     QaError:
       type: object
       properties:
@@ -6327,12 +6449,16 @@ components:
       - google
       - facebook
       - dummy
+      - telegram
+      - website
       type: string
       description: |-
         * `email_signup` - Email sign-up
         * `google` - Google
         * `facebook` - Facebook
         * `dummy` - Dummy (tests)
+        * `telegram` - Telegram bot
+        * `website` - Website
     Subject:
       type: object
       properties:
@@ -6586,6 +6712,73 @@ components:
       required:
       - name
       - slug
+    TelegramCode:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - url
+    TelegramCodeRequestRequest:
+      type: object
+      properties:
+        consent:
+          type: boolean
+      required:
+      - consent
+    TelegramPhoneEnum:
+      enum:
+      - verified
+      - not_shared
+      - mismatch
+      type: string
+      description: |-
+        * `verified` - verified
+        * `not_shared` - not_shared
+        * `mismatch` - mismatch
+    TelegramState:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        name:
+          type:
+          - string
+          - 'null'
+        username:
+          type:
+          - string
+          - 'null'
+        updates:
+          type:
+          - boolean
+          - 'null'
+        blocked:
+          type:
+          - boolean
+          - 'null'
+        phone:
+          oneOf:
+          - $ref: '#/components/schemas/TelegramPhoneEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        linked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - blocked
+      - connected
+      - linked_at
+      - name
+      - phone
+      - updates
+      - username
     TocEntry:
       type: object
       properties:

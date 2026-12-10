@@ -79,16 +79,24 @@ def profile_details_export(user: User) -> list[dict[str, Any]]:
     return export_section(user)
 
 
+def telegram_export(user: User) -> dict[str, Any] | None:
+    """The Telegram connection (020 FR-016); lazy, as learning_export."""
+    from telegram.privacy import export_section
+
+    return export_section(user)
+
+
 def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 5,
+        "format_version": 6,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,
             "full_name": user.full_name,
             "phone": user.phone,
+            "phone_verified_at": _iso(user.phone_verified_at) if user.phone_verified else None,
             "bio": user.bio,
             "preferred_language": user.preferred_language,
             "date_joined": _iso(user.date_joined),
@@ -117,6 +125,8 @@ def export_payload(user: User) -> dict[str, Any]:
         "consents": [
             {
                 "purpose": c.purpose,
+                "action": c.action,
+                "text_version": c.text_version,
                 "terms_version": c.terms_version,
                 "privacy_version": c.privacy_version,
                 "source": c.source,
@@ -138,6 +148,7 @@ def export_payload(user: User) -> dict[str, Any]:
         "engagement": engagement_export(user),
         "questions": questions_export(user),
         "profile_details": profile_details_export(user),
+        "telegram": telegram_export(user),
         "prompts": {
             "phone_later_at": _iso(user.phone_prompt_later_at),
             "details_note_dismissed_at": _iso(user.details_note_dismissed_at),

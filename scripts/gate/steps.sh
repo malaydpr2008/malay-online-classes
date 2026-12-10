@@ -19,7 +19,7 @@ GATE_STEPS=(
   "i18n|node scripts/check-i18n.mjs"
   "web-build|NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100 pnpm --filter web build"
   "client-fresh|(cd apps/api && uv run python manage.py spectacular --validate --fail-on-warn --file ../../packages/api-client/schema.yml) && (cd apps/api && uv run python manage.py export_auth_schema --file ../../packages/api-client/auth.json) && pnpm --filter @moc/api-client generate && git diff --exit-code -- packages/api-client"
-  "e2e|curl --fail --silent --show-error \"\$CI_SITE_URL/api/v1/health/\" && pnpm --filter web e2e --workers=2"
+  "e2e|curl --fail --silent --show-error \"\$CI_SITE_URL/api/v1/health/\" && pnpm --filter web e2e --workers=2 --grep-invert @alone && pnpm --filter web e2e --workers=1 --grep @alone"
 )
 
 # Host-side commands for the e2e step (kept here so the parity check sees them).

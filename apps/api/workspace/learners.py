@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q, QuerySet
+from django.db.models import F, Q, QuerySet
 
 PAGE = 50
 METHODS = {"google": "Google", "facebook": "Facebook"}
@@ -34,11 +34,14 @@ def search(
     phone: str = "",
     answers: dict[str, str] | None = None,
     texts: dict[str, str] | None = None,
+    verified: str = "",
+    telegram: str = "",
 ) -> QuerySet[Any]:
     """Accounts, newest first. Deleted accounts no longer exist, so they can't be found.
 
     `phone` is `given` or `missing`; `answers` and `texts` are the profile filters of
-    `profiles.selectors.matching` (slice 019 contracts/workspace.md)."""
+    `profiles.selectors.matching` (slice 019 contracts/workspace.md); `verified` and `telegram`
+    are keys of `learner_profiles.VERIFIED` and `TELEGRAM` (slice 020 US4)."""
     from profiles.selectors import matching
 
     users = get_user_model().objects.all()
@@ -46,6 +49,19 @@ def search(
         users = users.exclude(phone="")
     elif phone == "missing":
         users = users.filter(phone="")
+    proven = ~Q(phone="") & Q(phone=F("verified_phone"))
+    if verified:
+        users = users.filter(proven if verified == "yes" else ~proven)
+    if telegram == "missing":
+        users = users.filter(telegram__isnull=True)
+    elif telegram == "blocked":
+        users = users.filter(telegram__blocked_at__isnull=False)
+    elif telegram in {"connected", "off"}:
+        users = users.filter(
+            telegram__isnull=False,
+            telegram__blocked_at__isnull=True,
+            telegram__updates_off_at__isnull=telegram == "connected",
+        )
     if answers or texts:
         users = matching(users, answers or {}, texts or {})
     query = query.strip()
@@ -80,7 +96,7 @@ def facts(user_id: int) -> Facts | None:
     from engagement.models import Comment
     from qa.models import QuestionSuggestion
 
-    user = search().filter(pk=user_id).first()
+    user = search().select_related("telegram").filter(pk=user_id).first()
     if user is None:
         return None
     return Facts(

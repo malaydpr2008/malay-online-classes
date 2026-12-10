@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
 from profiles.models import ProfileAnswer
+from telegram.models import TelegramAccount
 
 pytestmark = pytest.mark.django_db
 
@@ -16,9 +17,11 @@ def test_seed_profiles_makes_40_members_once():
     assert members.filter(phone="").count() == 5
     answers = ProfileAnswer.objects.count()
     assert answers > 0
+    assert TelegramAccount.objects.count() == 10
     call_command("seed_profiles")
     assert members.count() == 40
     assert ProfileAnswer.objects.count() == answers
+    assert TelegramAccount.objects.count() == 10
 
 
 def test_seed_profiles_volume():

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { ErrorSummary, Notice, TextField } from "@/components/auth/fields";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
 import { syncLocaleCookie } from "@/lib/auth";
@@ -140,17 +141,24 @@ export function ProfileForm() {
           error={errors.full_name}
         />
         <TextField label={t("profile.email")} name="email" value={me.email} readOnly hint={t("profile.emailHint")} />
-        <TextField
-          label={t("profile.phone")}
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          inputMode="tel"
-          defaultValue={me.phone}
-          // a quiet reminder while no phone is given (slice 019 FR-006); nothing requires it
-          hint={me.phone ? t("profile.phoneHint") : `${t("profile.phoneMissing")} ${t("profile.phoneHint")}`}
-          error={errors.phone}
-        />
+        <div className="space-y-1.5">
+          <TextField
+            label={t("profile.phone")}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            defaultValue={me.phone}
+            // a quiet reminder while no phone is given (slice 019 FR-006); nothing requires it
+            hint={me.phone ? t("profile.phoneHint") : `${t("profile.phoneMissing")} ${t("profile.phoneHint")}`}
+            error={errors.phone}
+          />
+          {me.phone && me.phone_verified ? (
+            <Badge variant="success" data-phone-verified>
+              {t("profile.phoneVerified")}
+            </Badge>
+          ) : null}
+        </div>
         <div className="space-y-1.5">
           <Label htmlFor="preferred_language" className="block">
             {t("profile.language")}

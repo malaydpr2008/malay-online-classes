@@ -206,7 +206,14 @@ jobs:
           exit 1
       - name: Playwright
         # by default Playwright uses half the CPU threads; more than 2 workers overload the 2-worker CI API
-        run: pnpm --filter web e2e --workers=2 --shard=${{ matrix.shard }}/3
+        run: pnpm --filter web e2e --workers=2 --grep-invert @alone --shard=${{ matrix.shard }}/3
+        env:
+          CI: "true"
+          E2E_BASE_URL: ${{ env.CI_SITE_URL }}
+      - name: Playwright, timings measured alone
+        # wall-clock budgets: a test next door adds hundreds of ms on a shared runner (specs/020 validation.md § CI)
+        if: matrix.shard == 1
+        run: pnpm --filter web e2e --workers=1 --grep @alone
         env:
           CI: "true"
           E2E_BASE_URL: ${{ env.CI_SITE_URL }}

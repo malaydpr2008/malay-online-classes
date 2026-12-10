@@ -33,6 +33,10 @@ from .hardening import *  # noqa: F403
 DEBUG = False
 MOC_ENFORCE_PROD_CHECKS = False
 YOUTUBE_FIXTURES = True  # E2E syncs the recorded playlist; never a real key in CI (007a R2)
+# E2E plays Telegram, posting updates to the webhook with this secret (020 R13)
+TELEGRAM_FAKE = True
+TELEGRAM_BOT_TOKEN = "0:fake"  # noqa: S105  (not a token: the fake never calls Telegram)
+TELEGRAM_WEBHOOK_SECRET = "ci-only-telegram-webhook-secret"  # noqa: S105
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 # Every E2E sign-up comes from one IP, in two browsers. Production keeps base.py's 20/h.
@@ -47,6 +51,7 @@ REST_FRAMEWORK = {
         # E2E typing and `just search-load` come from one IP (slice 010); production keeps 120/min
         "search": "6000/min",
         "search_similar": "600/min",
+        "telegram_code": "500/hour",  # slice 020
     },
 }
 

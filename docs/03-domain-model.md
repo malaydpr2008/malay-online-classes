@@ -108,10 +108,13 @@ account gains `bio`, `phone_prompt_later_at` and `details_note_dismissed_at`. Pr
 `profiles`: `ProfileQuestion` (Admin-edited, archived not deleted) with `ProfileChoice` (stable keys), and
 `ProfileAnswer` (one per member and question; text or choice keys; deleted with the account).
 
-**Telegram (planned, slices 020–023, `docs/10-profile-and-telegram.md` §5, §6):** `phone_verified_at` joins the
-account when Telegram linking verifies the phone. A new app `telegram` holds `TelegramAccount` (1:1 with `User`), `LinkCode`, `Chat`,
-`InviteLink`, `JoinRequest`, `Post`/`PostDelivery`, `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`
-and `Update` (kept 7 days). Badges and ranking scores are reserved for later.
+**Telegram link (built, slice 020):** `User.verified_phone` + `phone_verified_at` (verified only while it equals
+`phone`). App `telegram`: `TelegramAccount` (1:1 with `User`), `LinkCode` (hash, 15 min, one use), `HandledUpdate` (id
+and outcome, 7 days, never content), `TelegramSettings` (one row). `ConsentRecord` gains `action` (given / withdrawn)
+and `text_version` for the purpose `telegram_updates`.
+
+**Telegram workspace (planned, slices 021–023, `docs/10-profile-and-telegram.md` §5, §6):** `Chat`, `InviteLink`, `JoinRequest`, `Post`/`PostDelivery`, `Event`/`RSVP`, `Broadcast`/`BroadcastDelivery`, `Template`.
+Badges and ranking scores are reserved for later.
 
 ## Institute
 **Built in slice 016 (app `institute`):**

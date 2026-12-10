@@ -1,0 +1,111 @@
+"""Every bot message, in English and Hindi (contracts/bot.md). Plain text, no markup: a name can't
+break the formatting. `tests/test_texts.py` keeps both languages in step.
+
+A changed consent text (on the website: `me.telegram.consent`) raises CONSENT_VERSION.
+"""
+
+from __future__ import annotations
+
+from django.conf import settings
+
+CONSENT_VERSION = "1"
+
+# (English, Hindi)
+BUTTONS: dict[str, tuple[str, str]] = {
+    "share_phone": ("Share my phone number", "मेरा फ़ोन नंबर साझा करें"),
+    "not_mine": ("This is not my account", "यह मेरा खाता नहीं है"),
+}
+
+TEXTS: dict[str, tuple[str, str]] = {
+    "connected": (
+        "This Telegram is now connected to {account} on malayonlineclasses.in.\n\n"
+        "Tap “Share my phone number” to verify your number. It's optional.\n\n"
+        "Send /stop any time to stop updates.",
+        "यह Telegram अब malayonlineclasses.in पर {account} से जुड़ गया है।\n\n"
+        "अपना नंबर सत्यापित करने के लिए “मेरा फ़ोन नंबर साझा करें” दबाएँ। यह ज़रूरी नहीं है।\n\n"
+        "अपडेट बंद करने के लिए कभी भी /stop भेजें।",
+    ),
+    "phone_verified": (
+        "Thank you! Your phone number is verified.",
+        "धन्यवाद! आपका फ़ोन नंबर सत्यापित हो गया है।",
+    ),
+    "phone_saved": (
+        "Thank you! We saved this number to your profile and verified it.",
+        "धन्यवाद! हमने यह नंबर आपकी प्रोफ़ाइल में जोड़कर सत्यापित कर दिया है।",
+    ),
+    "phone_mismatch": (
+        "This number is different from the one on your profile, so it isn't verified. "
+        "You can change it at {url} and share again.",
+        "यह नंबर आपकी प्रोफ़ाइल के नंबर से अलग है, इसलिए सत्यापित नहीं हुआ। "
+        "आप इसे {url} पर बदलकर दोबारा साझा कर सकते हैं।",
+    ),
+    "own_number_only": (
+        "Please share your own number with the button below.",
+        "कृपया नीचे दिए बटन से अपना ही नंबर साझा करें।",
+    ),
+    "updates_off": (
+        "Updates are off. We won't message you. Send /start to turn them on again.",
+        "अपडेट बंद हैं। अब हम आपको संदेश नहीं भेजेंगे। फिर से चालू करने के लिए /start भेजें।",
+    ),
+    "updates_on": (
+        "Updates are on. Send /stop any time to stop them.",
+        "अपडेट चालू हैं। बंद करने के लिए कभी भी /stop भेजें।",
+    ),
+    "disconnected": (
+        "Disconnected. This Telegram is no longer linked to a website account.",
+        "कनेक्शन हटा दिया गया है। यह Telegram अब वेबसाइट के किसी खाते से जुड़ा नहीं है।",
+    ),
+    "code_expired": (
+        "This link has expired or was already used. Get a new one at {url}",
+        "यह लिंक समाप्त हो गया है या पहले इस्तेमाल हो चुका है। नया लिंक यहाँ लें: {url}",
+    ),
+    "taken": (
+        "This Telegram is already connected to another account. Send /disconnect first, then open "
+        "the link again from the website.",
+        "यह Telegram पहले से किसी दूसरे खाते से जुड़ा है। पहले /disconnect भेजें, फिर वेबसाइट से लिंक दोबारा खोलें।",
+    ),
+    "register_first": (
+        "Welcome! Register at {url} first, then connect Telegram from your account.",
+        "स्वागत है! पहले {url} पर पंजीकरण करें, फिर अपने खाते से Telegram जोड़ें।",
+    ),
+    "help": (
+        "I send updates from Malay Online Classes. /stop turns them off, /start turns them on, "
+        "/disconnect removes the connection.",
+        "मैं मलय ऑनलाइन क्लासेस के अपडेट भेजता हूँ। /stop से अपडेट बंद, /start से चालू, और "
+        "/disconnect से कनेक्शन हट जाता है।",
+    ),
+    "test": (
+        "Test message from Malay Online Classes. Telegram is working.",
+        "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",
+    ),
+}
+
+# The menu Telegram shows beside the message box
+COMMANDS: dict[str, tuple[str, str]] = {
+    "start": ("Turn updates on", "अपडेट चालू करें"),
+    "stop": ("Stop updates", "अपडेट बंद करें"),
+    "disconnect": ("Disconnect from the website", "वेबसाइट से कनेक्शन हटाएँ"),
+}
+
+
+def _in(pair: tuple[str, str], language: str) -> str:
+    return pair[1] if language == "hi" else pair[0]
+
+
+def text(key: str, language: str, **params: str) -> str:
+    return _in(TEXTS[key], language).format(**params)
+
+
+def button(key: str, language: str) -> str:
+    return _in(BUTTONS[key], language)
+
+
+def commands(language: str) -> list[dict[str, str]]:
+    return [
+        {"command": name, "description": _in(pair, language)} for name, pair in COMMANDS.items()
+    ]
+
+
+def site_url(path: str, language: str) -> str:
+    prefix = "/hi" if language == "hi" else ""
+    return f"{settings.SITE_URL}{prefix}{path}"

@@ -44,6 +44,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     phone_prompt_later_at = models.DateTimeField(null=True, blank=True)
     # Set once when the member dismisses the "Add more about you" note on /me (FR-014).
     details_note_dismissed_at = models.DateTimeField(null=True, blank=True)
+    # Slice 020: the number the member proved by sharing it from Telegram. The mark belongs to that
+    # number: however `phone` changes afterwards, `phone_verified` follows (research R5).
+    verified_phone = models.CharField(max_length=20, blank=True)
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
 
     objects: ClassVar[UserManager] = UserManager()
 
@@ -77,6 +81,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     def ask_phone(self) -> bool:
         """The welcome card asks for a phone: none given, "Later" never chosen (019 research R2)."""
         return not self.phone and self.phone_prompt_later_at is None
+
+    @property
+    def phone_verified(self) -> bool:
+        return bool(self.phone) and self.phone == self.verified_phone
 
     def get_full_name(self) -> str:
         return self.full_name or self.email
@@ -125,17 +133,28 @@ class ConsentRecord(AppendOnlyModel):
 
     class Purpose(models.TextChoices):
         ACCOUNT = "account", "Account (terms & privacy)"
+        TELEGRAM_UPDATES = "telegram_updates", "Updates on Telegram"  # slice 020
+
+    class Action(models.TextChoices):
+        GIVEN = "given", "Given"
+        WITHDRAWN = "withdrawn", "Withdrawn"
 
     class Source(models.TextChoices):
         EMAIL_SIGNUP = "email_signup", "Email sign-up"
         GOOGLE = "google", "Google"
         FACEBOOK = "facebook", "Facebook"
         DUMMY = "dummy", "Dummy (tests)"
+        TELEGRAM = "telegram", "Telegram bot"
+        WEBSITE = "website", "Website"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="consents"
     )
     purpose = models.CharField(max_length=32, choices=Purpose.choices)
+    # A withdrawal is a row of its own, so the history stays complete (slice 020 R6)
+    action = models.CharField(max_length=10, choices=Action.choices, default=Action.GIVEN)
+    # Version of the purpose's own consent text, where it has one
+    text_version = models.CharField(max_length=16, blank=True)
     terms_version = models.CharField(max_length=16)
     privacy_version = models.CharField(max_length=16)
     source = models.CharField(max_length=16, choices=Source.choices)

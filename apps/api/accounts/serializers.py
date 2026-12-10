@@ -22,6 +22,9 @@ class MeSerializer(serializers.ModelSerializer):
     # slice 019: the member's own choices on the welcome card and the /me note
     phone_prompt_later = serializers.SerializerMethodField()
     details_note_dismissed = serializers.SerializerMethodField()
+    # slice 020: the phone was proven from Telegram; this member may connect Telegram
+    phone_verified = serializers.SerializerMethodField()
+    telegram_available = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -41,6 +44,8 @@ class MeSerializer(serializers.ModelSerializer):
             "bio",
             "phone_prompt_later",
             "details_note_dismissed",
+            "phone_verified",
+            "telegram_available",
         ]
         read_only_fields = fields
 
@@ -66,6 +71,14 @@ class MeSerializer(serializers.ModelSerializer):
 
     def get_details_note_dismissed(self, user: User) -> bool:
         return user.details_note_dismissed_at is not None
+
+    def get_phone_verified(self, user: User) -> bool:
+        return user.phone_verified
+
+    def get_telegram_available(self, user: User) -> bool:
+        from telegram.access import shown_to  # lazy: accounts loads before telegram
+
+        return shown_to(user)
 
 
 class MeUpdateSerializer(serializers.ModelSerializer):
@@ -119,7 +132,15 @@ class DeletionScheduledSerializer(serializers.Serializer):
 class ConsentRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = ConsentRecord
-        fields = ["purpose", "terms_version", "privacy_version", "source", "granted_at"]
+        fields = [
+            "purpose",
+            "action",
+            "text_version",
+            "terms_version",
+            "privacy_version",
+            "source",
+            "granted_at",
+        ]
         read_only_fields = fields
 
 

@@ -141,46 +141,46 @@ test("phones get a full-screen dialog; the tab bar is unchanged", async ({ brows
   await context.close();
 });
 
-test("SC-005: under phone throttling the dialog is ready within 1 s and results follow within 0.5 s", async ({
-  browser,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "CPU and network throttling need the Chrome DevTools Protocol");
-  const opens: number[] = [];
-  const results: number[] = [];
-  // Five cold opens, judged by the second fastest. The suite runs two workers on one runner, so a
-  // heavy test next door can only add time, never remove it: the median of three failed whenever two
-  // runs landed beside one (1,132 ms against ~700 ms alone, 2026-12-07). One lucky run can't pass it.
-  for (let run = 0; run < 5; run += 1) {
-    const context = await browser.newContext(); // a first open each time: nothing cached
-    const page = await context.newPage();
-    await ready(page, "/");
-    await page.waitForLoadState("networkidle"); // the header's own prefetches have finished
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await cdp.send("Network.emulateNetworkConditions", {
-      offline: false,
-      latency: 150, // Lighthouse's "Slow 4G": 150 ms RTT, 1.6 Mbit/s down, 750 kbit/s up
-      downloadThroughput: (1.6 * 1024 * 1024) / 8,
-      uploadThroughput: (750 * 1024) / 8,
-    });
-    const clicked = Date.now();
-    await trigger(page).click();
-    await expect(dialog(page).getByRole("combobox")).toBeFocused({ timeout: slow(5000) });
-    opens.push(Date.now() - clicked);
-    await dialog(page).getByRole("combobox").pressSequentially("variable", { delay: 40 });
-    const typed = Date.now();
-    await expect(dialog(page).getByRole("option", { name: /What is a variable\?/ })).toBeVisible({
-      timeout: slow(5000),
-    });
-    results.push(Date.now() - typed);
-    await context.close();
-  }
-  const secondFastest = (values: number[]) => [...values].sort((a, b) => a - b)[1]!;
-  console.log(`SC-005 open ${opens.join("/")} ms, results ${results.join("/")} ms after the last key`);
-  budget("search-open", secondFastest(opens), 1000);
-  budget("search-results", secondFastest(results), 500 + 150); // the 150 ms debounce counts from the last key
-});
+// @alone: CI runs it by itself after the suite, so the time is the page's and not a neighbour's.
+test(
+  "SC-005: under phone throttling the dialog is ready within 1 s and results follow within 0.5 s",
+  { tag: "@alone" },
+  async ({ browser, browserName }) => {
+    test.skip(browserName !== "chromium", "CPU and network throttling need the Chrome DevTools Protocol");
+    const opens: number[] = [];
+    const results: number[] = [];
+    // Five cold opens, judged by the second fastest: noise can only add time, and one lucky run can't pass it.
+    for (let run = 0; run < 5; run += 1) {
+      const context = await browser.newContext(); // a first open each time: nothing cached
+      const page = await context.newPage();
+      await ready(page, "/");
+      await page.waitForLoadState("networkidle"); // the header's own prefetches have finished
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 150, // Lighthouse's "Slow 4G": 150 ms RTT, 1.6 Mbit/s down, 750 kbit/s up
+        downloadThroughput: (1.6 * 1024 * 1024) / 8,
+        uploadThroughput: (750 * 1024) / 8,
+      });
+      const clicked = Date.now();
+      await trigger(page).click();
+      await expect(dialog(page).getByRole("combobox")).toBeFocused({ timeout: slow(5000) });
+      opens.push(Date.now() - clicked);
+      await dialog(page).getByRole("combobox").pressSequentially("variable", { delay: 40 });
+      const typed = Date.now();
+      await expect(dialog(page).getByRole("option", { name: /What is a variable\?/ })).toBeVisible({
+        timeout: slow(5000),
+      });
+      results.push(Date.now() - typed);
+      await context.close();
+    }
+    const secondFastest = (values: number[]) => [...values].sort((a, b) => a - b)[1]!;
+    console.log(`SC-005 open ${opens.join("/")} ms, results ${results.join("/")} ms after the last key`);
+    budget("search-open", secondFastest(opens), 1000);
+    budget("search-results", secondFastest(results), 500 + 150); // the 150 ms debounce counts from the last key
+  },
+);
 
 test("search is accessible in both themes and languages", async ({ page }) => {
   for (const locale of ["", "/hi"]) {

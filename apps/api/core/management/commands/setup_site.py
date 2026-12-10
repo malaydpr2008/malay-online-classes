@@ -9,6 +9,8 @@ the Partner institute record, the two teachers and the `/institute` page as a dr
 
 Every translatable snippet Hindi pages choose gets its missing copy in the other language (slice
 018b, `core.translations`); the counts line shows what a deploy added.
+
+It also registers the Telegram bot when its token is set (slice 020, `telegram_setup`).
 """
 
 from typing import Any
@@ -25,10 +27,12 @@ from qa.site_setup import ensure_answers_index
 class Command(BaseCommand):
     help = "Create the site's own pages and sections for a new production site (no demo content)."
 
-    @transaction.atomic
     def handle(self, *args: Any, **options: Any) -> None:
-        call_command("seed_cms", stdout=self.stdout)
-        ensure_courses_index()
-        ensure_answers_index()
-        self.stdout.write(f"Snippet translations: {describe(ensure_all_copies())}")
+        with transaction.atomic():
+            call_command("seed_cms", stdout=self.stdout)
+            ensure_courses_index()
+            ensure_answers_index()
+            self.stdout.write(f"Snippet translations: {describe(ensure_all_copies())}")
+        # Outside the transaction: it calls Telegram, and its failure must not undo the content
+        call_command("telegram_setup", stdout=self.stdout)
         self.stdout.write(self.style.SUCCESS("Site setup complete (no demo content)."))

@@ -25,6 +25,9 @@ ENABLE_DUMMY_SOCIAL = True
 _DUMMY = "allauth.socialaccount.providers.dummy"
 INSTALLED_APPS = [*_BASE_APPS, _DUMMY] if _DUMMY not in _BASE_APPS else list(_BASE_APPS)
 VIDEO_FETCH_YOUTUBE_POSTERS = False  # no network from tests
+TELEGRAM_FAKE = True  # tests never call Telegram (slice 020 R13)
+TELEGRAM_BOT_TOKEN = "0:fake"  # noqa: S105
+TELEGRAM_WEBHOOK_SECRET = "test-telegram-webhook-secret"  # noqa: S105
 UPLOADS_ROOT = "/tmp/moc-test-uploads"  # noqa: S108
 VIDEO_ORIGINALS_ROOT = "/tmp/moc-test-originals"  # noqa: S108
 # Search (slice 010): deterministic fake vectors; `model`-marked tests switch to the real model

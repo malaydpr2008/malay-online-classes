@@ -19,6 +19,7 @@ from django.utils import timezone
 from core.seeding import refuse_in_production
 from profiles import selectors
 from profiles.models import ProfileAnswer, ProfileQuestion
+from telegram.models import TelegramAccount
 
 DOMAIN = "seed.example.com"
 PASSWORD = "Seed-member-2026"  # noqa: S105  (demo accounts, dev and CI only)
@@ -30,6 +31,7 @@ WANTS = ["Algebra for board exams", "Spoken English", "Python", "Physics numeric
 FIRST = ["Aarav", "Diya", "Kabir", "Meera", "Rohan", "Saanvi", "Vihaan", "Anaya", "Arjun", "Isha"]
 LAST = ["Patel", "Joshi", "Meena", "Sharma", "Jain", "Trivedi", "Pandya", "Rawal"]
 BATCH = 2_000
+TELEGRAM_MEMBERS = 10
 
 
 class Command(BaseCommand):
@@ -53,9 +55,25 @@ class Command(BaseCommand):
         if options["volume"]:
             names = [f"member-v{n:05d}" for n in range(1, options["volume"] + 1)]
             made += self._members(names, password, rng, with_phone=False)
+        self._telegram([user for user in made if user.phone][:TELEGRAM_MEMBERS])
         rows = [answer for user in made for answer in self._answers(user, questions, offered, rng)]
         ProfileAnswer.objects.bulk_create(rows, batch_size=BATCH, ignore_conflicts=True)
         self.stdout.write(f"seed_profiles: {len(made)} members added, {len(rows)} answers")
+
+    def _telegram(self, members: list[Any]) -> None:
+        """Some demo members connected to Telegram, in every state (slice 020 US4)."""
+        now = timezone.now()
+        for index, user in enumerate(members):
+            if index % 2 == 0:
+                user.verified_phone, user.phone_verified_at = user.phone, now
+                user.save(update_fields=["verified_phone", "phone_verified_at"])
+            TelegramAccount.objects.create(
+                user=user,
+                tg_user_id=900_000_000 + user.pk,
+                first_name=user.full_name.split(" ")[0],
+                updates_off_at=now if index == 1 else None,
+                blocked_at=now if index == 3 else None,
+            )
 
     def _members(
         self, names: list[str], password: str, rng: random.Random, *, with_phone: bool

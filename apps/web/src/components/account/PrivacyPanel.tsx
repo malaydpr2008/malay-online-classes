@@ -19,6 +19,13 @@ export function ConsentHistory() {
     void listConsents().then(setRecords);
   }, []);
 
+  function consentLine(r: ConsentRecord) {
+    const date = format.dateTime(new Date(r.granted_at), { dateStyle: "medium", timeStyle: "short" });
+    const source = t(`me.privacy.source.${r.source}`);
+    if (r.purpose === "telegram_updates") return t(`me.privacy.telegramLine.${r.action}`, { date, source });
+    return t("me.privacy.consentLine", { date, terms: r.terms_version, privacy: r.privacy_version, source });
+  }
+
   return (
     <section aria-labelledby="consents-title" className="max-w-xl space-y-4">
       <h2 id="consents-title" className="text-xl font-semibold text-text">
@@ -29,12 +36,7 @@ export function ConsentHistory() {
       <ul className="space-y-2">
         {(records ?? []).map((r) => (
           <li key={r.granted_at} className="rounded-md border border-border px-4 py-3 text-sm text-text">
-            {t("me.privacy.consentLine", {
-              date: format.dateTime(new Date(r.granted_at), { dateStyle: "medium", timeStyle: "short" }),
-              terms: r.terms_version,
-              privacy: r.privacy_version,
-              source: t(`me.privacy.source.${r.source}`),
-            })}
+            {consentLine(r)}
           </li>
         ))}
       </ul>
