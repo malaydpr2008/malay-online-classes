@@ -85,6 +85,8 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
   await expect(page.getByTestId("post-results").locator('[data-state="sent"]')).toContainText(title, {
     timeout: slow(20_000),
   });
+  // a chat can have its answer a moment before the post does; until then the page still reloads
+  await expect(page.getByTestId("post-status")).toHaveText("Sent", { timeout: slow(20_000) });
   expect(sentTo(group).filter((text) => text === "New lesson today")).toHaveLength(1);
   await noAxeProblems(page);
 
