@@ -12,7 +12,7 @@ test or Docker run there).
 | SC-003 the numbers equal the answers | `test_answers.py` | ✅ |
 | SC-004 each reminder once, on time | `test_reminders.py` | ✅ |
 | SC-005 from the menu, by buttons | `e2e/workspace-telegram-events.spec.ts`, `e2e/workspace-telegram-messages.spec.ts`; the owner | ✅ E2E; the owner's try ⏳ |
-| SC-006 earlier tests and budgets | CI | ⏳ |
+| SC-006 earlier tests and budgets | CI | ✅ |
 
 ## CI
 
@@ -26,6 +26,8 @@ Found by CI and by looking at the E2E screenshots, and fixed before the merge:
 
 ## Deploy
 
-What to look for from outside: no maintenance page (PR #40) and no 404 on `/blog` and `/donate` (T003).
+PR #41, `v2026.12.11`, live 2026-12-10 22:14:49 UTC. Watched from outside, every 2 s: `/`, `/blog`, `/donate`, `/hi/blog`,
+`/hi/donate`, 1,575 requests, **all 200**: no maintenance page (PR #40) and no 404 (T003). While the containers were
+replaced pages waited: up to 4.3 s at 22:13:41 and up to 10.0 s at 22:14:49.
 
 ## Owner
