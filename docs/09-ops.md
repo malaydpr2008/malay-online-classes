@@ -104,6 +104,10 @@ not the ops alert bot.
   never fails a deploy.
 - **Replace the token** (leaked, or the bot moved): @BotFather → `/revoke`, put the new one on the server, deploy. The
   webhook secret follows by itself; members stay connected.
+- **Groups and posts** (slice 021): two beat jobs, `telegram.due` (each minute: scheduled posts, and posts a stopped
+  worker left) and `telegram.check_chats` (daily: titles, rights, member counts). Posts go out on the default `worker`. A
+  post left "Sending" for over 10 minutes means that worker or beat is down. "Not sure" beside a chat is not an error of
+  the server: Telegram never answered, and staff decide.
 
 ## Production files (slice 014)
 | What | Where |

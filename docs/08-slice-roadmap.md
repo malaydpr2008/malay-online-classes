@@ -36,7 +36,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 018d | No lost content (two-way en↔hi fallback everywhere; live preview for every page type) | 018c | ✅ (`specs/018d-no-lost-content/`; SC-004 cost accepted: validation.md) |
 | 019 | Member profiles: phone once signed up, optional profile details, profile page, profile filters and export in Reports → Learners | 001, 015 | ✅ (`specs/019-member-profiles/`; load timing at 10,000 accounts owed: validation.md) |
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ✅ (`specs/020-telegram-link/`; waiting for the bot token on the server, the owner's phone test, and the lawyer's check before it opens to members) |
-| 021 | Telegram workspace I: chats, invite links, join requests, posts (compose, schedule, edit, pin, delete) | 020 | 🟨 (`specs/021-telegram-workspace/`) |
+| 021 | Telegram workspace I: chats, join links and requests, posts (compose, schedule, edit, pin, delete) | 020 | 🟨 (`specs/021-telegram-workspace/`) |
 | 022 | Telegram workspace II: events with reminders and RSVP, broadcasts to members, templates | 021 | ⬜ |
 | 023 | Automatic Telegram posts for new courses, articles and Answers | 021 | ⬜ |
 | — | Bot inbox (members' messages to the bot) · badges on profiles · ranking tools | 022 | ⏸ (owner: "no hurry") |
@@ -314,7 +314,7 @@ texts en/hi. **Acceptance:** link and verify on a real phone in < 30 s; a differ
 
 ### 021 · Telegram workspace I
 **Read first:** `docs/10` §5 (groups, sending), §6, §7. `my_chat_member` → chats
-with rights check; audience and join mode; personal invite links; join-request approval for registered members;
+with rights check; audience and join mode; one link per chat; join-request approval for registered members;
 ban/unban/mute; forum topics; compose, schedule, preview, per-chat results, edit/pin/delete everywhere; sending
 limits; attention kinds (join requests, failed sends). **Acceptance:** one post to 10 chats in < 1 min; delete
 removes it from all; a non-member's join request is declined.

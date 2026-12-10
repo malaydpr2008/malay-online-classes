@@ -21,8 +21,8 @@ What a person does:
    gains a "More about you" section. Badges come later.
 3. **Connect Telegram:** one tap opens our bot; they press Start and share their phone with one tap. Telegram is now
    linked and the phone verified, free (§5).
-4. **Join our groups:** personal invite links to the groups and channels meant for them; the bot lets in only
-   registered members where a group asks for approval.
+4. **Join our groups:** `/me/telegram` and the bot's `/groups` list the groups and channels meant for them; the bot
+   lets in only registered members where a group asks for approval.
 
 What staff do (in `/cms-admin/`, §7): post to many groups and channels at once (text, photos, files, polls),
 schedule, pin, edit, delete; create events with reminders and RSVP; send announcements to linked members (all or a
@@ -106,26 +106,39 @@ dismiss. Staff filters treat an empty answer as "not given". The `phone` column 
    partly hidden email) so a wrong link is noticed ("This is not my account" undoes it).
 3. A **"Share my phone number"** button → if it matches the account's phone, the number is verified; an account
    without a phone gets it, verified; a different number is neither verified nor kept (D9).
-4. (Slice 021) The bot sends the invite links for the chats meant for them.
+4. (Slice 021) `/groups` in the bot and "Your groups" on `/me/telegram` list the chats meant for them, with the link.
 5. `/stop` (or blocking the bot) stops direct messages; the profile shows "Telegram updates off". A profile switch
    does the same.
 
-### Groups and channels
-Staff create the group or channel **in the Telegram app** (≈ 30 seconds) and make the bot an admin with the rights the
-"Add a chat" page lists. Telegram tells the bot (`my_chat_member`) → the chat appears in the workspace with the rights
-it has and those missing. Staff set who it is for (`audience_rule`, e.g. "Class 10 students") and how people join:
-- **Approval** (recommended for groups): the bot approves a linked account that matches the audience;
-  otherwise declines and, if it can, says "Register at malayonlineclasses.in first", or leaves it for staff.
-- **Personal links:** one per member per chat (limit 1), revoked when used or when the account is deleted.
-- **Open links** for public channels if the owner wants anyone to join.
+### Groups and channels (built, slice 021)
+Staff create the group or channel **in the Telegram app** (≈ 30 seconds), then press "Add a group" or "Add a channel" on
+Telegram → Chats: Telegram opens its own picker with the bot's rights already chosen. Telegram tells the bot
+(`my_chat_member`) → the chat appears in the workspace with the rights the bot misses. The bot stays only where staff
+with `telegram.run_telegram` (and their own Telegram connected) added it; anywhere else it leaves and keeps nothing.
 
-### Sending reliably
-The existing default Celery `worker` (no new queue or service; the server's memory is planned for today's
-services), with a token bucket in Redis: ≤ 25 messages/second overall, ≤ 15/minute per group; honours
-`retry_after` on 429; retries network errors 3 times; a member who blocked the bot is marked and skipped. Every send
-stores Telegram's message ids so edits and deletes work later. Media: the first upload's `file_id` is reused for the
-other chats; our copy is deleted after 24 h. Video: post a YouTube or lesson link, or send from the Telegram app
-(uploads up to 50 MB only if the server agrees, since staff uploads pass the tunnel).
+Staff set who a chat is for (profile answers, "phone verified", or every connected member) and how people join. **One
+link per chat** (021 research R3; personal links per member were dropped: the bot checks who asks, so a forwarded link
+lets nobody in):
+- **The bot approves** (recommended for groups): a connected member the chat is for gets in within seconds; somebody who
+  isn't registered is told where to register and declined, and nothing about them is stored; a registered member the
+  chat isn't for waits for staff (Telegram → Join requests).
+- **Anyone with the link**, for public channels. A new link always ends the old one.
+
+Telegram never lists a group's members to a bot, so a chat's page shows connected members only; staff can mute them for a
+while, remove them and allow them back. What people write in our groups reaches the bot and is dropped before the
+database: no row, no log line, no answer.
+
+### Sending reliably (built, slice 021)
+The default Celery `worker` (no new queue or service) walks a post's `Delivery` rows. Each row is claimed with one UPDATE
+before its chat is called, so two presses or two workers can't send twice. Limits are counted in Redis: 25 messages a
+second in all, 18 a minute to one group (an album counts each photo). `retry_after` is honoured; a failed connection is
+tried again after 5, 20 and 60 s. **When Telegram never answered, the row is "Not sure" and is never repeated by
+itself**: staff look in the chat and decide. Other refusals are shown in plain words (`telegram/reasons.py`), and only
+the failed chats can be tried again.
+
+Photos and documents come from the Wagtail library (documents ≤ 25 MB) and are uploaded once; the other chats reuse
+Telegram's `file_id`. Video: post a YouTube or lesson link, or send from the Telegram app. Telegram lets a bot correct
+the text and the buttons of a sent post, not its photos, poll or chats.
 
 ### Webhook
 `POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a `secret_token`; a request
@@ -142,16 +155,15 @@ English).
   and `phone_verified_at`; a phone counts as verified only while it equals `verified_phone`.
 - **LinkCode** — one-time code for the start link, stored as a hash (built, slice 020).
 - **TelegramSettings** — one row: open to all members or staff only (D10; built, slice 020).
-- **Chat** — group, supergroup, channel or forum the bot is in: `tg_chat_id`, `kind`, `title`, `username`,
-  `bot_rights`, `member_count`, `audience_rule`, `join_mode` (`open_link`·`approval`), `active`.
-- **InviteLink** — `chat`, `user` (null for a shared link), `link`, `expires_at`, `member_limit`, `revoked`.
-- **JoinRequest** — `chat`, `tg_user_id`, `user` (if linked), `decision` (`auto_approved`, `auto_declined`,
-  `approved`, `declined`, `pending`), `decided_by`.
-- **Post** — `author`, `kind` (`text`, `photo`, `album`, `document`, `poll`, `quiz`), `text` (Telegram HTML,
-  ≤ 4,096 chars; ≤ 1,024 as a caption), `media[]`, `poll`, `buttons[]`, `silent`, `pin`, `targets[]` (chats, forum
-  topic), `send_at`, `source` (staff / automatic: course, article, answer), `status` (`draft`, `scheduled`,
-  `sending`, `sent`, `partly_failed`, `deleted`). **PostDelivery** — `post`, `chat`, `tg_message_ids[]`, `status`,
-  `error`, `sent_at`.
+- **Chat** — `tg_chat_id`, `kind`, `title`, `username`, `is_forum`, `rights`, `member_count`, `audience`
+  (`{answers, verified}`), `join_mode` (`off`·`approval`·`open`), `invite_link`, `added_by`, `removed_at` (built, 021).
+  **Topic** — a forum topic the bot has seen. **Membership** — a connected member in a chat: `state` (`in`·`left`·
+  `removed`), `muted_until`. **JoinRequest** — a connected member who asked: `state` (`waiting`·`approved`·`declined`·
+  `gone`), `decided_by`; kept 90 days after the decision. Strangers never get a row.
+- **Post** — `author`, `kind` (`text`·`photos`·`document`·`poll`·`quiz`), `body` (Wagtail rich text, turned into
+  Telegram's HTML by `telegram/markup.py`), photos, document, poll fields, buttons, `silent`, `pin`, `targets`, `send_at`,
+  `status`, `sent_files`. **Delivery** — the post in one chat (and topic): `status`, `message_ids`, `error`, `note`
+  (built, 021).
 - **Event** — `title`, `description`, `starts_at`, `ends_at`, `place` or `online_link`, `cover`, `chats[]`,
   `reminders` (default 1 day and 1 hour before), `rsvp`, `status`; makes its announcement and reminder Posts.
   **RSVP** — `event`, `tg_user_id`, `user` (if linked), `answer` (`going`, `maybe`, `not_going`).
@@ -171,8 +183,9 @@ checks), and the existing Learners report grows (no second people list):
 | Screen | What |
 |---|---|
 | Reports → **Learners** (existing) | Gains profile columns and filters on every profile field, Telegram linked, phone verified, joined which chats; its member page shows the profile; CSV export. Same permission (`workspace.view_learners`) and the same audit kinds (`learner_viewed`, `report_exported`) |
-| Telegram → **Chats** | Groups and channels, rights check, member count, audience, join mode, invite links, pending join requests, topics, ban/mute |
-| Telegram → **Posts** | Draft, scheduled, sent; compose one form → many chats (and a forum topic each): formatted text, up to 10 photos, a document, a poll or quiz, link buttons, silent, pin; send now or schedule; preview as Telegram shows it; per-chat results; edit, pin, delete everywhere |
+| Telegram → **Chats** (built, 021) | Groups and channels, missing rights, member count, audience, join mode and link, topics, registered members (mute, remove, allow back), leave |
+| Telegram → **Join requests** (built, 021) | Registered members a chat isn't set up for: let in or decline |
+| Telegram → **Posts** (built, 021) | Draft, scheduled, sent; one form → many chats (and forum topics): formatted text, up to 10 photos, a document, a poll or quiz, link buttons, silent, pin. Saving never sends: the post's page shows it as Telegram will, sends it to the author only, sends it now or at a time, lists the result per chat, tries failed ones again, corrects, pins and deletes everywhere |
 | Telegram → **Events** | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for linked members) |
 | Telegram → **Broadcasts** | Filter → live "how many people" → send or schedule → progress and failures; warns past the weekly soft limit (O8) |
 | Telegram → **Templates** | Saved texts, en/hi |
@@ -234,7 +247,7 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
 | O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
 | O8 | Broadcast soft limit per week | 3 | Slice 022 |
-| O9 | Who may use the Telegram screens | Super Admin and Admin to start (as with every new screen); a "Community manager" role later if needed | Slice 021 |
+| O9 | Who may use the Telegram screens | Built (021) for Super Admin and Admin, one permission `telegram.run_telegram`; a "Community manager" role later if needed | Later |
 
 ## 11. Fits the current site (checked against the code, 2026-12-09)
 | Current method | How this plan keeps it |

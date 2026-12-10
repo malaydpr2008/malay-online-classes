@@ -402,7 +402,7 @@ over everything else.
   web `components/account/ProfileDetails` via `@/lib/me` (`getProfile`, `saveProfile`).
 - Staff: Reports → Learners filters (`phone`, `a_<key>`, `t_<key>`), CSV (`?export=csv`, streamed, audited
   `report_exported` with the filter string), Learner page profile (`workspace/learner_profiles.py`).
-- Privacy: export holds `bio`, `profile_details`, `prompts` (`format_version` 6 since slice 020); answers leave with the account
+- Privacy: export holds `bio`, `profile_details`, `prompts` (`format_version` 7 since slice 021); answers leave with the account
   (CASCADE). `profiles/tests/test_privacy.py` walks every `/api/v1/` GET as another member and a visitor.
 - `just seed-profiles` (40 `member-NN@seed.example.com`, 5 without a phone; `--volume N`).
 
@@ -422,6 +422,21 @@ over everything else.
   start|contact|say|sent|fail --chat N`; E2E posts real webhook calls (`e2e/helpers/telegram.ts`). Only
   `workspace-telegram.spec.ts` may turn the switch: other specs give their member a staff role.
 - `telegram_setup` (run by `setup_site` on each deploy) registers the webhook and commands; it never fails a deploy.
+
+## Telegram groups and posts (slice 021, `apps/api/telegram/`, docs/10 §5)
+- Permission `telegram.run_telegram` (Super Admin, Admin) for Telegram → Posts (`post_admin.py`, a snippet), Chats, Join
+  requests and a post's page (`workspace_views.py`). All hidden without a bot token.
+- **Group messages are dropped in `updates.receive` before the database** (`chats.concerns_us`, a test counts 0 queries):
+  never store, log or answer what people write in a group.
+- The bot stays only where staff added it (`chats.bot_changed`). Strangers never get a row; only connected members do
+  (`Membership`, `JoinRequest`). One link per chat; `joining.matches` is the only audience rule.
+- **Posts:** saving never sends. `posts.py` holds the actions (no Telegram calls), `delivery.py` sends: a `Delivery` row is
+  claimed before its chat is called, and one that got no answer is `unknown`, never repeated by itself.
+  `markup.convert` is the one way from rich text to Telegram's HTML (checked, previewed and sent).
+- Errors reach staff through `reasons.plain`; `error.reason` (Telegram's words) never goes into a log.
+- `just seed-telegram` (after `seed-profiles`); `telegram_fake group|added|join --chat -N --by M`. In tests
+  `telegram/tests/groups.py` builds updates, chats and posts; tasks run at once there, so patch `deliver`'s countdown
+  (as `test_delivery.py`) when a post has to wait.
 
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
