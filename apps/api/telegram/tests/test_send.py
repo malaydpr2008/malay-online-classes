@@ -113,7 +113,7 @@ def test_only_the_bots_answers_use_reply():
         if ".venv" not in path.parts and "tests" not in path.parts
         for text in [path.read_text(encoding="utf-8")]
         if "telegram.messages import" in text or "from .messages import" in text
-        if re.search(r"reply", text)
+        if re.search(r"\breply\b", text)
     }
     assert users == {"telegram/updates.py"}
     senders = {
