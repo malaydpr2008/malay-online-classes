@@ -31,8 +31,18 @@ GROUPS = (
     ),
     Group("courses", "Courses", "list-ul", ("course-setup", "videos", "youtube-sync")),
     Group("community", "Community", "comment", ("comments-to-review", "suggested-questions")),
-    Group(  # slice 021
-        "telegram", "Telegram", "mail", ("telegram-posts", "telegram-chats", "telegram-requests")
+    Group(  # slices 021 and 022
+        "telegram",
+        "Telegram",
+        "mail",
+        (
+            "telegram-posts",
+            "telegram-messages",
+            "telegram-events",
+            "telegram-texts",
+            "telegram-chats",
+            "telegram-requests",
+        ),
     ),
 )
 

@@ -9,6 +9,7 @@ SILENCED = (
     "The bot isn't allowed to do this here. Make it an admin with the rights on the chat's page."
 )
 NO_ANSWER = "Telegram didn't answer. Look in the chat before trying again: the post may be there."
+NO_ANSWER_MEMBER = "Telegram didn't answer: this person may have it, or not."
 UNREACHABLE = "Telegram can't be reached right now. Try again in a minute."
 
 # a part of Telegram's description (lower case) → our words; the first match wins

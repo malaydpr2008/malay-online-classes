@@ -14,6 +14,11 @@ CONSENT_VERSION = "1"
 BUTTONS: dict[str, tuple[str, str]] = {
     "share_phone": ("Share my phone number", "मेरा फ़ोन नंबर साझा करें"),
     "not_mine": ("This is not my account", "यह मेरा खाता नहीं है"),
+    # under an event (slice 022); short, because three share one line of a phone
+    "going": ("✅ Going", "✅ आएँगे"),
+    "maybe": ("🤔 Maybe", "🤔 शायद"),
+    "not_going": ("❌ Can't", "❌ नहीं"),
+    "event_link": ("Open the link", "लिंक खोलें"),
 }
 
 TEXTS: dict[str, tuple[str, str]] = {
@@ -89,6 +94,29 @@ TEXTS: dict[str, tuple[str, str]] = {
     ),
     "groups": ("Your groups:\n\n{list}", "आपके समूह:\n\n{list}"),
     "groups_none": ("There are no groups for you yet.", "अभी आपके लिए कोई समूह नहीं है।"),
+    # events (slice 022)
+    "event_tomorrow": ("Reminder: tomorrow", "याद दिला दें: कल"),
+    "event_today": ("Reminder: today", "याद दिला दें: आज"),
+    "event_soon": ("Starting in one hour", "एक घंटे में शुरू"),
+    "event_changed": ("Changed", "बदलाव"),
+    "event_cancelled": ("Cancelled", "रद्द"),
+    # what a tap says (up to 200 characters with `answer_register` behind it)
+    "answer_going": ("You're going. See you there!", "आपका आना नोट हो गया। मिलते हैं!"),
+    "answer_maybe": ("Noted: maybe.", "नोट हो गया: शायद।"),
+    "answer_not_going": ("Noted: you can't come.", "नोट हो गया: आप नहीं आ सकते।"),
+    "answer_register": (
+        "Register on our website and connect Telegram to get a reminder.",
+        "याद दिलाने के लिए हमारी वेबसाइट पर पंजीकरण करें और Telegram जोड़ें।",
+    ),
+    "answer_started": (
+        "This event has already started.",
+        "यह कार्यक्रम शुरू हो चुका है।",
+    ),
+    "answer_cancelled": ("This event was cancelled.", "यह कार्यक्रम रद्द हो गया है।"),
+    "answer_preview": (
+        "This is only a preview. The buttons work once the event is announced.",
+        "यह केवल झलक है। कार्यक्रम की घोषणा के बाद बटन काम करेंगे।",
+    ),
     "test": (
         "Test message from Malay Online Classes. Telegram is working.",
         "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",

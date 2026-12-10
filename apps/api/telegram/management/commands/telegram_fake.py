@@ -8,6 +8,8 @@ telegram_fake fail 403 --chat 5001        the next call about this chat fails
 telegram_fake group "Class 9" --chat -1001 [--channel] [--topics]   what a group is
 telegram_fake added --chat -1001 --by 5001   5001 makes the bot an admin of that group
 telegram_fake join --chat -1001 --by 5002    5002 asks to join it
+telegram_fake tap going --chat -1001 --by 5002   5002 taps Going (maybe, not_going) under the
+                                             group's latest event; prints what they read
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from typing import Any
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from telegram import chats, fake, updates
+from telegram import chats, event_text, fake, updates
 
 RIGHTS = sorted({**chats.GROUP_RIGHTS, **chats.TOPIC_RIGHTS, **chats.CHANNEL_RIGHTS})
 
@@ -46,11 +48,24 @@ def added(chat: int, by: int) -> dict[str, Any]:
     }
 
 
+def tap(chat: int, by: int, answer: str) -> dict[str, Any]:
+    """The update Telegram sends when `by` taps this answer under the chat's latest event."""
+    letter = next((key for key, name in event_text.LETTERS.items() if name == answer), "")
+    for call in reversed(fake.calls(chat)):
+        rows = (call["params"].get("reply_markup") or {}).get("inline_keyboard") or []
+        for button in [button for row in rows for button in row]:
+            data = str(button.get("callback_data", ""))
+            if letter and data.endswith(f":{letter}"):
+                sender = {"id": by, "first_name": "Test", "is_bot": False}
+                return {"id": "1", "from": sender, "data": data}
+    raise CommandError("No event with this button in that chat.")
+
+
 class Command(BaseCommand):
     help = "Play Telegram without Telegram (dev and CI only)."
 
     def add_arguments(self, parser: Any) -> None:
-        actions = ["start", "contact", "say", "sent", "fail", "group", "added", "join"]
+        actions = ["start", "contact", "say", "sent", "fail", "group", "added", "join", "tap"]
         parser.add_argument("action", choices=actions)
         parser.add_argument("value", nargs="?", default="")
         parser.add_argument("--chat", type=int, default=5001)
@@ -79,6 +94,9 @@ class Command(BaseCommand):
             self._receive(
                 {"chat_join_request": {"chat": where, "from": sender, "user_chat_id": by}}
             )
+        elif action == "tap":
+            query = tap(chat, by, value)
+            self._receive({"callback_query": query})
         else:
             self._receive({"message": self._message(action, value, chat)})
 
@@ -94,4 +112,6 @@ class Command(BaseCommand):
         return message
 
     def _receive(self, update: dict[str, Any]) -> None:
-        updates.receive({"update_id": secrets.randbelow(2**52), **update})
+        answer = updates.receive({"update_id": secrets.randbelow(2**52), **update})
+        if answer is not None:
+            self.stdout.write(str(answer.get("text", "")))

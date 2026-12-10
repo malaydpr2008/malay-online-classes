@@ -44,17 +44,7 @@
   </p>
   <form method="post" data-testid="chat-audience">{% csrf_token %}
     <input type="hidden" name="action" value="audience">
-    {% for question in questions %}
-    <details{% if question.open %} open{% endif %}>
-      <summary>{{ question.label }}</summary>
-      <fieldset>
-        <legend class="w-sr-only">{{ question.label }}</legend>
-        {% for key, label, on in question.choices %}
-        <label class="telegram-choice"><input type="checkbox" name="a_{{ question.key }}" value="{{ key }}"{% if on %} checked{% endif %}> {{ label }}</label>
-        {% endfor %}
-      </fieldset>
-    </details>
-    {% endfor %}
+    {% include "telegram/_audience.html" %}
     <p><label class="telegram-choice"><input type="checkbox" name="verified" value="1"{% if chat.audience.verified %} checked{% endif %}> Only with a verified phone number</label></p>
     <button type="submit" class="button">Save</button>
   </form>

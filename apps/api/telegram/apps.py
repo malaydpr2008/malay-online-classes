@@ -8,8 +8,21 @@ class TelegramConfig(AppConfig):
 
     def ready(self) -> None:
         from auditlog.registry import auditlog
+        from django.db.models.signals import pre_delete
 
-        from .models import Chat, JoinRequest, Membership, Post, TelegramSettings
+        from .models import (
+            Chat,
+            Event,
+            JoinRequest,
+            Membership,
+            Post,
+            SavedText,
+            TelegramAccount,
+            TelegramSettings,
+        )
+        from .privacy import forget
+
+        pre_delete.connect(forget, sender=TelegramAccount, dispatch_uid="telegram-forget")
 
         # Who opened Telegram to all members (020 FR-022). Members' connections are not
         # audit-logged: they are the member's own data, and their consents are the record.
@@ -20,3 +33,5 @@ class TelegramConfig(AppConfig):
         auditlog.register(JoinRequest, include_fields=["state", "decided_by"])
         auditlog.register(Membership, include_fields=["state", "muted_until"])
         auditlog.register(Post, include_fields=["status", "send_at"])
+        auditlog.register(Event, include_fields=["status", "starts_at"])  # slice 022
+        auditlog.register(SavedText, include_fields=["name"])

@@ -1,4 +1,4 @@
-"""The Telegram part of a member's data export (slice 020 FR-016)."""
+"""The Telegram part of a member's data export (slice 020 FR-016), and forgetting it."""
 
 from __future__ import annotations
 
@@ -6,7 +6,21 @@ from typing import Any
 
 from accounts.models import User
 
-from .models import JoinRequest, Membership, TelegramAccount
+from .models import EventAnswer, JoinRequest, MemberDelivery, Membership, TelegramAccount
+
+
+def forget(sender: Any, instance: TelegramAccount, **kwargs: Any) -> None:
+    """`pre_delete` of a connection: the member disconnected, or the account is being deleted.
+    Their answers to events and the record of messages go; the events' numbers follow (022
+    FR-021)."""
+    from . import answers
+
+    mine = EventAnswer.objects.filter(user_id=instance.user_id)
+    events = list(mine.values_list("event_id", flat=True))
+    mine.delete()
+    MemberDelivery.objects.filter(user_id=instance.user_id).delete()
+    for event_pk in events:
+        answers.queue_refresh(event_pk)
 
 
 def export_section(user: User) -> dict[str, Any] | None:
@@ -37,5 +51,20 @@ def export_section(user: User) -> dict[str, Any] | None:
                 "created_at": row.created_at.isoformat(),
             }
             for row in JoinRequest.objects.filter(user=user).select_related("chat")
+        ],
+        # slice 022 (format_version 8)
+        "events": [
+            {
+                "title": row.event.title,
+                "starts_at": row.event.starts_at.isoformat(),
+                "answer": row.answer,
+                "changed_at": row.changed_at.isoformat(),
+            }
+            for row in EventAnswer.objects.filter(user=user).select_related("event")
+        ],
+        "messages": [
+            {"status": row.status, "sent_at": row.sent_at.isoformat()}
+            for row in MemberDelivery.objects.filter(user=user)
+            if row.sent_at
         ],
     }

@@ -1,5 +1,6 @@
 """Telegram in the workspace: Settings → Telegram (slice 020 US3), and the Telegram menu with Posts,
-Chats and Join requests (slice 021). Super Admin and Admin, each by its own permission."""
+Chats and Join requests (slice 021), Messages to members, Events and Saved texts (slice 022).
+Super Admin and Admin, each by its own permission."""
 
 from __future__ import annotations
 
@@ -14,21 +15,21 @@ from workspace import attention, quick_actions
 from workspace.wagtail_hooks import PermissionMenuItem
 
 from . import joining, posts
-from .models import MANAGE_TELEGRAM, RUN_TELEGRAM
-from .post_admin import PostViewSet, allowed, name_the_save_button
+from .event_admin import EventViewSet
+from .models import MANAGE_TELEGRAM, RUN_TELEGRAM, Event, Post
+from .post_admin import PostViewSet
+from .staff import allowed, name_the_save_button, snippet_url, write_url
+from .text_admin import SavedTextViewSet
 
 register_snippet(PostViewSet)
+register_snippet(EventViewSet)
+register_snippet(SavedTextViewSet)
 hooks.register("construct_snippet_action_menu", name_the_save_button)
-
-
-def _post_url(name: str) -> str:
-    viewset: Any = getattr(PostViewSet.model, "snippet_viewset")  # noqa: B009
-    return reverse(viewset.get_url_name(name))
 
 
 @hooks.register("register_admin_urls")
 def telegram_urls() -> list[Any]:
-    from . import admin_views, workspace_views
+    from . import admin_views, event_views, workspace_views
 
     patterns = [
         path("", admin_views.TelegramSettingsView.as_view(), name="settings"),
@@ -36,6 +37,8 @@ def telegram_urls() -> list[Any]:
         path("chats/<int:pk>/", workspace_views.ChatPage.as_view(), name="chat"),
         path("requests/", workspace_views.RequestsPage.as_view(), name="requests"),
         path("posts/<int:pk>/", workspace_views.PostPage.as_view(), name="post"),
+        path("messages/", workspace_views.MessagesPage.as_view(), name="messages"),
+        path("events/<int:pk>/", event_views.EventPage.as_view(), name="event"),
     ]
     return [path("telegram/", include((patterns, "telegram"), namespace="telegram"))]
 
@@ -63,6 +66,18 @@ class RunTelegramMenuItem(PermissionMenuItem):
 
 
 @hooks.register("register_admin_menu_item")
+def messages_menu_item() -> MenuItem:
+    return RunTelegramMenuItem(
+        "Messages to members",
+        reverse("telegram:messages"),
+        RUN_TELEGRAM,
+        name="telegram-messages",
+        icon_name="user",
+        order=292,
+    )
+
+
+@hooks.register("register_admin_menu_item")
 def chats_menu_item() -> MenuItem:
     return RunTelegramMenuItem(
         "Chats",
@@ -70,7 +85,7 @@ def chats_menu_item() -> MenuItem:
         RUN_TELEGRAM,
         name="telegram-chats",
         icon_name="group",
-        order=292,
+        order=295,
     )
 
 
@@ -91,7 +106,7 @@ def requests_menu_item() -> MenuItem:
         RUN_TELEGRAM,
         name="telegram-requests",
         icon_name="user",
-        order=293,
+        order=296,
     )
 
 
@@ -111,12 +126,19 @@ attention.register(
     order=62,
     count=lambda user: posts.failed().count(),
     allowed=allowed,
-    url=lambda: f"{_post_url('list')}?status=failed",
+    url=lambda: f"{snippet_url(Post, 'list')}?status=failed",
 )
 quick_actions.register(
     key="telegram-post",
     label="New Telegram post",
     icon="mail",
     order=60,
-    url=lambda request: _post_url("add") if allowed(request.user) else None,
+    url=lambda request: write_url() if allowed(request.user) else None,
+)
+quick_actions.register(
+    key="telegram-event",
+    label="New event",
+    icon="date",
+    order=61,
+    url=lambda request: snippet_url(Event, "add") if allowed(request.user) else None,
 )

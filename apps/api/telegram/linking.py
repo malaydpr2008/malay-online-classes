@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from accounts.models import ConsentRecord, User, e164_validator
 
+from . import answers
 from .models import HandledUpdate, JoinRequest, LinkCode, Membership, TelegramAccount
 from .texts import CONSENT_VERSION
 
@@ -93,6 +94,7 @@ def connect(code: str, person: Person) -> tuple[str, TelegramAccount | None]:
         user, ConsentRecord.Action.GIVEN, Source.TELEGRAM, version=found.consent_text_version
     )
     found.delete()
+    answers.adopt(account)  # what they tapped under events before (slice 022)
     return Outcome.OK, account
 
 
@@ -149,8 +151,8 @@ def set_updates(account: TelegramAccount, on: bool, source: str) -> None:
 
 @transaction.atomic
 def disconnect(account: TelegramAccount, source: str) -> None:
-    """Forgets the Telegram account and its groups (021 FR-021). A verified phone stays
-    verified."""
+    """Forgets the Telegram account, its groups (021 FR-021), answers and messages (022,
+    `privacy.forget`). A verified phone stays verified."""
     Membership.objects.filter(user=account.user).delete()
     JoinRequest.objects.filter(user=account.user).delete()
     if account.updates_off_at is None:

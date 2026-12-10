@@ -1,4 +1,5 @@
-"""Telegram → Posts: the list and the form (slice 021 US1, contracts/workspace.md).
+"""Telegram → Posts: the list and the form (slice 021 US1), also the form of a message to members
+(slice 022 US2, contracts/workspace.md).
 
 Saving never sends (FR-014): it opens the post's own page (`workspace_views.PostPage`), where staff
 see it as Telegram will show it and decide. What Telegram would refuse is refused here.
@@ -6,86 +7,53 @@ see it as Telegram will show it and decide. What Telegram would refuse is refuse
 
 from __future__ import annotations
 
+from functools import cache
 from typing import Any
 
 import django_filters  # type: ignore[import-untyped]
-from django import forms
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils.functional import cached_property
 from django.utils.text import Truncator
 from wagtail.admin.filters import WagtailFilterSet
-from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.menu import MenuItem
-from wagtail.admin.panels import FieldPanel, HelpPanel, InlinePanel, MultiFieldPanel, ObjectList
-from wagtail.admin.ui.tables import BulkActionsCheckboxColumn, Column, DateColumn, TitleColumn
-from wagtail.permission_policies import ModelPermissionPolicy
-from wagtail.snippets.action_menu import SaveMenuItem
-from wagtail.snippets.views.snippets import (
-    CreateView,
-    DeleteView,
-    EditView,
-    IndexView,
-    SnippetViewSet,
+from wagtail.admin.panels import (
+    FieldPanel,
+    HelpPanel,
+    InlinePanel,
+    MultiFieldPanel,
+    ObjectList,
+    Panel,
+)
+from wagtail.admin.ui.tables import Column, DateColumn, TitleColumn
+from wagtail.snippets.views.snippets import CreateView, DeleteView, EditView, SnippetViewSet
+
+from . import audience, markup, posts
+from .models import Chat, Post, SavedText
+from .staff import (
+    CAPTION_LIMIT,
+    TEXT_LIMIT,
+    NextStepColumn,
+    OnePermission,
+    OpensItsPage,
+    PlainIndexView,
+    RunMenuItem,
+    WithTargets,
+    length_of,
+    list_url,
+    post_url,
+    too_long,
+    write_url,
 )
 
-from . import access, markup, posts
-from .models import RUN_TELEGRAM, Post
-
-TEXT_LIMIT, CAPTION_LIMIT = 4096, 1024
 Kind = Post.Kind
 Status = Post.Status
 
 
-def allowed(user: Any) -> bool:
-    return bool(user.is_active and user.has_perm(RUN_TELEGRAM) and access.configured())
-
-
-def post_url(post: Post) -> str:
-    return reverse("telegram:post", args=[post.pk])
-
-
-class PostPolicy(ModelPermissionPolicy):
-    """One permission for everything; a post that is out must be deleted from the chats first."""
-
-    def user_has_permission(self, user: Any, action: str) -> bool:
-        return allowed(user)
-
-    def user_has_any_permission(self, user: Any, actions: Any) -> bool:
-        return allowed(user)
-
-    def user_has_permission_for_instance(self, user: Any, action: str, instance: Any) -> bool:
-        if action == "delete" and (instance.is_out or instance.status == Status.SENDING):
-            return False
-        return allowed(user)
-
-    def user_has_any_permission_for_instance(self, user: Any, actions: Any, instance: Any) -> bool:
-        return any(self.user_has_permission_for_instance(user, a, instance) for a in actions)
-
-    def instances_user_has_any_permission_for(self, user: Any, actions: Any) -> QuerySet[Any]:
-        return self.model.objects.all() if allowed(user) else self.model.objects.none()
-
-
-class PostForm(WagtailAdminModelForm):
-    targets = forms.MultipleChoiceField(
-        label="Send to",
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-        help_text="Groups, channels and topics where the bot may post.",
-    )
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        if "targets" not in (self._meta.fields or ()):
-            del self.fields["targets"]  # already sent: the chats can't change
-        else:
-            field: Any = self.fields["targets"]
-            field.choices = [(t.key, t.label) for t in posts.available_targets()]
-
+class PostForm(WithTargets):
     def _rows(self, name: str) -> int | None:
         """How many photos or buttons are kept; None when this form doesn't have them."""
         formset = self.formsets.get(name)
@@ -122,16 +90,12 @@ class PostForm(WagtailAdminModelForm):
         return cleaned
 
     def _clean_body(self, cleaned: dict[str, Any], kind: str) -> None:
-        length = markup.convert(cleaned.get("body") or "").length
+        length = length_of(cleaned.get("body"))
         limit = TEXT_LIMIT if kind == Kind.TEXT else CAPTION_LIMIT
         if kind == Kind.TEXT and not length:
             self.add_error("body", "Write the text.")
         if length > limit:
-            self.add_error(
-                "body",
-                f"Telegram allows {limit:,} characters here. This has {length:,}: shorten it by "
-                f"{length - limit:,}.",
-            )
+            self.add_error("body", too_long(length, limit))
 
     def _clean_poll(self, cleaned: dict[str, Any], kind: str) -> None:
         if not (cleaned.get("question") or "").strip():
@@ -149,7 +113,84 @@ class PostForm(WagtailAdminModelForm):
             self.add_error("correct", "Give the line number of the right answer.")
 
 
+class MessageForm(PostForm):
+    """To members themselves: who, and perhaps a Hindi text; no polls (022 FR-015)."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if "kind" in self.fields:
+            field: Any = self.fields["kind"]
+            field.choices = [
+                choice for choice in Kind.choices if choice[0] not in (Kind.POLL, Kind.QUIZ)
+            ]
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean()
+        kind = cleaned.get("kind") or self.instance.kind
+        limit, length = (
+            TEXT_LIMIT if kind == Kind.TEXT else CAPTION_LIMIT,
+            length_of(cleaned.get("body_hi")),
+        )
+        if length > limit:
+            self.add_error("body_hi", too_long(length, limit))
+        if "kind" in self.fields:  # not sent yet: drawn by `AudiencePanel`, not a form field
+            self.instance.audience = {
+                **audience.read(self.data),
+                "chats": audience.read_chats(self.data),
+            }
+        return cleaned
+
+
+class AudiencePanel(Panel):
+    class BoundPanel(Panel.BoundPanel):
+        template_name = "telegram/audience_panel.html"
+
+        def get_context_data(self, parent_context: Any = None) -> Any:
+            context = super().get_context_data(parent_context)
+            chosen = self.instance.audience
+            inside = chosen.get("chats") or []
+            context.update(
+                questions=audience.questions(chosen),
+                verified=chosen.get("verified"),
+                chats=[(chat, chat.pk in inside) for chat in Chat.objects.in_use()],
+                chats_open=bool(inside),
+            )
+            return context
+
+
+class SavedTextsPanel(Panel):
+    """On a new post: start from a saved text (022 US3)."""
+
+    class BoundPanel(Panel.BoundPanel):
+        template_name = "telegram/saved_texts_panel.html"
+
+        def is_shown(self) -> bool:
+            return self.instance.pk is None and SavedText.objects.exists()
+
+        def get_context_data(self, parent_context: Any = None) -> Any:
+            context = super().get_context_data(parent_context)
+            members = self.instance.for_members
+            rows = []
+            for text in SavedText.objects.all():
+                ways = [(text.name, write_url(members=members, text=text))]
+                if text.body_hi and not members:  # members each get their own language
+                    ways.append((f"{text.name}, Hindi", write_url(text=text, words="hi")))
+                    ways.append((f"{text.name}, both", write_url(text=text, words="both")))
+                rows += ways
+            context["ways"] = rows
+            return context
+
+
 BODY = FieldPanel("body")
+BODY_HI = FieldPanel("body_hi")
+PHOTOS = InlinePanel(
+    "photos",
+    heading="Photos",
+    label="Photo",
+    max_num=10,
+    panels=[FieldPanel("image")],
+    help_text="Up to 10. Telegram shows the text under the first one.",
+)
 BUTTONS = InlinePanel(
     "buttons",
     heading="Link buttons",
@@ -167,17 +208,11 @@ NEXT = HelpPanel(
 WRITE = ObjectList(
     [
         NEXT,
+        SavedTextsPanel(heading="Start from a saved text"),
         FieldPanel("targets"),
         FieldPanel("kind"),
         BODY,
-        InlinePanel(
-            "photos",
-            heading="Photos",
-            label="Photo",
-            max_num=10,
-            panels=[FieldPanel("image")],
-            help_text="Up to 10. Telegram shows the text under the first one.",
-        ),
+        PHOTOS,
         FieldPanel("document"),
         MultiFieldPanel(
             [
@@ -198,71 +233,119 @@ WRITE = ObjectList(
 )
 
 
+@cache
+def write_to_members() -> Any:
+    """The panels of a message to members."""
+    return ObjectList(
+        [
+            HelpPanel(
+                "<p>Saving sends nothing. Press “Save and go to sending” at the bottom: the next "
+                "page shows how many people will get it, with the buttons to send it to you only, "
+                "to send it now or to schedule it. Each person gets it from the bot, in a chat of "
+                "their own.</p>",
+                heading="How it works",
+            ),
+            SavedTextsPanel(heading="Start from a saved text"),
+            AudiencePanel(heading="Who gets it"),
+            FieldPanel("kind"),
+            BODY,
+            BODY_HI,
+            PHOTOS,
+            FieldPanel("document"),
+            BUTTONS,
+            FieldPanel("silent"),
+        ],
+        base_form_class=MessageForm,
+    ).bind_to_model(Post)
+
+
 def _correction(post: Post) -> Any:
     """After sending, only what Telegram lets a bot change: the text and the buttons (FR-018)."""
     is_poll = post.kind in (Kind.POLL, Kind.QUIZ)
     is_album = len(post.sent_files) > 1
-    panels = [*([] if is_poll else [BODY]), *([] if is_album else [BUTTONS])]
-    return ObjectList(panels, base_form_class=PostForm).bind_to_model(Post)
+    texts = [] if is_poll else [BODY, BODY_HI] if post.for_members else [BODY]
+    form = MessageForm if post.for_members else PostForm
+    panels = [*texts, *([] if is_album else [BUTTONS])]
+    return ObjectList(panels, base_form_class=form).bind_to_model(Post)
 
 
-class SavePostItem(SaveMenuItem):
-    """The form has no send buttons, so its one button says where they are."""
+class OfAPost(OpensItsPage):
+    """A message to members has its own list; the crumbs lead there."""
 
-    template_name = "telegram/save_post.html"
+    page_url = post_url
+    for_members: bool
 
-    def get_context_data(self, parent_context: Any) -> Any:
-        context = super().get_context_data(parent_context)
-        post = context.get("instance")
-        context["words"] = "Save and go to sending" if not post or post.is_open else "Save"
-        return context
+    def get_breadcrumbs_items(self) -> list[dict[str, Any]]:
+        items: list[dict[str, Any]] = super().get_breadcrumbs_items()  # type: ignore[misc]
+        if self.for_members:
+            posts_list = reverse(Post.snippet_viewset.get_url_name("list"))  # type: ignore[attr-defined]
+            for item in items:
+                if item["url"] == posts_list:
+                    item.update(url=reverse("telegram:messages"), label="Messages to members")
+        return items
 
-
-def name_the_save_button(menu_items: list[Any], request: HttpRequest, context: Any) -> None:
-    if context["model"] is Post:
-        menu_items[:] = [
-            SavePostItem(order=item.order) if item.name == "action-save" else item
-            for item in menu_items
-        ]
-
-
-class OpensThePost:
-    """After saving, the post's own page."""
-
-    object: Post
-    success_message: str
-
-    def get_success_message(self, instance: Any = None) -> str:
-        return self.success_message
-
-    def get_success_url(self) -> str:
-        return post_url(self.object)
-
-    def get_success_buttons(self) -> list[Any]:
-        return []
+    def get_form_class(self) -> Any:
+        panel: Any = self.panel  # type: ignore[attr-defined]
+        return panel.get_form_class()  # the viewset's own form is the one for chats
 
 
-class PostCreateView(OpensThePost, CreateView):
-    success_message = (
-        "Saved as a draft. Nothing was sent yet: choose below. You find this post again under "
-        "Telegram → Posts."
-    )
+class PostCreateView(OfAPost, CreateView):
+    @property
+    def for_members(self) -> bool:  # type: ignore[override]
+        return bool(self.request.GET.get("to") == Post.To.MEMBERS)
+
+    @property
+    def success_message(self) -> str:  # type: ignore[override]
+        where = "Messages to members" if self.for_members else "Posts"
+        return (
+            "Saved as a draft. Nothing was sent yet: choose below. You find it again under "
+            f"Telegram → {where}."
+        )
+
+    def get_panel(self) -> Any:
+        return write_to_members() if self.for_members else super().get_panel()
+
+    def get_page_subtitle(self) -> str:
+        return "Message to members" if self.for_members else str(super().get_page_subtitle())
+
+    def get_add_url(self) -> str:
+        """Where the form is sent to: the same kind of form again."""
+        return write_url(members=self.for_members)
+
+    def get_initial_form_instance(self) -> Post:
+        post = Post(to=Post.To.MEMBERS if self.for_members else Post.To.CHATS)
+        wanted = self.request.GET.get("text", "")
+        text = SavedText.objects.filter(pk=wanted).first() if wanted.isdecimal() else None
+        if text is not None:
+            hindi = self.request.GET.get("words", "")
+            if self.for_members:
+                post.body, post.body_hi = text.body, text.body_hi
+            elif text.body_hi and hindi in ("hi", "both"):
+                post.body = text.body_hi if hindi == "hi" else text.body + text.body_hi
+            else:
+                post.body = text.body
+        return post
 
     def save_instance(self) -> Any:
         self.form.instance.author = self.request.user
         return super().save_instance()
 
 
-class PostEditView(OpensThePost, EditView):
+class PostEditView(OfAPost, EditView):
     success_message = "Saved."
 
-    def get_panel(self) -> Any:
-        return super().get_panel() if self.object.is_open else _correction(self.object)
+    @property
+    def for_members(self) -> bool:  # type: ignore[override]
+        return bool(self.object.for_members)
 
-    def get_form_class(self) -> Any:
-        return self.panel.get_form_class()  # the viewset's own form always has every field
+    def get_panel(self) -> Any:
+        if not self.object.is_open:
+            return _correction(self.object)
+        return write_to_members() if self.for_members else super().get_panel()
 
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        if self.object.event_id:  # it has no text of its own: the event is changed
+            return redirect(post_url(self.object))
         if self.object.status in (Status.SENDING, Status.DELETED):
             messages.warning(request, "This post can't be changed now.")
             return redirect(post_url(self.object))
@@ -294,32 +377,28 @@ class PostDeleteView(DeleteView):
         response: HttpResponseBase = super().dispatch(request, *args, **kwargs)
         return response
 
-
-class PostIndexView(IndexView):
-    @cached_property
-    def columns(self) -> list[Any]:
-        """No tick boxes: their Delete can't take a post out of the chats. The post's page can."""
-        return [c for c in super().columns if not isinstance(c, BulkActionsCheckboxColumn)]
+    def get_success_url(self) -> str:
+        return list_url(self.object)
 
 
-class NextStepColumn(Column):
-    """A button to the post's page, named after what is to be done there."""
+class PostIndexView(PlainIndexView):
+    def get_base_queryset(self) -> Any:
+        """Posts for chats. Messages to members and events have their own lists, but what failed
+        is shown together: "Needs your attention" leads here."""
+        rows = super().get_base_queryset().select_related("event")
+        if self.request.GET.get("status") == "failed":
+            return rows
+        return rows.filter(to=Post.To.CHATS, event=None)
 
-    cell_template_name = "telegram/next_step_cell.html"
 
-    def get_value(self, instance: Any) -> str:
-        return {
-            Status.DRAFT: "Send or schedule",
-            Status.SCHEDULED: "Change or stop",
-            Status.FAILED: "Try again",
-            Status.PARTLY_FAILED: "Try again",
-        }.get(instance.status, "Open")
-
-    def get_cell_context_data(self, instance: Any, parent_context: Any) -> Any:
-        context = super().get_cell_context_data(instance, parent_context)
-        context.update(url=post_url(instance), post=summary(instance))
-        context["main"] = instance.status == Status.DRAFT
-        return context
+def next_step(post: Post) -> str:
+    return {
+        Status.DRAFT: "Send or schedule",
+        Status.SCHEDULED: "Change or stop",
+        Status.SENDING: "See progress",
+        Status.FAILED: "Try again",
+        Status.PARTLY_FAILED: "Try again",
+    }.get(Status(post.status), "Open")
 
 
 class PostFilterSet(WagtailFilterSet):
@@ -349,6 +428,8 @@ class PostFilterSet(WagtailFilterSet):
 
 def summary(post: Post) -> str:
     """The first words of a post, for staff lists."""
+    if post.event is not None:
+        return f"{post.event.title}: {post.get_part_display()}"
     words = post.question or " ".join(markup.convert(post.body).plain.split())
     return Truncator(words).chars(80) or f"({post.get_kind_display().lower()})"
 
@@ -380,7 +461,7 @@ class PostViewSet(SnippetViewSet):
             accessor=summary,
             get_url=post_url,
         ),
-        NextStepColumn("next", label="Next step"),
+        NextStepColumn(next_step, post_url, summary, lambda post: post.status == Status.DRAFT),
         Column("kind", label="Type", accessor=lambda post: post.get_kind_display()),
         Column("status", label="Status", accessor=lambda post: post.get_status_display()),
         Column("chats", label="Chats", accessor=lambda post: len(post.targets)),
@@ -388,13 +469,12 @@ class PostViewSet(SnippetViewSet):
     ]
 
     @property
-    def permission_policy(self) -> PostPolicy:
-        return PostPolicy(self.model)
+    def permission_policy(self) -> OnePermission:
+        """A post that is out must be deleted from the chats first."""
+        return OnePermission(
+            self.model, keeps=lambda post: posts.can_delete(post) or post.status == Status.SENDING
+        )
 
     @property
     def menu_item_class(self) -> type[MenuItem]:
-        class PostsMenuItem(MenuItem):
-            def is_shown(self, request: Any) -> bool:
-                return allowed(request.user)
-
-        return PostsMenuItem
+        return RunMenuItem

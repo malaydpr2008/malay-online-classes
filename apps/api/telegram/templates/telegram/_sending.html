@@ -1,0 +1,22 @@
+{# Send to me, now, or at a time: `words` and `action` of the main button (none: nobody to send to). #}
+  <form method="post">{% csrf_token %}
+    <button type="submit" name="action" value="to_me" class="button button-secondary">Send to me only</button>
+  </form>
+  {% if words %}
+  <details class="w-mt-4">
+    <summary class="button">{{ words }}</summary>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="{{ action }}" class="button">{{ yes }}</button>
+    </form>
+  </details>
+  {% endif %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <label for="post-when" class="w-field__label">Or at a time (India)</label>
+    <input type="datetime-local" id="post-when" name="when" value="{{ at|date:'Y-m-d\TH:i' }}" required>
+    <button type="submit" name="action" value="schedule" class="button button-secondary">Schedule</button>
+  </form>
+  {% if scheduled %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <button type="submit" name="action" value="unschedule" class="button button-secondary">{{ back }}</button>
+  </form>
+  {% endif %}

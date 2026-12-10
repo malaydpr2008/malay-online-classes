@@ -32,6 +32,16 @@ def test_all_chats_together_get_25_a_second(clock):
     assert 0 < limits.wait_for_turn() <= 1
 
 
+def test_members_get_20_a_second_and_leave_room_for_posts(clock):
+    def to_a_member() -> float:
+        return limits.wait_for_member() or limits.wait_for_turn()
+
+    assert [to_a_member() for _ in range(20)] == [0.0] * 20
+    assert 0 < to_a_member() <= 1
+    assert [limits.wait_for_turn() for _ in range(5)] == [0.0] * 5  # posts and answers
+    assert limits.wait_for_turn() > 0
+
+
 def refused(reason: str, kind=Refused):
     error = Refused("sendMessage", 400) if kind is Refused else Blocked("sendMessage: blocked")
     error.reason = reason

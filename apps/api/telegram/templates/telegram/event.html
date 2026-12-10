@@ -1,0 +1,132 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% elif wait %}<meta http-equiv="refresh" content="2;url={{ request.path }}?wait={{ wait|add:"-1" }}">{% endif %}{% endblock %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<p>
+  <a class="button button-small button-secondary" href="{{ list_url }}">All events</a>
+  <a class="button button-small button-secondary" href="{{ add_url }}">Add another event</a>
+</p>
+<div class="workspace-section__head">
+  <h2 class="workspace-section__title" data-testid="event-status">{{ event.state }}{% if event.status == "scheduled" %} for {{ event.announce_at|date:"j M Y, H:i" }}{% endif %}</h2>
+  {% if changeable %}<a class="button button-secondary" href="{{ edit_url }}">Change</a>{% endif %}
+</div>
+
+<section class="workspace-section">
+  <h3>As Telegram shows it</h3>
+  {% include "telegram/_bubble.html" with testid="event-preview" %}
+</section>
+
+{% if event.is_open %}
+<section class="workspace-section w-mt-6">
+  <h3>Goes to</h3>
+  {% if targets %}<ul data-testid="event-targets">{% for target in targets %}<li>{{ target.label }}</li>{% endfor %}</ul>
+  {% else %}<p class="workspace-calm">No chat chosen yet. Press “Change” to choose.</p>{% endif %}
+</section>
+<section class="workspace-section w-mt-6">
+  <h3>Announce it</h3>
+  {% if event.has_started %}<p class="workspace-calm">Its time has passed. Press “Change” to set a new one.</p>{% endif %}
+  {% include "telegram/_sending.html" with words=send_words action="announce" yes="Yes, announce it now" at=event.announce_at scheduled=event.is_scheduled back="Don't announce it" %}
+</section>
+{% else %}
+<section class="workspace-section w-mt-6">
+  <h3>Answers</h3>
+  <dl class="workspace-facts" data-testid="event-answers">
+    {% for row in answered %}
+    <dt>{{ row.label }}: {{ row.number }}</dt>
+    <dd>{% for person in row.people %}<a href="{% url 'workspace:learner' person.pk %}">{{ person.full_name|default:person.email }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if row.others %}{% if row.people %} and {% endif %}{{ row.others }} not registered{% endif %}{% if not row.number %}Nobody yet{% endif %}</dd>
+    {% endfor %}
+  </dl>
+  <p class="workspace-note">Names are known only of members who connected Telegram on the website.</p>
+</section>
+{% endif %}
+
+<section class="workspace-section w-mt-6">
+  <h3>Reminders</h3>
+  <ul data-testid="event-reminders">
+    {% for reminder in reminders %}
+    <li data-state="{{ reminder.state }}">{{ reminder.label }}, {{ reminder.at|date:"j M Y, H:i" }}:
+      {% if reminder.state == "sent" %}sent{% elif reminder.state == "off" %}switched off{% elif reminder.state == "too_late" %}left out, its time has passed{% elif event.status == "cancelled" or event.status == "deleted" %}won't go out{% else %}to the same chats{% if reminder.people %}, and to the members who said Going or Maybe{% endif %}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if sent %}
+<section class="workspace-section w-mt-6">
+  <h3>What was sent</h3>
+  <div class="workspace-table-wrap">
+  <table class="listing" data-testid="event-sent">
+    <caption class="w-sr-only">What was sent for this event</caption>
+    <thead><tr><th scope="col">What</th><th scope="col">To</th><th scope="col">Arrived at</th><th scope="col">Status</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+    {% for row in sent %}
+      <tr data-part="{{ row.post.part }}" data-to="{{ row.post.to }}" data-state="{{ row.post.status }}">
+        <td>{{ row.post.get_part_display }}</td>
+        <td>{{ row.to }}</td>
+        <td>{{ row.result }}</td>
+        <td>{{ row.post.get_status_display }}
+          {% for who, why in row.problems %}<br>{{ who }}: {{ why }}{% endfor %}
+          {% if row.failed %}
+          <form method="post" class="w-mt-2">{% csrf_token %}
+            <input type="hidden" name="post" value="{{ row.post.pk }}">
+            {% if event.is_coming or row.post.part == "cancelled" %}<button type="submit" name="action" value="retry" class="button button-small">Try the failed ones again</button>
+            {% if row.unsure %}<button type="submit" name="action" value="retry_unsure" class="button button-small button-secondary">I looked: it isn't there, send again</button>{% endif %}{% endif %}
+            {% if not row.post.failures_seen_at %}<button type="submit" name="action" value="seen" class="button button-small button-secondary">Seen, no action</button>{% endif %}
+          </form>
+          {% endif %}
+        </td>
+        <td>{{ row.post.sent_at|date:"j M, H:i"|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+{% if event.is_coming and not sending %}
+<section class="workspace-section w-mt-6">
+  <h3>If something changes</h3>
+  <p class="workspace-note">Press “Change” above for a new time, place or text: the announcement is corrected in every chat. Then you can tell people about it.</p>
+  <details>
+    <summary class="button button-secondary">Tell everybody about the change</summary>
+    <p class="workspace-note">A short “Changed” with the name, time and place goes to the same chats, and to the members who said Going or Maybe.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="notice" class="button">Yes, tell them</button>
+    </form>
+  </details>
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Cancel the event</summary>
+    <p class="workspace-note">The announcement then says “Cancelled”, its buttons go, and no reminder goes out. This can't be undone.</p>
+    <form method="post">{% csrf_token %}
+      <p><label class="telegram-choice"><input type="checkbox" name="tell" value="1" checked> Also tell the chats, and the members who said Going or Maybe</label></p>
+      <button type="submit" name="action" value="cancel" class="button serious">Yes, cancel it</button>
+    </form>
+  </details>
+</section>
+{% endif %}
+
+{% if not event.is_open and not sending %}
+{% if event.status != "deleted" or left %}
+<section class="workspace-section w-mt-6">
+  {% if left and not wait %}<p class="workspace-calm">Some messages are still in a chat. The table above says why.</p>{% endif %}
+  <details>
+    <summary class="button button-secondary">Delete it everywhere</summary>
+    <p class="workspace-note">The announcement, reminders and notices disappear from every chat, and the answers are deleted. This can't be undone.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="delete" class="button serious">Yes, delete it everywhere</button>
+    </form>
+  </details>
+</section>
+{% endif %}
+{% endif %}
+{% if remove_url %}
+<p class="w-mt-6"><a class="button button-secondary" href="{{ remove_url }}">{% if event.status == "draft" %}Delete this draft{% else %}Remove it from the list{% endif %}</a></p>
+{% endif %}
+{% endtimezone %}
+</div>
+{% endblock %}

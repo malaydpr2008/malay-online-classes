@@ -16,7 +16,7 @@ from workspace import quick_actions
 pytestmark = pytest.mark.django_db
 
 ALL = ["article-en", "article-hi", "page", "course", "video-upload", "video-youtube"]
-ADMIN = [*ALL, "telegram-post"]  # slice 021
+ADMIN = [*ALL, "telegram-post", "telegram-event"]  # slices 021 and 022
 EXPECTED = {
     roles.SUPER_ADMIN: ADMIN,
     roles.ADMIN: ADMIN,
@@ -32,6 +32,7 @@ LABELS = {
     "video-upload": "Upload video",
     "video-youtube": "Add YouTube video",
     "telegram-post": "New Telegram post",
+    "telegram-event": "New event",
 }
 
 
@@ -77,6 +78,7 @@ def test_a_missing_section_hides_its_action(pages: Any) -> None:
         "video-upload",
         "video-youtube",
         "telegram-post",
+        "telegram-event",
     ]
 
 

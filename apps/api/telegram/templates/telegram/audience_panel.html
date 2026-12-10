@@ -1,0 +1,19 @@
+<div class="workspace-page" data-testid="message-audience">
+  <p class="workspace-note">
+    Nothing ticked means every registered member who connected Telegram. Within one question any ticked answer
+    is enough; with several questions all must fit. Nobody gets it who turned messages off.
+  </p>
+  {% include "telegram/_audience.html" %}
+  {% if chats %}
+  <details{% if chats_open %} open{% endif %}>
+    <summary>Only people in a group or channel</summary>
+    <fieldset>
+      <legend class="w-sr-only">Only people in a group or channel</legend>
+      {% for chat, on in chats %}
+      <label class="telegram-choice"><input type="checkbox" name="in_chat" value="{{ chat.pk }}"{% if on %} checked{% endif %}> {{ chat.title }}</label>
+      {% endfor %}
+    </fieldset>
+  </details>
+  {% endif %}
+  <p><label class="telegram-choice"><input type="checkbox" name="verified" value="1"{% if verified %} checked{% endif %}> Only with a verified phone number</label></p>
+</div>

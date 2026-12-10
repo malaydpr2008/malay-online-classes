@@ -1,0 +1,52 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<p class="workspace-note">
+  A message here goes from the bot to each member who connected Telegram, in a chat of their own. For groups and
+  channels write a post.
+</p>
+<p><a class="button" href="{{ add_url }}">Write a message</a></p>
+{% if rows %}
+<div class="workspace-table-wrap w-mt-4">
+  <table class="listing" data-testid="member-messages">
+    <caption class="w-sr-only">Messages to members</caption>
+    <thead>
+      <tr>
+        <th scope="col">Message</th>
+        <th scope="col">Next step</th>
+        <th scope="col">Status</th>
+        <th scope="col">For</th>
+        <th scope="col">Got it</th>
+        <th scope="col">Written</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><a href="{{ row.url }}">{{ row.summary }}</a></td>
+        {% include "telegram/next_step_cell.html" with url=row.url value=row.step name=row.summary main=row.main only %}
+        <td>{{ row.post.get_status_display }}</td>
+        <td>{{ row.who }}</td>
+        <td>{{ row.got|default_if_none:"—" }}</td>
+        <td>{{ row.post.created_at|date:"j M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="w-mt-4" aria-label="Pages">
+  {% if page.has_previous %}<a class="button button-small button-secondary" href="?p={{ page.previous_page_number }}">Newer</a>{% endif %}
+  <span class="workspace-note">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="button button-small button-secondary" href="?p={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="workspace-calm w-mt-6" data-testid="no-messages">No messages yet.</p>
+{% endif %}
+{% endtimezone %}
+</div>
+{% endblock %}

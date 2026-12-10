@@ -1,5 +1,5 @@
 {% extends "wagtailadmin/generic/base.html" %}
-{% load tz wagtailimages_tags %}
+{% load tz %}
 
 {% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% elif wait %}<meta http-equiv="refresh" content="2;url={{ request.path }}?wait={{ wait|add:"-1" }}">{% endif %}{% endblock %}
 
@@ -17,17 +17,7 @@
 
 <section class="workspace-section">
   <h3>As Telegram shows it</h3>
-  <div class="telegram-bubble" data-testid="post-preview">
-    {% if photos %}<div class="telegram-bubble__photos">{% for picture in photos %}{% image picture width-320 class="telegram-bubble__photo" %}{% endfor %}</div>{% endif %}
-    {% if post.kind == "document" and post.document %}<p>📄 {{ post.document.filename }}</p>{% endif %}
-    {% if post.kind == "poll" or post.kind == "quiz" %}
-    <p><strong>{{ post.question }}</strong></p>
-    <ul>{% for answer in post.answers %}<li>{{ answer }}{% if post.kind == "quiz" and forloop.counter == post.correct %} ✓{% endif %}</li>{% endfor %}</ul>
-    {% else %}
-    <div class="telegram-bubble__text">{{ body }}</div>
-    {% endif %}
-    {% for button in buttons %}<a class="telegram-bubble__button" href="{{ button.url }}" target="_blank" rel="noreferrer">{{ button.label }}</a>{% endfor %}
-  </div>
+  {% include "telegram/_bubble.html" with testid="post-preview" %}
   <p class="workspace-note">{% if post.silent %}Arrives without a sound. {% endif %}{% if post.pin %}Is pinned in each chat.{% endif %}</p>
 </section>
 
@@ -38,27 +28,7 @@
   {% else %}<p class="workspace-calm">No chat chosen yet. Press “Change” to choose.</p>{% endif %}
 </section>
 <section class="workspace-section w-mt-6">
-  <form method="post">{% csrf_token %}
-    <button type="submit" name="action" value="to_me" class="button button-secondary">Send to me only</button>
-  </form>
-  {% if targets %}
-  <details class="w-mt-4">
-    <summary class="button">Send it now to {{ targets|length }} chat{{ targets|length|pluralize }}</summary>
-    <form method="post">{% csrf_token %}
-      <button type="submit" name="action" value="send" class="button">Yes, send it now</button>
-    </form>
-  </details>
-  {% endif %}
-  <form method="post" class="w-mt-4">{% csrf_token %}
-    <label for="post-when" class="w-field__label">Or at a time (India)</label>
-    <input type="datetime-local" id="post-when" name="when" value="{{ post.send_at|date:'Y-m-d\TH:i' }}" required>
-    <button type="submit" name="action" value="schedule" class="button button-secondary">Schedule</button>
-  </form>
-  {% if post.status == "scheduled" %}
-  <form method="post" class="w-mt-4">{% csrf_token %}
-    <button type="submit" name="action" value="unschedule" class="button button-secondary">Don't send it</button>
-  </form>
-  {% endif %}
+  {% include "telegram/_sending.html" with words=send_words action="send" yes="Yes, send it now" at=post.send_at scheduled=post.is_scheduled back="Don't send it" %}
 </section>
 {% else %}
 <section class="workspace-section w-mt-6">
@@ -100,6 +70,7 @@
   {% endif %}
 </section>
 {% endif %}
+{% include "telegram/_keep_text.html" %}
 {% if remove_url %}
 <p class="w-mt-6"><a class="button button-secondary" href="{{ remove_url }}">{% if post.status == "draft" %}Delete this draft{% else %}Remove it from the list{% endif %}</a></p>
 {% endif %}

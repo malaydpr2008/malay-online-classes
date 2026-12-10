@@ -139,6 +139,21 @@ def matching(users: QuerySet[Any], filters: dict[str, str], texts: dict[str, str
     return users
 
 
+def any_of(users: QuerySet[Any], wanted: dict[str, list[str]]) -> QuerySet[Any]:
+    """`users` who gave one of the wanted answers to every question named (slice 022). Unlike
+    `matching`, an archived question still counts and an unknown one matches nobody: this decides
+    who gets a message, so it must never reach more people than asked for."""
+    if not wanted:
+        return users
+    by_key = {question.key: question for question in questions(include_archived=True)}
+    for key, choices in wanted.items():
+        question = by_key.get(key)
+        if question is None or not choices:
+            return users.none()
+        users = users.filter(Exists(_visible_answer(question).filter(choices__overlap=choices)))
+    return users
+
+
 def answers_for(user_ids: list[int]) -> dict[int, dict[str, Any]]:
     """User id → {question key: value} for a page of users, in one query (hidden answers
     left out)."""

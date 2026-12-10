@@ -1,0 +1,98 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% elif wait %}<meta http-equiv="refresh" content="2;url={{ request.path }}?wait={{ wait|add:"-1" }}">{% endif %}{% endblock %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<p>
+  <a class="button button-small button-secondary" href="{{ list_url }}">All messages to members</a>
+  <a class="button button-small button-secondary" href="{{ add_url }}">Write another message</a>
+</p>
+<div class="workspace-section__head">
+  <h2 class="workspace-section__title" data-testid="post-status">{{ post.get_status_display }}{% if post.status == "scheduled" %} for {{ post.send_at|date:"j M Y, H:i" }}{% endif %}</h2>
+  {% if changeable %}<a class="button button-secondary" href="{{ edit_url }}">{% if post.is_open %}Change{% else %}Correct{% endif %}</a>{% endif %}
+</div>
+
+<section class="workspace-section">
+  <h3>As Telegram shows it</h3>
+  {% include "telegram/_bubble.html" with testid="post-preview" %}
+  {% if body_hi %}
+  <h3 class="w-mt-4">To members who chose Hindi</h3>
+  {% include "telegram/_bubble.html" with testid="post-preview-hi" body=body_hi %}
+  {% endif %}
+  {% if post.silent %}<p class="workspace-note">Arrives without a sound.</p>{% endif %}
+</section>
+
+<section class="workspace-section w-mt-6">
+  <h3>Who gets it</h3>
+  <p data-testid="message-who">{{ who }}</p>
+  {% if post.is_open %}
+  <p data-testid="message-numbers">
+    <strong>{{ numbers.get }} {{ numbers.get|pluralize:"person,people" }} will get it.</strong>
+    {% if numbers.wont %}{{ numbers.wont }} more match but won't: {% if numbers.off %}{{ numbers.off }} turned messages off{% endif %}{% if numbers.off and numbers.blocked %}, {% endif %}{% if numbers.blocked %}{{ numbers.blocked }} blocked the bot{% endif %}.{% endif %}
+  </p>
+  {% if not numbers.get %}<p class="workspace-calm">Nobody would get it, so there is no send button. Press “Change” to choose other people.</p>{% endif %}
+  {% if this_week >= many %}
+  <p class="workspace-calm" data-testid="message-many">
+    {{ this_week }} messages went to members in the last 7 days. With more than {{ many }} a week, people start
+    turning messages off.
+  </p>
+  {% endif %}
+  {% endif %}
+</section>
+
+{% if post.is_open %}
+<section class="workspace-section w-mt-6">
+  <h3>Send it</h3>
+  {% include "telegram/_sending.html" with words=send_words action="send" yes="Yes, send it now" at=post.send_at scheduled=post.is_scheduled back="Don't send it" %}
+</section>
+{% else %}
+<section class="workspace-section w-mt-6">
+  <h3>How it went</h3>
+  {% if sending %}
+  <p data-testid="message-progress">{{ done }} of {{ total }} done.</p>
+  <progress max="{{ total }}" value="{{ done }}" aria-label="Sent so far"></progress>
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <button type="submit" name="action" value="stop" class="button serious">Stop sending</button>
+  </form>
+  {% else %}
+  <p data-testid="message-got"><strong>{{ got }} {{ got|pluralize:"person,people" }} got it.</strong></p>
+  {% endif %}
+  {% if results %}
+  <dl class="workspace-facts" data-testid="post-results">
+    {% for value, label, number in results %}<dt>{{ label }}</dt><dd data-state="{{ value }}">{{ number }}</dd>{% endfor %}
+  </dl>
+  {% endif %}
+  {% if problems %}<h4>Why it failed</h4><ul data-testid="message-problems">{% for words, number in problems %}<li>{{ number }}: {{ words }}</li>{% endfor %}</ul>{% endif %}
+  {% if refused %}<h4>The last change didn't work for</h4><ul>{% for words, number in refused %}<li>{{ number }}: {{ words }}</li>{% endfor %}</ul>{% endif %}
+  {% if not sending %}
+  {% if failed or unsure %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    {% if failed %}<button type="submit" name="action" value="retry" class="button">Try the failed ones again</button>{% endif %}
+    {% if unsure %}<button type="submit" name="action" value="retry_unsure" class="button button-secondary">Send again to those we aren't sure about</button>{% endif %}
+    {% if not post.failures_seen_at %}<button type="submit" name="action" value="seen" class="button button-secondary">Seen, no action</button>{% endif %}
+  </form>
+  {% endif %}
+  {% if can_delete %}
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Delete it everywhere</summary>
+    <p class="workspace-note">It disappears from everybody's chat with the bot. Telegram allows this for 48 hours after sending.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="delete" class="button serious">Yes, delete it everywhere</button>
+    </form>
+  </details>
+  {% elif post.is_out %}
+  <p class="workspace-note">It was sent more than 48 hours ago: Telegram no longer lets the bot delete it.</p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% include "telegram/_keep_text.html" %}
+{% if remove_url %}
+<p class="w-mt-6"><a class="button button-secondary" href="{{ remove_url }}">{% if post.status == "draft" %}Delete this draft{% else %}Remove it from the list{% endif %}</a></p>
+{% endif %}
+{% endtimezone %}
+</div>
+{% endblock %}

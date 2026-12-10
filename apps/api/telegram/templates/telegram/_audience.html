@@ -1,0 +1,11 @@
+{% for question in questions %}
+<details{% if question.open %} open{% endif %}>
+  <summary>{{ question.label }}</summary>
+  <fieldset>
+    <legend class="w-sr-only">{{ question.label }}</legend>
+    {% for key, label, on in question.choices %}
+    <label class="telegram-choice"><input type="checkbox" name="a_{{ question.key }}" value="{{ key }}"{% if on %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+</details>
+{% endfor %}

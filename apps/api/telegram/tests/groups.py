@@ -1,10 +1,13 @@
-"""Groups, channels and posts for the slice 021 tests: what Telegram would send, and ready rows."""
+"""Groups, channels, posts and events for the slice 021 and 022 tests: what Telegram would send, and
+ready rows."""
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from django.contrib.auth.models import Group
+from django.utils import timezone
 from wagtail.documents import get_document_model
 from wagtail.images import get_image_model
 from wagtail.images.tests.utils import get_test_image_file
@@ -12,7 +15,16 @@ from wagtail.images.tests.utils import get_test_image_file
 from accounts import roles
 from cms.tests.factories import staff_client
 from telegram import chats, fake
-from telegram.models import Chat, Post, PostButton, PostPhoto, TelegramAccount, Topic
+from telegram.models import (
+    Chat,
+    Event,
+    Post,
+    PostButton,
+    PostPhoto,
+    SavedText,
+    TelegramAccount,
+    Topic,
+)
 
 from .conftest import _ids, make
 
@@ -103,3 +115,29 @@ def connected(email: str, tg_user_id: int, role: str = "", **fields: Any) -> Any
 
 def admin_client() -> Any:
     return staff_client(ADMIN, roles.ADMIN)
+
+
+# ── slice 022 ────────────────────────────────────────────────────────────────────────────────
+
+
+def make_event(*chosen: Chat, hours: float = 48, **fields: Any) -> Event:
+    """Starts in 48 hours unless told otherwise."""
+    values = {
+        "title": "Doubt session",
+        "starts_at": timezone.now() + timedelta(hours=hours),
+        "place": "Our centre",
+        "targets": [str(chat.pk) for chat in chosen],
+    }
+    return Event.objects.create(**{**values, **fields})
+
+
+def make_text(name: str = "Holiday", **fields: Any) -> SavedText:
+    values = {"body": "<p>No class tomorrow</p>", "body_hi": "<p>कल कक्षा नहीं</p>"}
+    return SavedText.objects.create(name=name, **{**values, **fields})
+
+
+def taps(event: Event, letter: str, person: int, language: str = "en") -> dict[str, Any]:
+    """Somebody taps Going (g), Maybe (m) or Can't (n) under the announcement."""
+    sender = {"id": person, "first_name": "Secret Name", "language_code": language}
+    query = {"id": f"q{person}", "from": {**sender, "is_bot": False}}
+    return _update(callback_query={**query, "data": f"e:{event.pk}:{letter}"})

@@ -1,10 +1,12 @@
-"""What staff can do with a post (slice 021 US1, FR-014 to FR-018). Nothing here talks to Telegram:
-each action changes the post, then queues the work."""
+"""What staff can do with a post (slice 021 US1, FR-014 to FR-018), also with one to members
+(slice 022 US2). Nothing here talks to Telegram: each action changes the post, then queues the
+work."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from django.db import transaction
 from django.db.models import Q, QuerySet
@@ -12,12 +14,16 @@ from django.utils import timezone
 
 from accounts.models import User
 
-from . import chats, delivery, reasons
-from .models import Chat, Delivery, Post, TelegramAccount, Topic
-from .tasks import change_post, deliver, post_to_me
+from . import audience, chats, delivery, member_delivery, reasons
+from .models import Chat, Delivery, MemberDelivery, Post, TelegramAccount, Topic
+from .tasks import change_post, deliver, message_members, post_to_me
 
 Status = Post.Status
 STUCK_AFTER = timedelta(minutes=10)
+QUIET = timedelta(minutes=1)  # nobody works on a message to members any more
+DELETABLE = timedelta(hours=48)  # Telegram's limit in a private chat
+A_WEEK = timedelta(days=7)
+MANY_A_WEEK = 3  # messages to members; more only warns (022 FR-018)
 
 
 class NotNow(Exception):
@@ -71,8 +77,16 @@ def _open(post: Post) -> Post:
     return found
 
 
+def _rows(post: Post) -> Any:
+    """Its deliveries: to chats, or to members."""
+    return post.member_deliveries if post.for_members else post.deliveries
+
+
 def _check(post: Post) -> None:
-    if not targets_of(post):
+    if post.for_members:
+        if not audience.receivers(post).exists():
+            raise NotNow("Nobody would get it. Press “Change” to choose other people.")
+    elif not targets_of(post):
         raise NotNow("Choose at least one chat first.")
     _check_content(post)
 
@@ -88,16 +102,24 @@ def _check_content(post: Post) -> None:
 def send(post: Post) -> None:
     post = _open(post)
     _check(post)
-    _start(post)
+    start(post)
 
 
-def _start(post: Post) -> None:
-    for target in targets_of(post):
-        Delivery.objects.get_or_create(post=post, chat=target.chat, topic=target.topic)
+def start(post: Post) -> None:
+    """Without asking anybody: `send` checked, or the bot decided (`events.py`)."""
+    if post.for_members:
+        member_delivery.prepare(post)
+    else:
+        for target in targets_of(post):
+            Delivery.objects.get_or_create(post=post, chat=target.chat, topic=target.topic)
     post.status, post.failures_seen_at = Status.SENDING, None
     post.save(update_fields=["status", "failures_seen_at"])
-    post_pk = post.pk
-    transaction.on_commit(lambda: deliver.delay(post_pk))
+    _queue(post)
+
+
+def _queue(post: Post) -> None:
+    task, post_pk = message_members if post.for_members else deliver, post.pk
+    transaction.on_commit(lambda: task.delay(post_pk))
 
 
 @transaction.atomic
@@ -117,31 +139,56 @@ def unschedule(post: Post) -> None:
     post.save(update_fields=["status", "send_at"])
 
 
-def show_me(post: Post, user: User) -> None:
-    """Sends the post to the author's own Telegram only (FR-015)."""
+def own_account(user: User) -> TelegramAccount:
     account = TelegramAccount.objects.select_related("user").filter(user=user).first()
     if account is None or not account.can_message:
         raise NotNow("Connect your own Telegram first, with updates on and the bot not blocked.")
+    return account
+
+
+def show_me(post: Post, user: User) -> None:
+    """Sends the post to the author's own Telegram only (FR-015)."""
+    account = own_account(user)
     _check_content(post)
     post_to_me.delay(post.pk, account.pk)
 
 
 @transaction.atomic
 def retry(post: Post, *, unsure: bool = False) -> None:
-    """Again for the chats where it failed; with `unsure`, for those that never answered."""
+    """Again for the chats or members where it failed; with `unsure`, for those that never
+    answered."""
     post = Post.objects.select_for_update().get(pk=post.pk)
     if post.status not in (Status.PARTLY_FAILED, Status.FAILED):
         raise NotNow("There is nothing to send again.")
     state = Delivery.Status.UNKNOWN if unsure else Delivery.Status.FAILED
-    again = post.deliveries.filter(status=state).update(
-        status=Delivery.Status.WAITING, error="", tries=0, not_before=None
+    again = (
+        _rows(post)
+        .filter(status=state)
+        .update(status=Delivery.Status.WAITING, error="", tries=0, not_before=None)
     )
     if not again:
         raise NotNow("There is nothing to send again.")
     post.status = Status.SENDING
     post.save(update_fields=["status"])
-    post_pk = post.pk
-    transaction.on_commit(lambda: deliver.delay(post_pk))
+    _queue(post)
+
+
+@transaction.atomic
+def stop(post: Post) -> None:
+    """A message to members goes to nobody further (022 US2)."""
+    post = Post.objects.select_for_update().get(pk=post.pk)
+    if not post.for_members or post.status != Status.SENDING:
+        raise NotNow("It isn't being sent any more.")
+    post.status, post.sent_at = Status.STOPPED, timezone.now()
+    post.save(update_fields=["status", "sent_at"])
+    member_delivery.stop(post)
+
+
+def can_delete(post: Post) -> bool:
+    """From people's private chats Telegram lets a bot delete for 48 hours only."""
+    if not post.for_members:
+        return post.is_out
+    return post.is_out and (post.sent_at or timezone.now()) > timezone.now() - DELETABLE
 
 
 def seen(post: Post) -> None:
@@ -153,6 +200,10 @@ def change(post: Post, action: str) -> None:
     """`edit`, `pin`, `unpin` or `delete`, in every chat that has the post."""
     if not post.is_out:
         raise NotNow("This post isn't in any chat.")
+    if post.for_members and action in ("pin", "unpin"):
+        raise NotNow("A message to members can't be pinned.")
+    if action == "delete" and not can_delete(post):
+        raise NotNow("Telegram lets the bot delete messages to people for 48 hours only.")
     post_pk = post.pk
     transaction.on_commit(lambda: change_post.delay(post_pk, action))
 
@@ -161,6 +212,12 @@ def failed() -> QuerySet[Post]:
     return Post.objects.filter(
         status__in=(Status.PARTLY_FAILED, Status.FAILED), failures_seen_at=None
     )
+
+
+def this_week() -> int:
+    """Messages to members in the last 7 days; what an event sends doesn't count (022 FR-011)."""
+    recent = Q(status=Status.SENDING) | Q(sent_at__gte=timezone.now() - A_WEEK)
+    return Post.objects.filter(recent, to=Post.To.MEMBERS, event=None).count()
 
 
 # ── The minute beat ──────────────────────────────────────────────────────────────────────────
@@ -176,7 +233,7 @@ def start_due() -> None:
                 .first()
             )
             if post is not None:
-                _start(post)
+                start(post)
 
 
 def pick_up() -> None:
@@ -185,7 +242,8 @@ def pick_up() -> None:
     Delivery.objects.filter(
         status=Delivery.Status.SENDING, claimed_at__lte=now - STUCK_AFTER
     ).update(status=Delivery.Status.UNKNOWN, error=reasons.NO_ANSWER)
-    sending = Post.objects.filter(status=Status.SENDING)
+    _pick_up_members(now)
+    sending = Post.objects.filter(status=Status.SENDING, to=Post.To.CHATS)
     ready = Delivery.objects.filter(status=Delivery.Status.WAITING).filter(
         Q(not_before=None) | Q(not_before__lte=now)
     )
@@ -196,3 +254,19 @@ def pick_up() -> None:
     ).values("post_id")
     for post_pk in list(sending.exclude(pk__in=busy).values_list("pk", flat=True)):
         delivery.finish(post_pk)
+
+
+def _pick_up_members(now: datetime) -> None:
+    waiting, in_hand = MemberDelivery.Status.WAITING, MemberDelivery.Status.SENDING
+    MemberDelivery.objects.filter(status=in_hand, claimed_at__lte=now - STUCK_AFTER).update(
+        status=MemberDelivery.Status.UNKNOWN, error=reasons.NO_ANSWER_MEMBER
+    )
+    for post in Post.objects.filter(status=Status.SENDING, to=Post.To.MEMBERS):
+        rows = post.member_deliveries
+        ready = Q(not_before=None) | Q(not_before__lte=now)
+        if rows.filter(ready, status=waiting).exists():
+            if not rows.filter(claimed_at__gt=now - QUIET).exists():
+                message_members.delay(post.pk)
+        elif not rows.filter(status__in=(waiting, in_hand)).exists():
+            member_delivery.tally(post.pk)
+            delivery.finish(post.pk)

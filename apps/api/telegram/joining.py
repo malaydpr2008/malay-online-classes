@@ -16,7 +16,7 @@ from django.utils import timezone
 from accounts.models import User
 from profiles import selectors
 
-from . import client
+from . import audience, client
 from .models import Chat, HandledUpdate, JoinRequest, Membership, TelegramAccount
 
 Kind = HandledUpdate.Kind
@@ -48,20 +48,7 @@ def matches(chat: Chat, viewer: Viewer) -> bool:
 
 
 def audience_words(chat: Chat) -> str:
-    """ "Class: 9, 10 · phone verified", or everyone connected."""
-    chosen = chat.audience.get("answers") or {}
-    parts = []
-    for question in selectors.questions(include_archived=True):
-        if question.key in chosen:
-            labels = {
-                choice.key: choice.label
-                for choice in selectors.choices_for(question, "en", include_archived=True)
-            }
-            names = ", ".join(labels.get(key, key) for key in chosen[question.key])
-            parts.append(f"{question.label('en')}: {names}")
-    if chat.audience.get("verified"):
-        parts.append("phone verified")
-    return " · ".join(parts) or "Every connected member"
+    return audience.words(chat.audience)
 
 
 @dataclass(frozen=True)

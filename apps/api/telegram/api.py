@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any, cast
 
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -39,7 +39,9 @@ def webhook(request: HttpRequest) -> HttpResponse:
         int(update["update_id"])
     except (ValueError, KeyError, TypeError):
         return HttpResponse(status=200)  # nothing a repeat would improve
-    updates.receive(update)
+    answer = updates.receive(update)
+    if answer is not None:  # Telegram does this at once: quicker than a call of our own (022 R5)
+        return JsonResponse(answer)
     return HttpResponse(status=200)
 
 
