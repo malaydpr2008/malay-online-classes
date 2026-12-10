@@ -304,9 +304,29 @@ a.workspace-card:focus-visible {
   min-height: 2rem;
 }
 
+/* Wagtail takes the browser's arrow away: without one of ours a fold looks like plain text. A fold that
+   leads to an action is drawn as a button instead. */
 .workspace-page summary {
-  padding-block: 0.5rem;
+  width: fit-content;
   cursor: pointer;
+}
+
+.workspace-page summary:not(.button) {
+  padding-block: 0.5rem;
+}
+
+.workspace-page summary:not(.button)::before {
+  content: "\25B8\00A0";
+  content: "\25B8\00A0" / "";
+}
+
+.workspace-page details[open] > summary:not(.button)::before {
+  content: "\25BE\00A0";
+  content: "\25BE\00A0" / "";
+}
+
+.workspace-page details[open] > summary.button {
+  margin-bottom: 0.75rem;
 }
 
 .telegram-bubble {

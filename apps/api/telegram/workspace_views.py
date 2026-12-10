@@ -35,6 +35,7 @@ from .models import (
 )
 
 PEOPLE_SHOWN = 100
+LOOKS = 5  # a deletion takes a second or two
 
 
 class TelegramPage(WorkspacePage):
@@ -79,6 +80,7 @@ class ChatsPage(TelegramPage):
             ],
             connected=TelegramAccount.objects.filter(user=self.staff).exists(),
             add=chats.add_links(),
+            write_url=reverse(getattr(Post, "snippet_viewset").get_url_name("add")),  # noqa: B009
             connect_url="/me/telegram",
         )
         return context
@@ -298,8 +300,20 @@ class PostPage(TelegramPage):
             failed=Delivery.Status.FAILED in states,
             unsure=Delivery.Status.UNKNOWN in states,
             pinned=post.deliveries.filter(pinned=True).exists(),
+            wait=self._wait() if post.status != Post.Status.DELETED else 0,
+            list_url=self._list_url(),
+            add_url=reverse(viewset.get_url_name("add")),
+            # a post that is in the chats leaves them first
+            remove_url=None
+            if post.is_out or post.status == Post.Status.SENDING
+            else reverse(viewset.get_url_name("delete"), args=[post.pk]),
         )
         return context
+
+    def _wait(self) -> int:
+        """How many more times the page looks again by itself, after "Delete it everywhere"."""
+        typed = self.request.GET.get("wait", "")
+        return min(int(typed), LOOKS) if typed.isdecimal() else 0
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         post, action = self.post_shown, request.POST.get("action", "")
@@ -309,6 +323,8 @@ class PostPage(TelegramPage):
             messages.error(request, str(error))
         else:
             messages.success(request, said)
+            if action == "delete":
+                return redirect(f"{reverse('telegram:post', args=[post.pk])}?wait={LOOKS}")
         return redirect("telegram:post", pk=post.pk)
 
     def _do(self, post: Post, action: str, data: QueryDict) -> str:
@@ -330,7 +346,10 @@ class PostPage(TelegramPage):
         if action == "seen":
             posts.seen(post)
             return "Taken off “Needs your attention”."
-        if action in ("pin", "unpin", "delete"):
+        if action == "delete":
+            posts.change(post, action)
+            return "It is being deleted from every chat. This page shows when it is done."
+        if action in ("pin", "unpin"):
             posts.change(post, action)
             return "On its way to every chat. Reload the page to see the results."
         raise Http404

@@ -16,12 +16,13 @@ from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.functional import cached_property
 from django.utils.text import Truncator
 from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.panels import FieldPanel, HelpPanel, InlinePanel, MultiFieldPanel, ObjectList
-from wagtail.admin.ui.tables import Column, DateColumn
+from wagtail.admin.ui.tables import BulkActionsCheckboxColumn, Column, DateColumn, TitleColumn
 from wagtail.permission_policies import ModelPermissionPolicy
 from wagtail.snippets.action_menu import SaveMenuItem
 from wagtail.snippets.views.snippets import (
@@ -295,8 +296,30 @@ class PostDeleteView(DeleteView):
 
 
 class PostIndexView(IndexView):
-    def get_edit_url(self, instance: Any) -> str:
-        return post_url(instance)
+    @cached_property
+    def columns(self) -> list[Any]:
+        """No tick boxes: their Delete can't take a post out of the chats. The post's page can."""
+        return [c for c in super().columns if not isinstance(c, BulkActionsCheckboxColumn)]
+
+
+class NextStepColumn(Column):
+    """A button to the post's page, named after what is to be done there."""
+
+    cell_template_name = "telegram/next_step_cell.html"
+
+    def get_value(self, instance: Any) -> str:
+        return {
+            Status.DRAFT: "Send or schedule",
+            Status.SCHEDULED: "Change or stop",
+            Status.FAILED: "Try again",
+            Status.PARTLY_FAILED: "Try again",
+        }.get(instance.status, "Open")
+
+    def get_cell_context_data(self, instance: Any, parent_context: Any) -> Any:
+        context = super().get_cell_context_data(instance, parent_context)
+        context.update(url=post_url(instance), post=summary(instance))
+        context["main"] = instance.status == Status.DRAFT
+        return context
 
 
 class PostFilterSet(WagtailFilterSet):
@@ -338,6 +361,7 @@ class PostViewSet(SnippetViewSet):
     menu_order = 291
     add_to_admin_menu = True
     index_view_class = PostIndexView
+    index_template_name = "wagtailadmin/generic/index.html"  # the snippets' one adds tick boxes
     add_view_class = PostCreateView
     edit_view_class = PostEditView
     delete_view_class = PostDeleteView
@@ -350,7 +374,13 @@ class PostViewSet(SnippetViewSet):
     ordering = ["-created_at"]
     edit_handler = WRITE
     list_display = [
-        Column("summary", label="Post", accessor=summary),
+        TitleColumn(  # a plain Column is not a link, even in first place
+            "summary",
+            label="Post",
+            accessor=summary,
+            get_url=post_url,
+        ),
+        NextStepColumn("next", label="Next step"),
         Column("kind", label="Type", accessor=lambda post: post.get_kind_display()),
         Column("status", label="Status", accessor=lambda post: post.get_status_display()),
         Column("chats", label="Chats", accessor=lambda post: len(post.targets)),
