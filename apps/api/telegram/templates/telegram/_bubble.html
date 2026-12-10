@@ -8,5 +8,6 @@
     {% else %}
     <div class="telegram-bubble__text">{{ body }}</div>
     {% endif %}
+    {% if taps %}<div class="telegram-bubble__row">{% for label in taps %}<span class="telegram-bubble__button">{{ label }}</span>{% endfor %}</div>{% endif %}
     {% for button in buttons %}{% if button.url %}<a class="telegram-bubble__button" href="{{ button.url }}" target="_blank" rel="noreferrer">{{ button.label }}</a>{% else %}<span class="telegram-bubble__button">{{ button.label }}</span>{% endif %}{% endfor %}
   </div>

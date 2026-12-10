@@ -355,6 +355,13 @@ a.workspace-card:focus-visible {
   white-space: pre-wrap;
 }
 
+/* An event's three answers stand side by side, as in Telegram */
+.telegram-bubble__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+}
+
 .telegram-bubble__button {
   display: block;
   margin-top: 0.5rem;

@@ -90,7 +90,13 @@ class EventPage(TelegramPage):
             # built by `event_text` from escaped text and Telegram's few tags only
             body=mark_safe(event_text.text(event, part).html),  # noqa: S308
             pictures=[event.image] if event.image else [],
-            buttons=[{"label": button["text"], "url": ""} for row in rows for button in row],
+            taps=[button["text"] for row in rows for button in row if "url" not in button],
+            buttons=[
+                {"label": button["text"], "url": ""}
+                for row in rows
+                for button in row
+                if "url" in button
+            ],
             targets=events.targets_of(event) if event.is_open else [],
             send_words=send_words("Announce", len(targets), "chat", "chats"),
             reminders=events.reminders(event),
