@@ -272,11 +272,11 @@ def _correction(post: Post) -> Any:
 class OfAPost(OpensItsPage):
     """A message to members has its own list; the crumbs lead there."""
 
-    page_url = post_url
+    page_url = staticmethod(post_url)
     for_members: bool
 
     def get_breadcrumbs_items(self) -> list[dict[str, Any]]:
-        items: list[dict[str, Any]] = super().get_breadcrumbs_items()  # type: ignore[misc]
+        items: list[dict[str, Any]] = super().get_breadcrumbs_items()
         if self.for_members:
             posts_list = reverse(Post.snippet_viewset.get_url_name("list"))  # type: ignore[attr-defined]
             for item in items:

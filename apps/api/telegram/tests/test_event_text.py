@@ -1,6 +1,7 @@
 """022 FR-004, FR-005: an event's words, in its language and in India time (contracts/bot.md)."""
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 
@@ -82,12 +83,13 @@ def test_reminders_say_nothing_wrong_when_they_are_late():
 
 def test_the_buttons_show_how_many():
     it = event(going=12, not_going=1, link="https://example.com/m")
-    rows = event_text.keyboard(it, "announcement")["inline_keyboard"]
+    shown: Any = event_text.keyboard(it, "announcement")
+    rows = shown["inline_keyboard"]
     assert [button["text"] for button in rows[0]] == ["✅ Going · 12", "🤔 Maybe", "❌ Can't · 1"]
     assert [button["callback_data"] for button in rows[0]] == ["e:7:g", "e:7:m", "e:7:n"]
     assert rows[1] == [{"text": "Open the link", "url": "https://example.com/m"}]
     # to people themselves: no numbers that nobody could keep up to date
-    assert event_text.keyboard(it, "reminder_1h", "members")["inline_keyboard"] == rows[1:]
+    assert event_text.keyboard(it, "reminder_1h", "members") == {"inline_keyboard": rows[1:]}
 
 
 def test_a_cancelled_event_says_so_and_has_no_buttons():

@@ -73,6 +73,7 @@ def test_saving_keeps_a_draft_and_shows_it_as_telegram_will(admin):
         f"{LIST}add/", form(chat, link="https://example.com/m"), follow=True
     ).content.decode()
     event = Event.objects.get()
+    assert event.author is not None
     assert (event.status, event.author.email) == ("draft", ADMIN)
     assert event.targets == [str(chat.pk)]
     for words in (

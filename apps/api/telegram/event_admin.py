@@ -107,7 +107,7 @@ def _correction() -> Any:
 
 
 class EventCreateView(OpensItsPage, CreateView):
-    page_url = event_url
+    page_url = staticmethod(event_url)
     success_message = (
         "Saved as a draft. Nothing was sent yet: choose below. You find this event again under "
         "Telegram → Events."
@@ -119,7 +119,7 @@ class EventCreateView(OpensItsPage, CreateView):
 
 
 class EventEditView(OpensItsPage, EditView):
-    page_url = event_url
+    page_url = staticmethod(event_url)
     success_message = "Saved."
 
     def get_page_subtitle(self) -> str:

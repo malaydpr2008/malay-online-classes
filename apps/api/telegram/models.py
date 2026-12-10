@@ -518,7 +518,7 @@ class MemberDelivery(models.Model):
         return f"member delivery {self.pk}"
 
 
-class Event(models.Model):
+class Event(models.Model):  # type: ignore[django-manager-missing]
     """Something people can come to. Its announcement, reminders and notices are posts with
     `event` and `part` (research R4); `events.py` makes them."""
 

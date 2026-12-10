@@ -255,7 +255,7 @@ def test_one_that_is_being_worked_on_is_left_alone(run, monkeypatch):
         patch.setattr(tasks.message_members, "delay", lambda pk: None)
         post = run(make_post(to="members"))
         post.member_deliveries.update(claimed_at=timezone.now())  # it waits for a second try
-        seen = []
+        seen: list[int] = []
         patch.setattr(tasks.message_members, "delay", seen.append)
         tasks.due.run()
         assert seen == []

@@ -1,6 +1,7 @@
 """022 US1: everybody's tap counts once; of visitors only a code is kept (FR-006 to FR-009, D11)."""
 
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.utils import timezone
@@ -29,7 +30,7 @@ def announced(django_capture_on_commit_callbacks):
 def tap(django_capture_on_commit_callbacks):
     def run(event: Event, letter: str, person: int, language: str = "en") -> str:
         with django_capture_on_commit_callbacks(execute=True):
-            answer = updates.receive(taps(event, letter, person, language))
+            answer: Any = updates.receive(taps(event, letter, person, language))
         assert answer["method"] == "answerCallbackQuery"
         assert answer["callback_query_id"] == f"q{person}"
         assert len(answer.get("text", "")) <= 200
