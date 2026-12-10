@@ -68,7 +68,7 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
 
   // left without sending: the list opens it again
   await page.goto("/cms-admin/snippets/telegram/post/");
-  await page.getByRole("link", { name: "New lesson today" }).first().click();
+  await page.getByRole("link", { name: "Send or schedule: New lesson today" }).first().click();
   await expect(page.getByTestId("post-targets")).toContainText(title);
   await noAxeProblems(page);
 
@@ -95,12 +95,11 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
   await page.getByText("Delete it everywhere", { exact: true }).click();
   await page.getByRole("button", { name: "Yes, delete it everywhere" }).click();
   await expect.poll(() => callsTo(group).at(-1)?.method).toBe("deleteMessages");
-  await expect
-    .poll(async () => {
-      await page.reload();
-      return page.getByTestId("post-status").textContent();
-    })
-    .toBe("Deleted everywhere");
+  // the page looks again by itself
+  await expect(page.getByTestId("post-status")).toHaveText("Deleted everywhere", { timeout: slow(20_000) });
+
+  await page.getByRole("link", { name: "All posts" }).click();
+  await expect(page).toHaveURL(/\/snippets\/telegram\/post\/$/);
 });
 
 test("a member joins from the website, a stranger is sent to register, the rest is for staff", async ({

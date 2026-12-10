@@ -1,11 +1,15 @@
 {% extends "wagtailadmin/generic/base.html" %}
 {% load tz wagtailimages_tags %}
 
-{% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block css %}{{ block.super }}{% if sending %}<meta http-equiv="refresh" content="3">{% elif wait %}<meta http-equiv="refresh" content="2;url={{ request.path }}?wait={{ wait|add:"-1" }}">{% endif %}{% endblock %}
 
 {% block main_content %}
 <div class="workspace-page">
 {% timezone "Asia/Kolkata" %}
+<p>
+  <a class="button button-small button-secondary" href="{{ list_url }}">All posts</a>
+  <a class="button button-small button-secondary" href="{{ add_url }}">Write another post</a>
+</p>
 <div class="workspace-section__head">
   <h2 class="workspace-section__title" data-testid="post-status">{{ post.get_status_display }}{% if post.status == "scheduled" %} for {{ post.send_at|date:"j M Y, H:i" }}{% endif %}</h2>
   {% if changeable %}<a class="button button-secondary" href="{{ edit_url }}">{% if post.is_open %}Change{% else %}Correct{% endif %}</a>{% endif %}
@@ -37,12 +41,14 @@
   <form method="post">{% csrf_token %}
     <button type="submit" name="action" value="to_me" class="button button-secondary">Send to me only</button>
   </form>
+  {% if targets %}
   <details class="w-mt-4">
     <summary class="button">Send it now to {{ targets|length }} chat{{ targets|length|pluralize }}</summary>
     <form method="post">{% csrf_token %}
       <button type="submit" name="action" value="send" class="button">Yes, send it now</button>
     </form>
   </details>
+  {% endif %}
   <form method="post" class="w-mt-4">{% csrf_token %}
     <label for="post-when" class="w-field__label">Or at a time (India)</label>
     <input type="datetime-local" id="post-when" name="when" value="{{ post.send_at|date:'Y-m-d\TH:i' }}" required>
@@ -93,6 +99,9 @@
   </details>
   {% endif %}
 </section>
+{% endif %}
+{% if remove_url %}
+<p class="w-mt-6"><a class="button button-secondary" href="{{ remove_url }}">{% if post.status == "draft" %}Delete this draft{% else %}Remove it from the list{% endif %}</a></p>
 {% endif %}
 {% endtimezone %}
 </div>
