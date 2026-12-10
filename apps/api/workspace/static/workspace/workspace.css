@@ -292,6 +292,23 @@ a.workspace-card:focus-visible {
 }
 
 /* Slice 021: a Telegram post as it will look */
+/* Links inside sentences are told apart by more than their colour; each choice and fold is easy to press */
+.workspace-page p a:not(.button) {
+  text-decoration: underline;
+}
+
+.telegram-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+.workspace-page summary {
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
 .telegram-bubble {
   max-width: 26rem;
   padding: 0.75rem 1rem;

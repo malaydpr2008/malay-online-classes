@@ -47,7 +47,8 @@ async function noAxeProblems(page: Page) {
     .include(".workspace-page")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
-  expect(violations.map((v) => v.id)).toEqual([]);
+  // soft: one run names every problem on every page
+  expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.html).join(" ")}`)).toEqual([]);
 }
 
 test("an Admin writes a post, looks at it, sends it to a group, corrects it and deletes it", async ({ page }) => {
@@ -85,7 +86,7 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
   await expect.poll(() => callsTo(group).at(-1)?.method).toBe("editMessageText");
   expect(sentTo(group).at(-1)).toBe("New lesson at five");
 
-  await page.getByText("Delete it everywhere").click();
+  await page.getByText("Delete it everywhere", { exact: true }).click();
   await page.getByRole("button", { name: "Yes, delete it everywhere" }).click();
   await expect.poll(() => callsTo(group).at(-1)?.method).toBe("deleteMessages");
   await expect

@@ -50,12 +50,12 @@
       <fieldset>
         <legend class="w-sr-only">{{ question.label }}</legend>
         {% for key, label, on in question.choices %}
-        <label><input type="checkbox" name="a_{{ question.key }}" value="{{ key }}"{% if on %} checked{% endif %}> {{ label }}</label><br>
+        <label class="telegram-choice"><input type="checkbox" name="a_{{ question.key }}" value="{{ key }}"{% if on %} checked{% endif %}> {{ label }}</label>
         {% endfor %}
       </fieldset>
     </details>
     {% endfor %}
-    <p><label><input type="checkbox" name="verified" value="1"{% if chat.audience.verified %} checked{% endif %}> Only with a verified phone number</label></p>
+    <p><label class="telegram-choice"><input type="checkbox" name="verified" value="1"{% if chat.audience.verified %} checked{% endif %}> Only with a verified phone number</label></p>
     <button type="submit" class="button">Save</button>
   </form>
 </section>
@@ -67,7 +67,7 @@
     <fieldset>
       <legend class="w-sr-only">How people join</legend>
       {% for value, label in join_modes %}
-      <label><input type="radio" name="mode" value="{{ value }}"{% if chat.join_mode == value %} checked{% endif %}> {{ label }}</label><br>
+      <label class="telegram-choice"><input type="radio" name="mode" value="{{ value }}"{% if chat.join_mode == value %} checked{% endif %}> {{ label }}</label>
       {% endfor %}
     </fieldset>
     <p class="workspace-note">
