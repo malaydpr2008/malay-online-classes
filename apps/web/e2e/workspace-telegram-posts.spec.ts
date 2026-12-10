@@ -68,7 +68,10 @@ test("an Admin writes a post, looks at it, sends it to a group, corrects it and 
 
   // left without sending: the list opens it again
   await page.goto("/cms-admin/snippets/telegram/post/");
-  await page.getByRole("link", { name: "Send or schedule: New lesson today" }).first().click();
+  await page
+    .getByRole("link", { name: /^Send or schedule.*New lesson today/ })
+    .first()
+    .click();
   await expect(page.getByTestId("post-targets")).toContainText(title);
   await noAxeProblems(page);
 
