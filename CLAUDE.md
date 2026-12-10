@@ -402,7 +402,7 @@ over everything else.
   web `components/account/ProfileDetails` via `@/lib/me` (`getProfile`, `saveProfile`).
 - Staff: Reports → Learners filters (`phone`, `a_<key>`, `t_<key>`), CSV (`?export=csv`, streamed, audited
   `report_exported` with the filter string), Learner page profile (`workspace/learner_profiles.py`).
-- Privacy: export holds `bio`, `profile_details`, `prompts` (`format_version` 7 since slice 021); answers leave with the account
+- Privacy: export holds `bio`, `profile_details`, `prompts` (`format_version` 8 since slice 022); answers leave with the account
   (CASCADE). `profiles/tests/test_privacy.py` walks every `/api/v1/` GET as another member and a visitor.
 - `just seed-profiles` (40 `member-NN@seed.example.com`, 5 without a phone; `--volume N`).
 
@@ -437,6 +437,17 @@ over everything else.
 - `just seed-telegram` (after `seed-profiles`); `telegram_fake group|added|join --chat -N --by M`. In tests
   `telegram/tests/groups.py` builds updates, chats and posts; tasks run at once there, so patch `deliver`'s countdown
   (as `test_delivery.py`) when a post has to wait.
+
+## Telegram events and messages to members (slice 022, `apps/api/telegram/`, docs/10 §5)
+- Everything sent is a `Post`. `to=members` → `member_delivery.py` (a `MemberDelivery` per member, batches of 10 s,
+  threads make HTTP calls only); an `Event` makes posts with `event` + `part`, whose words come from `event_text.py`.
+  Saving never sends; an event's actions are in `events.py`.
+- Who gets a message: `audience.receivers` (agrees with `joining.matches`, one test table checks both).
+- A tap: `answers.tapped`, answered in the webhook's own response. A visitor is only `answers.code_of(id)`: never store
+  or log their id, name or username (D11). Totals are recounted from the rows (`answers.recount`), never added up.
+- Staff pages share `staff.py` (next-step column, buttons back to the list, save button). Every step must be reachable
+  from the menu; the E2E specs walk there (`e2e/helpers/telegram-staff.ts` `fromMenu`), never by address.
+- `manage.py telegram_fake tap going --chat -N --by M` plays a tap.
 
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by

@@ -6,7 +6,7 @@ All in app `telegram`, migration `0005`. Permission: `telegram.run_telegram` (ex
 `image` (SET_NULL) · `starts_at` · `ends_at` (null) · `place` (≤ 200) · `link` (URL) · `language` (`en`, `hi`) ·
 `targets` (as a post's) · `remind_1d`, `remind_1h` (true) · `tell_people` (true: those who said Going or Maybe get the last
 reminder themselves) · `status` · `going`, `maybe`, `not_going` (totals, recounted from the answers) · `announced_at` ·
-`cancelled_at` · `created_at`.
+`announce_at` (when it is scheduled for) · `cancelled_at` · `created_at`.
 
 ```
 draft ⇄ scheduled ──▶ announced ──▶ cancelled
@@ -18,15 +18,15 @@ draft ⇄ scheduled ──▶ announced ──▶ cancelled
 event; those of members 90 days after it. The totals stay on the event.
 
 **Post** gains: `to` (`chats`, `members`; default `chats`) · `audience` (JSON: `{"answers", "verified", "chats"}`) ·
-`body_hi` (rich text) · `event` (null; CASCADE) · `part` (`""`, `announcement`, `reminder_1d`, `reminder_1h`, `changed`,
-`cancelled`) · `counts` (JSON: `sent`, `blocked`, `off`, `failed`, `unknown`, `stopped`; written at the end). Status gains
+`body_hi` (rich text) · `event` (null; CASCADE) · `part` (`""`, `announcement`, `reminder_1d`, `reminder_1h`,
+`reminder_old` (a reminder of a time that has since changed), `changed`, `cancelled`) · `counts` (JSON: `sent`, `blocked`, `off`, `failed`, `unknown`, `stopped`; written at the end). Status gains
 `stopped`. Unique (event, part, to) where part is the announcement or a reminder. The Posts list shows `to=chats` without
 an event; Messages shows `to=members` without an event.
 
 **Delivery** gains: `shown` (JSON: the numbers last put under the buttons).
 
 **MemberDelivery**: `post` (CASCADE) · `user` (CASCADE) · `status` (`waiting`, `sending`, `sent`, `blocked`, `off`,
-`failed`, `unknown`, `stopped`, `deleted`) · `message_ids` · `error` · `tries` · `not_before` · `claimed_at` · `sent_at`.
+`failed`, `unknown`, `stopped`, `deleted`) · `message_ids` · `error` · `note` · `tries` · `not_before` · `claimed_at` · `sent_at`.
 Unique (post, user). Index (post, status). Deleted 90 days after sending, and when the member disconnects.
 
 **SavedText** (audited: name): `name` (≤ 80, unique) · `body` · `body_hi` · `created_at` · `changed_at`.

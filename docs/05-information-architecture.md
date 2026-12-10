@@ -257,7 +257,7 @@ comments on pages, scheduled publishing, article templates, the attention counts
 | Content | Images, Documents, Menus, footer and more (navigation, footer, testimonials, announcements) |
 | Courses | Subjects, Tags, Instructors, Learning paths, Videos, YouTube sync |
 | Community | Comments to review, Suggested questions (each with its count) |
-| Telegram (slice 021) | Posts, Chats, Join requests; planned (022): Events, Broadcasts, Templates (`docs/10-profile-and-telegram.md` §7) |
+| Telegram (slices 021, 022) | Posts, Messages to members, Events, Saved texts, Chats, Join requests (`docs/10-profile-and-telegram.md` §7) |
 | Donations | donation reports |
 | Reports | Course analytics, Shares, Learners, Audit, and Wagtail's page reports |
 | Settings | Site settings, Users and roles (opens `/admin/`), workflows, redirects, collections |

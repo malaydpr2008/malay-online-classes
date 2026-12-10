@@ -108,6 +108,10 @@ not the ops alert bot.
   worker left) and `telegram.check_chats` (daily: titles, rights, member counts). Posts go out on the default `worker`. A
   post left "Sending" for over 10 minutes means that worker or beat is down. "Not sure" beside a chat is not an error of
   the server: Telegram never answered, and staff decide.
+- **Events and messages to members** (slice 022): `telegram.due` also makes the reminders and picks up a message to
+  members that a stopped worker left (at most a minute later). 5,000 members take about 4 minutes, in tasks of 10
+  seconds on the default `worker`. Button taps need `callback_query` in the webhook; `telegram_setup` asks for it on
+  each deploy.
 
 ## Production files (slice 014)
 | What | Where |

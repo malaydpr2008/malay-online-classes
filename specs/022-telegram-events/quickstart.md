@@ -1,7 +1,7 @@
 # Quickstart: Telegram workspace II (Slice 022)
 
 ## With the fake Telegram (dev, CI)
-`manage.py seed_telegram` also makes an event, a saved text and a message. `telegram_fake tap --event 1 --answer going --by
+`manage.py seed_telegram` also makes an event, a saved text and a message. `telegram_fake tap going --chat -N --by
 5002` plays a tap. `telegram_fake sent --chat N` lists what was sent.
 
 ## The owner, on the live site (Telegram still staff-only), from the menu only

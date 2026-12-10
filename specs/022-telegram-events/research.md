@@ -19,8 +19,8 @@ From the code on `main` (`8e12a15`) and the Bot API documentation (10.5) and bot
 
 ## R2 · One row per member, sent in short batches
 - **Decision:** starting creates a `MemberDelivery` row for every member who matches and wants messages. The task
-  `telegram.message_members` claims up to 200 waiting rows (`SKIP LOCKED`, → `sending`), checks `can_message` again, sends
-  them with 8 threads, writes the results in the main thread, and queues itself again. A batch lasts about 10 seconds.
+  `telegram.message_members` holds a lock per post and claims 40 waiting rows at a time (→ `sending`), checks `can_message` again, sends
+  them with 8 threads, writes the results in the main thread, and after 10 seconds queues itself again. A batch lasts about 10 seconds.
 - **Rationale:** one call takes 100–200 ms, so one after another 5,000 would take over 8 minutes; with threads only the
   limit counts (20 a second: 250 s). The default worker has 2 places: a task of 5 minutes would hold up emails, a batch of
   10 s doesn't. Threads make HTTP calls only; Django's connections stay in the main thread.
@@ -37,12 +37,14 @@ From the code on `main` (`8e12a15`) and the Bot API documentation (10.5) and bot
   (`announcement`, `reminder_1d`, `reminder_1h`, `changed`, `cancelled`), whose text is built from the event when sent
   (`event_text.py`), never typed. Unique (event, part, to) for the announcement and the reminders: two workers can't make
   two. Delivery, results, retries and "Needs your attention" are the post's.
+- When the time of an event changes after a reminder went out, that reminder becomes `reminder_old`, so the new time
+  gets its own. An event can't be changed while it is going out.
 - The minute beat `telegram.due` makes reminders: `starts_at − offset ≤ now < starts_at`, announced before that moment,
   not cancelled, and only the latest one that is due.
 
 ## R5 · Answers
 - **Decision:** `callback_data` is `e:<event>:<g|m|n>`. The update handler stores the answer (one per event and person),
-  then queues `answerCallbackQuery` and a refresh of the numbers. A tap costs 3–4 short queries.
+  queues a refresh of the numbers, and returns `answerCallbackQuery` as the webhook's own response. A tap costs 3–4 short queries.
 - The person is `person = HMAC(SECRET_KEY, tg_user_id)`, with `user` for connected members. A visitor's id, name and
   username are never stored; the code can't be turned back and is useless elsewhere. On connecting, the rows with the same
   code get the `user`. Visitors' rows go 30 days after the event; the totals are kept on the event.
