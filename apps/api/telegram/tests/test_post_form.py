@@ -227,7 +227,10 @@ def test_a_post_in_the_list_opens_its_page(admin):
     html = admin.get(LIST).content.decode()
     for post in (draft, sent):
         assert f'<a href="/cms-admin/telegram/posts/{post.pk}/">' in html
-    assert "Send to me only" in admin.get(f"/cms-admin/telegram/posts/{draft.pk}/").content.decode()
+    page = admin.get(f"/cms-admin/telegram/posts/{draft.pk}/").content.decode()
+    assert "Send to me only" in page and '<summary class="button">Send it now to' in page
+    page = admin.get(f"/cms-admin/telegram/posts/{sent.pk}/").content.decode()
+    assert '<summary class="button button-secondary">Delete it everywhere' in page
 
 
 def test_the_list_and_its_filters(admin):

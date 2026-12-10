@@ -38,7 +38,7 @@
     <button type="submit" name="action" value="to_me" class="button button-secondary">Send to me only</button>
   </form>
   <details class="w-mt-4">
-    <summary>Send it now to {{ targets|length }} chat{{ targets|length|pluralize }}</summary>
+    <summary class="button">Send it now to {{ targets|length }} chat{{ targets|length|pluralize }}</summary>
     <form method="post">{% csrf_token %}
       <button type="submit" name="action" value="send" class="button">Yes, send it now</button>
     </form>
@@ -85,7 +85,7 @@
     {% else %}<button type="submit" name="action" value="pin" class="button button-secondary">Pin everywhere</button>{% endif %}
   </form>
   <details class="w-mt-4">
-    <summary>Delete it everywhere</summary>
+    <summary class="button button-secondary">Delete it everywhere</summary>
     <p class="workspace-note">It disappears from every chat. This can't be undone.</p>
     <form method="post">{% csrf_token %}
       <button type="submit" name="action" value="delete" class="button serious">Yes, delete it everywhere</button>
