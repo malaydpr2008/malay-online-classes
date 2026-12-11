@@ -1,6 +1,7 @@
 """Vidya Setu's tables. Rows with an `institute` are read only with `of(institute)` or a named way
 in (ADR-0019; `tests/test_source.py`)."""
 
+from .documents import DocumentSettings, IssuedDocument, Kind
 from .institutes import (
     RUN_SETU,
     Institute,
@@ -31,10 +32,13 @@ __all__ = [
     "RUN_SETU",
     "Batch",
     "Course",
+    "DocumentSettings",
     "FormChoices",
     "Institute",
     "Invite",
+    "IssuedDocument",
     "JoinCode",
+    "Kind",
     "PagePicture",
     "Paper",
     "Person",

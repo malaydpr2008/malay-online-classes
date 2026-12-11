@@ -1,4 +1,5 @@
-"""PDFs of an institute: the registration form and the joining slip (slice 025, research R8).
+"""PDFs of an institute: the registration form and the joining slip (slice 025, research R8), and
+its documents (slice 026).
 
 WeasyPrint shapes Hindi and reads HTML. It may open only the files that are handed to it, so a text
 somebody typed can't load an address. Import this module where a PDF is made: it loads Pango.
@@ -22,9 +23,10 @@ from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 from sharing.render import FONTS
 
-from . import form
+from . import documents, form
 from .download import phone
-from .models import Institute, Student
+from .models import Institute, IssuedDocument, Kind, PagePicture, Student
+from .pages import page_of
 
 File = tuple[bytes, str]  # content, type
 FONT_FILES = [
@@ -66,6 +68,29 @@ WORDS: dict[str, form.Words] = {
         "यह पर्ची केवल विद्यार्थी या माता-पिता को दें। खो जाए तो नई माँगें: पुराना कोड बंद हो जाएगा।",
     ),
     "free": ("The website is free.", "वेबसाइट मुफ़्त है।"),
+    # slice 026
+    "receipt": ("Receipt", "रसीद"),
+    "receipt_no": ("Receipt no.", "रसीद क्र."),
+    "date": ("Date", "तारीख़"),
+    "received_from": ("Received from", "प्राप्त किया"),
+    "student": ("Student", "विद्यार्थी"),
+    "purpose": ("For", "किस लिए"),
+    "amount": ("Amount", "राशि"),
+    "in_words": ("In words", "शब्दों में"),
+    "paid_by": ("Paid by", "भुगतान"),
+    "reference": ("Reference", "संदर्भ"),
+    "sign_here": ("Signature and stamp", "हस्ताक्षर और मुहर"),
+    "check": (
+        "Is this paper real? Scan the code or open",
+        "यह काग़ज़ असली है? कोड स्कैन करें या खोलें",
+    ),
+    "check_code": ("and type", "और लिखें"),
+    "cancelled": ("Cancelled", "रद्द"),
+    "way_cash": ("Cash", "नकद"),
+    "way_upi": ("UPI", "यूपीआई"),
+    "way_cheque": ("Cheque", "चेक"),
+    "way_bank": ("Bank transfer", "बैंक ट्रांसफ़र"),
+    "way_other": ("Other", "अन्य"),
 }
 
 
@@ -199,3 +224,55 @@ def slip(student: Student, code: str, until: datetime, language: str) -> bytes:
     return _document(
         "setu/pdf/slip.html", language, context, {"qr": (qr.getvalue(), "image/svg+xml")}
     )
+
+
+# ── Documents (slice 026) ────────────────────────────────────────────────────────────────────
+
+
+def logo_of(institute: Institute) -> bytes | None:
+    """The logo of the public page, published or not: it is the institute's own (research R8)."""
+    page = page_of(institute)
+    pk = (page.live or {}).get("logo") or page.draft.get("logo")
+    row = PagePicture.objects.of(institute).filter(pk=pk or 0, kind="logo").first()
+    return bytes(row.content) if row else None
+
+
+def _qr(link: str) -> bytes:
+    made = io.BytesIO()
+    segno.make(link, error="m").save(made, kind="svg", border=2, omitsize=True)
+    return made.getvalue()
+
+
+def file_name(row: IssuedDocument) -> str:
+    return f"{row.kind}-{row.number.replace('/', '-')}.pdf"
+
+
+def document(row: IssuedDocument) -> bytes:
+    """Drawn again from what was copied in when it was made (research R1)."""
+    language = row.language
+    page = f"{settings.SITE_URL}{'/hi' if language == 'hi' else ''}/check"
+    n = 1 if language == "hi" else 0
+    values = row.values
+    context: dict[str, Any] = {
+        "institute": row.institute,
+        "doc": row,
+        "values": values,
+        "day": _day(date.fromisoformat(values["date"]), language),
+        "letterhead": {
+            "name": values["institute_name"],
+            "address": values["institute_address"],
+            "phone": phone(values["institute_phone"]),
+        },
+        "check_address": page.partition("://")[2],
+        "check_link": f"{page}/{row.code}",
+        "check_code": documents.shown_code(row.code),
+        "way": WORDS.get(f"way_{values.get('way', '')}", ("", ""))[n],
+        "on_behalf": (f"For {values['institute_name']}", f"{values['institute_name']} की ओर से")[n],
+    }
+    files: dict[str, File] = {"qr": (_qr(f"{page}/{row.code}"), "image/svg+xml")}
+    logo = logo_of(row.institute)
+    if logo:
+        files["logo"] = (logo, "image/jpeg")
+    context["logo"] = logo is not None
+    template = {Kind.RECEIPT: "setu/pdf/receipt.html"}[Kind(row.kind)]
+    return _document(template, language, context, files)

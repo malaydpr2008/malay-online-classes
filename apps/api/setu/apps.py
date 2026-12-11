@@ -11,8 +11,10 @@ class SetuConfig(AppConfig):
         from django.contrib.auth import get_user_model
         from django.db.models.signals import pre_delete
 
+        from core import verify
         from telegram import access as telegram_access
 
+        from . import documents
         from .access import needs_telegram
         from .models import Institute, SetuSettings
         from .privacy import on_account_deletion
@@ -26,3 +28,5 @@ class SetuConfig(AppConfig):
         pre_delete.connect(
             on_account_deletion, sender=get_user_model(), dispatch_uid="setu-account-deletion"
         )
+        # The public check of printed papers (slice 026, research R3)
+        verify.register(documents.check)

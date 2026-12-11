@@ -105,3 +105,55 @@ def test_every_choice_of_the_form_is_on_the_empty_one(student):
     text = drawn_text(pdf.registration_form(student.institute, "en"))
     for part in form.PARTS:
         assert part.label[0] in text
+
+
+# ── Documents (slice 026) ────────────────────────────────────────────────────────────────────
+
+
+def a_paper(student: Student, language: str, *, cancelled: bool = False) -> Any:
+    """A receipt with fixed number, code and date, so the picture is always the same."""
+    from setu import documents
+
+    institute = student.institute
+    settings_row = {"signer_name": "आशा वर्मा", "signer_title": "प्रधान", "receipt_note": "",
+                    "kinds": ["receipt"]}  # fmt: skip
+    documents.save_settings(institute, make_head(), settings_row)
+    row = documents.make_receipt(
+        institute,
+        make_head(),
+        received_from="सुरेश शर्मा",
+        purpose="अप्रैल 2027 की फ़ीस" if language == "hi" else "Fee for April 2027",
+        rupees=12_500,
+        way="upi",
+        reference="412345678901",
+        language=language,
+        student=student,
+    )
+    row.number, row.code = "2027-28/0001", "ABCDE23456"
+    row.values = {**row.values, "date": "2027-04-01", "student_number": "2027-0001",
+                  "student_name": "मीना शर्मा"}  # fmt: skip
+    if cancelled:
+        row.cancelled_at = DAY
+    return row
+
+
+def make_head() -> Any:
+    from .conftest import make
+
+    return make("Head")
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_receipt(student, language, settings):
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    pages = drawn(pdf.document(a_paper(student, language)))
+    assert len(pages) == 1
+    compare(f"receipt-{language}", pages[0])
+
+
+def test_a_cancelled_receipt_says_so(student, settings):
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    content = pdf.document(a_paper(student, "en", cancelled=True))
+    text = pypdfium2.PdfDocument(content)[0].get_textpage().get_text_range()
+    assert "Cancelled" in text
+    assert "ABCDE-23456" in text and "malayonlineclasses.in/check" in text

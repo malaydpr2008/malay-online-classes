@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import api, api_members, api_pages, api_students
+from . import api, api_documents, api_members, api_pages, api_students
 
 urlpatterns = [
     path("", api.OverviewView.as_view(), name="setu"),
@@ -67,6 +67,14 @@ urlpatterns = [
                 "student-paper",
             ),
             ("students/<int:pk>/log/", api_students.StudentLogView, "student-log"),
+            # slice 026
+            ("documents/", api_documents.DocumentsView, "documents"),
+            ("documents/settings/", api_documents.DocumentSettingsView, "documents-settings"),
+            ("documents/receipts/", api_documents.ReceiptsView, "receipts"),
+            ("documents/<int:pk>/", api_documents.DocumentView, "document"),
+            ("documents/<int:pk>.pdf", api_documents.DocumentPdfView, "document-pdf"),
+            ("documents/<int:pk>/cancel/", api_documents.DocumentCancelView, "document-cancel"),
+            ("receipts.csv", api_documents.ReceiptsFileView, "receipts-file"),
             (
                 "students/<int:pk>/access/<int:access>/",
                 api_students.StudentAccessView,

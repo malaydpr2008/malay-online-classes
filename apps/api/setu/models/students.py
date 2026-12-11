@@ -371,6 +371,7 @@ class StudentLog(AppendOnlyModel):
         BACK = "back", "Came back"
         CONNECTED = "connected", "Account connected"
         DISCONNECTED = "disconnected", "Account removed"
+        DOCUMENT = "document", "Document made"  # slice 026
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
     student = within("setu.Student", models.CASCADE)
@@ -400,6 +401,11 @@ class Series(Tenant):
 
     class Kind(models.TextChoices):
         STUDENT = "student", "Student"
+        # slice 026: per financial year, `year` is the year it starts in
+        RECEIPT = "receipt", "Receipt"
+        ADMISSION = "admission", "Admission letter"
+        STUDIES = "studies", '"Studies here" letter'
+        CARD = "card", "Identity card"
 
     kind = models.CharField(max_length=10, choices=Kind.choices)
     year = models.PositiveSmallIntegerField()

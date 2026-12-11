@@ -256,9 +256,15 @@ class Record(AppendOnlyModel):
         PAGE_SENT = "page_sent", "Public page sent for the check"
         PAGE_PUBLISHED = "page_published", "Public page published"
         PAGE_RETURNED = "page_returned", "Public page sent back"
+        # slice 026
+        DOCUMENT_MADE = "document_made", "Document made"
+        DOCUMENT_CANCELLED = "document_cancelled", "Document cancelled"
+        DOCUMENTS_SET = "documents_set", "Document settings changed"
+        RECEIPTS_DOWNLOADED = "receipts_downloaded", "Receipt list downloaded"
+        ATTENDANCE_DOWNLOADED = "attendance_downloaded", "Attendance downloaded"
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
-    action = models.CharField(max_length=20, choices=Action.choices)
+    action = models.CharField(max_length=30, choices=Action.choices)
     # Null: a former person (their website account is gone)
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"

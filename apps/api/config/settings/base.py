@@ -215,6 +215,7 @@ REST_FRAMEWORK = {
         "setu_apply": "20/hour",
         "setu_join": "20/hour",  # looking at a slip and using it: ten slips, or twenty guesses
         "setu_code": "6/hour",  # codes a head may ask for
+        "check": "30/hour",  # slice 026: the public check of a paper, by address
     },
 }
 
