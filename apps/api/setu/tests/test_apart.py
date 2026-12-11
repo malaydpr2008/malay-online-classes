@@ -13,7 +13,7 @@ from django.core.cache import cache
 from django.urls import URLPattern
 from rest_framework.test import APIClient
 
-from setu import services, urls
+from setu import documents, services, urls
 from setu.api import InstituteView
 from setu.api_members import OpenInstituteView
 from setu.api_pages import OpenPictureView
@@ -40,7 +40,16 @@ def world() -> dict[str, Any]:
         row, _ = services.invite(institute, head, "Somebody", ["teacher"])
         found[key] = {"institute": institute, "head": head, "teacher": teacher, "invite": row}
         found[key].update(student_in(institute))
+        found[key]["document"] = a_receipt(institute, head)
     return found
+
+
+def a_receipt(institute: Institute, head: Any) -> Any:
+    kinds = {"signer_name": "Head", "signer_title": "", "receipt_note": "", "kinds": ["receipt"]}
+    documents.save_settings(institute, head, kinds)
+    return documents.make_receipt(
+        institute, head, received_from="A", purpose="B", rupees=1, way="cash", language="en"
+    )
 
 
 def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -> str:
@@ -54,9 +63,11 @@ def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -
         "registrations": target["registration"],
         "students": target["student"],
         "page": target["page_picture"],
+        "documents": target["document"],
     }.get(rest.partition("/")[0])
     rest = rest.replace("<int:pk>", str(row.pk if row else 0))
     rest = rest.replace("<int:access>", str(target["access"].pk))
+    rest = rest.replace("<str:day>", documents.today().isoformat())
     return inside(institute, rest.replace("<int:paper>", str(target["photo"].pk)))
 
 
@@ -117,7 +128,12 @@ def test_visitors_are_asked_to_sign_in():
         rest = str(pattern.pattern)
         if view_of(pattern) in (OpenInstituteView, OpenPictureView):
             continue  # what anybody may read (`test_registering.py`, `test_pages.py`)
-        for part, value in [("<slug:slug>", "x"), ("<str:token>", "x"), ("<int:pk>", "1")]:
+        for part, value in [
+            ("<slug:slug>", "x"),
+            ("<str:token>", "x"),
+            ("<int:pk>", "1"),
+            ("<int:doc>", "1"),
+        ]:
             rest = rest.replace(part, value).replace("<str:code>", "x")
         inside_it = pattern in INSIDE
         url = address(pattern, there["institute"], there) if inside_it else HOME + rest

@@ -84,6 +84,15 @@ jobs:
         env:
           REQUIRE_RAQM: "true" # the Hindi card test must run, not skip (008 R1)
           REQUIRE_SEARCH_MODEL: "true" # the real-model search test must run, not skip (010 R13)
+      - name: New PDF pictures, to look at and keep (setu/tests/pictures, slice 025 R8)
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          retention-days: 3
+          name: pdf-pictures
+          path: apps/api/setu/tests/pictures/*-now.png
+          if-no-files-found: ignore
       - name: OpenAPI schema is valid
         run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
 
@@ -150,6 +159,17 @@ jobs:
             echo "::error::packages/api-client is out of date. Run 'just gen-client' and commit the result."
             exit 1
           fi
+      - name: The regenerated client, when the committed one is stale
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          retention-days: 3
+          name: api-client
+          path: |
+            packages/api-client/schema.yml
+            packages/api-client/auth.json
+            packages/api-client/src/schema.d.ts
 
   e2e:
     name: E2E · Playwright (${{ matrix.shard }}/3)

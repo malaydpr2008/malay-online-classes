@@ -1,4 +1,4 @@
-// Slices 024 and 025 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from
+// Slices 024 to 026 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from
 // Telegram and brings people in with a link; a parent registers a child and sees the batch. The only spec that turns "Who may open an institute", so it is one test.
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
@@ -333,6 +333,107 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(head.getByRole("heading", { name: t.formSettings.questions })).toBeVisible();
     await accessible(head, "the form's settings");
 
+    // ── papers: the head sets them up, the front desk makes a receipt, anybody checks it (slice 026) ──
+    const docs = t.documents;
+    await deskNav.getByRole("link", { name: t.shell.nav.documents }).click();
+    await expect(desk.getByText(docs.askHead)).toBeVisible();
+    await ready(head, `${inside}/documents`);
+    await expect(head.getByText(docs.firstSettings)).toBeVisible();
+    await head.getByRole("link", { name: docs.settings }).first().click();
+    await head.getByLabel(docs.signerName).fill("Asha Head");
+    await head.getByLabel(docs.signerTitle).fill("Head");
+    await head.getByRole("checkbox", { name: docs.kinds.receipt }).check();
+    await head.getByRole("checkbox", { name: docs.kinds.admission }).check();
+    await head.getByRole("checkbox", { name: docs.kinds.card }).check();
+    await head.getByRole("button", { name: docs.saveSettings }).click();
+    await expect(head.getByText(docs.settingsSaved)).toBeVisible();
+    await accessible(head, "the papers' settings");
+
+    await ready(colleague, `${inside}/documents`);
+    await desk.getByRole("link", { name: docs.newReceipt }).click();
+    const started = Date.now(); // SC-001: at the desk in under a minute
+    await desk.getByLabel(docs.findStudent).fill("meena");
+    await desk.getByRole("button", { name: /^Meena Shah/ }).click();
+    await expect(desk.getByLabel(docs.receivedFrom)).not.toHaveValue("");
+    await desk.getByLabel(docs.purpose, { exact: true }).fill("Fee for April");
+    await desk.getByLabel(docs.rupees).fill("1500");
+    await desk.getByRole("button", { name: docs.make }).click();
+    await expect(desk.getByText(docs.madeNow)).toBeVisible();
+    expect(Date.now() - started).toBeLessThan(60_000);
+    const madeOne = desk.getByTestId("setu-document");
+    await expect(madeOne).toContainText("Rupees One Thousand Five Hundred only");
+    await accessible(colleague, "a receipt");
+    const receipt = await colleague.request.get(
+      (await desk.getByRole("link", { name: docs.downloadPdf }).getAttribute("href"))!,
+    );
+    expect(receipt.headers()["content-type"]).toBe("application/pdf");
+    const checkCode = (await madeOne.getByText(/^[2-9A-Z]{5}-[2-9A-Z]{5}$/).textContent())!;
+    await expect(desk.getByRole("button", { name: docs.cancel })).toHaveCount(0); // only a head cancels
+
+    const checker = await visitorContext.newPage();
+    await ready(checker, `/check/${checkCode}`);
+    await expect(checker.getByTestId("check-result")).toContainText(en.check.valid);
+    await expect(checker.getByTestId("check-result")).not.toContainText("Meena");
+    await accessible(checker, "the check");
+
+    await ready(head, `${inside}/documents`);
+    await head.getByTestId("setu-documents").getByRole("link").first().click();
+    await head.getByRole("button", { name: docs.cancel }).click();
+    await head.getByLabel(docs.cancelReason).fill("Wrong amount");
+    await head.getByRole("button", { name: docs.cancelYes }).click();
+    await expect(head.getByText(docs.cancelledNow)).toBeVisible();
+    await ready(checker, `/hi/check/${checkCode}`);
+    await expect(checker.getByTestId("check-result")).toContainText("रद्द");
+    await accessible(checker, "the check in Hindi");
+    await checker.close();
+
+    // ── attendance (slice 026): everybody present, one tap for the absent one, one Save ──
+    const att = t.attendance;
+    await ready(colleague, inside);
+    await deskNav.getByRole("link", { name: t.shell.nav.today }).click();
+    await expect(colleague.getByRole("heading", { name: att.today })).toBeVisible();
+    await accessible(colleague, "today");
+    await deskNav.getByRole("link", { name: t.shell.nav.courses }).click();
+    const marking = Date.now();
+    await desk.getByRole("link", { name: "Attendance of 10-A" }).click();
+    const meena = desk.getByTestId("setu-marks").getByRole("button", { name: /Meena Shah/ });
+    await expect(meena).toHaveAttribute("aria-pressed", "false");
+    await meena.click();
+    await expect(meena).toHaveAttribute("aria-pressed", "true");
+    await expect(desk.getByRole("status").filter({ hasText: "1 absent of 1" })).toBeVisible();
+    await accessible(colleague, "attendance");
+    await desk.getByRole("button", { name: att.save }).click();
+    await expect(desk.getByText("Attendance saved: 1 absent.")).toBeVisible();
+    expect(Date.now() - marking).toBeLessThan(30_000);
+    await expect(desk.getByText(/Last saved by/)).toBeVisible();
+    const sheet = await colleague.request.get(
+      (await desk.getByRole("link", { name: att.sheetPdf }).getAttribute("href"))!,
+    );
+    expect([sheet.status(), sheet.headers()["content-type"]]).toEqual([200, "application/pdf"]);
+
+    // ── a letter for the student and a sheet of identity cards for the batch (slice 026 delivery C) ──
+    await deskNav.getByRole("link", { name: t.shell.nav.students }).click();
+    await desk.getByTestId("setu-students").getByRole("link", { name: "Meena Shah" }).click();
+    await desk.getByRole("button", { name: docs.paper.admission, exact: true }).click();
+    await accessible(colleague, "a letter to make");
+    await desk.getByRole("button", { name: docs.paperNow.admission }).click();
+    await expect(desk.getByTestId("setu-document")).toContainText(/AL\/\d{4}-\d{2}\/0001/);
+    const letter = await colleague.request.get(
+      (await desk.getByRole("link", { name: docs.downloadPdf }).getAttribute("href"))!,
+    );
+    expect(letter.headers()["content-type"]).toBe("application/pdf");
+    await deskNav.getByRole("link", { name: t.shell.nav.courses }).click();
+    await desk.getByRole("button", { name: "Identity cards for 10-A" }).click();
+    await accessible(colleague, "identity cards");
+    const cards = colleague.waitForEvent("download");
+    await desk.getByRole("button", { name: t.batch.cardsMake }).click();
+    expect(
+      readFileSync(await (await cards).path())
+        .subarray(0, 4)
+        .toString(),
+    ).toBe("%PDF");
+    await expect(desk.getByText(t.batch.cardsMade)).toBeVisible();
+
     // ── and the parent sees the batch, in Hindi too ──
     await ready(parent, "/me");
     await parent.getByRole("link", { name: en.me.setu.cardOpen }).click();
@@ -340,6 +441,8 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(child).toContainText("Meena Shah");
     await expect(child).toContainText("07:00 – 09:00");
     await expect(child).toContainText("Room 2");
+    await expect(child).toContainText(/present 0 of 1 class days/);
+    await expect(child).toContainText("Absent on");
     await accessible(parent, "the child's page");
     await ready(parent, "/hi/setu");
     await expect(parent.getByRole("heading", { name: hi.setu.mine.students })).toBeVisible();

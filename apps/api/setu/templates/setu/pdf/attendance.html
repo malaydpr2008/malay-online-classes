@@ -1,0 +1,43 @@
+{% extends "setu/pdf/base.html" %}
+{% block title %}{{ words.attendance }} {{ sheet.batch.name }} {{ title }}{% endblock %}
+{% block style %}
+@page { size: A4 landscape; margin: 10mm 11mm; }
+.letterhead { width: 100%; border-collapse: collapse; border-bottom: 1.5pt solid #1b2437; }
+.letterhead td { vertical-align: middle; padding: 0 0 2mm 0; }
+.letterhead .logo { width: 16mm; padding-right: 3mm; }
+.letterhead .logo img { width: 14mm; height: 14mm; object-fit: contain; }
+h2 { margin-top: 3mm; }
+.grid { margin-top: 3mm; width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8pt; }
+.grid th, .grid td { border: 0.5pt solid #8a94a6; padding: 0.8mm 0.6mm; text-align: center; }
+.grid .who { width: 48mm; text-align: left; padding-left: 1.5mm; }
+.grid .number { width: 18mm; }
+.grid .sum { width: 16mm; font-weight: 700; }
+.grid thead th { background: #eef1f6; }
+.grid tr { break-inside: avoid; }
+.grid .a { color: #b91c1c; font-weight: 700; }
+{% endblock %}
+{% block body %}
+{% include "setu/pdf/letterhead.html" %}
+<h2>{{ words.attendance }} · {{ words.batch }} {{ sheet.batch.name }} ({{ sheet.batch.course.name }}) · {{ title }}</h2>
+{% if days %}
+<table class="grid">
+  <thead><tr>
+    <th class="number">{{ words.number }}</th><th class="who">{{ words.name }}</th>
+    {% for day in days %}<th>{{ day|date:"j" }}</th>{% endfor %}
+    <th class="sum">{{ words.present_days }}</th>
+  </tr></thead>
+  <tbody>
+  {% for student, cells, present in rows %}
+    <tr>
+      <td class="number">{{ student.number }}</td><td class="who">{{ student.name }}</td>
+      {% for cell in cells %}<td{% if cell == "A" %} class="a"{% endif %}>{{ cell|default:"–" }}</td>{% endfor %}
+      <td class="sum">{{ present }} / {{ marked }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small" style="margin-top: 2mm">{{ words.legend }}</p>
+{% else %}
+<p style="margin-top: 4mm">{{ words.no_days }}</p>
+{% endif %}
+{% endblock %}

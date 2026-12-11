@@ -94,11 +94,11 @@ institute's name and logo.
 | **Notices** | To a batch, a course or everybody: on the website, on Telegram, and as text to copy into WhatsApp |
 | **Questions** | A student or parent writes to the institute, the office or teacher answers. The head can read every conversation: no hidden chats between adults and children |
 
-### Documents and attendance (only if they want)
+### Documents and attendance (only if they want; built in slice 026)
 | Part | What it does |
 |---|---|
 | **Receipt** | Enter name, for what, amount and how it was paid → numbered PDF with name, logo and amount in words. A wrong one is marked cancelled, its number stays. No fee plans, no dues, no totals |
-| **Other documents** | Admission form, admission letter, identity card, "studies here" certificate, marks sheet (marks typed in), attendance sheet |
+| **Other documents** | Admission form, admission letter, identity card, "studies here" letter, attendance sheet. Certificates and marks come later with their own certification system (owner, 2026-12-12) |
 | **Real or not** | Each document has a QR. Scanning it shows only: issued by this institute, kind, number, date, valid or cancelled |
 | **Attendance** | On a phone: everybody present, tap who isn't. 30 students in under 30 seconds |
 
@@ -207,6 +207,7 @@ arrange both), and the lawyer's look at the list below.
 | V11 | After approval an institute works inside at once; its public page waits for the owner's check |
 | V12 | Telegram is mandatory for institutes: the head must have it connected; sign-in codes come through it |
 | V13 | The work turns around programs and coins. First version: scan a card → website → sign in or up → coins. Game profile, challenges, lobbies, tasks and the mobile game follow later |
+| V14 | Certificates get their own certification system later, for website courses and institutes alike (owner, 2026-12-12). Slice 026 makes none; its numbering and QR check are built for that system to reuse |
 
 **Shape**
 - A new Django app `setu`, apart from `institute` (Shreeji's CMS pages). Other apps never import its models; it uses

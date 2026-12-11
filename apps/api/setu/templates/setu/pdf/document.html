@@ -1,0 +1,31 @@
+{% extends "setu/pdf/base.html" %}
+{# What every document of slice 026 shares: letterhead, the check by QR, "Cancelled" across it. #}
+{% block style %}
+.title { margin-top: 5mm; width: 100%; border-collapse: collapse; }
+.title td { padding: 0; vertical-align: baseline; }
+.title h2 { font-size: 15pt; }
+.title .right { text-align: right; }
+.sign { margin-top: 14mm; width: 100%; border-collapse: collapse; }
+.sign td { vertical-align: bottom; padding: 0; }
+.sign .who { width: 62mm; text-align: center; }
+.sign .line { border-top: 0.75pt solid #1b2437; padding-top: 1mm; }
+.check { margin-top: 8mm; width: 100%; border-collapse: collapse; border-top: 0.5pt solid #8a94a6; }
+.check td { padding: 2mm 0 0 0; vertical-align: middle; }
+.check .qr { width: 22mm; }
+.check .qr img { width: 20mm; height: 20mm; }
+.check .code { font-weight: 700; letter-spacing: 1pt; }
+.cancelled { position: fixed; top: 38%; left: 0; right: 0; text-align: center; transform: rotate(-24deg);
+  font-size: 54pt; font-weight: 700; color: #b91c1c; opacity: 0.35; }
+a { color: inherit; text-decoration: none; }
+{% block more_style %}{% endblock %}
+{% endblock %}
+{% block body %}
+{% if doc.cancelled %}<div class="cancelled">{{ words.cancelled }}</div>{% endif %}
+{% include "setu/pdf/letterhead.html" %}
+{% block paper %}{% endblock %}
+<table class="check"><tr>
+  <td class="qr"><a href="{{ check_link }}"><img src="setu:qr" alt=""></a></td>
+  <td class="small">{{ words.check }} <a href="{{ check_link }}">{{ check_address }}</a> {{ words.check_code }}
+    <span class="code">{{ check_code }}</span></td>
+</tr></table>
+{% endblock %}

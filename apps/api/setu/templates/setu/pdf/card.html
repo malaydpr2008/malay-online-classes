@@ -1,0 +1,33 @@
+{% extends "setu/pdf/base.html" %}
+{# Identity cards (slice 026 US4, research R7): one on a page of its own size, or 10 on A4 with lines to cut. #}
+{% block title %}{{ words.card }}{% endblock %}
+{% block style %}
+{% if sheet %}@page { size: A4; margin: 10mm 15mm; }{% else %}@page { size: 85.6mm 54mm; margin: 0; }{% endif %}
+body { font-size: 7pt; line-height: 1.3; }
+.sheet { width: 100%; border-collapse: collapse; }
+.sheet td { padding: 0; border: 0.3pt dashed #8a94a6; }
+.card { position: relative; width: 85.6mm; height: 54mm; padding: 3mm 3.5mm; overflow: hidden; }
+.top { width: 100%; border-collapse: collapse; border-bottom: 1pt solid #1b2437; }
+.top td { padding: 0 0 1.2mm 0; vertical-align: middle; border: 0; }
+.top .logo { width: 9mm; }
+.top .logo img { width: 8mm; height: 8mm; object-fit: contain; }
+.top h1 { font-size: 9pt; }
+.top .what { text-align: right; font-weight: 700; font-size: 6.5pt; }
+.body { width: 100%; border-collapse: collapse; margin-top: 1.5mm; }
+.body td { padding: 0; vertical-align: top; border: 0; }
+.body .photo { width: 21mm; }
+.photo div { width: 19mm; height: 24mm; border: 0.5pt solid #8a94a6; }
+.photo img { width: 19mm; height: 24mm; object-fit: cover; }
+.name { font-size: 9.5pt; font-weight: 700; }
+.body .qr { width: 15mm; text-align: right; }
+.qr img { width: 14mm; height: 14mm; }
+.foot { position: absolute; left: 3.5mm; right: 3.5mm; bottom: 2.5mm; font-size: 6pt; color: #4b5568; }
+.code { font-weight: 700; letter-spacing: 0.5pt; color: #1b2437; }
+.cancelled { position: absolute; top: 18mm; left: 0; right: 0; text-align: center; transform: rotate(-18deg);
+  font-size: 22pt; font-weight: 700; color: #b91c1c; opacity: 0.4; }
+a { color: inherit; text-decoration: none; }
+{% endblock %}
+{% block body %}
+{% if sheet %}<table class="sheet">{% for card in cards %}{% if forloop.counter0|divisibleby:2 %}<tr>{% endif %}<td>{% include "setu/pdf/card_one.html" %}</td>{% if forloop.counter|divisibleby:2 or forloop.last %}</tr>{% endif %}{% endfor %}</table>
+{% else %}{% for card in cards %}{% include "setu/pdf/card_one.html" %}{% endfor %}{% endif %}
+{% endblock %}

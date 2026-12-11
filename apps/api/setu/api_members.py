@@ -7,14 +7,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import form, pages, registrations, slips
+from . import attendance, documents, form, pages, registrations, slips
 from .api import SetuView, _user
 from .api_students import checked, typed_in
 from .models import Course, Institute, Registration, StudentAccess
@@ -165,20 +166,46 @@ class MyStudentsView(SetuView):
         responses=MyStudentSerializer(many=True),
     )
     def get(self, request: Request) -> Response:
-        rows = [
-            {
-                "institute": access.institute.name,
-                "phone": access.institute.phone,
-                "name": access.student.name,
-                "number": access.student.number,
-                "relation": access.relation,
-                "status": access.student.status,
-                "course_name": access.student.course.name,
-                "batch": access.student.batch,
-            }
-            for access in StudentAccess.objects.held_by(_user(request))
-        ]
+        rows = []
+        for access in StudentAccess.objects.held_by(_user(request)):
+            student = access.student
+            student.institute = access.institute
+            rows.append(
+                {
+                    "institute": access.institute.name,
+                    "phone": access.institute.phone,
+                    "id": student.pk,
+                    "name": student.name,
+                    "number": student.number,
+                    "relation": access.relation,
+                    "status": student.status,
+                    "course_name": student.course.name,
+                    "batch": student.batch,
+                    # slice 026: a short look; the whole student page is slice 030
+                    "attendance": attendance.of_student(student),
+                    "documents": documents.of_student(student),
+                }
+            )
         return Response(MyStudentSerializer(rows, many=True).data)
+
+
+class MyDocumentPdfView(SetuView):
+    """A paper of one's own student, for the family (slice 026 FR-010)."""
+
+    @extend_schema(
+        operation_id="setu_my_document_pdf",
+        tags=["setu"],
+        responses={(200, "application/pdf"): OpenApiTypes.BINARY},
+    )
+    def get(self, request: Request, pk: int, doc: int) -> HttpResponse:
+        from . import pdf  # loads Pango
+
+        row = documents.for_family(_user(request), pk, doc)
+        if row is None:
+            raise Http404
+        response = HttpResponse(pdf.document(row), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{pdf.file_name(row)}"'
+        return response
 
 
 class JoinView(SetuView):

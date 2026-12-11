@@ -132,6 +132,11 @@ Slice 025: `Course` → `Batch` (teacher = a `Person`), `FormChoices`, `Registra
 declined) → `Student` (number per year from `Series`; `StudentPaper`, `StudentLog`) ← `StudentAccess` (account as self or
 parent; made by a registration or a `JoinCode`), `PublicPage` (draft, live) with `PagePicture`. Parents are contacts inside
 the student's answers, not rows. Every reference between these tables is a pair with the institute (ADR-0019).
+Slice 026: `DocumentSettings` (one per institute: who signs, the receipt note, the kinds in use) and `IssuedDocument`
+(receipt, admission letter, "studies here" letter, identity card: a number per kind and financial year from `Series`, a
+10-character check code, what was printed frozen in `values`; never changed, only cancelled; at most one live card per
+student). `ClassDay` (a batch on a date) → `Mark` (one per student, present or not) and `ClassDayLog` (append-only:
+who saved and what changed). No sums over documents anywhere (V5).
 
 Badges and ranking scores are reserved for later.
 

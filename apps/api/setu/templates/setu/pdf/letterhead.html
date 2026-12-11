@@ -1,0 +1,8 @@
+{# The head of every paper of an institute (slice 026, research R8): logo, name, address, phone. #}
+<table class="letterhead"><tr>
+  {% if logo %}<td class="logo"><img src="setu:logo" alt=""></td>{% endif %}
+  <td>
+    <h1>{{ letterhead.name }}</h1>
+    <p class="small">{{ letterhead.address }} · {{ words.phone }}: {{ letterhead.phone }}</p>
+  </td>
+</tr></table>

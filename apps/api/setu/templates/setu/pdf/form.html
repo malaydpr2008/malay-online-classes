@@ -22,10 +22,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 {% block body %}
 <table class="top"><tr>
   <td>
-    <div class="head">
-      <h1>{{ institute.name }}</h1>
-      <p class="small">{{ institute.address }}, {{ institute.city }} · {{ words.phone }}: {{ institute_phone }}</p>
-    </div>
+    {% include "setu/pdf/letterhead.html" %}
     <p style="margin-top: 4mm; font-size: 13pt; font-weight: 700">{{ words.form_title }}</p>
     {% if student %}
     <p>{{ words.number }}: <b>{{ student.number }}</b></p>

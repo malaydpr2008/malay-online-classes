@@ -26,7 +26,10 @@ describe("Vidya Setu stays on its routes", () => {
 
   it("only its components call its API", () => {
     const importers = importersOf(/from "@\/lib\/setu"/);
-    expect(importers.filter((path) => !path.startsWith("src/components/setu/"))).toEqual([]);
+    // and the public check of a paper (slice 026), which asks its one address itself
+    const allowed = (path: string) =>
+      path.startsWith("src/components/setu/") || path === "src/components/check/CheckPaper.tsx";
+    expect(importers.filter((path) => !allowed(path))).toEqual([]);
   });
 
   it("has a name and a hint for every role", () => {

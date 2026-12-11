@@ -12,10 +12,7 @@ a { color: inherit; text-decoration: none; }
 .foot { margin-top: 4mm; }
 {% endblock %}
 {% block body %}
-<div class="head">
-  <h1>{{ institute.name }}</h1>
-  <p class="small">{{ institute.city }} · {{ words.phone }}: {{ institute_phone }}</p>
-</div>
+{% include "setu/pdf/letterhead.html" %}
 <p style="margin-top: 5mm">{{ words.slip_for }}</p>
 <p class="student" style="margin-top: 0">{{ student.name }}</p>
 <p>{{ words.number }}: {{ student.number }} · {{ student.course.name }}</p>

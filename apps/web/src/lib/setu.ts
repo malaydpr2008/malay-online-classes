@@ -379,3 +379,142 @@ export const takeBackRegistration = (id: number) =>
   ask(() => api().DELETE("/api/v1/setu/my/registrations/{id}/", { params: { path: { id } } }), true);
 
 export const getMyStudents = () => ask<MyStudent[]>(() => api().GET("/api/v1/setu/my/students/"));
+
+// ── Documents (slice 026) ───────────────────────────────────────────────────────────────────
+
+export type DocumentKind = Schemas["DocumentKindEnum"];
+export type PaymentWay = Schemas["PaymentWayEnum"];
+export type DocumentRow = Schemas["DocumentRow"];
+export type IssuedDocument = Schemas["Document"];
+export type DocumentSettings = Schemas["DocumentSettings"];
+export type ReceiptValues = Schemas["ReceiptWriteRequest"];
+export type DocumentSearch = { kind?: DocumentKind; q?: string; month?: string; student?: number; page?: number };
+
+export const DOCUMENT_KINDS: readonly DocumentKind[] = ["receipt", "admission", "studies", "card"];
+export const PAYMENT_WAYS: readonly PaymentWay[] = ["cash", "upi", "cheque", "bank", "other"];
+
+export const getDocumentSettings = (slug: string) =>
+  ask<DocumentSettings>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/documents/settings/", { params: { path: { slug } } }),
+  );
+
+export const saveDocumentSettings = (slug: string, body: Schemas["DocumentSettingsRequest"]) =>
+  ask<DocumentSettings>(
+    () => api().PUT("/api/v1/setu/institutes/{slug}/documents/settings/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const getDocuments = (slug: string, query: DocumentSearch) =>
+  ask<Schemas["Documents"]>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/documents/", { params: { path: { slug }, query } }),
+  );
+
+export const getDocument = (slug: string, id: number) =>
+  ask<IssuedDocument>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/documents/{id}/", { params: { path: { slug, id } } }),
+  );
+
+export const makeReceipt = (slug: string, body: ReceiptValues) =>
+  ask<Schemas["Made"]>(
+    () => api().POST("/api/v1/setu/institutes/{slug}/documents/receipts/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const cancelDocument = (slug: string, id: number, reason: string) =>
+  ask<IssuedDocument>(
+    () =>
+      api().POST("/api/v1/setu/institutes/{slug}/documents/{id}/cancel/", {
+        params: { path: { slug, id } },
+        body: { reason },
+      }),
+    true,
+  );
+
+export const documentPdfAddress = (slug: string, id: number) => inside(slug, `documents/${id}.pdf`);
+export const receiptsFileAddress = (slug: string, language: Language) =>
+  inside(slug, `receipts.csv?language=${language}`);
+
+/** The PDF itself, to share it as a file (WhatsApp needs the file, not a link that asks for sign-in). */
+export async function documentFile(slug: string, id: number): Promise<File | null> {
+  try {
+    const response = await fetch(documentPdfAddress(slug, id), { credentials: "include" });
+    if (!response.ok) return null;
+    const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "document.pdf";
+    return new File([await response.blob()], name, { type: "application/pdf" });
+  } catch {
+    return null;
+  }
+}
+
+// ── The public check of a paper (slice 026, from the browser: the limit is per address) ────
+
+export type Checked = Schemas["Check"];
+
+export async function checkPaper(code: string): Promise<Result<Checked>> {
+  try {
+    const response = await fetch(`/api/v1/check/${encodeURIComponent(code)}/`, {
+      credentials: "omit",
+      cache: "no-store", // a paper cancelled a minute ago must say so
+    });
+    const data = response.ok ? ((await response.json()) as Checked) : undefined;
+    return { data, status: response.status };
+  } catch {
+    return { status: 0 };
+  }
+}
+
+/** A paper of one's own student, for the family. */
+export const myDocumentAddress = (student: number, id: number) =>
+  `/api/v1/setu/my/students/${student}/documents/${id}.pdf`;
+
+// ── Attendance (slice 026) ──────────────────────────────────────────────────────────────────
+
+export type Today = Schemas["Today"];
+export type ClassDay = Schemas["Day"];
+export type DayLine = Schemas["DayLine"];
+
+export const getToday = (slug: string) =>
+  ask<Today>(() => api().GET("/api/v1/setu/institutes/{slug}/today/", { params: { path: { slug } } }));
+
+export const getDay = (slug: string, id: number, day: string) =>
+  ask<ClassDay>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/", { params: { path: { slug, id, day } } }),
+  );
+
+export const saveDay = (slug: string, id: number, day: string, absent: number[]) =>
+  ask<ClassDay>(
+    () =>
+      api().PUT("/api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/", {
+        params: { path: { slug, id, day } },
+        body: { absent },
+      }),
+    true,
+  );
+
+export const attendancePdfAddress = (slug: string, id: number, month: string, language: Language) =>
+  inside(slug, `batches/${id}/attendance.pdf?month=${month}&language=${language}`);
+export const attendanceFileAddress = (slug: string, id: number, month: string) =>
+  inside(slug, `batches/${id}/attendance.csv?month=${month}`);
+
+// ── Letters and identity cards (slice 026 delivery C) ───────────────────────────────────────
+
+export type PaperKind = "admission" | "studies" | "card";
+export type PaperValues = { purpose: string; valid_until?: string };
+
+export const makePaper = (slug: string, id: number, kind: PaperKind, body: PaperValues) => {
+  const params = { path: { slug, id } };
+  return ask<Schemas["Made"]>(() => {
+    if (kind === "admission")
+      return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/admission/", { params, body });
+    if (kind === "studies")
+      return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/studies/", { params, body });
+    return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/card/", { params, body });
+  }, true);
+};
+
+export const makeCards = (slug: string, id: number, language: Language, validUntil: string) => {
+  const form = new FormData();
+  form.set("language", language);
+  if (validUntil) form.set("valid_until", validUntil);
+  return plain<Blob>(`institutes/${slug}/batches/${id}/cards/`, "POST", form, "blob");
+};

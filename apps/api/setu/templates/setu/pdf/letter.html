@@ -1,0 +1,30 @@
+{% extends "setu/pdf/document.html" %}
+{# Admission and "studies here" letters (slice 026 US4): sentences made in pdf._letter. #}
+{% block title %}{{ title }} {{ doc.number }}{% endblock %}
+{% block more_style %}
+.concern { margin-top: 8mm; font-weight: 700; }
+.said { margin-top: 5mm; font-size: 11pt; line-height: 1.6; }
+.fields { margin-top: 5mm; width: 100%; border-collapse: collapse; }
+.fields td { padding: 1.4mm 0; vertical-align: top; border-bottom: 0.5pt solid #d4d9e2; }
+.fields .label { width: 34mm; color: #4b5568; font-size: 9pt; }
+.sign { margin-top: 24mm; }
+{% endblock %}
+{% block paper %}
+<table class="title"><tr>
+  <td><h2>{{ title }}</h2></td>
+  <td class="right">{{ words.letter_no }} <b>{{ doc.number }}</b> · {{ words.date }}: <b>{{ day }}</b></td>
+</tr></table>
+{% if doc.kind == "studies" %}<p class="concern">{{ words.concern }}</p>{% endif %}
+{% for sentence in sentences %}<p class="said">{{ sentence }}</p>{% endfor %}
+{% if doc.kind == "admission" %}
+<table class="fields">
+  <tr><td class="label">{{ words.days }}</td><td>{{ weekdays }}</td></tr>
+  <tr><td class="label">{{ words.time }}</td><td>{{ values.starts }} – {{ values.ends }}</td></tr>
+  {% if values.room %}<tr><td class="label">{{ words.room }}</td><td>{{ values.room }}</td></tr>{% endif %}
+</table>
+{% endif %}
+<table class="sign"><tr>
+  <td></td>
+  <td class="who"><div class="line">{{ words.sign_here }}<br><b>{{ values.signer_name }}</b>{% if values.signer_title %}, {{ values.signer_title }}{% endif %}<br>{{ on_behalf }}</div></td>
+</tr></table>
+{% endblock %}

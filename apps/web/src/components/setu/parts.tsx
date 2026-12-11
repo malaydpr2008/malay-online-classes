@@ -48,6 +48,18 @@ const KNOWN = [
   "page_empty",
   "page_unchanged",
   "picture_gone",
+  // slice 026
+  "no_signer",
+  "kind_off",
+  "amount",
+  "receipt_date",
+  "already_cancelled",
+  "future",
+  "day_closed",
+  "empty",
+  "not_in_batch",
+  "no_batch",
+  "valid_until",
 ] as const;
 
 /** Words for why something didn't work; a plain "try again" for what we have no words for. */

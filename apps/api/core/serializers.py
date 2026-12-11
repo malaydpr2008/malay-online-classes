@@ -26,3 +26,14 @@ class ServiceStatusSerializer(serializers.Serializer):
 
 class LivenessSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["ok"])
+
+
+class CheckSerializer(serializers.Serializer):
+    """The public check of a printed paper (slice 026 research R3): five facts, never a person."""
+
+    issuer = serializers.CharField(help_text="Who issued it: a name only")
+    kind = serializers.CharField(help_text="receipt, admission, studies, card; later more")
+    number = serializers.CharField()
+    date = serializers.DateField()
+    valid = serializers.BooleanField()
+    cancelled_on = serializers.DateField(allow_null=True)

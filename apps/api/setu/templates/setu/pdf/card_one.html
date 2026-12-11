@@ -1,0 +1,20 @@
+<div class="card">
+  {% if card.doc.cancelled %}<div class="cancelled">{{ words.cancelled }}</div>{% endif %}
+  <table class="top"><tr>
+    {% if logo %}<td class="logo"><img src="setu:logo" alt=""></td>{% endif %}
+    <td><h1>{{ card.letterhead.name }}</h1><span class="small">{{ words.phone }}: {{ card.letterhead.phone }}</span></td>
+    <td class="what">{{ words.card }}</td>
+  </tr></table>
+  <table class="body"><tr>
+    <td class="photo"><div>{% if card.photo %}<img src="setu:photo{{ card.n }}" alt="">{% endif %}</div></td>
+    <td>
+      <p class="name">{{ card.values.student_name }}</p>
+      <p>{{ words.number }}: <b>{{ card.values.student_number }}</b></p>
+      <p>{{ card.values.course }} · {{ words.batch }} {{ card.values.batch }}</p>
+      <p>{{ words.valid_until }}: <b>{{ card.until }}</b></p>
+      <p>{{ card.doc.number }}</p>
+    </td>
+    <td class="qr"><a href="{{ card.check_link }}"><img src="setu:qr{{ card.n }}" alt=""></a></td>
+  </tr></table>
+  <p class="foot">{{ words.check }} <a href="{{ card.check_link }}">{{ card.check_address }}</a> {{ words.check_code }} <span class="code">{{ card.check_code }}</span></p>
+</div>

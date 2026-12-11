@@ -3,14 +3,15 @@ import logging
 
 from django.conf import settings
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from . import health
-from .serializers import LivenessSerializer, ServiceStatusSerializer
+from . import health, verify
+from .serializers import CheckSerializer, LivenessSerializer, ServiceStatusSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -79,3 +80,28 @@ class UploadHookView(APIView):
         upload = (data.get("Event") or {}).get("Upload") or {}
         logger.info("tusd hook received: type=%s upload=%s", data.get("Type"), upload.get("ID"))
         return Response(handle(data))
+
+
+class CheckView(APIView):
+    """`GET /api/v1/check/{code}/`: is a printed paper real? (slice 026, research R3)
+
+    Anybody may ask. Every unknown code gets the same answer, and one address may ask 30 times an
+    hour, so codes can't be found by trying.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes: list[type] = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "check"
+
+    @extend_schema(
+        operation_id="check_retrieve",
+        tags=["check"],
+        responses={200: CheckSerializer, 404: OpenApiResponse(description="No document")},
+    )
+    def get(self, request: Request, code: str) -> Response:
+        found = verify.check(code)
+        response = Response(CheckSerializer(found).data) if found else Response({}, status=404)
+        response["Cache-Control"] = "no-store"  # a cancelled paper must say so at once
+        response["X-Robots-Tag"] = "noindex"
+        return response

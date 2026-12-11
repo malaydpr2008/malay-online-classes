@@ -17,7 +17,7 @@ LANGUAGES = [code for code, _ in settings.LANGUAGES]
 # Top-level slugs that would shadow a web app route or a router path (FR-013).
 RESERVED_SLUGS = frozenset(
     {
-        "accounts", "admin", "answers", "api", "auth", "blog", "cms-admin", "cms-preview",
+        "accounts", "admin", "answers", "api", "auth", "blog", "check", "cms-admin", "cms-preview",
         "cms-revalidate", "courses", "dev", "donate", "embed", "en", "feeds", "healthz", "hi",
         "institute", "institutes", "masterclass", "me", "media", "paths", "portal", "robots.txt",
         "setu", "sitemap.xml", "staff", "static", "subjects", "uploads", "vidya-setu", "_next",

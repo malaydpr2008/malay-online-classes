@@ -34,7 +34,9 @@
                           /setu/invite/{token}; slice 025: /setu/my/{id} (correct a registration), /setu/join,
                           /setu/join/{code} (the slip)
 /setu/{slug}              Inside an institute: overview, /people, /details, /records; slice 025: /courses,
-                          /registrations, /students, /form, /page
+                          /registrations, /students, /form, /page; slice 026: /documents (+ /new, /settings,
+                          /{id}), /today, /batches/{id} (attendance)
+/check, /check/{code}     Is this paper real? (slice 026; public, no names)
 /institutes/{slug}        Public page of an institute with its registration form (slice 025; `noindex` until 031)
 /portal                   Student portal (offline students)
 /staff                    Staff area (front desk, fees, attendance, reports)

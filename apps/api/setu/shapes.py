@@ -1,4 +1,4 @@
-"""What travels in slice 025: the shapes of requests and answers. No rules here."""
+"""What travels in slices 025 and 026: the shapes of requests and answers. No rules here."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from accounts.phones import normalize
 
 from . import form
 from .models import (
+    IssuedDocument,
+    Kind,
     PagePicture,
     PublicPage,
     Registration,
@@ -395,6 +397,20 @@ class MyBatchSerializer(serializers.Serializer):
     room = serializers.CharField()
 
 
+class MyMonthSerializer(serializers.Serializer):
+    month = serializers.CharField(help_text="YYYY-MM")
+    marked = serializers.IntegerField()
+    present = serializers.IntegerField()
+    absent_days = serializers.ListField(child=serializers.DateField())
+
+
+class MyDocumentSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    kind = serializers.ChoiceField(choices=Kind.choices)
+    number = serializers.CharField()
+    date = serializers.DateField()
+
+
 class MyStudentSerializer(serializers.Serializer):
     """The student's page: for the student and the connected parents (FR-009)."""
 
@@ -406,6 +422,10 @@ class MyStudentSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Student.Status.choices)
     course_name = serializers.CharField()
     batch = MyBatchSerializer(allow_null=True)
+    # slice 026
+    id = serializers.IntegerField()
+    attendance = MyMonthSerializer(many=True)
+    documents = MyDocumentSerializer(many=True)
 
 
 # ── The joining slip ─────────────────────────────────────────────────────────────────────────
@@ -418,3 +438,129 @@ class SlipSerializer(serializers.Serializer):
 
 class JoinSerializer(serializers.Serializer):
     relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)
+
+
+# ── Documents (slice 026) ────────────────────────────────────────────────────────────────────
+
+
+class DocumentSettingsSerializer(serializers.Serializer):
+    signer_name = serializers.CharField(max_length=80, allow_blank=True)
+    signer_title = serializers.CharField(max_length=60, allow_blank=True)
+    receipt_note = serializers.CharField(max_length=200, allow_blank=True)
+    kinds = serializers.ListField(
+        child=serializers.ChoiceField(choices=Kind.choices), max_length=len(Kind.values)
+    )
+
+
+class DocumentRowSerializer(serializers.Serializer):
+    """One line of the list. Never an amount: nothing to add up (FR-005)."""
+
+    id = serializers.IntegerField()
+    kind = serializers.ChoiceField(choices=Kind.choices)
+    number = serializers.CharField()
+    date = serializers.DateField()
+    name = serializers.CharField(help_text="Received from, or the student")
+    student = serializers.IntegerField(allow_null=True)
+    cancelled = serializers.BooleanField()
+
+
+class DocumentsSerializer(serializers.Serializer):
+    pages = serializers.IntegerField()
+    rows = DocumentRowSerializer(many=True)
+
+
+class DocumentSerializer(DocumentRowSerializer):
+    language = serializers.ChoiceField(choices=LANGUAGES)
+    code = serializers.CharField(help_text="As printed, for the check")
+    values = serializers.DictField(help_text="What the paper prints, fixed when it was made")
+    made_by = serializers.CharField(allow_null=True)
+    made_at = serializers.DateTimeField()
+    cancelled_at = serializers.DateTimeField(allow_null=True)
+    cancelled_by = serializers.CharField(allow_null=True)
+    reason = serializers.CharField()
+
+
+class ReceiptWriteSerializer(serializers.Serializer):
+    student = serializers.IntegerField(allow_null=True, default=None)
+    received_from = serializers.CharField(max_length=120)
+    purpose = serializers.CharField(max_length=200)
+    rupees = serializers.IntegerField(min_value=1, max_value=10_00_000)
+    way = serializers.ChoiceField(choices=IssuedDocument.Way.choices)
+    reference = serializers.CharField(max_length=40, allow_blank=True, default="")
+    date = serializers.DateField(required=False)
+    language = serializers.ChoiceField(choices=LANGUAGES)
+
+
+class MadeSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    number = serializers.CharField()
+
+
+class LetterWriteSerializer(serializers.Serializer):
+    """For an admission letter, a "studies here" letter or one identity card (slice 026 US4)."""
+
+    language = serializers.ChoiceField(choices=LANGUAGES, required=False)
+    purpose = serializers.CharField(max_length=160, allow_blank=True, default="")
+    start = serializers.DateField(required=False, help_text="Admission: from (default: joined)")
+    valid_until = serializers.DateField(required=False, help_text="Card (default: 31 March)")
+
+
+class CardsWriteSerializer(serializers.Serializer):
+    language = serializers.ChoiceField(choices=LANGUAGES)
+    valid_until = serializers.DateField(required=False, help_text="Default: 31 March")
+
+
+class CancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=200)
+
+
+# ── Attendance (slice 026 delivery B) ────────────────────────────────────────────────────────
+
+
+class TodayBatchSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    course_name = serializers.CharField()
+    starts = serializers.TimeField(format="%H:%M")
+    ends = serializers.TimeField(format="%H:%M")
+    room = serializers.CharField()
+
+
+class TodayRowSerializer(serializers.Serializer):
+    batch = TodayBatchSerializer()
+    students = serializers.IntegerField()
+    marked = serializers.BooleanField()
+    absent = serializers.IntegerField()
+
+
+class TodaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    rows = TodayRowSerializer(many=True)
+
+
+class DayLineSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    number = serializers.CharField()
+    name = serializers.CharField()
+    photo = serializers.IntegerField(allow_null=True)
+    present = serializers.BooleanField(allow_null=True, help_text="Null: not marked that day")
+
+
+class DaySerializer(serializers.Serializer):
+    batch = TodayBatchSerializer()
+    date = serializers.DateField()
+    students = DayLineSerializer(many=True)
+    saved_by = serializers.CharField(allow_null=True)
+    saved_at = serializers.DateTimeField(allow_null=True)
+    closed = serializers.BooleanField(help_text="This person may no longer change the day")
+
+
+class DayWriteSerializer(serializers.Serializer):
+    absent = serializers.ListField(child=serializers.IntegerField(), max_length=500)
+
+
+class DayLogSerializer(serializers.Serializer):
+    by = serializers.CharField(allow_null=True)
+    at = serializers.DateTimeField()
+    absent = serializers.IntegerField()
+    changed = serializers.ListField(child=serializers.CharField())

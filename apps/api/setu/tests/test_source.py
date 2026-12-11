@@ -14,12 +14,14 @@ TENANT = [
     *("Paper", "Person", "Invite", "Record"),
     *("Course", "Batch", "FormChoices", "Registration", "Student", "StudentAccess", "StudentLog"),
     *("Series", "JoinCode", "StudentPaper", "PublicPage", "PagePicture"),
+    *("DocumentSettings", "IssuedDocument", "ClassDay", "Mark", "ClassDayLog"),
 ]
 NAMED = [
     "of",
     "held_by",
     "headcount",
     "with_digest",
+    "with_code",
     "expired",
     "waiting",
     "decided_before",
