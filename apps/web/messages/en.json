@@ -363,6 +363,11 @@
         "in": "You’re in",
         "waiting": "Waiting for our team"
       }
+    },
+    "setu": {
+      "title": "Vidya Setu",
+      "cardBody": "Our free service for institutes: your people, students and events in one place.",
+      "cardOpen": "Open Vidya Setu"
     }
   },
   "cms": {
@@ -1099,5 +1104,214 @@
       "add": "Add phone number",
       "later": "Later"
     }
+  },
+  "setu": {
+    "title": "Vidya Setu",
+    "loading": "Loading…",
+    "loadFailed": "We couldn’t load this page. Reload it to try again.",
+    "failed": "That didn’t work. Please try again.",
+    "tooMany": "You have tried many times. Please wait a while.",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "kinds": {
+      "coaching": "Coaching institute",
+      "school": "School",
+      "college": "College"
+    },
+    "roles": {
+      "head": "Head",
+      "front_desk": "Front desk",
+      "page_manager": "Page manager",
+      "teacher": "Teacher"
+    },
+    "roleHints": {
+      "head": "Can do everything. Needs Telegram and a code to sign in.",
+      "front_desk": "Registrations, students, batches and documents.",
+      "page_manager": "The public page, news and events.",
+      "teacher": "Attendance and notices for their own batches."
+    },
+    "status": {
+      "waiting": "Waiting for approval",
+      "approved": "Open",
+      "declined": "Not approved",
+      "paused": "Paused"
+    },
+    "fields": {
+      "kind": "What is it?",
+      "name": "Name of the institute",
+      "city": "City",
+      "address": "Address",
+      "phone": "Phone of the institute",
+      "teaches": "What do you teach?",
+      "teachesHint": "For example: maths and science, classes 9 to 12",
+      "paper": "One paper that shows the institute is real",
+      "paperHint": "A registration paper, or a photo of your signboard. Photo or PDF, up to 5 MB. Only our owner sees it, and it is deleted 90 days after the decision.",
+      "paperKept": "We still have the paper you sent. Choose one only to replace it."
+    },
+    "errors": {
+      "required": "Please fill this in.",
+      "phone": "Enter a phone number, for example 98765 43210.",
+      "too_large": "This file is larger than 5 MB.",
+      "not_readable": "We can’t read this file. Use a JPG or PNG photo, or a PDF.",
+      "telegram_missing": "Connect Telegram first.",
+      "already_waiting": "You already have an application waiting. You can correct that one.",
+      "already_decided": "This application was already decided.",
+      "last_head": "An institute always needs a head. Give another person the role Head first.",
+      "paused": "The institute is paused. Nothing can be changed now.",
+      "role_missing": "Choose at least one role."
+    },
+    "home": {
+      "intro": "Your institutes, and the way to open a new one.",
+      "more": "What is Vidya Setu?",
+      "open": "Open",
+      "openNamed": "Open {name}",
+      "correct": "Correct and send again",
+      "look": "See or correct it",
+      "waitingBody": "We look at every application ourselves and call you. You get a message on Telegram and by email.",
+      "reason": "Reason: {reason}",
+      "none": "You aren’t in an institute yet.",
+      "apply": "Open an institute",
+      "closed": "New institutes can apply later. If your institute is already here, its head can send you an invitation."
+    },
+    "apply": {
+      "title": "Open an institute",
+      "againTitle": "Your application",
+      "intro": "It is free. We look at every application and call you before we approve it.",
+      "telegramTitle": "First: your Telegram",
+      "telegramBody": "Every institute needs Telegram: alerts and your sign-in codes come there.",
+      "continue": "Continue",
+      "notYet": "Telegram isn’t connected yet.",
+      "declined": "It wasn’t approved. The reason: {reason}",
+      "send": "Send the application",
+      "sendAgain": "Send it again",
+      "sentTitle": "Thank you! Your application is with us.",
+      "sentBody": "We will call you. When it is approved, you get a message on Telegram and by email.",
+      "back": "Back to Vidya Setu",
+      "closed": "New institutes can apply later."
+    },
+    "invite": {
+      "title": "An invitation for you",
+      "body": "{institute} in {city} invites you as: {roles}.",
+      "account": "You accept as {email}.",
+      "accept": "Accept",
+      "gone": "This invitation was used, has expired, or was taken back. Ask the head of the institute for a new one."
+    },
+    "gate": {
+      "telegramTitle": "Connect your Telegram first",
+      "telegramBody": "The head of an institute needs Telegram: your sign-in codes come there. If you blocked our bot, open it in Telegram and unblock it.",
+      "codeTitle": "Your code",
+      "codeBody": "To protect your students’ records we send a code to your Telegram, once a week on each device.",
+      "send": "Send me a code",
+      "sendAgain": "Send a new code",
+      "sent": "The code is in your Telegram. It works for 10 minutes.",
+      "code": "6-digit code",
+      "check": "Open the institute",
+      "wrong": "This code isn’t right. Try again.",
+      "expired": "This code no longer works. Ask for a new one."
+    },
+    "shell": {
+      "missing": "We can’t find this institute in your account.",
+      "paused": "This institute is paused: you can read everything, but change nothing. The reason: {reason}",
+      "yourRoles": "You are: {roles}",
+      "nav": {
+        "label": "Parts of the institute",
+        "overview": "Overview",
+        "people": "People",
+        "details": "Details",
+        "records": "What happened"
+      }
+    },
+    "overview": {
+      "title": "Overview",
+      "firstTitle": "First steps",
+      "invite": "Invite the people who work with you",
+      "inviteBody": "Front desk, page manager and teachers.",
+      "details": "Check your address and phone",
+      "detailsBody": "They will be on your papers and your public page.",
+      "soonTitle": "Coming soon",
+      "soonBody": "Your public page, courses, batches and the registration of students. We tell you when they are here.",
+      "go": "Go there"
+    },
+    "people": {
+      "title": "People",
+      "you": "you",
+      "since": "Since {date}",
+      "change": "Change roles",
+      "changeNamed": "Change the roles of {name}",
+      "save": "Save",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeSure": "{name} can no longer open this institute. Their website account stays.",
+      "removeYes": "Yes, remove",
+      "leave": "Leave this institute",
+      "leaveSure": "You can no longer open this institute. To come back you need a new invitation.",
+      "leaveYes": "Yes, leave",
+      "removed": "{name} was removed.",
+      "rolesOf": "Roles",
+      "inviteTitle": "Invite a person",
+      "inviteBody": "You get a link. Send it to the person on WhatsApp or Telegram: it works once and for 7 days.",
+      "inviteName": "Their name",
+      "inviteMake": "Make the link",
+      "linkTitle": "The link for {name} is ready",
+      "linkBody": "Send it now: we show it only this once.",
+      "link": "Link",
+      "copy": "Copy the link",
+      "copied": "Copied",
+      "whatsapp": "Send on WhatsApp",
+      "whatsappText": "{institute} invites you to Vidya Setu. Open this link and press Accept: {url}",
+      "openInvites": "Open invitations",
+      "until": "Works until {date}",
+      "withdraw": "Take back",
+      "withdrawNamed": "Take back the invitation for {name}"
+    },
+    "details": {
+      "title": "Details",
+      "nameHint": "To change the name, write to us.",
+      "save": "Save"
+    },
+    "records": {
+      "title": "What happened",
+      "intro": "Only heads see this. It can’t be changed.",
+      "former": "a former person",
+      "by": "by {name}",
+      "actions": {
+        "applied": "Application sent",
+        "corrected": "Application corrected",
+        "approved": "Institute approved",
+        "declined": "Application declined: {reason}",
+        "paused": "Institute paused: {reason}",
+        "resumed": "Institute opened again",
+        "renamed": "Name changed: {old} → {new}",
+        "head_link": "Link for a new head made",
+        "invited": "Invitation made: {roles}",
+        "invite_withdrawn": "Invitation taken back: {roles}",
+        "joined": "{subject} joined: {roles}",
+        "roles_changed": "Roles of {subject} are now: {roles}",
+        "removed": "{subject} was removed",
+        "left": "{subject} left",
+        "details_changed": "Details changed: {fields}"
+      }
+    }
+  },
+  "setuAbout": {
+    "title": "Vidya Setu: a free service for institutes",
+    "description": "Vidya Setu gives coaching institutes, schools and colleges a public page, registrations, events and documents, free of charge.",
+    "eyebrow": "Vidya Setu · Bridge of learning",
+    "lead": "Run your institute like a big one: reach more students, organise your work, print your papers. Free.",
+    "apply": "Open an institute",
+    "partsTitle": "What you get",
+    "reach": "Reach",
+    "reachBody": "A public page of your own, events, news and posters, and our help to make them known.",
+    "organise": "Organisation",
+    "organiseBody": "Registrations, students, batches and notices in one place, with a role for everybody who works with you.",
+    "documents": "Documents and attendance",
+    "documentsBody": "Receipts, forms, identity cards and letters with your name and logo. Attendance on a phone.",
+    "stepsTitle": "How you join",
+    "step1": "Sign in to our website and connect your Telegram.",
+    "step2": "Tell us about your institute, with one paper that shows it is real.",
+    "step3": "We call you and approve it. Then you can start.",
+    "soon": "We are building Vidya Setu step by step with our first institute. Applications of others open later.",
+    "safeTitle": "Your records stay yours",
+    "safeBody": "No other institute can see them, and we see only totals. We take no money, and no payment goes through this website."
   }
 }

@@ -21,9 +21,9 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 008 | Sharing & SEO | 003 | ✅ |
 | 009 | Donations + Goals/About pages | 002 | ✅ |
 | 010 | Search & recommendations | 003, 007 | ✅ |
-| 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⏸ deferred (owner, 2026-11-15) |
-| 012 | Institute II: fees, payments, receipts | 011 | ⏸ deferred |
-| 013 | Institute III: attendance, results, portal, announcements | 012 | ⏸ deferred |
+| 011 | Institute I: programs, batches, enquiries, admissions | 001, 002 | ⛔ replaced by 024–031 (owner, 2026-12-11; `docs/11-vidya-setu.md`) |
+| 012 | Institute II: fees, payments, receipts | 011 | ⛔ replaced by 024–031 (owner, 2026-12-11; `docs/11-vidya-setu.md`) |
+| 013 | Institute III: attendance, results, portal, announcements | 012 | ⛔ replaced by 024–031 (owner, 2026-12-11; `docs/11-vidya-setu.md`) |
 | 014 | Production ops | 000 (any time after 004) | ✅ (app side `specs/014-production-ops/`; server Part B: home-cloud R14, 2026-11-11) |
 | 015 | Admin workspace & dashboard | 008 | ✅ (`specs/015-admin-workspace/`) |
 | 016 | Public redesign & home page (UI library ADR, Shreeji Tutorials band) | 002, 009 | ✅ (ADR-0015: shadcn/ui) |
@@ -39,6 +39,15 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 021 | Telegram workspace I: chats, join links and requests, posts (compose, schedule, edit, pin, delete) | 020 | ✅ (`specs/021-telegram-workspace/`) |
 | 022 | Telegram workspace II: events with reminders and answers, messages to members, saved texts | 021 | ✅ (`specs/022-telegram-events/`) |
 | 023 | Automatic Telegram posts for new courses, lessons, articles and Answers | 021 | ✅ (`specs/023-automatic-posts/`) |
+| 024 | Vidya Setu opens: institutes apply, the owner approves, people and roles, separate records, codes by Telegram | 020 | 🟨 (`specs/024-vidya-setu/`) |
+| 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | ⬜ (latest 2027-02-10) |
+| 026 | Institute documents (forms, receipts, identity cards, letters) and attendance | 025 | ⬜ (2027-02-25; Shreeji starts 2027-03-01) |
+| 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
+| 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
+| 029 | Promotion: posters, institute directory, home page and Telegram promotion, reach report | 028 | ⬜ (2027-05-20) |
+| 030 | Student and parent page, notices, questions | 026 | ⬜ (2027-06-10) |
+| 031 | Ready for outside institutes: download and leaving, guides, load test | 030, owner: backup power, off-site copy, lawyer | ⬜ (July 2027) |
+| 032+ | Game profile, challenges, lobbies, tasks, mobile game connection | 027, 030 | ⏸ planned with the owner after July 2027 |
 | — | Bot inbox (members' messages to the bot) · badges on profiles · ranking tools | 022 | ⏸ (owner: "no hurry") |
 
 ---
@@ -136,26 +145,9 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
   content, similar questions while typing, command-palette global search.
 - **Acceptance:** typo queries and Hindi queries return relevant results in < 300 ms (p95).
 
-### 011 · Institute I
-- **Scope:** Program, FeePlan (definition only), Batch, Enquiry and follow-ups, admissions
-  (Student, Guardian, documents, consent), Enrollment, staff area `/staff` (front desk views),
-  program pages `/institute/programs/{p}` and blocks 26–27 (the `/institute` page and block 28 come with 017).
-- **The institute is Shreeji Tutorials** (`docs/07-institute.md`; owner, 2026-11-27). Program cards on
-  `/institute` switch from CMS content to live programs and batches. Comes after 016 and 017; should be live before
-  admissions for the April 2027 batches open (the owner sets that date).
-- **Acceptance:** web enquiry → follow-up → admission → enrollment into a batch, end to end.
-
-### 012 · Institute II
-- **Scope:** installment generation, payments with allocation, reversals, receipt numbering
-  and PDF, dues dashboard, WhatsApp reminder links, collections report.
-- **Acceptance:** fee math unit tests (installments, partial payments, late fees, transfers),
-  correct receipt sequence, a reversal keeps the audit trail.
-
-### 013 · Institute III
-- **Scope:** class sessions, mobile attendance, low-attendance alerts, exams and results, report
-  card PDF, announcements, student portal, student account invite.
-- **Acceptance:** a teacher marks attendance on a phone in < 30 s for 30 students, and the
-  student sees it in the portal.
+### 011–013 · Institute I to III
+Replaced by slices 024–031 (owner, 2026-12-11): the institute service Vidya Setu for many institutes, with reach, events and
+organisation first and light academics. No fee plans, dues, payments or exam planning. Plan: `docs/11-vidya-setu.md`.
 
 ### 014 · Production ops
 - **Scheduled now** (owner, 2026-11-10): deployment comes before the institute slices 011–013. Spec: `specs/014-production-ops/`.
@@ -327,6 +319,14 @@ members in < 5 min within limits (fake Bot API); RSVP counts match taps.
 ### 023 · Automatic posts
 Publishing a new course, article or Answer makes a Post for the chats chosen for that
 kind, as a draft or sent at once (owner's choice per kind). New lessons: one post a day per course (D15).
+
+### 024–031 · Vidya Setu (owner, 2026-12-11)
+**Read first:** `docs/11-vidya-setu.md` (plan, decisions V1–V13, part 10 for the shape of the code).
+
+### 024 · Vidya Setu opens
+A member of our staff applies for an institute (Telegram connected), the owner approves or declines, the head invites people
+and gives roles, a code by Telegram guards the work area, the owner sees totals only and can pause. **Acceptance:** another
+institute's person gets 404 on every address; an invite works once; an institute never loses its last head.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

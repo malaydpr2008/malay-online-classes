@@ -1,0 +1,87 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { buttonClasses } from "@/components/ui/button";
+import { cardClasses } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { getSetu, type Place, type Setu } from "@/lib/setu";
+import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
+
+/** `/setu`: the person's institutes and applications, and the way to open one (024 FR-001). */
+export function SetuHome() {
+  const t = useTranslations("setu");
+  const [found, setFound] = useState<Setu | "failed" | null>(null);
+
+  useEffect(() => {
+    void getSetu().then(({ data }) => setFound(data ?? "failed"));
+  }, []);
+
+  return (
+    <Part
+      title={t("title")}
+      intro={
+        <>
+          {t("home.intro")}{" "}
+          <Link href="/vidya-setu" prefetch={false} className="font-semibold text-text underline">
+            {t("home.more")}
+          </Link>
+        </>
+      }
+    >
+      {found === null ? (
+        <Loading />
+      ) : found === "failed" ? (
+        <Alert variant="warning">{t("loadFailed")}</Alert>
+      ) : (
+        <>
+          {found.institutes.length ? (
+            <ul className="space-y-4" data-testid="setu-places">
+              {found.institutes.map((place) => (
+                <PlaceCard key={place.slug} place={place} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-text">{t("home.none")}</p>
+          )}
+          {!found.may_apply ? (
+            <Alert>{t("home.closed")}</Alert>
+          ) : found.institutes.some((place) => place.status === "waiting") ? null : (
+            <Link href="/setu/apply" prefetch={false} className={buttonClasses({ size: "lg" })}>
+              {t("home.apply")}
+            </Link>
+          )}
+        </>
+      )}
+    </Part>
+  );
+}
+
+function PlaceCard({ place }: { place: Place }) {
+  const t = useTranslations("setu.home");
+  const roleNames = useRoleNames();
+  const inside = place.status === "approved" || place.status === "paused";
+  return (
+    <li className={cardClasses({ className: "flex flex-wrap items-center justify-between gap-4 p-5" })}>
+      <div className="min-w-0 space-y-1.5">
+        <h3 className="text-lg font-semibold break-words text-text">{place.name}</h3>
+        <p className="text-sm text-muted">
+          {place.city}
+          {place.roles.length ? ` · ${roleNames(place.roles)}` : null}
+        </p>
+        <StatusBadge status={place.status} />
+        {place.status === "waiting" ? <p className="max-w-prose text-sm text-text">{t("waitingBody")}</p> : null}
+        {place.reason ? <p className="text-sm text-text">{t("reason", { reason: place.reason })}</p> : null}
+      </div>
+      <Link
+        href={inside ? `/setu/${place.slug}` : `/setu/apply/${place.slug}`}
+        prefetch={false}
+        className={buttonClasses({ variant: inside ? "primary" : "outline" })}
+        aria-label={inside ? t("openNamed", { name: place.name }) : undefined}
+      >
+        {t(inside ? "open" : place.status === "declined" ? "correct" : "look")}
+      </Link>
+    </li>
+  );
+}

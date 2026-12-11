@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "blog",  # slice 018: articles, categories, authors, the Writer role
     "profiles",  # slice 019: member profile questions and answers
     "telegram",  # slice 020: the Telegram bot, member connections and consent
+    "setu",  # slice 024: Vidya Setu, the institute service (docs/11-vidya-setu.md)
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")
@@ -210,6 +211,9 @@ REST_FRAMEWORK = {
         "search_similar": "30/min",
         "edit_link": "60/min",  # 018b: staff only, one per page view
         "telegram_code": "20/hour",  # slice 020: one-time connect links
+        "setu_write": "60/min",  # slice 024, per person
+        "setu_apply": "20/hour",
+        "setu_code": "6/hour",  # codes a head may ask for
     },
 }
 
@@ -239,6 +243,11 @@ SPECTACULAR_SETTINGS = {
         "LanguageEnum": "accounts.models.User.Language",
         "ConsentActionEnum": "accounts.models.ConsentRecord.Action",
         "TelegramPhoneEnum": ["verified", "not_shared", "mismatch"],
+        "InstituteStatusEnum": "setu.models.Institute.Status",  # slice 024
+        "InstituteKindEnum": "setu.models.Institute.Kind",
+        "InstituteRoleEnum": "setu.models.Role",
+        "InstituteRecordEnum": "setu.models.Record.Action",
+        "InstituteGateEnum": ["telegram", "code", "open"],
         "DataExportStatusEnum": "accounts.models.DataExport.Status",
         "CourseLevelEnum": "courses.models.Level",
         "CourseFormatEnum": "courses.models.Format",
@@ -317,6 +326,7 @@ CELERY_BEAT_SCHEDULE = {
     "search-prune": {"task": "search.prune", "schedule": crontab(hour=3, minute=40)},  # UTC
     # slice 020: expired connect codes, and handled-update rows older than a week
     "telegram-purge": {"task": "telegram.purge", "schedule": crontab(hour=3, minute=50)},  # UTC
+    "setu-purge": {"task": "setu.purge", "schedule": crontab(hour=3, minute=20)},  # UTC, slice 024
     # slice 021: scheduled posts and what a stopped worker left; rights and counts of our chats
     "telegram-due": {"task": "telegram.due", "schedule": 60.0},
     "telegram-notice-new": {"task": "telegram.notice_new", "schedule": 60.0},  # slice 023

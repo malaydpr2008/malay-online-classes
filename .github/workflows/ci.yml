@@ -347,6 +347,10 @@ jobs:
           nohup pnpm start --port 3100 > /tmp/web.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null "$url"
           for _ in 1 2 3; do curl --fail --silent --output /dev/null "$url"; done
+          # The runner is still busy after the build and the services' start: the first of three loads then ran at half
+          # speed and failed main twice on 2026-12-11 (0.54, 0.72, 1.0). Wait until it is idle, at most 90 s.
+          for _ in $(seq 18); do awk '{exit !($1 < 0.7)}' /proc/loadavg && break; sleep 5; done
+          echo "load before measuring: $(cat /proc/loadavg)"
           # script_report legs: every assertion stays, script size warns instead of failing
           config=./lighthouserc.json
           if [ "${{ matrix.script_report == true }}" = "true" ]; then

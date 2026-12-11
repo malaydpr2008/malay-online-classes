@@ -86,11 +86,18 @@ def telegram_export(user: User) -> dict[str, Any] | None:
     return export_section(user)
 
 
+def institutes_export(user: User) -> dict[str, Any]:
+    """Vidya Setu: places and applications (024 FR-017); lazy, as learning_export."""
+    from setu.privacy import export_section
+
+    return export_section(user)
+
+
 def export_payload(user: User) -> dict[str, Any]:
     """Everything we hold about the user, minus secrets (password hash, TOTP keys, tokens)."""
     events = AuthEvent.objects.filter(Q(actor=user) | Q(target=user)).order_by("created_at")
     return {
-        "format_version": 8,
+        "format_version": 9,
         "generated_at": timezone.now().isoformat(),
         "profile": {
             "email": user.email,
@@ -149,6 +156,7 @@ def export_payload(user: User) -> dict[str, Any]:
         "questions": questions_export(user),
         "profile_details": profile_details_export(user),
         "telegram": telegram_export(user),
+        "institutes": institutes_export(user),
         "prompts": {
             "phone_later_at": _iso(user.phone_prompt_later_at),
             "details_note_dismissed_at": _iso(user.details_note_dismissed_at),

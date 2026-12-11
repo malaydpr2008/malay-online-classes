@@ -24,9 +24,10 @@ const POLL_MS = 3000;
 /**
  * `/me/telegram` (slice 020): the tick gives a one-use link to our bot; while that link lives the page asks every
  * 3 seconds (not while hidden) whether Start was pressed and the phone shared, so it changes by itself (FR-007).
+ * `required`: where it isn't optional (institutes, slice 024), the words that say so are left out.
  * Coming back to the page always asks once more. What counts as connected or verified is the API's answer only.
  */
-export function TelegramConnect() {
+export function TelegramConnect({ required = false }: { required?: boolean }) {
   const t = useTranslations("me.telegram");
   const [state, setState] = useState<TelegramState | "unavailable" | "failed" | null>(null);
   const [link, setLink] = useState<TelegramLink | null>(null);
@@ -98,7 +99,7 @@ export function TelegramConnect() {
     <div className="max-w-xl space-y-6" data-telegram>
       <div className="space-y-2">
         <h2 className="text-xl font-semibold text-text">{t("title")}</h2>
-        <p className="text-muted">{t("intro")}</p>
+        {required ? null : <p className="text-muted">{t("intro")}</p>}
       </div>
       {notice ? <Notice>{notice}</Notice> : null}
       <ErrorSummary errors={error ? [error] : []} />

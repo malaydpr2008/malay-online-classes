@@ -124,6 +124,11 @@ days). `SavedText` starts a post. Details: `docs/10-profile-and-telegram.md` §6
 **Automatic Telegram posts (built, slice 023):** `AutoRule` (one per kind of page) → `Post` with `source` and
 `source_key`; `Noticed` (kind + `translation_key`, once) remembers every page that was new.
 
+**Vidya Setu (built, slice 024; app `setu`):** `Institute` (status waiting → approved ⇄ paused, or declined → sent again)
+→ `Person` (one per account and institute, with one or more of four roles; an institute always keeps a head), `Invite`
+(hash of a link, 7 days, one use), `Record` (append-only, for its heads) and `Paper` (90 days). `StepCode`: the head's code
+by Telegram. Nothing in other apps points at an institute. Details: `docs/11-vidya-setu.md`.
+
 Badges and ranking scores are reserved for later.
 
 ## Institute

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from collections.abc import Callable
 
 from django.conf import settings
 
@@ -27,9 +28,28 @@ def webhook_secret() -> str:
     ).hexdigest()
 
 
+_also_for: list[Callable[[User], bool]] = []
+
+
+def also_for(rule: Callable[[User], bool]) -> None:
+    """An app names more people who may connect, whatever the switch says (slice 024 R5)."""
+    _also_for.append(rule)
+
+
 def available_to(user: User) -> bool:
     """May this member connect? Staff only until an Admin opens it to all (FR-003)."""
-    return configured() and (user.is_staff or bool(TelegramSettings.load().open_to_members))
+    if not configured():
+        return False
+    if user.is_staff or TelegramSettings.load().open_to_members:
+        return True
+    return any(rule(user) for rule in _also_for)
+
+
+def reaches(user: User) -> bool:
+    """Connected, and the bot isn't blocked: something they ask for will arrive."""
+    return (
+        configured() and TelegramAccount.objects.filter(user=user, blocked_at__isnull=True).exists()
+    )
 
 
 def shown_to(user: User) -> bool:

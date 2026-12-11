@@ -25,6 +25,8 @@ class MeSerializer(serializers.ModelSerializer):
     # slice 020: the phone was proven from Telegram; this member may connect Telegram
     phone_verified = serializers.SerializerMethodField()
     telegram_available = serializers.SerializerMethodField()
+    # slice 024: this member may open an institute, or belongs to one
+    setu_available = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -46,6 +48,7 @@ class MeSerializer(serializers.ModelSerializer):
             "details_note_dismissed",
             "phone_verified",
             "telegram_available",
+            "setu_available",
         ]
         read_only_fields = fields
 
@@ -77,6 +80,11 @@ class MeSerializer(serializers.ModelSerializer):
 
     def get_telegram_available(self, user: User) -> bool:
         from telegram.access import shown_to  # lazy: accounts loads before telegram
+
+        return shown_to(user)
+
+    def get_setu_available(self, user: User) -> bool:
+        from setu.access import shown_to  # lazy: accounts loads before setu
 
         return shown_to(user)
 

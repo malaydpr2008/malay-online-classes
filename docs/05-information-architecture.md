@@ -29,6 +29,10 @@
 /me/telegram              Connect Telegram (slice 020), your groups (slice 021)
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
+/vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
+/setu                     My institutes and applications (slice 024); /setu/apply, /setu/apply/{slug},
+                          /setu/invite/{token}
+/setu/{slug}              Inside an institute: overview, /people, /details, /records
 /portal                   Student portal (offline students)
 /staff                    Staff area (front desk, fees, attendance, reports)
 /cms-admin                Wagtail admin
@@ -259,6 +263,7 @@ comments on pages, scheduled publishing, article templates, the attention counts
 | Community | Comments to review, Suggested questions (each with its count) |
 | Telegram (slices 021 to 023) | Posts, Messages to members, Events, Saved texts, Automatic posts, Chats, Join requests (`docs/10-profile-and-telegram.md` §7) |
 | Donations | donation reports |
+| Vidya Setu (slice 024) | Institutes that applied, all institutes, who may open one (Super Admin only) |
 | Reports | Course analytics, Shares, Learners, Audit, and Wagtail's page reports |
 | Settings | Site settings, Users and roles (opens `/admin/`), workflows, redirects, collections |
 

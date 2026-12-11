@@ -20,7 +20,8 @@ over everything else.
 | Routes, nav, visual language | `docs/05-information-architecture.md` |
 | CMS blocks | `docs/06-cms-blocks.md` |
 | Staff workspace (dashboard, menu, reports) | `docs/05-information-architecture.md` § Staff workspace, `docs/04-roles-permissions.md` |
-| Institute (fees, attendance…) | `docs/07-institute.md` |
+| Vidya Setu, the institute service (registration, documents, programs, coins) | `docs/11-vidya-setu.md` |
+| Facts about Shreeji Tutorials | `docs/07-institute.md` |
 | Member profiles, Telegram bot and workspace | `docs/10-profile-and-telegram.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
 | Server, backups, deploy | `docs/09-ops.md` |
@@ -458,6 +459,19 @@ over everything else.
 - Each chat gets its `Chat.language` (D16): `body`/`body_hi`, `PostButton.url`/`url_hi` and the page's share card
   (`sharing`), drawn when it is sent. A page that is gone can't be sent.
 - Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
+
+## Vidya Setu, the institute service (slice 024, `apps/api/setu/`, ADR-0019, docs/11)
+- **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
+  404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
+  with an `institute` uses the tenant manager.
+- Rules are in `services.py` (`Refused(code)` → 409), the gate (`telegram`, `code`, `open`) in `api.gate`; the website shows
+  what the API answers (`roles`, `gate`, `status`) and decides nothing.
+- A head always needs Telegram and a code (`step.py`, kept in the session); `telegram.access.also_for` lets these people
+  connect while Telegram is staff-only. `messages.code` is the only door for codes; its text never reaches a log.
+- An institute always keeps a head. `Record` is append-only and never holds a phone, address or email.
+- No payment details, accounts or dues of an institute, ever (owner, V5); staff see totals only.
+- Staff menu Vidya Setu: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
+  an institute".
 
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by

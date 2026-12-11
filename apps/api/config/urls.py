@@ -19,6 +19,7 @@ api_v1 = [
     path("donations/", include("donations.urls")),
     path("blog/", include("blog.urls")),
     path("telegram/", include("telegram.urls")),
+    path("setu/", include("setu.urls")),
 ]
 
 urlpatterns = [

@@ -1,0 +1,72 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<section class="workspace-section" data-testid="setu-waiting">
+  <h2 class="workspace-section__title">Waiting for you</h2>
+  {% if waiting %}
+  <div class="workspace-table-wrap">
+  <table class="listing">
+    <caption class="w-sr-only">Institutes that applied</caption>
+    <thead><tr><th scope="col">Institute</th><th scope="col">City</th><th scope="col">Sent by</th><th scope="col">Since</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+    {% for row in waiting %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.city }}</td>
+        <td>{{ row.applied_by.get_full_name|default:"—" }}</td>
+        <td>{{ row.applied_at|date:"j M Y, H:i" }}</td>
+        <td><a class="button button-small" href="{% url 'setu:institute' row.pk %}">Look at it<span class="w-sr-only">: {{ row.name }}</span></a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="workspace-calm">No application is waiting.</p>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6" data-testid="setu-institutes">
+  <h2 class="workspace-section__title">All institutes</h2>
+  <p class="workspace-note">You see totals only. Who works or learns in an institute is its own matter.</p>
+  {% if rows %}
+  <div class="workspace-table-wrap">
+  <table class="listing">
+    <caption class="w-sr-only">All institutes</caption>
+    <thead><tr><th scope="col">Institute</th><th scope="col">City</th><th scope="col">State</th><th scope="col">People</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><a href="{% url 'setu:institute' row.institute.pk %}">{{ row.institute.name }}</a></td>
+        <td>{{ row.institute.city }}</td>
+        <td>{{ row.institute.get_status_display }}{% if row.no_head %}, no head{% endif %}</td>
+        <td>{{ row.people }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="workspace-calm">No institute yet.</p>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Who may open an institute</h2>
+  <form method="post" data-testid="setu-who">{% csrf_token %}
+    <input type="hidden" name="action" value="who">
+    <fieldset>
+      <legend class="w-sr-only">Who may open an institute</legend>
+      <label class="telegram-choice"><input type="radio" name="who" value="staff"{% if not open_to_members %} checked{% endif %}> Only our own staff</label>
+      <label class="telegram-choice"><input type="radio" name="who" value="members"{% if open_to_members %} checked{% endif %}> Every member of the website</label>
+    </fieldset>
+    <p class="workspace-note">You approve each institute either way. Opening it to every member is planned for July 2027, after the lawyer's check.</p>
+    <button type="submit" class="button">Save</button>
+  </form>
+</section>
+{% endtimezone %}
+</div>
+{% endblock %}

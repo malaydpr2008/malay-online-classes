@@ -1102,6 +1102,215 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never cached, and every change counts against one limit per person. */
+        get: operations["setu_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/applications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        post: operations["setu_applications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/applications/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The applicant's own application, until it is approved. */
+        get: operations["setu_applications_retrieve"];
+        /** @description The applicant's own application, until it is approved. */
+        put: operations["setu_applications_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/code/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        post: operations["setu_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/code/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        post: operations["setu_code_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The one address that answers before the gate, with the gate's name in it. */
+        get: operations["setu_institutes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description The one address that answers before the gate, with the gate's name in it. */
+        patch: operations["setu_institutes_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/invites/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_invites_list"];
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_invites_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/invites/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_invites_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_people_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/people/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description A head takes somebody out; anybody can leave, in a paused institute too. */
+        delete: operations["setu_people_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        patch: operations["setu_people_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/records/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_records_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/invites/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never cached, and every change counts against one limit per person. */
+        get: operations["setu_invitation_retrieve"];
+        put?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        post: operations["setu_invitation_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/share-events/": {
         parameters: {
             query?: never;
@@ -1260,6 +1469,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Accepted: {
+            slug: string;
+        };
         Announcement: {
             dismissible: boolean;
             /** Format: date-time */
@@ -1307,6 +1519,25 @@ export interface components {
             page_id: number | null;
             results: components["schemas"]["QuestionCard"][];
             title: string;
+        };
+        Application: {
+            address: string;
+            city: string;
+            kind: components["schemas"]["InstituteKindEnum"];
+            name: string;
+            phone: string;
+            teaches: string;
+        };
+        /** @description What the form sends: multipart, the paper with it. A correction may leave the paper out. */
+        ApplicationFormRequest: {
+            address: string;
+            city: string;
+            kind: components["schemas"]["InstituteKindEnum"];
+            name: string;
+            /** Format: binary */
+            paper?: string;
+            phone: string;
+            teaches: string;
         };
         Applied: {
             duration: string[];
@@ -2554,6 +2785,19 @@ export interface components {
             options: components["schemas"]["CommonOptions"];
             title: string;
         };
+        /** @description With `gate` not `open`, the details are null: only what the gate's page needs. */
+        Institute: {
+            address: string | null;
+            city: string | null;
+            gate: components["schemas"]["InstituteGateEnum"];
+            name: string;
+            phone: string | null;
+            reason: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+            slug: string;
+            status: components["schemas"]["InstituteStatusEnum"];
+            teaches: string | null;
+        };
         InstituteGalleryBlock: {
             /** @description Non-empty collections only, in this order: photos, work, films */
             collections: ({
@@ -2581,10 +2825,59 @@ export interface components {
                 label: string;
             }[];
         };
+        /**
+         * @description * `telegram` - telegram
+         *     * `code` - code
+         *     * `open` - open
+         * @enum {string}
+         */
+        InstituteGateEnum: "telegram" | "code" | "open";
+        /**
+         * @description * `coaching` - Coaching institute
+         *     * `school` - School
+         *     * `college` - College
+         * @enum {string}
+         */
+        InstituteKindEnum: "coaching" | "school" | "college";
         InstitutePhoto: {
             caption: string;
             image: components["schemas"]["Image"] | null;
         };
+        /**
+         * @description * `applied` - Applied
+         *     * `corrected` - Corrected the application
+         *     * `approved` - Approved
+         *     * `declined` - Declined
+         *     * `paused` - Paused
+         *     * `resumed` - Opened again
+         *     * `renamed` - Name changed
+         *     * `head_link` - Link for a new head made
+         *     * `invited` - Invitation made
+         *     * `invite_withdrawn` - Invitation taken back
+         *     * `joined` - Joined
+         *     * `roles_changed` - Roles changed
+         *     * `removed` - Removed
+         *     * `left` - Left
+         *     * `details_changed` - Details changed
+         * @enum {string}
+         */
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed";
+        /**
+         * @description * `head` - Head
+         *     * `front_desk` - Front desk
+         *     * `page_manager` - Page manager
+         *     * `teacher` - Teacher
+         * @enum {string}
+         */
+        InstituteRoleEnum: "head" | "front_desk" | "page_manager" | "teacher";
+        /**
+         * @description * `waiting` - Waiting for you
+         *     * `approved` - Open
+         *     * `declined` - Declined
+         *     * `paused` - Paused
+         * @enum {string}
+         */
+        InstituteStatusEnum: "waiting" | "approved" | "declined" | "paused";
         Instructor: {
             bio: string;
             name: string;
@@ -2606,6 +2899,23 @@ export interface components {
             source: "chosen" | "all";
             /** @enum {string} */
             variant: "single" | "grid";
+        };
+        /** @description What the person with the link reads before they accept. */
+        Invitation: {
+            city: string;
+            institute: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+        };
+        Invite: {
+            /** Format: date-time */
+            expires_at: string;
+            id: number;
+            name: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+        };
+        InviteRequestRequest: {
+            name: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
         };
         /**
          * @description * `approval` - approval
@@ -2955,6 +3265,7 @@ export interface components {
             readonly phone_verified: boolean;
             readonly preferred_language: components["schemas"]["LanguageEnum"];
             readonly roles: string[];
+            readonly setu_available: boolean;
             readonly telegram_available: boolean;
         };
         MergeEntryRequest: {
@@ -2978,6 +3289,18 @@ export interface components {
         NamedRef: {
             name: string;
             slug: string;
+        };
+        NewInvite: {
+            /** Format: date-time */
+            expires_at: string;
+            id: number;
+            name: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+            /**
+             * Format: uri
+             * @description Shown this one time
+             */
+            url: string;
         };
         NullEnum: null;
         PageBodyBlock: {
@@ -3213,11 +3536,20 @@ export interface components {
         PatchedCommentEditRequest: {
             text?: string;
         };
+        PatchedDetailsRequest: {
+            address?: string;
+            city?: string;
+            phone?: string;
+            teaches?: string;
+        };
         PatchedMeUpdateRequest: {
             bio?: string;
             full_name?: string;
             phone?: string;
             preferred_language?: components["schemas"]["LanguageEnum"];
+        };
+        PatchedRolesRequest: {
+            roles?: components["schemas"]["InstituteRoleEnum"][];
         };
         PatchedSuggestionUpdateRequest: {
             credit_consent?: boolean;
@@ -3268,6 +3600,25 @@ export interface components {
             /** Format: uuid */
             course_key: string;
             progress: components["schemas"]["CourseProgressSummary"];
+        };
+        Person: {
+            /** @description For heads only */
+            email: string | null;
+            id: number;
+            me: boolean;
+            name: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+            /** Format: date-time */
+            since: string;
+        };
+        /** @description One institute in "my institutes": a place in it, or an application of one's own. */
+        Place: {
+            city: string;
+            name: string;
+            reason: string;
+            roles: components["schemas"]["InstituteRoleEnum"][];
+            slug: string;
+            status: components["schemas"]["InstituteStatusEnum"];
         };
         Playable: {
             /** Format: double */
@@ -3471,6 +3822,17 @@ export interface components {
             /** @enum {string} */
             style: "quote" | "pull";
             text: string;
+        };
+        Record: {
+            action: components["schemas"]["InstituteRecordEnum"];
+            /** @description Null: a former person */
+            actor: string | null;
+            /** Format: date-time */
+            at: string;
+            detail: {
+                [key: string]: unknown;
+            };
+            subject: string | null;
         };
         Redirect: {
             permanent: boolean;
@@ -3816,6 +4178,11 @@ export interface components {
             email: string;
             full_name: string;
         };
+        Setu: {
+            institutes: components["schemas"]["Place"][];
+            may_apply: boolean;
+            telegram: boolean;
+        };
         /**
          * @description * `whatsapp` - WhatsApp
          *     * `facebook` - Facebook
@@ -3959,6 +4326,9 @@ export interface components {
             heading: string;
             items: components["schemas"]["StatItem"][];
             options: components["schemas"]["CommonOptions"];
+        };
+        StepCheckRequest: {
+            code: string;
         };
         StudentWork: {
             caption: string;
@@ -6835,6 +7205,449 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SitemapSectionEntries"];
                 };
+            };
+        };
+    };
+    setu_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setu"];
+                };
+            };
+        };
+    };
+    setu_applications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ApplicationFormRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Not open to this member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description telegram_missing, already_waiting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    setu_applications_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ApplicationFormRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description already_decided, already_waiting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_code_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description telegram_missing */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_code_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepCheckRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StepCheckRequest"];
+                "multipart/form-data": components["schemas"]["StepCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description code: wrong, expired */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_institutes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institute"];
+                };
+            };
+        };
+    };
+    setu_institutes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDetailsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institute"];
+                };
+            };
+        };
+    };
+    setu_invites_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invite"][];
+                };
+            };
+        };
+    };
+    setu_invites_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InviteRequestRequest"];
+                "multipart/form-data": components["schemas"]["InviteRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewInvite"];
+                };
+            };
+        };
+    };
+    setu_invites_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_people_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"][];
+                };
+            };
+        };
+    };
+    setu_people_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description last_head */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_people_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRolesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRolesRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRolesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description last_head */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_records_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"][];
+                };
+            };
+        };
+    };
+    setu_invitation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invitation"];
+                };
+            };
+            /** @description Used, expired or wrong */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_invitation_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Used, expired or wrong */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

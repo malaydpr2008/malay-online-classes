@@ -1,8 +1,9 @@
-"""The two ways a message leaves (slice 020 research R7).
+"""The ways a message leaves (slice 020 research R7).
 
 `to_member` is the only door for a message we start: it checks the member still wants it, here
 and again in the worker. `reply` answers something the person just did in the bot, so only
-`updates.py` may call it (`tests/test_send.py` checks).
+`updates.py` may call it (`tests/test_send.py` checks). `code` sends a code the person asked for a
+moment ago on the website, whatever their updates switch says (slice 024 R4).
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from django.db import transaction
 
 from accounts.models import User
 
-from . import texts
+from . import access, texts
 from .models import JoinRequest, TelegramAccount
 from .tasks import send, turn_away
 
@@ -74,6 +75,18 @@ def greet(row: JoinRequest) -> None:
     if account is not None:
         language = row.user.preferred_language
         reply(account.tg_user_id, "join_approved", language, chat=row.chat.title)
+
+
+def code(user: User, key: str, **params: str) -> bool:
+    """False when there is no connection, or they blocked the bot."""
+    if not access.reaches(user):
+        return False
+    account = TelegramAccount.objects.get(user=user)
+    if _too_many(account.tg_user_id):
+        return False
+    body = texts.text(key, user.preferred_language, **params)
+    transaction.on_commit(lambda: send.delay(chat_id=account.tg_user_id, text=body))
+    return True
 
 
 def to_member(user: User, key: str, **params: str) -> bool:

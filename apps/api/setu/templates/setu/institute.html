@@ -1,0 +1,116 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load tz %}
+
+{% block main_content %}
+<div class="workspace-page">
+{% timezone "Asia/Kolkata" %}
+<section class="workspace-section" data-testid="setu-facts">
+  <h2 class="workspace-section__title">{{ institute.get_kind_display }}</h2>
+  <dl class="workspace-facts">
+    <dt>State</dt><dd data-testid="setu-state">{{ institute.get_status_display }}</dd>
+    {% if institute.reason %}<dt>Reason</dt><dd>{{ institute.reason }}</dd>{% endif %}
+    <dt>Address</dt><dd>{{ institute.address }}, {{ institute.city }}</dd>
+    <dt>Phone</dt><dd><a href="tel:{{ institute.phone }}">{{ institute.phone }}</a></dd>
+    <dt>Teaches</dt><dd>{{ institute.teaches }}</dd>
+    <dt>Sent on</dt><dd>{{ institute.applied_at|date:"j M Y, H:i" }}</dd>
+    {% if institute.was_approved %}
+    <dt>People</dt><dd>{{ people }} ({{ heads }} with the role Head)</dd>
+    {% endif %}
+  </dl>
+  {% if paper %}
+  <p class="w-mt-4"><a class="button button-secondary" href="{% url 'setu:paper' institute.pk %}" target="_blank" rel="noreferrer">See the paper ({{ paper.get_kind_display }})</a></p>
+  {% else %}
+  <p class="workspace-note w-mt-4">The paper was deleted 90 days after the decision.</p>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Who sent it</h2>
+  {% if applicant %}
+  <dl class="workspace-facts" data-testid="setu-applicant">
+    <dt>Name</dt><dd>{{ applicant.full_name|default:"—" }}</dd>
+    <dt>Email</dt><dd><a href="mailto:{{ applicant.email }}">{{ applicant.email }}</a></dd>
+    {% if applicant.phone %}<dt>Own phone</dt><dd><a href="tel:{{ applicant.phone }}">{{ applicant.phone }}</a>{% if applicant.phone_verified %} (verified){% endif %}</dd>{% endif %}
+    <dt>Telegram</dt><dd>{% if telegram %}{% if telegram.username %}@{{ telegram.username }}{% else %}Connected{% endif %}{% else %}Not connected{% endif %}</dd>
+  </dl>
+  {% else %}
+  <p class="workspace-calm">This person deleted their account.</p>
+  {% endif %}
+</section>
+
+{% if head_link %}
+<section class="workspace-section w-mt-6" data-testid="setu-head-link">
+  <h2 class="workspace-section__title">The link for a new head</h2>
+  <p>Send it only to the person who shall lead {{ institute.name }}. It works once and for 7 days, and is shown only now.</p>
+  <p><label for="head-link" class="w-field__label">Link</label>
+  <input type="text" id="head-link" readonly value="{{ head_link }}"></p>
+</section>
+{% endif %}
+
+<section class="workspace-section w-mt-6" data-testid="setu-steps">
+  <h2 class="workspace-section__title">What to do</h2>
+  {% if institute.status == "waiting" %}
+  <p class="workspace-note">Call them first: is the institute real, and does this person lead it?</p>
+  <details class="w-mt-4">
+    <summary class="button">Approve</summary>
+    <p class="workspace-note">They become the head and can start at once. Their public page comes later and waits for your check.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="approve" class="button">Yes, approve {{ institute.name }}</button>
+    </form>
+  </details>
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Decline</summary>
+    <form method="post">{% csrf_token %}
+      <label for="decline-reason" class="w-field__label">The reason (they read it, and can correct and send it again)</label>
+      <textarea id="decline-reason" name="reason" rows="3" maxlength="500" required></textarea>
+      <button type="submit" name="action" value="decline" class="button serious">Decline it</button>
+    </form>
+  </details>
+  {% elif institute.status == "approved" %}
+  <details>
+    <summary class="button button-secondary">Pause</summary>
+    <form method="post">{% csrf_token %}
+      <label for="pause-reason" class="w-field__label">The reason (its heads read it)</label>
+      <textarea id="pause-reason" name="reason" rows="3" maxlength="500" required></textarea>
+      <p class="workspace-note">Its people still read everything, but change nothing until you open it again.</p>
+      <button type="submit" name="action" value="pause" class="button serious">Pause it</button>
+    </form>
+  </details>
+  {% elif institute.status == "paused" %}
+  <form method="post">{% csrf_token %}
+    <button type="submit" name="action" value="resume" class="button">Open it again</button>
+  </form>
+  {% else %}
+  <p class="workspace-calm">Declined. They can correct it and send it again; then it waits for you.</p>
+  {% endif %}
+
+  {% if institute.was_approved %}
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Change the name</summary>
+    <form method="post">{% csrf_token %}
+      <label for="new-name" class="w-field__label">Name</label>
+      <input type="text" id="new-name" name="name" value="{{ institute.name }}" maxlength="120" required>
+      <button type="submit" name="action" value="rename" class="button">Save the name</button>
+    </form>
+  </details>
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Make a link for a new head</summary>
+    <p class="workspace-note">For the day when the head lost their account. Whoever opens the link and accepts can do everything in this institute.</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" name="action" value="head_link" class="button">Make the link</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="workspace-section w-mt-6" data-testid="setu-record">
+  <h2 class="workspace-section__title">What happened</h2>
+  <ul>
+  {% for row in records %}
+    <li>{{ row.created_at|date:"j M Y, H:i" }}: {{ row.get_action_display }}{% if row.actor %} by {{ row.actor.get_full_name }}{% endif %}{% if row.detail.reason %} ({{ row.detail.reason }}){% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endtimezone %}
+</div>
+{% endblock %}
