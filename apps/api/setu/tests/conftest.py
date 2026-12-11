@@ -15,7 +15,7 @@ from rest_framework.test import APIClient
 
 from accounts import roles
 from accounts.models import User
-from setu import courses, form, papers, registrations, students
+from setu import courses, form, registrations, student_papers, students
 from setu.models import Institute, Person
 from telegram.models import TelegramAccount
 
@@ -146,7 +146,7 @@ def student_in(institute: Institute) -> dict[str, Any]:
     student = registrations.accept(sent_to(institute, course, parent), make("Desk"), batch=batch.pk)
     access = students.StudentAccess.objects.of(institute).get(student=student)
     waits = sent_to(institute, course, name="Ravi Shah")
-    picture = papers.add(student, make("Desk"), "photo", "", photo((30, 40)))
+    picture = student_papers.add(student, make("Desk"), "photo", "", photo((30, 40)))
     return {
         "course": course,
         "batch": batch,

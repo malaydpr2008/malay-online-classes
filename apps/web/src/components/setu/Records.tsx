@@ -56,6 +56,7 @@ function Row({ row }: { row: InstituteRecord }) {
           reason: text(detail.reason),
           name: text(detail.name),
           number: text(detail.number),
+          count: Number(detail.count) || 0,
           old: text(detail.old),
           new: text(detail.new),
           fields: changed.map((name) => fields(name)).join(", "),

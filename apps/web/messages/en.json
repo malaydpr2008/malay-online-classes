@@ -1176,7 +1176,11 @@
       "choice": "Choose one from the list.",
       "date": "Enter a correct date of birth.",
       "agreement": "A parent or guardian must agree.",
-      "choices": "Give at least two answers to choose from."
+      "choices": "Give at least two answers to choose from.",
+      "paper_too_large": "This file is too large. A photo may have 5 MB, a PDF 2 MB.",
+      "slip_gone": "This code doesn’t work. It may be mistyped, already used or too old. Ask the institute for a new slip.",
+      "already_connected": "You already see this student. Keep the slip for somebody else of the family.",
+      "self_taken": "The student is already here with another account. Choose parent or guardian, or ask the institute."
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
@@ -1189,7 +1193,9 @@
       "reason": "Reason: {reason}",
       "none": "You aren’t in an institute yet.",
       "apply": "Open an institute",
-      "closed": "New institutes can apply later. If your institute is already here, its head can send you an invitation."
+      "closed": "New institutes can apply later. If your institute is already here, its head can send you an invitation.",
+      "slipBody": "Did your institute give you a slip with a code?",
+      "slip": "Use the slip"
     },
     "apply": {
       "title": "Open an institute",
@@ -1251,7 +1257,7 @@
       "details": "Check your address and phone",
       "detailsBody": "They will be on your papers and your public page.",
       "soonTitle": "Coming soon",
-      "soonBody": "Your public page, joining slips and papers to print, and your events. We tell you when they are here.",
+      "soonBody": "Your public page and your events. We tell you when they are here.",
       "go": "Go there",
       "course": "Add your courses and batches",
       "courseBody": "People choose a course when they register.",
@@ -1323,7 +1329,8 @@
         "batch_saved": "Batch saved: {name}",
         "batch_deleted": "Batch deleted: {name}",
         "form_changed": "Registration form changed",
-        "student_deleted": "Student {number} deleted: {reason}"
+        "student_deleted": "Student {number} deleted: {reason}",
+        "students_downloaded": "List of students downloaded ({count})"
       }
     },
     "registrationStatus": {
@@ -1428,7 +1435,12 @@
       "declineYes": "Yes, don’t accept",
       "declined": "It wasn’t accepted. They are told the reason.",
       "reason": "The reason",
-      "reasonHint": "They read it, so write it kindly."
+      "reasonHint": "They read it, so write it kindly.",
+      "byHand": "Somebody fills it in by hand? Print the form:",
+      "print": {
+        "hi": "in Hindi",
+        "en": "in English"
+      }
     },
     "formSettings": {
       "title": "Registration form",
@@ -1486,7 +1498,7 @@
       "deleteReason": "Why is it deleted?",
       "deleteYes": "Yes, delete for good",
       "accounts": "Who sees this student on the website",
-      "noAccounts": "Nobody yet. Whoever registers on the website is connected by itself; a joining slip for the others comes soon.",
+      "noAccounts": "Nobody yet. Whoever registers on the website is connected by itself. Give the others a joining slip.",
       "relations": {
         "self": "The student",
         "parent": "Parent"
@@ -1504,8 +1516,13 @@
         "left": "Left",
         "back": "Came back",
         "connected": "Account connected",
-        "disconnected": "Account removed"
-      }
+        "disconnected": "Account removed",
+        "paper_added": "{kind, select, photo {Photo added} other {Paper added}}",
+        "paper_removed": "{kind, select, photo {Photo deleted} other {Paper deleted}}",
+        "slip": "Joining slip made"
+      },
+      "download": "Download the list for Excel",
+      "downloadBody": "All students with everything you keep about them. Keep the file safe. “What happened” notes who downloaded it."
     },
     "register": {
       "title": "Register",
@@ -1540,6 +1557,45 @@
       "takeBackYes": "Yes, take it back",
       "takenBack": "The registration was taken back.",
       "gone": "This registration was already decided or taken back."
+    },
+    "join": {
+      "title": "Your slip from the institute",
+      "intro": "With the code on it you see the batch and times of the student in your account.",
+      "code": "Code on the slip",
+      "codeHint": "8 letters and digits, like ABCD-2345.",
+      "next": "Next",
+      "found": "This slip is for {name} at {institute}.",
+      "who": "Who are you?",
+      "whoMissing": "Choose who you are.",
+      "parent": "Parent or guardian of {name}",
+      "self": "I am {name}",
+      "account": "You connect as {email}.",
+      "connect": "Connect",
+      "other": "Another code"
+    },
+    "papers": {
+      "print": "To print",
+      "slipBody": "With the joining slip the student and the parents see batch and times in their own account. One slip is for one person and works for 30 days; a new one ends the one before.",
+      "language": "Language of the paper",
+      "slip": "Make a joining slip",
+      "slipMade": "The slip is in your downloads. Print it, or send it to the family.",
+      "form": "Registration form, filled in",
+      "title": "Photo and papers",
+      "photo": "Photo",
+      "photoOf": "Photo of {name}",
+      "paper": "Paper",
+      "addPhoto": "Add the photo",
+      "newPhoto": "Change the photo",
+      "addPaper": "Add a paper",
+      "name": "What is it?",
+      "nameHint": "For example: mark sheet of class 9.",
+      "file": "File",
+      "photoHint": "JPG or PNG, up to 5 MB.",
+      "fileHint": "Photo up to 5 MB or PDF up to 2 MB. Only what you really need.",
+      "full": "Five papers are kept for a student. Delete one to add another.",
+      "delete": "Delete",
+      "deleteNamed": "Delete: {name}",
+      "deleted": "Deleted."
     }
   },
   "setuAbout": {

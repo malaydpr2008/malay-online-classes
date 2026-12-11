@@ -33,7 +33,7 @@ fetcher opens nothing but these files, so a text typed by somebody can't load an
 considered: on phones it is hard to find, and WhatsApp needs a file. *ReportLab* doesn't shape Hindi. QR: `segno` (pure
 Python, no dependency).
 
-**R9 · Photos and papers stay in PostgreSQL** for now: photo at most 800 px, papers 1,600 px or a PDF of at most 2 MB, five
+**R9 · Photos and papers stay in PostgreSQL** for now: photo at most 480 px (sharp at passport size, and a batch of them opens fast), papers 1,600 px or a PDF of at most 2 MB, five
 per student. 300 students are about 150 MB. A private folder needs a change on the server and in its backup; decided in 031.
 
 **R10 · The student's history** is its own table `StudentLog`, not `Record`: it goes with the student. Opening a record is

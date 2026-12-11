@@ -57,6 +57,16 @@ export function SetuHome() {
               {t("home.apply")}
             </Link>
           )}
+          <p className="text-text">
+            {t("home.slipBody")}{" "}
+            <Link
+              href="/setu/join"
+              prefetch={false}
+              className="inline-flex min-h-11 items-center font-semibold underline"
+            >
+              {t("home.slip")}
+            </Link>
+          </p>
         </>
       )}
     </Part>

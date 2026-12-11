@@ -16,7 +16,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import courses, download, form, papers, registrations, slips, students
+from . import courses, download, form, papers, registrations, slips, student_papers, students
 from .api import InstituteView, _name, _user
 from .models import (
     Batch,
@@ -650,7 +650,7 @@ class StudentFormView(OneStudent):
             language_of(request, student.language),
             student=student,
             answers=typed_in(student),
-            photo=papers.photo_of(student),
+            photo=student_papers.photo_of(student),
         )
         return sent_file(made, "application/pdf", f"form-{student.number}.pdf")
 
@@ -669,7 +669,7 @@ class StudentPapersView(OneStudent):
         student = self.student(pk)
         values = checked(StudentPaperFormSerializer, request.data)
         try:
-            paper = papers.add(
+            paper = student_papers.add(
                 student, _user(request), values["kind"], values["name"], values["file"]
             )
         except papers.BadPaper as error:
@@ -702,7 +702,7 @@ class StudentPaperView(InstituteView):
         operation_id="setu_students_papers_destroy", tags=["setu"], responses={204: None}
     )
     def delete(self, request: Request, slug: str, pk: int, paper: int) -> Response:
-        papers.remove(self.paper(pk, paper), _user(request))
+        student_papers.remove(self.paper(pk, paper), _user(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

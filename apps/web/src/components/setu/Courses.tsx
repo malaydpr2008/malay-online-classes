@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import type { Schemas } from "@moc/api-client";
 import { ErrorSummary, TextField } from "@/components/auth/fields";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import {
   addBatch,
   type Batch,
   changeBatch,
+  classmatePhotoAddress,
   type Course,
   deleteBatch,
   deleteCourse,
@@ -354,10 +356,10 @@ function BatchRow({
   );
 }
 
-/** Names and numbers only: what a teacher may see (research R13). */
+/** Names, numbers and photos only: what a teacher may see (research R13). */
 function Classmates({ slug, batch }: { slug: string; batch: number }) {
   const t = useTranslations("setu");
-  const [rows, setRows] = useState<{ number: string; name: string }[] | "failed" | null>(null);
+  const [rows, setRows] = useState<Schemas["Classmate"][] | "failed" | null>(null);
 
   useEffect(() => {
     void getBatchStudents(slug, batch).then(({ data }) => setRows(data ?? "failed"));
@@ -368,8 +370,21 @@ function Classmates({ slug, batch }: { slug: string; batch: number }) {
   return (
     <ol className="grid gap-x-6 gap-y-1 border-t border-border pt-4 text-text sm:grid-cols-2">
       {rows.map((row) => (
-        <li key={row.number} className="break-words">
-          {row.name} <span className="text-sm text-muted">{row.number}</span>
+        <li key={row.number} className="flex min-w-0 items-center gap-3">
+          {row.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a private file of this institute; the name is beside it
+            <img
+              src={classmatePhotoAddress(slug, batch, row.photo)}
+              alt=""
+              width={40}
+              height={48}
+              loading="lazy"
+              className="h-12 w-10 shrink-0 rounded-md object-cover"
+            />
+          ) : null}
+          <span className="min-w-0 break-words">
+            {row.name} <span className="text-sm text-muted">{row.number}</span>
+          </span>
         </li>
       ))}
     </ol>

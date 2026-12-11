@@ -57,7 +57,7 @@ WORDS: dict[str, form.Words] = {
         "Sign in. If you are new, make a free account.",
         "साइन इन करें। नए हैं तो मुफ़्त खाता बनाएँ।",
     ),
-    "step3": ("Type this code and press Connect:", "यह कोड लिखें और “जोड़ें” दबाएँ:"),
+    "step3": ("If the website asks for a code, type this one:", "वेबसाइट कोड माँगे, तो यह लिखें:"),
     "once": ("It works once, until", "यह एक बार चलेगा, इस तारीख़ तक:"),
     "keep": (
         "Give this slip only to the student or a parent. If it is lost, ask for a new one: the old "

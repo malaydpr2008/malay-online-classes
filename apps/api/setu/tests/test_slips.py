@@ -13,7 +13,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
 
-from setu import papers, slips, students, tasks
+from setu import slips, student_papers, students, tasks
 from setu.models import Institute, JoinCode, Person, Record, StudentAccess, StudentLog, StudentPaper
 
 from .conftest import HOME, answers, api, batch_in, inside, make, open_institute, photo, student_in
@@ -127,12 +127,12 @@ def test_a_new_photo_takes_the_place_of_the_old_one(institute, head, student):
     assert [row["id"] for row in kept] == [second["id"]] != [first["id"]]
     seen = client.get(f"{one}papers/{second['id']}/")
     assert (seen["Content-Type"], seen["X-Content-Type-Options"]) == ("image/jpeg", "nosniff")
-    assert Image.open(io.BytesIO(seen.content)).size == (400, 800)
+    assert Image.open(io.BytesIO(seen.content)).size == (240, 480)
 
 
 def test_papers_are_limited_and_leave_again(institute, head, student):
     client = api(head)
-    made = [put(client, institute, student, pdf_file()) for _ in range(papers.MAX_PAPERS)]
+    made = [put(client, institute, student, pdf_file()) for _ in range(student_papers.MAX_PAPERS)]
     assert {row.status_code for row in made} == {201}
     assert put(client, institute, student, pdf_file()).json() == {"code": "too_many"}
     assert put(client, institute, student, photo(), "photo", "").status_code == 201
@@ -144,13 +144,13 @@ def test_papers_are_limited_and_leave_again(institute, head, student):
         max(Image.open(io.BytesIO(bytes(row.content))).size)
         for row in StudentPaper.objects.of(institute).filter(type="image/jpeg")
     ]
-    assert sorted(sides) == [800, 1600]
+    assert sorted(sides) == [480, 1600]
 
 
 @pytest.mark.parametrize(
     ("file", "kind", "code"),
     [
-        (lambda: pdf_file(papers.PDF_MAX + 1), "paper", "too_large"),
+        (lambda: pdf_file(student_papers.PDF_MAX + 1), "paper", "too_large"),
         (pdf_file, "photo", "not_readable"),
         (lambda: SimpleUploadedFile("x.jpg", b"<script>"), "paper", "not_readable"),
     ],

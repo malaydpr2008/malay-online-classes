@@ -8,7 +8,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { Schemas } from "@moc/api-client";
-import { getRegistrations, type RegistrationRow, type RegistrationStatus } from "@/lib/setu";
+import { emptyFormAddress, getRegistrations, type RegistrationRow, type RegistrationStatus } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, RegistrationBadge, ShareLink, useDay } from "./parts";
 
@@ -45,6 +45,18 @@ export function Registrations() {
         ) : null}
       </div>
       {sharing ? <Share slug={slug} name={institute.name} /> : null}
+      <p className="text-text">
+        {t("registrations.byHand")}{" "}
+        {(["hi", "en"] as const).map((language) => (
+          <a
+            key={language}
+            href={emptyFormAddress(slug, language)}
+            className="me-4 inline-flex min-h-11 items-center font-semibold underline"
+          >
+            {t(`registrations.print.${language}`)}
+          </a>
+        ))}
+      </p>
       {found === null ? (
         <Loading />
       ) : found === "failed" ? (

@@ -41,6 +41,10 @@ const KNOWN = [
   "date",
   "agreement",
   "choices",
+  "paper_too_large",
+  "slip_gone",
+  "already_connected",
+  "self_taken",
 ] as const;
 
 /** Words for why something didn't work; a plain "try again" for what we have no words for. */

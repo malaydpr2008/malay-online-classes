@@ -24,6 +24,7 @@ import { useInstitute } from "./InstituteShell";
 import { Loading, Part, Said, useChange, useDay, useFieldErrors, useProblem } from "./parts";
 import { getParts } from "./RegistrationPage";
 import { SeatForm } from "./SeatForm";
+import { StudentPapers, StudentPrint } from "./StudentPapers";
 
 type Found = { student: Student; parts: FormPart[]; asked: FormPart[] };
 type Open = "change" | "seat" | "left" | "delete" | null;
@@ -219,6 +220,8 @@ export function StudentPage({ id }: { id: number }) {
           <p className="max-w-prose text-text">{t("students.noAccounts")}</p>
         )}
       </section>
+      <StudentPrint slug={slug} student={student} mayDesk={mayDesk} run={run} />
+      <StudentPapers slug={slug} student={student} mayDesk={mayDesk} run={run} />
       {isHead ? <History slug={slug} id={id} parts={parts} since={student} /> : null}
       {back}
     </Part>
@@ -306,6 +309,7 @@ function History({ slug, id, parts, since }: { slug: string; id: number; parts: 
                     : "",
                   course: text(row.detail.course),
                   batch: text(row.detail.batch) || common("seat.later"),
+                  kind: text(row.detail.kind),
                 })}
               </p>
               <p className="text-sm text-muted">

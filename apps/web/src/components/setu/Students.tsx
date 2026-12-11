@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import type { Schemas } from "@moc/api-client";
 import { TextField } from "@/components/auth/fields";
@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Table, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import { type Course, getCourses, getStudents, type StudentSearch } from "@/lib/setu";
+import { type Course, getCourses, getStudents, type StudentSearch, studentsFileAddress } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part } from "./parts";
 
@@ -18,7 +18,8 @@ import { Loading, Part } from "./parts";
 export function Students() {
   const t = useTranslations("setu.students");
   const common = useTranslations("setu");
-  const { institute, mayDesk } = useInstitute();
+  const { institute, isHead, mayDesk } = useInstitute();
+  const locale = useLocale();
   const { slug } = institute;
   const [asked, setAsked] = useState<StudentSearch>({});
   const [found, setFound] = useState<Schemas["Students"] | "failed" | null>(null);
@@ -142,6 +143,17 @@ export function Students() {
               >
                 {t("after")}
               </Button>
+            </div>
+          ) : null}
+          {isHead ? (
+            <div className="space-y-2 border-t border-border pt-6">
+              <a
+                href={studentsFileAddress(slug, locale === "hi" ? "hi" : "en")}
+                className={buttonClasses({ variant: "outline" })}
+              >
+                {t("download")}
+              </a>
+              <p className="max-w-prose text-sm text-muted">{t("downloadBody")}</p>
             </div>
           ) : null}
         </>
