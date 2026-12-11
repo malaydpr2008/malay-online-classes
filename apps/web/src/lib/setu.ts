@@ -242,9 +242,13 @@ export const addStudent = (slug: string, body: Schemas["AddRequest"]) =>
 export const getStudent = (slug: string, id: number) =>
   ask<Student>(() => api().GET("/api/v1/setu/institutes/{slug}/students/{id}/", { params: { path: { slug, id } } }));
 
-export const changeStudent = (slug: string, id: number, body: Schemas["PatchedStudentWriteRequest"]) =>
+export const changeStudent = (slug: string, id: number, body: Partial<Schemas["PatchedStudentWriteRequest"]>) =>
   ask<Student>(
-    () => api().PATCH("/api/v1/setu/institutes/{slug}/students/{id}/", { params: { path: { slug, id } }, body }),
+    () =>
+      api().PATCH("/api/v1/setu/institutes/{slug}/students/{id}/", {
+        params: { path: { slug, id } },
+        body: { agreed: false, ...body },
+      }),
     true,
   );
 
