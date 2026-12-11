@@ -19,6 +19,12 @@ BUTTONS: dict[str, tuple[str, str]] = {
     "maybe": ("🤔 Maybe", "🤔 शायद"),
     "not_going": ("❌ Can't", "❌ नहीं"),
     "event_link": ("Open the link", "लिंक खोलें"),
+    # under an automatic post (slice 023)
+    "auto_course": ("Open the course", "कोर्स खोलें"),
+    "auto_masterclass": ("Watch it", "देखें"),
+    "auto_article": ("Read the article", "लेख पढ़ें"),
+    "auto_question": ("Watch the answer", "उत्तर देखें"),
+    "auto_lessons": ("Open the course", "कोर्स खोलें"),
 }
 
 TEXTS: dict[str, tuple[str, str]] = {
@@ -117,6 +123,16 @@ TEXTS: dict[str, tuple[str, str]] = {
         "This is only a preview. The buttons work once the event is announced.",
         "यह केवल झलक है। कार्यक्रम की घोषणा के बाद बटन काम करेंगे।",
     ),
+    # automatic posts (slice 023); an article and an Answer start with their own title
+    "auto_course": ("🎓 New course: {title}", "🎓 नया कोर्स: {title}"),
+    "auto_masterclass": ("🎓 New masterclass: {title}", "🎓 नई मास्टरक्लास: {title}"),
+    "auto_answer": (
+        "A new video answer is on our website.",
+        "नया वीडियो उत्तर हमारी वेबसाइट पर है।",
+    ),
+    "auto_lesson": ("▶️ New lesson in {title}", "▶️ {title} में नया पाठ"),
+    "auto_lessons": ("▶️ {number} new lessons in {title}", "▶️ {title} में {number} नए पाठ"),
+    "auto_more": ("and {number} more", "और {number}"),
     "test": (
         "Test message from Malay Online Classes. Telegram is working.",
         "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",

@@ -129,6 +129,9 @@ class TelegramSettings(BaseGenericSetting):
 # ── Slice 021: chats and posts (specs/021-telegram-workspace/data-model.md) ──────────────────
 
 
+LANGUAGES = [("en", "English"), ("hi", "हिन्दी")]
+
+
 class ChatQuerySet(models.QuerySet["Chat"]):
     def in_use(self) -> ChatQuerySet:
         return self.filter(removed_at=None)
@@ -157,6 +160,7 @@ class Chat(models.Model):
     # {"answers": {question key: [choice keys]}, "verified": bool}; empty = every connected member
     audience = models.JSONField(default=dict, blank=True)
     join_mode = models.CharField(max_length=8, choices=JoinMode.choices, default=JoinMode.OFF)
+    language = models.CharField(max_length=2, choices=LANGUAGES, default="en")  # of automatic posts
     invite_link = models.CharField(max_length=255, blank=True)
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -281,10 +285,20 @@ class JoinRequest(models.Model):
 TEXT_FEATURES = ["bold", "italic", "strikethrough", "link", "ul", "blockquote"]
 
 
+class Source(models.TextChoices):
+    """What the bot writes about by itself (slice 023)."""
+
+    COURSE = "course", "New courses"
+    ARTICLE = "article", "New articles"
+    QUESTION = "question", "New Answers"
+    LESSONS = "lessons", "New lessons"
+
+
 class Post(ClusterableModel):
     """One message for many chats, or (slice 022) for members themselves. Saving never sends;
     `posts.py` does (FR-014). An event's posts have `event` and `part`, and no text of their own:
-    `event_text.py` builds it."""
+    `event_text.py` builds it. An automatic post (slice 023) has a `source`: `auto.py` writes it,
+    and its picture is the page's share card."""
 
     class Kind(models.TextChoices):
         TEXT = "text", "Text"
@@ -323,6 +337,11 @@ class Post(ClusterableModel):
         "Event", null=True, blank=True, on_delete=models.CASCADE, related_name="posts"
     )
     part = models.CharField(max_length=12, choices=Part.choices, blank=True, default=Part.NONE)
+    source = models.CharField(max_length=8, choices=Source.choices, blank=True, default="")
+    source_key = models.UUIDField(null=True, blank=True)  # the page's `translation_key`
+    follows = models.BooleanField(
+        default=False
+    )  # the texts follow the page until staff change them
     # what became of a message to members, by `MemberDelivery.Status`; kept when its rows are gone
     counts = models.JSONField(default=dict, blank=True)
     author = models.ForeignKey(
@@ -429,6 +448,9 @@ class PostButton(Orderable):
     post = ParentalKey(Post, on_delete=models.CASCADE, related_name="buttons")
     label = models.CharField(max_length=40)
     url = models.URLField("Link", max_length=500)
+    # of an automatic post, for the chats in Hindi (slice 023)
+    label_hi = models.CharField(max_length=40, blank=True)
+    url_hi = models.URLField(max_length=500, blank=True)
 
     class Meta(Orderable.Meta):
         default_permissions = ()
@@ -677,3 +699,48 @@ class SavedText(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+# ── Slice 023: automatic posts (specs/023-automatic-posts/data-model.md) ─────────────────────
+
+
+class AutoRule(models.Model):
+    """What happens when something of this kind is new on the website. `auto.rules` makes the rows
+    on first use; staff change them on Telegram → Automatic posts."""
+
+    class Mode(models.TextChoices):
+        OFF = "off", "Nothing"
+        DRAFT = "draft", "Make a draft, I press send"
+        SEND = "send", "Send it by itself"
+
+    kind = models.CharField(max_length=8, choices=Source.choices, unique=True)
+    mode = models.CharField(max_length=5, choices=Mode.choices, default=Mode.DRAFT)
+    targets = models.JSONField(null=True, blank=True)  # as a post's; null = every chat
+    since = models.DateTimeField(default=timezone.now)  # nothing older is new
+
+    class Meta:
+        ordering = ["pk"]
+        default_permissions = ()
+
+    def __str__(self) -> str:
+        return f"automatic posts: {self.get_kind_display()}"
+
+
+class Noticed(models.Model):
+    """A page that was new once. The row stays when its post goes, so it is never new again."""
+
+    kind = models.CharField(max_length=8, choices=Source.choices)
+    key = models.UUIDField()  # `translation_key`: all languages of a page are one
+    post = models.ForeignKey(
+        Post, null=True, blank=True, on_delete=models.SET_NULL, related_name="noticed"
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(fields=["kind", "key"], name="telegram_noticed_once")
+        ]
+
+    def __str__(self) -> str:
+        return f"noticed {self.kind} {self.key}"

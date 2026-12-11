@@ -10,6 +10,7 @@ telegram_fake added --chat -1001 --by 5001   5001 makes the bot an admin of that
 telegram_fake join --chat -1001 --by 5002    5002 asks to join it
 telegram_fake tap going --chat -1001 --by 5002   5002 taps Going (maybe, not_going) under the
                                              group's latest event; prints what they read
+telegram_fake look                           the minute beat looks for new pages (slice 023)
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from typing import Any
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from telegram import chats, event_text, fake, updates
+from telegram import auto, chats, event_text, fake, updates
 
 RIGHTS = sorted({**chats.GROUP_RIGHTS, **chats.TOPIC_RIGHTS, **chats.CHANNEL_RIGHTS})
 
@@ -65,7 +66,18 @@ class Command(BaseCommand):
     help = "Play Telegram without Telegram (dev and CI only)."
 
     def add_arguments(self, parser: Any) -> None:
-        actions = ["start", "contact", "say", "sent", "fail", "group", "added", "join", "tap"]
+        actions = [
+            "start",
+            "contact",
+            "say",
+            "sent",
+            "fail",
+            "group",
+            "added",
+            "join",
+            "tap",
+            "look",
+        ]
         parser.add_argument("action", choices=actions)
         parser.add_argument("value", nargs="?", default="")
         parser.add_argument("--chat", type=int, default=5001)
@@ -94,6 +106,8 @@ class Command(BaseCommand):
             self._receive(
                 {"chat_join_request": {"chat": where, "from": sender, "user_chat_id": by}}
             )
+        elif action == "look":
+            auto.notice()
         elif action == "tap":
             query = tap(chat, by, value)
             self._receive({"callback_query": query})

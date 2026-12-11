@@ -27,6 +27,7 @@ from workspace.views import WorkspacePage
 from . import (
     access,
     audience,
+    auto,
     chats,
     client,
     delivery,
@@ -46,6 +47,7 @@ from .models import (
     Membership,
     Post,
     SavedText,
+    Source,
     TelegramAccount,
 )
 from .post_admin import next_step, summary
@@ -303,6 +305,14 @@ def send_words(verb: str, number: int, one: str, many: str) -> str:
     return f"{verb} it now to {number} {one if number == 1 else many}" if number else ""
 
 
+WHY: dict[str, str] = {
+    Source.COURSE: "a new course is on the website",
+    Source.ARTICLE: "a new article is on the website",
+    Source.QUESTION: "a new Answer is on the website",
+    Source.LESSONS: "a course has new lessons",
+}
+
+
 class PostPage(TelegramPage):
     @property
     def post_shown(self) -> Post:
@@ -362,9 +372,22 @@ class PostPage(TelegramPage):
         targets = posts.targets_of(post) if post.is_open else []
         return {
             "targets": targets,
+            **(self._automatic(post) if post.source else {}),
             "send_words": send_words("Send", len(targets), "chat", "chats"),
             "rows": post.deliveries.select_related("chat", "topic"),
             "pinned": post.deliveries.filter(pinned=True).exists(),
+        }
+
+    def _automatic(self, post: Post) -> dict[str, Any]:
+        """Slice 023: why the bot wrote it, and both languages with their share cards."""
+        hindi = delivery.body_of(post, "hi") if post.body_hi else None
+        button = post.buttons.first()
+        return {
+            "why": WHY[post.source],
+            "page_url": button.url if button else "",
+            "card": auto.card(post, "en"),
+            "card_hi": auto.card(post, "hi") if hindi else None,
+            "body_hi": mark_safe(hindi.html) if hindi else "",  # noqa: S308
         }
 
     def _members(self, post: Post) -> dict[str, Any]:

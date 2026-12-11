@@ -27,6 +27,7 @@ def urls() -> list[str]:
         "/cms-admin/telegram/chats/",
         f"/cms-admin/telegram/chats/{chat.pk}/",
         "/cms-admin/telegram/requests/",
+        "/cms-admin/telegram/automatic/",  # slice 023
         f"/cms-admin/telegram/posts/{post.pk}/",
         # slice 022
         "/cms-admin/telegram/messages/",

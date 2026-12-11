@@ -46,8 +46,9 @@ export function callsTo(chat: number) {
     method: string;
     params: {
       text?: string;
+      caption?: string;
       user_id?: number;
-      reply_markup?: { inline_keyboard?: { text: string; callback_data?: string }[][] };
+      reply_markup?: { inline_keyboard?: { text: string; callback_data?: string; url?: string }[][] };
     };
   }[];
 }

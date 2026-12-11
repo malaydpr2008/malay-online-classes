@@ -38,7 +38,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ✅ (`specs/020-telegram-link/`; live for staff; waiting for the lawyer's check before it opens to members) |
 | 021 | Telegram workspace I: chats, join links and requests, posts (compose, schedule, edit, pin, delete) | 020 | ✅ (`specs/021-telegram-workspace/`) |
 | 022 | Telegram workspace II: events with reminders and answers, messages to members, saved texts | 021 | ✅ (`specs/022-telegram-events/`) |
-| 023 | Automatic Telegram posts for new courses, articles and Answers | 021 | ⬜ |
+| 023 | Automatic Telegram posts for new courses, lessons, articles and Answers | 021 | ✅ (`specs/023-automatic-posts/`) |
 | — | Bot inbox (members' messages to the bot) · badges on profiles · ranking tools | 022 | ⏸ (owner: "no hurry") |
 
 ---
@@ -326,7 +326,7 @@ members in < 5 min within limits (fake Bot API); RSVP counts match taps.
 
 ### 023 · Automatic posts
 Publishing a new course, article or Answer makes a Post for the chats chosen for that
-kind, as a draft or sent at once (owner's choice per kind).
+kind, as a draft or sent at once (owner's choice per kind). New lessons: one post a day per course (D15).
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

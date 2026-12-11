@@ -1,0 +1,58 @@
+{% extends "wagtailadmin/generic/base.html" %}
+
+{% block main_content %}
+<div class="workspace-page">
+<p class="workspace-note">
+  When something new is on the website, the bot writes the Telegram post: the page's picture, its title, a short text and
+  a button to the page. A draft waits for you under Telegram → Posts and on the dashboard.
+</p>
+{% if waiting %}<p><a class="button" href="{{ waiting_url }}">Check the waiting drafts ({{ waiting }})</a></p>{% endif %}
+
+{% if not chats %}
+<p class="workspace-calm" data-testid="automatic-no-chats">
+  The bot is in no chat yet. Add one under <a href="{% url 'telegram:chats' %}">Telegram chats</a> first.
+</p>
+{% else %}
+<form method="post" data-testid="automatic-rules">{% csrf_token %}
+  <input type="hidden" name="action" value="rules">
+  {% for row in rows %}
+  <section class="workspace-section w-mt-6" data-kind="{{ row.rule.kind }}">
+    <h2 class="workspace-section__title">{{ row.rule.get_kind_display }}</h2>
+    <p class="workspace-note">{{ row.about }}</p>
+    <fieldset>
+      <legend class="w-sr-only">What the bot does: {{ row.rule.get_kind_display }}</legend>
+      {% for value, label in row.modes %}
+      <label class="telegram-choice"><input type="radio" name="mode_{{ row.rule.kind }}" value="{{ value }}"{% if row.rule.mode == value %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="w-mt-4">
+      <legend>For these chats</legend>
+      {% for target, chosen in row.targets %}
+      <label class="telegram-choice"><input type="checkbox" name="targets_{{ row.rule.kind }}" value="{{ target.key }}"{% if chosen %} checked{% endif %}> {{ target.label }}</label>
+      {% empty %}<p class="workspace-calm">The bot may not post in any chat yet. Telegram → Chats says what is missing.</p>
+      {% endfor %}
+    </fieldset>
+  </section>
+  {% endfor %}
+  <p class="w-mt-6"><button type="submit" class="button">Save</button></p>
+</form>
+
+<section class="workspace-section w-mt-6">
+  <h2 class="workspace-section__title">Language of each chat</h2>
+  <p class="workspace-note">Automatic posts use it. A page that exists in one language only is posted in that one.</p>
+  <form method="post" data-testid="automatic-languages">{% csrf_token %}
+    <input type="hidden" name="action" value="languages">
+    {% for chat in chats %}
+    <p>
+      <label class="w-field__label" for="language-{{ chat.pk }}">{{ chat.title }}</label>
+      <select id="language-{{ chat.pk }}" name="language_{{ chat.pk }}">
+        {% for value, label in languages %}<option value="{{ value }}"{% if chat.language == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </p>
+    {% endfor %}
+    <button type="submit" class="button">Save the languages</button>
+  </form>
+</section>
+{% endif %}
+</div>
+{% endblock %}

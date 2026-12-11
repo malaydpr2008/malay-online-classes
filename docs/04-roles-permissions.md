@@ -97,7 +97,7 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Five p
   the Learner page shows account facts and no progress. Opening a Learner's page and downloading a report are
   recorded as `AuthEvent` (`learner_viewed`, `report_exported`).
 
-## Member data (built, slice 019) and Telegram (link built, slice 020; chats and posts, 021; events and messages to members, 022; `docs/10-profile-and-telegram.md` §7–§8)
+## Member data (built, slice 019) and Telegram (link built, slice 020; chats and posts, 021; events and messages to members, 022; automatic posts, 023; `docs/10-profile-and-telegram.md` §7–§8)
 - A member's email, phone, bio and profile answers are seen by the member and staff only, never by other members
   (`profiles/tests/test_privacy.py` walks every API GET). Opening a member's page and every CSV export are
   `AuthEvent`s, as for Learners.
@@ -106,7 +106,8 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Five p
 - Settings → Telegram needs `telegram.manage_telegram` (Super Admin, Admin; migration `telegram/0002`). Connecting
   Telegram is offered to staff only until an Admin opens it there (`telegram.access`); a connected member can always
   see, stop and disconnect theirs. Staff see connected / updates / blocked and "phone verified", never the Telegram id.
-- Telegram → Posts, Messages to members, Events, Saved texts, Chats and Join requests need `telegram.run_telegram` (Super Admin, Admin; migration
+- Telegram → Posts, Messages to members, Events, Saved texts, Automatic posts, Chats and Join requests need
+  `telegram.run_telegram` (Super Admin, Admin; migration
   `telegram/0004`), and a bot token on the server. The same permission decides who may bring the bot into a group. Who
   else gets them is open (O9), e.g. a "Community manager" role later.
 

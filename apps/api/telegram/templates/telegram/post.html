@@ -16,15 +16,26 @@
 </div>
 
 <section class="workspace-section">
+  {% if post.source %}
+  <p class="workspace-note" data-testid="post-why">
+    The bot wrote this because {{ why }}.{% if post.is_open and post.follows %} It follows the page until you change its text.{% endif %}
+  </p>
+  {% if page_url %}<p><a class="button button-small button-secondary" href="{{ page_url }}" target="_blank" rel="noreferrer">Open the page</a></p>{% endif %}
+  {% if post.is_open and not card %}<p class="workspace-calm" data-testid="post-page-gone">The page isn't on the website any more, so this post can't be sent.</p>{% endif %}
+  {% endif %}
   <h3>As Telegram shows it</h3>
   {% include "telegram/_bubble.html" with testid="post-preview" %}
+  {% if post.source and body_hi %}
+  <h3 class="w-mt-4">In the chats in Hindi</h3>
+  {% include "telegram/_bubble.html" with testid="post-preview-hi" body=body_hi card=card_hi hindi=True %}
+  {% endif %}
   <p class="workspace-note">{% if post.silent %}Arrives without a sound. {% endif %}{% if post.pin %}Is pinned in each chat.{% endif %}</p>
 </section>
 
 {% if post.is_open %}
 <section class="workspace-section w-mt-6">
   <h3>Goes to</h3>
-  {% if targets %}<ul data-testid="post-targets">{% for target in targets %}<li>{{ target.label }}</li>{% endfor %}</ul>
+  {% if targets %}<ul data-testid="post-targets">{% for target in targets %}<li>{{ target.label }}{% if post.source and target.chat.language == "hi" %} (Hindi){% endif %}</li>{% endfor %}</ul>
   {% else %}<p class="workspace-calm">No chat chosen yet. Press “Change” to choose.</p>{% endif %}
 </section>
 <section class="workspace-section w-mt-6">

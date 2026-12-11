@@ -151,6 +151,13 @@ A **message to members** is a post to people instead of chats: everybody connect
 verified phone, or in certain chats. One row per member, claimed before sending, so nobody gets it twice and whoever
 sends `/stop` halfway gets nothing more. 20 a second, in batches of 10 s, so posts and emails never wait behind it.
 
+### Automatic posts (built, slice 023)
+Once a minute the bot looks for courses, articles, Answers and lessons that visitors see for the first time, and writes
+the post: the page's share card, its title and short text, and a button to the page. It is a **draft** that staff send
+(D14); per kind it can be "Send it by itself" (10 minutes later, the day's lessons at 7 pm) or "Nothing". A new lesson
+joins that day's one post for its course (D15). Each chat has a language (D16); a page written in one language only goes
+out in that one. Until staff change its text, the draft follows the page. A page makes one post ever.
+
 ### Webhook
 `POST /api/v1/telegram/webhook/` through the existing tunnel, registered with a `secret_token`; a request
 without the matching `X-Telegram-Bot-Api-Secret-Token` is refused. `TELEGRAM_BOT_TOKEN`
@@ -181,6 +188,9 @@ English).
 - A message to members is a **Post** with `to=members`, `audience` (`{answers, verified, chats}`) and `body_hi`.
   **MemberDelivery** — the post for one member: `status`, `message_ids`, `error`; kept 90 days (built, 022).
 - **SavedText** — `name`, `body`, `body_hi`: the start of a post or message (built, 022).
+- An automatic post is a **Post** with `source`, `source_key` (the page's `translation_key`) and `follows`; its button
+  has `label_hi` and `url_hi`, its chats a `language`. **AutoRule** — one per kind: `mode` (`off`·`draft`·`send`),
+  `targets` (empty = every chat), `since`. **Noticed** — `kind`, `key`, `post`: a page that was new once (built, 023).
 - **HandledUpdate** — the id, kind and outcome of each update, kept 7 days so none is handled twice; never its
   content (built, slice 020).
 - Later: **InboxMessage** (members' messages to the bot); **Badge**, **MemberBadge** (`given_by`, `visible`);
@@ -199,6 +209,7 @@ checks), and the existing Learners report grows (no second people list):
 | Telegram → **Events** (built, 022) | Announcement, reminders (IST), Going / Maybe / Can't buttons and their counts (names for connected members); change, tell the chats, cancel, delete |
 | Telegram → **Messages to members** (built, 022) | Who gets it → how many people → send or schedule → progress, stop, failures; warns from the 3rd message in 7 days (O8) |
 | Telegram → **Saved texts** (built, 022) | Texts in en/hi to start a post or message with |
+| Telegram → **Automatic posts** (built, 023) | Per kind: nothing, a draft, or by itself, and for which chats; the language of each chat. The drafts wait under Posts and on the dashboard |
 | Dashboard | A KPI row (phone given, Telegram linked, phone verified) beside the existing ones (`workspace.metrics`); "Needs your attention": pending join requests and failed sends through `workspace.attention.register`; "New post" and "New event" through `workspace.quick_actions.register` |
 
 **Automatic posts:** publishing a new course, article or Answer can make a Post (draft for staff to approve, or sent
@@ -252,6 +263,9 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D11 | Everybody's tap on an event counts; names only of registered members, the others as a code that can't be read back | 2026-12-11 |
 | D12 | Members who said Going or Maybe also get the last reminder themselves (off per event, and for whoever turned messages off) | 2026-12-11 |
 | D13 | Messages to members: a warning, never a block, once 3 went out in 7 days (the recommendation, decides O8) | 2026-12-11 |
+| D14 | Automatic posts for new courses, articles and Answers start as a draft that staff send; can be changed per kind | 2026-12-11 |
+| D15 | New lessons of a published course: one post a day per course | 2026-12-11 |
+| D16 | Automatic posts use the language set for each chat | 2026-12-11 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
