@@ -6,7 +6,7 @@ New app `setu`, migration `0001`. Nothing in other apps points here.
 
 **Institute** (audited: status): `slug` (≤ 60, unique) · `kind` (`coaching`, `school`, `college`) · `name` (≤ 120) · `city`
 (≤ 80) · `address` (≤ 300) · `phone` (E.164) · `teaches` (≤ 500) · `status` · `reason` (≤ 500: why declined or paused) ·
-`applied_by` (SET_NULL) · `applied_at` · `decided_at` · `decided_by` (SET_NULL) · `created_at`, `updated_at`.
+`applied_by` (SET_NULL; becomes the first head's `Person` when it is approved) · `applied_at` · `decided_at` · `decided_by` (SET_NULL) · `created_at`, `updated_at`.
 
 ```
 waiting ──▶ approved ⇄ paused
@@ -28,7 +28,7 @@ empty) · `created_at`. Unique (institute, user).
 
 **Record** (append-only): `institute` (CASCADE) · `action` · `actor` (SET_NULL) · `subject` (SET_NULL: the person it was done
 to) · `detail` (JSON: roles, names of changed fields, the reason; never a phone, address or email) · `created_at`.
-Actions: `applied`, `corrected`, `approved`, `declined`, `paused`, `resumed`, `invited`, `invite_withdrawn`, `joined`,
+Actions: `applied`, `corrected`, `approved`, `declined`, `paused`, `resumed`, `renamed`, `invited`, `invite_withdrawn`, `joined`,
 `roles_changed`, `removed`, `left`, `details_changed`, `head_link`.
 
 **Tenant rows** (R1): Paper, Person, Invite, Record. Their manager has `of(institute)`.

@@ -18,7 +18,7 @@ Django groups are ours and carry `is_staff`; using them would open `/cms-admin/`
 
 **R3 · The second step lives in the session.** A typed code writes `{user, until}` into the Django session (server-side,
 `cached_db`), so "this device" is the browser's session and signing out ends it. Codes: 6 digits, HMAC in the database, 10
-minutes, 5 tries, one live code per person, 5 codes an hour. Not an allauth authenticator: that would change the existing
+minutes, 5 tries, one live code per person, 6 codes an hour. Not an allauth authenticator: that would change the existing
 sign-in (D7) and ask for it on the whole website. `policy.session_used_mfa` counts instead (US3.5).
 
 **R4 · Sending the code.** `messages.to_member` respects /stop, `messages.reply` is for the bot's own talk. A third door
