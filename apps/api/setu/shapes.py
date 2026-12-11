@@ -6,12 +6,14 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from accounts.models import User
+
 from . import form
 from .models import Registration, Student, StudentAccess, StudentLog
 
 KINDS = ["text", "long", "date", "phone", "choice", "yes_no"]
 OWN_KINDS = ["text", "choice", "yes_no"]
-LANGUAGES = ["en", "hi"]
+LANGUAGES = User.Language.choices
 
 
 @extend_schema_field(OpenApiTypes.OBJECT)
@@ -84,21 +86,21 @@ class WordsSerializer(serializers.Serializer):
 
 class FormChoiceSerializer(serializers.Serializer):
     value = serializers.CharField()
-    label = WordsSerializer()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
 
 
 class FormItemSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = WordsSerializer()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
     kind = serializers.ChoiceField(choices=KINDS)
     max = serializers.IntegerField()
-    required = serializers.BooleanField()
+    required = serializers.BooleanField()  # type: ignore[assignment]  # shadows Field's (typing only)
     choices = FormChoiceSerializer(many=True)
 
 
 class FormPartSerializer(serializers.Serializer):
     key = serializers.CharField()
-    label = WordsSerializer()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
     items = FormItemSerializer(many=True)
 
 

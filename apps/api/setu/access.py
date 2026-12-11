@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from accounts.models import User
 
-from .models import Institute, Person, SetuSettings
+from .models import Institute, Person, Registration, SetuSettings, StudentAccess
 
 Status = Institute.Status
 
@@ -27,4 +27,10 @@ def applications_of(user: User) -> list[Institute]:
 
 
 def shown_to(user: User) -> bool:
-    return needs_telegram(user) or bool(applications_of(user))
+    """Also who registered somewhere, and who sees a student: their page is in Vidya Setu."""
+    return (
+        needs_telegram(user)
+        or bool(applications_of(user))
+        or StudentAccess.objects.held_by(user).exists()
+        or Registration.objects.held_by(user).exists()
+    )

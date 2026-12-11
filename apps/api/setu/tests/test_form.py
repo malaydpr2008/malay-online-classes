@@ -91,7 +91,7 @@ def test_only_a_head_changes_the_form():
     institute = open_institute((desk, ["front_desk"]))
     client = api(desk)
     assert client.get(inside(institute, "form/")).status_code == 200
-    body = {"hidden": [], "questions": []}
+    body: dict[str, list[str]] = {"hidden": [], "questions": []}
     assert client.put(inside(institute, "form/"), body, format="json").status_code == 403
 
 

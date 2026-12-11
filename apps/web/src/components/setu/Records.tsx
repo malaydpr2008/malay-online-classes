@@ -54,6 +54,8 @@ function Row({ row }: { row: InstituteRecord }) {
           subject: row.subject ?? t("former"),
           roles: roleNames(list(detail.roles) as Role[]),
           reason: text(detail.reason),
+          name: text(detail.name),
+          number: text(detail.number),
           old: text(detail.old),
           new: text(detail.new),
           fields: changed.map((name) => fields(name)).join(", "),

@@ -5,7 +5,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useS
 import { Alert } from "@/components/ui/alert";
 import { buttonClasses } from "@/components/ui/button";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { getInstitute, type Institute } from "@/lib/setu";
+import { getInstitute, type Institute, type Role } from "@/lib/setu";
 import { CodeStep } from "./CodeStep";
 import { Loading, useRoleNames } from "./parts";
 import { TelegramFirst } from "./TelegramFirst";
@@ -18,6 +18,9 @@ type Value = {
   isHead: boolean;
   /** A head in an institute that isn't paused: shows the buttons. The API decides again. */
   mayChange: boolean;
+  /** Head or front desk: courses, registrations and students (slice 025). */
+  isDesk: boolean;
+  mayDesk: boolean;
 };
 
 const InstituteContext = createContext<Value | null>(null);
@@ -28,12 +31,18 @@ export function useInstitute() {
   return value;
 }
 
+const DESK = ["head", "front_desk"] as const satisfies readonly Role[];
+// no roles: for everybody
 const PARTS = [
-  { path: "", key: "overview", headOnly: false },
-  { path: "/people", key: "people", headOnly: false },
-  { path: "/details", key: "details", headOnly: false },
-  { path: "/records", key: "records", headOnly: true },
-] as const;
+  { path: "", key: "overview", roles: [] },
+  { path: "/registrations", key: "registrations", roles: DESK },
+  { path: "/students", key: "students", roles: DESK },
+  { path: "/courses", key: "courses", roles: DESK },
+  { path: "/courses", key: "batches", roles: ["teacher"] }, // a teacher's own; the desk has them under its courses
+  { path: "/people", key: "people", roles: [] },
+  { path: "/details", key: "details", roles: [] },
+  { path: "/records", key: "records", roles: ["head"] },
+] as const satisfies readonly { path: string; key: string; roles: readonly Role[] }[];
 
 /**
  * The frame of `/setu/{slug}/…` (024): signed in, one of its people, Telegram and code for a head. Which of these is
@@ -81,7 +90,11 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
   }
 
   const isHead = institute.roles.includes("head");
+  const has = (roles: readonly Role[]) => roles.some((role) => institute.roles.includes(role));
+  const isDesk = has(DESK);
+  const approved = institute.status === "approved";
   const open = institute.gate === "open";
+  const parts = PARTS.filter(({ key, roles }) => (!roles.length || has(roles)) && !(key === "batches" && isDesk));
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6" data-testid="setu-institute">
       <p className="text-sm">
@@ -93,9 +106,9 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
       <p className="mt-1 text-muted">{t("shell.yourRoles", { roles: roleNames(institute.roles) })}</p>
       {open ? (
         <nav aria-label={t("shell.nav.label")} className="mt-6 flex gap-1 overflow-x-auto border-b border-border">
-          {PARTS.filter((part) => isHead || !part.headOnly).map(({ path, key }) => {
+          {parts.map(({ path, key }) => {
             const href = `/setu/${slug}${path}`;
-            const active = pathname === href;
+            const active = pathname === href || (path !== "" && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={key}
@@ -118,7 +131,15 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
         ) : null}
         {open ? (
           <InstituteContext.Provider
-            value={{ institute, setInstitute, reload, isHead, mayChange: isHead && institute.status === "approved" }}
+            value={{
+              institute,
+              setInstitute,
+              reload,
+              isHead,
+              mayChange: isHead && approved,
+              isDesk,
+              mayDesk: isDesk && approved,
+            }}
           >
             {children}
           </InstituteContext.Provider>

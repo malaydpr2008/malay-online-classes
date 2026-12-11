@@ -69,9 +69,9 @@ def test_from_the_form_to_the_childs_page(institute, desk, django_capture_on_com
     with django_capture_on_commit_callbacks(execute=True):
         response = send(father, institute, course)
     assert response.status_code == 201, response.json()
-    said = [call["params"]["text"] for call in fake.sent(chat_of(desk))]
+    said = fake.texts(chat_of(desk))
     assert any("A new registration came" in text for text in said)
-    letters = [*said, *(message.body + message.subject for message in mail.outbox)]
+    letters = [*said, *(f"{message.subject} {message.body}" for message in mail.outbox)]
     assert not any(word in text for text in letters for word in ("Meena", "98765", "2013"))
     assert len(mail.outbox) == 1  # the head; the front desk has Telegram
 
@@ -133,7 +133,7 @@ def test_declined_with_a_reason_and_waiting(institute, desk, django_capture_on_c
         client.post(f"{one}decline/", {"reason": "The class is full"}, format="json")
     mine = api(father, code=False).get(f"{HOME}my/registrations/").json()[0]
     assert (mine["status"], mine["reason"]) == ("declined", "The class is full")
-    assert "The class is full" in fake.sent(chat_of(father))[-1]["params"]["text"]
+    assert "The class is full" in fake.texts(chat_of(father))[-1]
     assert client.post(f"{one}waiting/").json() == {"code": "already_decided"}
 
 

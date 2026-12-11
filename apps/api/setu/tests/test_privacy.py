@@ -23,7 +23,12 @@ def test_the_export_has_places_and_applications():
     application = found["applications"][0]
     assert {key: application[key] for key in FORM} == values
     assert application["status"] == "waiting"
-    nothing = {"places": [], "applications": [], "registrations": [], "students": []}
+    nothing: dict[str, list[str]] = {
+        "places": [],
+        "applications": [],
+        "registrations": [],
+        "students": [],
+    }
     assert export_payload(make())["institutes"] == nothing
 
 

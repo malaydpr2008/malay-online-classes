@@ -7,12 +7,14 @@ import { buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { getSetu, type Place, type Setu } from "@/lib/setu";
+import { MyStudents } from "./MyStudents";
 import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
 
 /** `/setu`: the person's institutes and applications, and the way to open one (024 FR-001). */
 export function SetuHome() {
   const t = useTranslations("setu");
   const [found, setFound] = useState<Setu | "failed" | null>(null);
+  const [registered, setRegistered] = useState(false); // a parent or student needs no words about opening institutes
 
   useEffect(() => {
     void getSetu().then(({ data }) => setFound(data ?? "failed"));
@@ -36,17 +38,20 @@ export function SetuHome() {
         <Alert variant="warning">{t("loadFailed")}</Alert>
       ) : (
         <>
+          <MyStudents onFound={setRegistered} />
           {found.institutes.length ? (
             <ul className="space-y-4" data-testid="setu-places">
               {found.institutes.map((place) => (
                 <PlaceCard key={place.slug} place={place} />
               ))}
             </ul>
-          ) : (
+          ) : registered ? null : (
             <p className="text-text">{t("home.none")}</p>
           )}
           {!found.may_apply ? (
-            <Alert>{t("home.closed")}</Alert>
+            registered ? null : (
+              <Alert>{t("home.closed")}</Alert>
+            )
           ) : found.institutes.some((place) => place.status === "waiting") ? null : (
             <Link href="/setu/apply" prefetch={false} className={buttonClasses({ size: "lg" })}>
               {t("home.apply")}

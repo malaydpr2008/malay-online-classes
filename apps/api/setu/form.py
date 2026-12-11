@@ -282,7 +282,7 @@ class Answers:
         }
 
 
-NOT_AGREED = {"agreed_version": "", "agreed_name": "", "agreed_at": None}
+NOT_AGREED: dict[str, Any] = {"agreed_version": "", "agreed_name": "", "agreed_at": None}
 
 
 def read(institute: Institute, typed: Mapping[str, Any], *, agreed: bool) -> Answers:

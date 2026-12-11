@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 from django.urls import URLPattern
 from rest_framework.test import APIClient
 
@@ -73,6 +74,7 @@ def test_people_of_another_institute_find_nothing():
     ours, theirs = there["ours"], there["theirs"]
     for who in (ours["head"], ours["teacher"], make("Somebody else")):
         for pattern in INSIDE:
+            cache.clear()  # more writes than a person may make in a minute
             url = address(pattern, theirs["institute"], theirs)
             assert answers(api(who), url) == dict.fromkeys(METHODS, 404), url
     assert Person.objects.of(theirs["institute"]).count() == 2

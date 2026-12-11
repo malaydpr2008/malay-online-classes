@@ -88,7 +88,7 @@ def test_a_course_and_its_batches(institute, head):
     again = client.post(inside(institute, "courses/"), {"name": "class 10"}, format="json")
     assert again.json() == {"code": "name_taken"}
     teacher = make("Ravi")
-    body = {
+    values = {
         "name": "10-A",
         "course": course["id"],
         "days": [3, 1, 3],
@@ -97,7 +97,7 @@ def test_a_course_and_its_batches(institute, head):
         "teacher": place(institute, head).pk,
         "seats": 30,
     }
-    batch = client.post(inside(institute, "batches/"), body, format="json").json()
+    batch = client.post(inside(institute, "batches/"), values, format="json").json()
     assert (batch["days"], batch["starts"], batch["taken"]) == ([1, 3], "07:00", 0)
     assert batch["teacher"]["name"] == "Asha Head"
     wrong = client.patch(
@@ -203,6 +203,15 @@ def test_a_change_and_the_history(institute, head):
     assert log[0]["detail"] == {"fields": ["phone", "parent2_name"]}
     assert "9000000001" not in str(log)
     assert client.get(inside(institute, "students/"), {"q": "rekha"}).json()["total"] == 1
+
+
+def test_an_answer_that_is_not_asked_any_more_stays(institute, head):
+    student = student_in(institute)["student"]
+    courses.change_form(institute, head, ["city"], [])
+    one = inside(institute, f"students/{student.pk}/")
+    body = {"answers": {**CHILD, "name": "Meena K Shah"}}
+    changed = api(head).patch(one, body, format="json").json()
+    assert (changed["name"], changed["answers"]["city"]) == ("Meena K Shah", "Dungarpur")
 
 
 def test_into_another_batch_and_out(institute, head):
