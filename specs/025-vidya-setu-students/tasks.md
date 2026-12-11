@@ -11,8 +11,8 @@
 - [ ] T008 E2E: from the link to the child's page; axe, screenshots; `full-ci`, merge, deploy
 
 **A2**
-- [ ] T009 WeasyPrint, segno, fonts; form and slip PDFs, pictures compared in both languages
-- [ ] T010 Slip codes and connecting; papers and photo; history; download
+- [x] T009 WeasyPrint, segno, fonts; form and slip PDFs, pictures compared in both languages
+- [x] T010 Slip codes and connecting; papers and photo; history; download
 - [ ] T011 Web and E2E for A2; `full-ci`, merge, deploy
 
 **B**

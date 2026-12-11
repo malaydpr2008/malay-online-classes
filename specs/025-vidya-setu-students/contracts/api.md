@@ -12,7 +12,7 @@ Refusals and their order as in 024. **D** = Head or Front desk.
 | `GET, POST join/{code}/` | member | `{institute, name}` (first name only) · POST `{relation}` → 204 · 404 · 409 `slip_gone`, `already_connected`, `self_taken` · 429 (20 an hour, both together) |
 | `GET, POST institutes/{slug}/courses/` · `PATCH, DELETE …/{id}/` | D | 409 `in_use`, `name_taken` |
 | `GET, POST institutes/{slug}/batches/` · `PATCH, DELETE …/{id}/` | D; a teacher gets own ones | with `taken` · 409 `in_use`, `name_taken`, `times` |
-| `GET institutes/{slug}/batches/{id}/students/` | D, or its teacher | `[{number, name}]` (the photo with A2) |
+| `GET institutes/{slug}/batches/{id}/students/` | D, or its teacher | `[{number, name, photo}]`; the picture: `GET …/batches/{id}/photos/{photo}/` |
 | `GET, PUT institutes/{slug}/form/` | D; PUT head | hidden keys, own questions, the whole form |
 | `GET institutes/{slug}/registrations/?status=` | D | newest first, unopened for 2 days on top; `counts` |
 | `GET institutes/{slug}/registrations/{id}/` | D | everything, `same_child: [number]`; sets `opened_at` |

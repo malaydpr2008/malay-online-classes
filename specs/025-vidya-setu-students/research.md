@@ -25,7 +25,8 @@ look like `2027-0001` and are never used again. Slice 026 uses it for receipts.
 email; after 30 registrations in a day no more emails. Texts name the institute and the count, never the student.
 
 **R7 · Slip code.** 8 characters of 32 that can't be mistaken (no 0 O 1 I), shown as `ABCD-EFGH`: 40 bits, one live code per
-student, HMAC in the database, 10 tries an hour per person. The QR holds `/setu/join/{code}`.
+student, HMAC in the database, 20 requests an hour per person (looking and connecting are one each, so ten slips). The QR
+holds `/setu/join/{code}`, and a tap on it opens the same.
 
 **R8 · PDF: WeasyPrint.** It shapes Devanagari through Pango and HarfBuzz, and takes HTML and CSS that we can read. Needs
 `libpango-1.0-0`, `libpangoft2-1.0-0` and `libharfbuzz-subset0` in the image. Fonts are the ones of `sharing/fonts`. Its
