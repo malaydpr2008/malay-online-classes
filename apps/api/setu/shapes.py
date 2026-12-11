@@ -313,10 +313,11 @@ class PageContentSerializer(serializers.Serializer):
     about = serializers.CharField(max_length=3000, allow_blank=True)
     hours = serializers.CharField(max_length=200, allow_blank=True)
     whatsapp = serializers.CharField(max_length=32, allow_blank=True)
-    teachers = PageTeacherSerializer(many=True, max_length=20)
+    # DRF hands max_length to the list; the type stubs don't know it
+    teachers = PageTeacherSerializer(many=True, max_length=20)  # type: ignore[call-arg]
     teachers_agreed = serializers.BooleanField(help_text="Everybody named here agreed")
     logo = serializers.IntegerField(allow_null=True)
-    pictures = PagePictureRefSerializer(many=True, max_length=8)
+    pictures = PagePictureRefSerializer(many=True, max_length=8)  # type: ignore[call-arg]
 
     def validate_whatsapp(self, value: str) -> str:
         if not value:
