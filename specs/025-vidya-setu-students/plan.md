@@ -23,9 +23,9 @@ volume, variable or secret. **Testing**: GitHub CI only.
 
 ## Structure
 `apps/api/setu/`: `models/` (package), `form.py`, `courses.py`, `registrations.py`, `students.py` (rules), `pdf.py`,
-`api/` (package: `institutes`, `courses`, `registrations`, `students`, `members`), templates `setu/pdf/*.html`.
+`api_students.py` (institute side), `api_members.py` (who registers), `shapes.py` (serializers), templates `setu/pdf/*.html`.
 `apps/web`: `components/setu/*` grows by Courses, Registrations, Students, RegisterForm, MyStudents;
-routes `institutes/[slug]`, `setu/join/[code]`, `setu/[slug]/{courses,registrations,students}`.
+routes `institutes/[slug]`, `setu/my/[id]`, `setu/join/[code]`, `setu/[slug]/{courses,registrations,students,form}`.
 
 ## Deliveries (one pull request each)
 1. **A1** models, courses, batches, form, registration, students, the sender's and student's view.
