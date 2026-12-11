@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect
@@ -17,13 +18,15 @@ from accounts.models import User
 from telegram.models import TelegramAccount
 from workspace.views import WorkspacePage
 
-from . import services
+from . import pages, services
 from .api import invite_url
 from .models import (
     RUN_SETU,
     Institute,
+    PagePicture,
     Paper,
     Person,
+    PublicPage,
     Record,
     Role,
     SetuSettings,
@@ -43,6 +46,9 @@ OWNERS_ACTIONS = [
     Record.Action.RESUMED,
     Record.Action.RENAMED,
     Record.Action.HEAD_LINK,
+    Record.Action.PAGE_SENT,
+    Record.Action.PAGE_PUBLISHED,
+    Record.Action.PAGE_RETURNED,
 ]
 
 WHY_NOT = {
@@ -52,6 +58,7 @@ WHY_NOT = {
     "name_missing": "Write the name.",
     "not_open": "The institute isn't open.",
     "not_paused": "The institute isn't paused.",
+    "page_changed": "The page was changed or decided meanwhile. Look at it again.",
 }
 
 
@@ -94,6 +101,7 @@ class InstitutesPage(SetuPage):
                 }
                 for row in others
             ],
+            pages=PublicPage.objects.waiting(),
             open_to_members=SetuSettings.load().open_to_members,
         )
         return context
@@ -135,8 +143,12 @@ class InstitutePage(SetuPage):
         link = links.pop(str(institute.pk), None)
         if link:
             self.request.session["setu_head_links"] = links  # shown this one time
+        page = pages.page_of(institute)
         context.update(
             institute=institute,
+            page=page,
+            page_shown=pages.shown(institute, pages.content(page)),
+            page_address=f"{settings.SITE_URL}/institutes/{institute.slug}",
             applicant=applicant,
             telegram=telegram,
             paper=Paper.objects.of(institute).defer("content").first(),
@@ -168,6 +180,12 @@ class InstitutePage(SetuPage):
             elif action == "rename":
                 services.rename(institute, owner, request.POST.get("name", "").strip())
                 said = "The name is changed."
+            elif action == "publish":
+                pages.publish(institute, owner, self._page_version())
+                said = f"The page of {institute.name} is public. Its people were told."
+            elif action == "send_back":
+                pages.send_back(institute, owner, self._page_version(), reason)
+                said = f"The page goes back to {institute.name}. They read your reason."
             elif action == "head_link":
                 said = self._make_head_link(institute, owner)
             else:
@@ -178,6 +196,10 @@ class InstitutePage(SetuPage):
             messages.success(request, said)
         return redirect("setu:institute", pk=institute.pk)
 
+    def _page_version(self) -> int:
+        version = self.request.POST.get("version", "")
+        return int(version) if version.isdecimal() else -1
+
     def _make_head_link(self, institute: Institute, owner: User) -> str:
         if not institute.was_approved:
             raise services.Refused("not_open")
@@ -187,6 +209,21 @@ class InstitutePage(SetuPage):
         links[str(institute.pk)] = invite_url(token, "en")
         self.request.session["setu_head_links"] = links
         return "The link is ready. It is shown only now."
+
+
+class PagePictureView(SetuPage):
+    """A picture of the page the owner checks."""
+
+    http_method_names = ["get", "head", "options"]
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        institute = get_object_or_404(Institute, pk=self.kwargs["pk"])
+        rows = PagePicture.objects.of(institute)
+        picture = get_object_or_404(rows, pk=self.kwargs["picture"])
+        response = HttpResponse(bytes(picture.content), content_type="image/jpeg")
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
 
 class PaperView(SetuPage):

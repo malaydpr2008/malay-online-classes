@@ -15,6 +15,8 @@ from rest_framework.test import APIClient
 
 from setu import services, urls
 from setu.api import InstituteView
+from setu.api_members import OpenInstituteView
+from setu.api_pages import OpenPictureView
 from setu.models import Institute, Person
 
 from .conftest import HOME, api, inside, make, open_institute, place, student_in
@@ -51,6 +53,7 @@ def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -
         "batches": target["batch"],
         "registrations": target["registration"],
         "students": target["student"],
+        "page": target["page_picture"],
     }.get(rest.partition("/")[0])
     rest = rest.replace("<int:pk>", str(row.pk if row else 0))
     rest = rest.replace("<int:access>", str(target["access"].pk))
@@ -112,8 +115,8 @@ def test_visitors_are_asked_to_sign_in():
     there = world()["ours"]
     for pattern in urls.urlpatterns:
         rest = str(pattern.pattern)
-        if rest == "open/<slug:slug>/":
-            continue  # what anybody may read before they register (`test_registering.py`)
+        if view_of(pattern) in (OpenInstituteView, OpenPictureView):
+            continue  # what anybody may read (`test_registering.py`, `test_pages.py`)
         for part, value in [("<slug:slug>", "x"), ("<str:token>", "x"), ("<int:pk>", "1")]:
             rest = rest.replace(part, value).replace("<str:code>", "x")
         inside_it = pattern in INSIDE

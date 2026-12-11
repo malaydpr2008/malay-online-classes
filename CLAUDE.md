@@ -460,7 +460,7 @@ over everything else.
   (`sharing`), drawn when it is sent. A page that is gone can't be sent.
 - Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
 
-## Vidya Setu, the institute service (slice 024, `apps/api/setu/`, ADR-0019, docs/11)
+## Vidya Setu, the institute service (slices 024, 025, `apps/api/setu/`, ADR-0019, docs/11)
 - **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
   404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
   with an `institute` uses the tenant manager.
@@ -470,6 +470,13 @@ over everything else.
   connect while Telegram is staff-only. `messages.code` is the only door for codes; its text never reaches a log.
 - An institute always keeps a head. `Record` is append-only and never holds a phone, address or email.
 - No payment details, accounts or dues of an institute, ever (owner, V5); staff see totals only.
+- **References inside an institute** are made with `students.within`: PostgreSQL's key is the pair (institute, id), added in
+  the migration with `pair_key`; a test compares models and catalogue.
+- **The registration form exists once** (`setu/form.py`): API, website and printed page draw from it. Children's data: alerts
+  never name a student, looks are logged (`StudentLog`), a teacher gets name, number and photo only.
+- **PDFs** (`setu/pdf.py`, WeasyPrint): import it inside the view that needs it (it loads Pango). After a deliberate change look
+  at `setu/tests/pictures/<name>-now.png` and keep it as `<name>.png`.
+- **Public page:** `draft` → the owner's check → `live`; the owner publishes a `version`, never what changed meanwhile.
 - Staff menu Vidya Setu: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
   an institute".
 

@@ -68,6 +68,27 @@ def heads(institute: Institute) -> list[User]:
     return [person.user for person in people.select_related("user")]
 
 
+def page_sent(institute: Institute) -> None:
+    """To the owner: a public page waits for the check."""
+    url = f"{settings.SITE_URL}{reverse('setu:institute', args=[institute.pk])}"
+    for owner in User.objects.filter(is_superuser=True, is_active=True):
+        _tell(owner, "setu_page_sent", name=institute.name, url=url)
+
+
+def page_checked(institute: Institute, key: str, reason: str = "") -> None:
+    """To the heads and page managers: `setu_page_live` or `setu_page_returned`."""
+    people = Person.objects.of(institute).filter(
+        roles__overlap=[Role.HEAD.value, Role.PAGE_MANAGER.value], user__is_active=True
+    )
+    for person in people.select_related("user"):
+        language = person.user.preferred_language
+        page = f"/institutes/{institute.slug}"
+        if key == "setu_page_returned":
+            page = f"/setu/{institute.slug}/page"
+        url = texts.site_url(page, language)
+        _tell(person.user, key, name=institute.name, reason=reason, url=url)
+
+
 def state(institute: Institute, key: str) -> None:
     """To the heads: `setu_paused` or `setu_resumed`."""
     for head in heads(institute):

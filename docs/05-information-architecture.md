@@ -31,8 +31,11 @@
 /me/questions             My questions (suggestions and their status)
 /vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
 /setu                     My institutes and applications (slice 024); /setu/apply, /setu/apply/{slug},
-                          /setu/invite/{token}
-/setu/{slug}              Inside an institute: overview, /people, /details, /records
+                          /setu/invite/{token}; slice 025: /setu/my/{id} (correct a registration), /setu/join,
+                          /setu/join/{code} (the slip)
+/setu/{slug}              Inside an institute: overview, /people, /details, /records; slice 025: /courses,
+                          /registrations, /students, /form, /page
+/institutes/{slug}        Public page of an institute with its registration form (slice 025; `noindex` until 031)
 /portal                   Student portal (offline students)
 /staff                    Staff area (front desk, fees, attendance, reports)
 /cms-admin                Wagtail admin

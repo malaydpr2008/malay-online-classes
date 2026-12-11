@@ -79,7 +79,7 @@ test("a signed-out person is asked to sign in and keeps the invitation", async (
 });
 
 test("an institute from the application to its first colleague", async ({ page: owner, browser }) => {
-  test.setTimeout(slow(600_000));
+  test.setTimeout(slow(720_000));
   const institute = `Setu Classes ${Date.now() % 1_000_000}`;
   const chat = newChat();
 
@@ -89,6 +89,7 @@ test("an institute from the application to its first colleague", async ({ page: 
   const colleagueContext = await browser.newContext();
   const parentContext = await browser.newContext();
   const motherContext = await browser.newContext();
+  const visitorContext = await browser.newContext();
   try {
     // ── the application, Telegram first ──
     const head = await headContext.newPage();
@@ -344,6 +345,53 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(parent.getByRole("heading", { name: hi.setu.mine.students })).toBeVisible();
     await accessible(parent, "the child's page in Hindi");
 
+    // ── the public page: written, checked by the owner, then for everybody ──
+    await ready(head, inside);
+    await nav.getByRole("link", { name: t.shell.nav.page, exact: true }).click();
+    const editor = head.getByTestId("setu-institute");
+    await editor.getByRole("button", { name: t.page.send }).click();
+    await expect(editor).toContainText(t.errors.required);
+    await editor.getByLabel(t.page.about).fill("We teach maths and science since 1998.");
+    await editor.getByLabel(t.page.addLogo).setInputFiles(sign);
+    await expect(editor.getByRole("img", { name: t.page.logo })).toBeVisible();
+    await editor.getByLabel(t.page.addPicture).setInputFiles(sign);
+    await editor.getByLabel("What does picture 1 show?").fill("Our classroom");
+    await editor.getByRole("button", { name: t.page.addTeacher }).click();
+    await editor.getByLabel("Teacher 1: name").fill("Ravi Verma");
+    await editor.getByRole("button", { name: t.page.save, exact: true }).click();
+    await expect(editor.getByText(t.page.agreedMissing).first()).toBeVisible();
+    await accessible(head, "the page's editor with errors");
+    await editor.getByRole("checkbox", { name: t.page.agreed }).check();
+    await editor.getByRole("button", { name: t.page.send }).click();
+    await expect(editor.getByTestId("setu-page-state")).toContainText(t.page.states.waiting);
+    await editor.getByRole("button", { name: t.page.previewShow }).click();
+    await expect(editor.getByTestId("setu-page-preview")).toContainText("Our classroom");
+    await accessible(head, "the page's preview");
+
+    const visitor = await visitorContext.newPage();
+    await ready(visitor, register);
+    await expect(visitor.getByTestId("setu-open")).not.toContainText("since 1998");
+    await openVidyaSetu(owner);
+    await owner
+      .getByTestId("setu-pages")
+      .getByRole("row", { name: institute })
+      .getByRole("link", { name: /^Check the page/ })
+      .click();
+    await expect(owner.getByTestId("setu-page")).toContainText("We teach maths and science since 1998.");
+    await owner.getByRole("button", { name: "Publish this page" }).click();
+    await expect(owner.getByRole("link", { name: "See the page that is public now" })).toBeVisible();
+    await ready(visitor, register);
+    const face = visitor.getByTestId("setu-open");
+    for (const words of ["since 1998", "Ravi Verma", "Our classroom", "Class 10", "12 Station Road"]) {
+      await expect(face).toContainText(words);
+    }
+    const shown = await visitor.request.get((await face.locator("figure img").getAttribute("src"))!);
+    expect(shown.headers()["content-type"]).toBe("image/jpeg");
+    await accessible(visitor, "the public page");
+    await ready(visitor, `/hi${register}`);
+    await expect(visitor.getByRole("heading", { name: hi.setu.face.contact })).toBeVisible();
+    await accessible(visitor, "the public page in Hindi");
+
     // ── and out again ──
     await ready(head, `${inside}/people`);
     await head.getByRole("button", { name: "Remove Ravi Desk" }).click();
@@ -357,5 +405,6 @@ test("an institute from the application to its first colleague", async ({ page: 
     await colleagueContext.close();
     await parentContext.close();
     await motherContext.close();
+    await visitorContext.close();
   }
 });

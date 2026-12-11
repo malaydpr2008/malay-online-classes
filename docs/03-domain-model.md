@@ -128,6 +128,10 @@ days). `SavedText` starts a post. Details: `docs/10-profile-and-telegram.md` §6
 → `Person` (one per account and institute, with one or more of four roles; an institute always keeps a head), `Invite`
 (hash of a link, 7 days, one use), `Record` (append-only, for its heads) and `Paper` (90 days). `StepCode`: the head's code
 by Telegram. Nothing in other apps points at an institute. Details: `docs/11-vidya-setu.md`.
+Slice 025: `Course` → `Batch` (teacher = a `Person`), `FormChoices`, `Registration` (new → in contact → accepted, waiting or
+declined) → `Student` (number per year from `Series`; `StudentPaper`, `StudentLog`) ← `StudentAccess` (account as self or
+parent; made by a registration or a `JoinCode`), `PublicPage` (draft, live) with `PagePicture`. Parents are contacts inside
+the student's answers, not rows. Every reference between these tables is a pair with the institute (ADR-0019).
 
 Badges and ranking scores are reserved for later.
 

@@ -24,4 +24,7 @@ Refusals and their order as in 024. **D** = Head or Front desk.
 | `POST …/students/{id}/papers/`, `GET, DELETE …/papers/{id}/` | D | the file, `private, no-store` |
 | `GET …/students/{id}/log/` | head | the last 100 |
 | `GET …/students.csv` | head | UTF-8 with BOM, cells that start with `= + - @` are made harmless |
+| `GET, PUT …/page/` · `POST …/page/send/` | head, page manager | `{state, reason, public, content, shown}` · 400 `teachers_agreed` · 409 `page_empty`, `page_unchanged`, `picture_gone` |
+| `POST …/page/pictures/` · `GET …/page/pictures/{id}/` | head, page manager | multipart `{kind, file}` → `{id, width, height}` · 409 `too_many` |
+| `GET open/{slug}/pictures/{id}/` | anybody | of the published page only, cached for an hour; `open/{slug}/` has `page` (or null) |
 | `GET …/form.pdf?language=` · `GET …/students/{id}/form.pdf` | D | PDF |

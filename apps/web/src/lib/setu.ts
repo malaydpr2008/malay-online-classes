@@ -33,6 +33,9 @@ export type StudentLine = Schemas["StudentLog"];
 export type StudentPaper = Schemas["StudentPaper"];
 export type Slip = Schemas["Slip"];
 export type Language = "en" | "hi";
+export type InstitutePage = Schemas["Page"];
+export type PageContent = Schemas["PageContent"];
+export type PublicPage = Schemas["PublicPage"];
 export type OpenInstitute = Schemas["OpenInstitute"];
 export type MyRegistration = Schemas["MyRegistration"];
 export type MyStudent = Schemas["MyStudent"];
@@ -319,6 +322,36 @@ export const getSlip = (code: string) =>
 
 export const joinStudent = (code: string, relation: Schemas["JoinRequest"]["relation"]) =>
   ask(() => api().POST("/api/v1/setu/join/{code}/", { params: { path: { code } }, body: { relation } }), true);
+
+// ── The public page (slice 025) ─────────────────────────────────────────────────────────────
+
+export const getPage = (slug: string) =>
+  ask<InstitutePage>(() => api().GET("/api/v1/setu/institutes/{slug}/page/", { params: { path: { slug } } }));
+
+export const savePage = (slug: string, body: PageContent) =>
+  ask<InstitutePage>(
+    () => api().PUT("/api/v1/setu/institutes/{slug}/page/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const sendPage = (slug: string) =>
+  ask<InstitutePage>(
+    () => api().POST("/api/v1/setu/institutes/{slug}/page/send/", { params: { path: { slug } } }),
+    true,
+  );
+
+export async function addPageFile(slug: string, kind: "logo" | "picture", file: File) {
+  const form = new FormData();
+  form.set("kind", kind);
+  form.set("file", file);
+  const answer = await plain<Schemas["PageFile"]>(`institutes/${slug}/page/pictures/`, "POST", form);
+  const why = answer.fields?.file?.[0];
+  return why ? { ...answer, code: why } : answer;
+}
+
+export const pagePictureAddress = (slug: string, id: number) => inside(slug, `page/pictures/${id}/`);
+/** For everybody, once the page is public. */
+export const openPictureAddress = (slug: string, id: number) => `/api/v1/setu/open/${slug}/pictures/${id}/`;
 
 // ── Who registers, and who sees a student (slice 025) ───────────────────────────────────────
 

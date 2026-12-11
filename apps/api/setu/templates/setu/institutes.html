@@ -29,6 +29,28 @@
   {% endif %}
 </section>
 
+{% if pages %}
+<section class="workspace-section w-mt-6" data-testid="setu-pages">
+  <h2 class="workspace-section__title">Public pages to check</h2>
+  <div class="workspace-table-wrap">
+  <table class="listing">
+    <caption class="w-sr-only">Public pages to check</caption>
+    <thead><tr><th scope="col">Institute</th><th scope="col">City</th><th scope="col">Since</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+    {% for row in pages %}
+      <tr>
+        <td>{{ row.institute.name }}</td>
+        <td>{{ row.institute.city }}</td>
+        <td>{{ row.sent_at|date:"j M Y, H:i" }}</td>
+        <td><a class="button button-small" href="{% url 'setu:institute' row.institute.pk %}#page">Check the page<span class="w-sr-only">: {{ row.institute.name }}</span></a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
 <section class="workspace-section w-mt-6" data-testid="setu-institutes">
   <h2 class="workspace-section__title">All institutes</h2>
   <p class="workspace-note">You see totals only. Who works or learns in an institute is its own matter.</p>

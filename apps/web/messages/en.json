@@ -1180,7 +1180,10 @@
       "paper_too_large": "This file is too large. A photo may have 5 MB, a PDF 2 MB.",
       "slip_gone": "This code doesn’t work. It may be mistyped, already used or too old. Ask the institute for a new slip.",
       "already_connected": "You already see this student. Keep the slip for somebody else of the family.",
-      "self_taken": "The student is already here with another account. Choose parent or guardian, or ask the institute."
+      "self_taken": "The student is already here with another account. Choose parent or guardian, or ask the institute.",
+      "page_empty": "Write something about your institute first.",
+      "page_unchanged": "This page is already public. Change something first.",
+      "picture_gone": "A picture isn’t here any more. Remove it and add it again."
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
@@ -1246,7 +1249,8 @@
         "registrations": "Registrations",
         "students": "Students",
         "courses": "Courses",
-        "batches": "My batches"
+        "batches": "My batches",
+        "page": "Public page"
       }
     },
     "overview": {
@@ -1257,14 +1261,16 @@
       "details": "Check your address and phone",
       "detailsBody": "They will be on your papers and your public page.",
       "soonTitle": "Coming soon",
-      "soonBody": "Your public page and your events. We tell you when they are here.",
+      "soonBody": "Your events and programs. We tell you when they are here.",
       "go": "Go there",
       "course": "Add your courses and batches",
       "courseBody": "People choose a course when they register.",
       "send": "Send your registration link",
       "sendBody": "On WhatsApp, to students and parents.",
       "newRegistrations": "{count, plural, one {# new registration} other {# new registrations}}",
-      "look": "Look at them"
+      "look": "Look at them",
+      "page": "Make your public page",
+      "pageBody": "What you do, pictures and teachers. We look at it before it is public."
     },
     "people": {
       "title": "People",
@@ -1330,7 +1336,10 @@
         "batch_deleted": "Batch deleted: {name}",
         "form_changed": "Registration form changed",
         "student_deleted": "Student {number} deleted: {reason}",
-        "students_downloaded": "List of students downloaded ({count})"
+        "students_downloaded": "List of students downloaded ({count})",
+        "page_sent": "Public page sent for the check",
+        "page_published": "Public page published",
+        "page_returned": "Public page sent back: {reason}"
       }
     },
     "registrationStatus": {
@@ -1596,6 +1605,55 @@
       "delete": "Delete",
       "deleteNamed": "Delete: {name}",
       "deleted": "Deleted."
+    },
+    "face": {
+      "register": "Register",
+      "call": "Call",
+      "teachers": "Teachers",
+      "pictures": "Pictures",
+      "contact": "Contact",
+      "address": "Address",
+      "phone": "Phone",
+      "hours": "Office hours"
+    },
+    "page": {
+      "intro": "The page of your institute on our website. Our owner looks at it before everybody can see it.",
+      "states": {
+        "draft": "Not sent yet. Only you and the heads see what is written here.",
+        "waiting": "It waits for the check. You get a message. If you change something, send it again.",
+        "live": "Your page is public.",
+        "returned": "Please change something and send it again. The reason: {reason}"
+      },
+      "oldStays": "Until then the page from before stays public.",
+      "see": "See the public page",
+      "about": "About your institute",
+      "aboutHint": "Who you are, what you teach, what makes you special. No prices and no payment details.",
+      "hours": "Office hours",
+      "hoursHint": "For example: Monday to Saturday, 8 to 12 and 4 to 8.",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "Leave it empty if you don’t want messages there. Everybody can see it.",
+      "logo": "Logo",
+      "addLogo": "Add a logo",
+      "newLogo": "Change the logo",
+      "removeLogo": "Remove the logo",
+      "picturesHint": "Up to 8: your rooms, your house, an event. Show children only when their parents have agreed.",
+      "addPicture": "Add a picture",
+      "pictureText": "What does picture {number} show?",
+      "removePicture": "Remove picture {number}",
+      "textMissing": "Write for each picture what it shows.",
+      "teacherName": "Teacher {number}: name",
+      "teacherTeaches": "Teacher {number}: teaches",
+      "addTeacher": "Add a teacher",
+      "removeTeacher": "Remove teacher {number}",
+      "agreed": "Everybody named here agreed to be on the page.",
+      "agreedMissing": "Ask the teachers first, then tick the box.",
+      "send": "Save and send for the check",
+      "save": "Only save",
+      "sent": "Sent. You get a message when somebody has looked at it.",
+      "preview": "How it will look",
+      "previewShow": "Show what was saved last",
+      "previewHide": "Hide it",
+      "follows": "Your courses, phone and address come from the other pages and are always up to date."
     }
   },
   "setuAbout": {

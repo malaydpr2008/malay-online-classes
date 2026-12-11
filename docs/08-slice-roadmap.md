@@ -328,6 +328,12 @@ A member of our staff applies for an institute (Telegram connected), the owner a
 and gives roles, a code by Telegram guards the work area, the owner sees totals only and can pause. **Acceptance:** another
 institute's person gets 404 on every address; an invite works once; an institute never loses its last head.
 
+### 025 · Courses, registration, students, public page
+Courses with batches; one registration form for website, counter and paper; accept into a batch; students with numbers, papers,
+history and a list for Excel; joining slips for parents; the public page after the owner's check. Three deliveries: A1, A2, B.
+**Acceptance:** PostgreSQL refuses a row across institutes; a slip works once; Hindi PDFs are compared as pictures; the owner
+never publishes what they haven't seen.
+
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·
 React Native app (Expo, same API client) · certificates · quizzes · live classes · payment

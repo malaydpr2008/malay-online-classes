@@ -25,7 +25,9 @@ export function Overview() {
     { key: "course", href: `/setu/${institute.slug}/courses` },
     { key: "send", href: `/setu/${institute.slug}/registrations` },
     { key: "details", href: `/setu/${institute.slug}/details` },
+    { key: "page", href: `/setu/${institute.slug}/page` },
   ] as const;
+  const mine = isHead ? steps : steps.filter(({ key }) => key === "page" && institute.roles.includes("page_manager"));
   return (
     <Part title={t("title")}>
       {waiting ? (
@@ -36,13 +38,13 @@ export function Overview() {
           </Link>
         </section>
       ) : null}
-      {isHead ? (
+      {mine.length ? (
         <section aria-labelledby="first-steps" className="space-y-4">
           <h3 id="first-steps" className="text-lg font-semibold text-text">
             {t("firstTitle")}
           </h3>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {steps.map(({ key, href }) => (
+            {mine.map(({ key, href }) => (
               <li key={key} className={cardClasses({ className: "flex flex-col items-start gap-3 p-5" })}>
                 <p className="font-semibold text-text">{t(key)}</p>
                 <p className="flex-1 text-sm text-muted">{t(`${key}Body`)}</p>

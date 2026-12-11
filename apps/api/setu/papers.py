@@ -19,6 +19,16 @@ class BadPaper(ValueError):
     """`str()` is the code the website has words for."""
 
 
+def _on_white(photo: Image.Image) -> Image.Image:
+    """A logo often has no background; without this it would become black."""
+    if "A" not in photo.getbands() and "transparency" not in photo.info:
+        return photo.convert("RGB")
+    drawn = photo.convert("RGBA")
+    white = Image.new("RGB", drawn.size, "white")
+    white.paste(drawn, mask=drawn.getchannel("A"))
+    return white
+
+
 def read(
     upload: UploadedFile, *, longest: int = LONGEST_SIDE, pdf_max: int = MAX_BYTES
 ) -> tuple[bytes, str]:
@@ -37,7 +47,7 @@ def read(
         photo: Image.Image = Image.open(upload)
         if photo.format not in PHOTO_FORMATS or photo.width * photo.height > MAX_PIXELS:
             raise BadPaper("not_readable")
-        photo = ImageOps.exif_transpose(photo).convert("RGB")
+        photo = _on_white(ImageOps.exif_transpose(photo))
     except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as error:
         raise BadPaper("not_readable") from error
     photo.thumbnail((longest, longest))

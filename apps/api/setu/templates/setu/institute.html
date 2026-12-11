@@ -39,6 +39,43 @@
   {% endif %}
 </section>
 
+{% if page.state == "waiting" or page.live %}
+<section class="workspace-section w-mt-6" id="page" data-testid="setu-page">
+  <h2 class="workspace-section__title">Public page</h2>
+  {% if page.live %}
+  <p><a href="{{ page_address }}" target="_blank" rel="noreferrer">See the page that is public now</a></p>
+  {% endif %}
+  {% if page.state == "waiting" %}
+  <p class="workspace-note">This waits for your check. Is everything true and decent? Are there no prices, UPI or bank details, and no children who can be recognised without their parents' permission?</p>
+  {% with shown=page_shown %}
+  {% if shown.logo %}<p><img src="{% url 'setu:page_picture' institute.pk shown.logo.id %}" alt="Logo" style="max-width: 140px; max-height: 140px"></p>{% endif %}
+  <dl class="workspace-facts">
+    <dt>About</dt><dd>{{ shown.about|linebreaksbr }}</dd>
+    {% if shown.hours %}<dt>Office hours</dt><dd>{{ shown.hours }}</dd>{% endif %}
+    {% if shown.whatsapp %}<dt>WhatsApp</dt><dd>{{ shown.whatsapp }}</dd>{% endif %}
+    {% if shown.teachers %}<dt>Teachers</dt><dd>{% for teacher in shown.teachers %}{{ teacher.name }}{% if teacher.teaches %} ({{ teacher.teaches }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+  </dl>
+  {% for picture in shown.pictures %}
+  <figure style="margin: 1rem 0"><img src="{% url 'setu:page_picture' institute.pk picture.id %}" alt="{{ picture.text }}" width="{{ picture.width }}" height="{{ picture.height }}" style="max-width: 420px; width: 100%; height: auto"><figcaption>{{ picture.text }}</figcaption></figure>
+  {% endfor %}
+  {% endwith %}
+  <form method="post" class="w-mt-4">{% csrf_token %}
+    <input type="hidden" name="version" value="{{ page.version }}">
+    <button type="submit" name="action" value="publish" class="button">Publish this page</button>
+  </form>
+  <details class="w-mt-4">
+    <summary class="button button-secondary">Send it back</summary>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ page.version }}">
+      <label for="page-reason" class="w-field__label">What has to change (the institute reads it)</label>
+      <textarea id="page-reason" name="reason" rows="3" maxlength="500" required></textarea>
+      <button type="submit" name="action" value="send_back" class="button serious">Send it back</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if head_link %}
 <section class="workspace-section w-mt-6" data-testid="setu-head-link">
   <h2 class="workspace-section__title">The link for a new head</h2>
@@ -54,7 +91,7 @@
   <p class="workspace-note">Call them first: is the institute real, and does this person lead it?</p>
   <details class="w-mt-4">
     <summary class="button">Approve</summary>
-    <p class="workspace-note">They become the head and can start at once. Their public page comes later and waits for your check.</p>
+    <p class="workspace-note">They become the head and can start at once. Their public page waits for your check.</p>
     <form method="post">{% csrf_token %}
       <button type="submit" name="action" value="approve" class="button">Yes, approve {{ institute.name }}</button>
     </form>

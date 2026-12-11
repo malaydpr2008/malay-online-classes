@@ -39,6 +39,7 @@ const PARTS = [
   { path: "/students", key: "students", roles: DESK },
   { path: "/courses", key: "courses", roles: DESK },
   { path: "/courses", key: "batches", roles: ["teacher"] }, // a teacher's own; the desk has them under its courses
+  { path: "/page", key: "page", roles: ["head", "page_manager"] },
   { path: "/people", key: "people", roles: [] },
   { path: "/details", key: "details", roles: [] },
   { path: "/records", key: "records", roles: ["head"] },
