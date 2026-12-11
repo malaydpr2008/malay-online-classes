@@ -3213,6 +3213,148 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/setu/institutes/{slug}/page/:
+    get:
+      operationId: setu_page_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+    put:
+      operationId: setu_page_update
+      description: Saved for its people only. A page that waited has to be sent again.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageContentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PageContentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PageContentRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/page/pictures/:
+    post:
+      operationId: setu_page_pictures_create
+      description: Kept for a day, or as long as the saved page names it.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PageFileFormRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageFile'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/page/pictures/{id}/:
+    get:
+      operationId: setu_page_pictures_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/setu/institutes/{slug}/page/send/:
+    post:
+      operationId: setu_page_send
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
   /api/v1/setu/institutes/{slug}/people/:
     get:
       operationId: setu_people_list
@@ -4217,6 +4359,35 @@ paths:
           description: ''
         '404':
           description: Not open
+  /api/v1/setu/open/{slug}/pictures/{id}/:
+    get:
+      operationId: setu_open_picture
+      description: Of the published page only. A picture never changes under its number.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/setu/open/{slug}/registrations/:
     post:
       operationId: setu_open_register
@@ -6708,6 +6879,9 @@ components:
       - form_changed
       - student_deleted
       - students_downloaded
+      - page_sent
+      - page_published
+      - page_returned
       type: string
       description: |-
         * `applied` - Applied
@@ -6732,6 +6906,9 @@ components:
         * `form_changed` - Registration form changed
         * `student_deleted` - Student deleted
         * `students_downloaded` - Student list downloaded
+        * `page_sent` - Public page sent for the check
+        * `page_published` - Public page published
+        * `page_returned` - Public page sent back
     InstituteRoleEnum:
       enum:
       - head
@@ -7702,12 +7879,138 @@ components:
             $ref: '#/components/schemas/FormPart'
         agreement:
           $ref: '#/components/schemas/Words'
+        page:
+          oneOf:
+          - $ref: '#/components/schemas/PublicPage'
+          - type: 'null'
+          description: Null until the owner published one
       required:
       - agreement
       - city
       - courses
       - name
+      - page
       - parts
+    Page:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/PublicPageStateEnum'
+        reason:
+          type: string
+        public:
+          type: boolean
+          description: An older or this version is public now
+        content:
+          $ref: '#/components/schemas/PageContent'
+        shown:
+          allOf:
+          - $ref: '#/components/schemas/PublicPage'
+          description: '`content` as a visitor would see it'
+      required:
+      - content
+      - public
+      - reason
+      - shown
+      - state
+    PageContent:
+      type: object
+      description: 'What the institute writes. Plain text: no links, no prices, no
+        way to pay (V4).'
+      properties:
+        about:
+          type: string
+          maxLength: 3000
+        hours:
+          type: string
+          maxLength: 200
+        whatsapp:
+          type: string
+          maxLength: 32
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageTeacher'
+        teachers_agreed:
+          type: boolean
+          description: Everybody named here agreed
+        logo:
+          type:
+          - integer
+          - 'null'
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PagePictureRef'
+      required:
+      - about
+      - hours
+      - logo
+      - pictures
+      - teachers
+      - teachers_agreed
+      - whatsapp
+    PageContentRequest:
+      type: object
+      description: 'What the institute writes. Plain text: no links, no prices, no
+        way to pay (V4).'
+      properties:
+        about:
+          type: string
+          maxLength: 3000
+        hours:
+          type: string
+          maxLength: 200
+        whatsapp:
+          type: string
+          maxLength: 32
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageTeacherRequest'
+        teachers_agreed:
+          type: boolean
+          description: Everybody named here agreed
+        logo:
+          type:
+          - integer
+          - 'null'
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PagePictureRefRequest'
+      required:
+      - about
+      - hours
+      - logo
+      - pictures
+      - teachers
+      - teachers_agreed
+      - whatsapp
+    PageFile:
+      type: object
+      properties:
+        id:
+          type: integer
+        width:
+          type: integer
+        height:
+          type: integer
+      required:
+      - height
+      - id
+      - width
+    PageFileFormRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PagePictureKindEnum'
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+      - kind
     PagePath:
       type: object
       properties:
@@ -7729,6 +8032,54 @@ components:
       - locales
       - page_type
       - path
+    PagePicture:
+      type: object
+      properties:
+        id:
+          type: integer
+        width:
+          type: integer
+        height:
+          type: integer
+        text:
+          type: string
+          description: What the picture shows
+      required:
+      - height
+      - id
+      - text
+      - width
+    PagePictureKindEnum:
+      enum:
+      - logo
+      - picture
+      type: string
+      description: |-
+        * `logo` - Logo
+        * `picture` - Picture
+    PagePictureRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+          maxLength: 150
+      required:
+      - id
+      - text
+    PagePictureRefRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+          minLength: 1
+          maxLength: 150
+      required:
+      - id
+      - text
     PagePreview:
       type: object
       properties:
@@ -7744,6 +8095,31 @@ components:
       - page
       type: string
       description: '* `page` - page'
+    PageTeacher:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        teaches:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - name
+    PageTeacherRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        teaches:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - name
     PageTypeEnum:
       enum:
       - home
@@ -8240,6 +8616,53 @@ components:
           $ref: '#/components/schemas/PromptEnum'
       required:
       - prompt
+    PublicPage:
+      type: object
+      description: The page as a visitor sees it.
+      properties:
+        about:
+          type: string
+        hours:
+          type: string
+        whatsapp:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageTeacher'
+        logo:
+          oneOf:
+          - $ref: '#/components/schemas/PageFile'
+          - type: 'null'
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PagePicture'
+      required:
+      - about
+      - address
+      - hours
+      - logo
+      - phone
+      - pictures
+      - teachers
+      - whatsapp
+    PublicPageStateEnum:
+      enum:
+      - draft
+      - waiting
+      - live
+      - returned
+      type: string
+      description: |-
+        * `draft` - Not sent
+        * `waiting` - Waiting for the check
+        * `live` - Public
+        * `returned` - Sent back
     PurposeEnum:
       enum:
       - account
@@ -9422,16 +9845,6 @@ components:
         * `dummy` - Dummy (tests)
         * `telegram` - Telegram bot
         * `website` - Website
-    StateEnum:
-      enum:
-      - none
-      - waiting
-      - in
-      type: string
-      description: |-
-        * `none` - none
-        * `waiting` - waiting
-        * `in` - in
     StepCheckRequest:
       type: object
       properties:
@@ -9944,7 +10357,7 @@ components:
         joining:
           $ref: '#/components/schemas/JoiningEnum'
         state:
-          $ref: '#/components/schemas/StateEnum'
+          $ref: '#/components/schemas/TelegramGroupStateEnum'
         url:
           type: string
           format: uri
@@ -9962,6 +10375,16 @@ components:
       description: |-
         * `group` - group
         * `channel` - channel
+    TelegramGroupStateEnum:
+      enum:
+      - none
+      - waiting
+      - in
+      type: string
+      description: |-
+        * `none` - none
+        * `waiting` - waiting
+        * `in` - in
     TelegramPhoneEnum:
       enum:
       - verified

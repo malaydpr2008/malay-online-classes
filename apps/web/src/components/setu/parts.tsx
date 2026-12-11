@@ -45,6 +45,9 @@ const KNOWN = [
   "slip_gone",
   "already_connected",
   "self_taken",
+  "page_empty",
+  "page_unchanged",
+  "picture_gone",
 ] as const;
 
 /** Words for why something didn't work; a plain "try again" for what we have no words for. */

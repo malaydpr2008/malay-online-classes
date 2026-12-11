@@ -1382,6 +1382,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/page/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_page_retrieve"];
+        /** @description Saved for its people only. A page that waited has to be sent again. */
+        put: operations["setu_page_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/page/pictures/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Kept for a day, or as long as the saved page names it. */
+        post: operations["setu_page_pictures_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/page/pictures/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_page_pictures_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/page/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_page_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/people/": {
         parameters: {
             query?: never;
@@ -1791,6 +1860,23 @@ export interface paths {
         };
         /** @description Never cached, and every change counts against one limit per person. */
         get: operations["setu_open_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/open/{slug}/pictures/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Of the published page only. A picture never changes under its number. */
+        get: operations["setu_open_picture"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3488,9 +3574,12 @@ export interface components {
          *     * `form_changed` - Registration form changed
          *     * `student_deleted` - Student deleted
          *     * `students_downloaded` - Student list downloaded
+         *     * `page_sent` - Public page sent for the check
+         *     * `page_published` - Public page published
+         *     * `page_returned` - Public page sent back
          * @enum {string}
          */
-        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded";
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded" | "page_sent" | "page_published" | "page_returned";
         /**
          * @description * `head` - Head
          *     * `front_desk` - Front desk
@@ -4001,7 +4090,18 @@ export interface components {
             city: string;
             courses: components["schemas"]["OpenCourse"][];
             name: string;
+            /** @description Null until the owner published one */
+            page: components["schemas"]["PublicPage"] | null;
             parts: components["schemas"]["FormPart"][];
+        };
+        Page: {
+            content: components["schemas"]["PageContent"];
+            /** @description An older or this version is public now */
+            public: boolean;
+            reason: string;
+            /** @description `content` as a visitor would see it */
+            shown: components["schemas"]["PublicPage"];
+            state: components["schemas"]["PublicPageStateEnum"];
         };
         PageBodyBlock: {
             id: string;
@@ -4189,12 +4289,65 @@ export interface components {
             type: "section";
             value: components["schemas"]["SectionBlock"];
         };
+        /** @description What the institute writes. Plain text: no links, no prices, no way to pay (V4). */
+        PageContent: {
+            about: string;
+            hours: string;
+            logo: number | null;
+            pictures: components["schemas"]["PagePictureRef"][];
+            teachers: components["schemas"]["PageTeacher"][];
+            /** @description Everybody named here agreed */
+            teachers_agreed: boolean;
+            whatsapp: string;
+        };
+        /** @description What the institute writes. Plain text: no links, no prices, no way to pay (V4). */
+        PageContentRequest: {
+            about: string;
+            hours: string;
+            logo: number | null;
+            pictures: components["schemas"]["PagePictureRefRequest"][];
+            teachers: components["schemas"]["PageTeacherRequest"][];
+            /** @description Everybody named here agreed */
+            teachers_agreed: boolean;
+            whatsapp: string;
+        };
+        PageFile: {
+            height: number;
+            id: number;
+            width: number;
+        };
+        PageFileFormRequest: {
+            /** Format: binary */
+            file: string;
+            kind: components["schemas"]["PagePictureKindEnum"];
+        };
         PagePath: {
             /** Format: date-time */
             last_published_at: string | null;
             locales: components["schemas"]["LanguageEnum"][];
             page_type: components["schemas"]["PageTypeEnum"];
             path: string;
+        };
+        PagePicture: {
+            height: number;
+            id: number;
+            /** @description What the picture shows */
+            text: string;
+            width: number;
+        };
+        /**
+         * @description * `logo` - Logo
+         *     * `picture` - Picture
+         * @enum {string}
+         */
+        PagePictureKindEnum: "logo" | "picture";
+        PagePictureRef: {
+            id: number;
+            text: string;
+        };
+        PagePictureRefRequest: {
+            id: number;
+            text: string;
         };
         PagePreview: {
             /**
@@ -4209,6 +4362,16 @@ export interface components {
          * @enum {string}
          */
         PagePreviewKindEnum: "page";
+        PageTeacher: {
+            name: string;
+            /** @default  */
+            teaches: string;
+        };
+        PageTeacherRequest: {
+            name: string;
+            /** @default  */
+            teaches: string;
+        };
         /**
          * @description * `home` - home
          *     * `standard` - standard
@@ -4419,6 +4582,25 @@ export interface components {
         PromptRequest: {
             prompt: components["schemas"]["PromptEnum"];
         };
+        /** @description The page as a visitor sees it. */
+        PublicPage: {
+            about: string;
+            address: string;
+            hours: string;
+            logo: components["schemas"]["PageFile"] | null;
+            phone: string;
+            pictures: components["schemas"]["PagePicture"][];
+            teachers: components["schemas"]["PageTeacher"][];
+            whatsapp: string;
+        };
+        /**
+         * @description * `draft` - Not sent
+         *     * `waiting` - Waiting for the check
+         *     * `live` - Public
+         *     * `returned` - Sent back
+         * @enum {string}
+         */
+        PublicPageStateEnum: "draft" | "waiting" | "live" | "returned";
         /**
          * @description * `account` - Account (terms & privacy)
          *     * `telegram_updates` - Updates on Telegram
@@ -5134,13 +5316,6 @@ export interface components {
          * @enum {string}
          */
         SourceEnum: "email_signup" | "google" | "facebook" | "dummy" | "telegram" | "website";
-        /**
-         * @description * `none` - none
-         *     * `waiting` - waiting
-         *     * `in` - in
-         * @enum {string}
-         */
-        StateEnum: "none" | "waiting" | "in";
         StatItem: {
             label: string;
             prefix: string;
@@ -5441,7 +5616,7 @@ export interface components {
         TelegramGroup: {
             joining: components["schemas"]["JoiningEnum"];
             kind: components["schemas"]["TelegramGroupKindEnum"];
-            state: components["schemas"]["StateEnum"];
+            state: components["schemas"]["TelegramGroupStateEnum"];
             title: string;
             /** Format: uri */
             url: string;
@@ -5452,6 +5627,13 @@ export interface components {
          * @enum {string}
          */
         TelegramGroupKindEnum: "group" | "channel";
+        /**
+         * @description * `none` - none
+         *     * `waiting` - waiting
+         *     * `in` - in
+         * @enum {string}
+         */
+        TelegramGroupStateEnum: "none" | "waiting" | "in";
         /**
          * @description * `verified` - verified
          *     * `not_shared` - not_shared
@@ -8768,6 +8950,143 @@ export interface operations {
             };
         };
     };
+    setu_page_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page"];
+                };
+            };
+        };
+    };
+    setu_page_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageContentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PageContentRequest"];
+                "multipart/form-data": components["schemas"]["PageContentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_page_pictures_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PageFileFormRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageFile"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_page_pictures_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    setu_page_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     setu_people_list: {
         parameters: {
             query?: never;
@@ -9650,6 +9969,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setu_open_picture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
             };
         };
     };
