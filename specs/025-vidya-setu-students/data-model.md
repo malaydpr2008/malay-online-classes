@@ -38,8 +38,12 @@ student.
 **Record** (024) gains: `course_saved`, `batch_saved`, `form_changed`, `students_downloaded`, `student_deleted` (with the
 number and the reason).
 
-**PublicPage** (delivery B): `live` and `draft` (JSON, same shape) · `state` (`draft`, `waiting`, `live`, `returned`) ·
-`reason` · pictures as rows of their own, public after the check.
+**PublicPage** (delivery B, one per institute): `live` and `draft` (JSON, same shape: about, hours, whatsapp, teachers and that
+they agreed, logo, pictures with words) · `state` (`draft`, `waiting`, `live`, `returned`) · `version` (grows with each change;
+the owner decides about one version) · `reason` · `sent_at` · `checked_by`, `checked_at`.
+
+**PagePicture**: `kind` (`logo` ≤ 480 px, `picture` ≤ 1,280 px) · `content` (JPEG) · `width`, `height`. Public while `live` names it;
+deleted a day after no version names it; at most 30 per institute.
 
 **Seat taken** = active students of the batch. **Purge**: declined registrations after 90 days, expired codes.
 **Export** (`format_version` 10): `institutes.registrations`, `institutes.students` (number, course, batch, relation).

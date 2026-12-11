@@ -12,5 +12,5 @@
 - [x] T010 Web: `lib/setu`, pages, card on `/me`, texts en/hi, guard test, generated client
 - [x] T011 E2E on the production-like stack, axe in both languages, screenshots looked at
 - [x] T012 Docs: domain model, roles, routes, CLAUDE.md, roadmap, ADR-0019
-- [ ] T013 `full-ci` green, merge, deploy watched
+- [x] T013 `full-ci` green, merge, deploy watched
 - [ ] T014 The owner opens Shreeji Tutorials on the real site (quickstart)

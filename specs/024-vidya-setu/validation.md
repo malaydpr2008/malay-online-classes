@@ -8,7 +8,7 @@ Built as slices 019 to 023 were: the code is written on the first PC, every chec
 | SC-002 invitation to inside in under 2 minutes | the same | ✅ CI; owner ⏳ |
 | SC-003 every address as a person of another institute | `test_apart.py`, `test_source.py` | ✅ |
 | SC-004 existing account tests unchanged | CI; only the list of keys and the export's version number changed | ✅ |
-| SC-005 home page script budget | CI (bundle budget, Lighthouse) | full run ⏳ |
+| SC-005 home page script budget | CI (bundle budget, Lighthouse) | ✅ |
 
 ## CI
 - Quick loop (API: setu, telegram, workspace, accounts, profiles; E2E: `setu`, `admin-workspace`): run 48770977892, all

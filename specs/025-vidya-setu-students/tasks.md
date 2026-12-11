@@ -16,5 +16,5 @@
 - [ ] T011 Web and E2E for A2; `full-ci`, merge, deploy
 
 **B**
-- [ ] T012 Public page, pictures, the owner's check; web, E2E, Lighthouse budget
+- [x] T012 Public page, pictures, the owner's check; web, E2E, Lighthouse budget
 - [ ] T013 Docs (domain model, roles, routes, ops, CLAUDE.md), validation, roadmap; the owner tries it with Shreeji

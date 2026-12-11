@@ -111,7 +111,7 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Five p
   `telegram/0004`), and a bot token on the server. The same permission decides who may bring the bot into a group. Who
   else gets them is open (O9), e.g. a "Community manager" role later.
 
-## Vidya Setu (built, slice 024; `docs/11-vidya-setu.md`)
+## Vidya Setu (built, slices 024 and 025; `docs/11-vidya-setu.md`)
 Roles inside an institute are not our staff roles: they give nothing on `/cms-admin/`, and a staff role gives nothing in an
 institute.
 
@@ -121,9 +121,13 @@ institute.
 | Emails of people, change details | ✅ | | | |
 | Invite, change roles, remove | ✅ | | | |
 | What happened | ✅ | | | |
+| Courses, batches, registrations, students, papers, slips | ✅ | ✅ | | own batches: names, numbers, photos |
+| Questions of the form, delete a student, history, list for Excel | ✅ | | | |
+| Public page (then the owner's check) | ✅ | | ✅ | |
 
+- A member sees what they registered, and the students connected to their account: course, batch, times, room.
 - A head needs a connected Telegram and, once a week on each device, a code from the bot (or our own 2FA in this session).
-- Staff menu **Vidya Setu** (approve, decline, pause, rename, a link for a new head, who may apply) needs `setu.run_setu`.
+- Staff menu **Vidya Setu** (approve, decline, pause, rename, check a public page, a link for a new head, who may apply) needs `setu.run_setu`.
   No role has it: only a Super Admin. They see states and totals, never who works in an institute.
 - Who may apply: our staff, until the Super Admin opens it to every member.
 
