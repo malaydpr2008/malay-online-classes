@@ -46,14 +46,17 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
   const roleNames = useRoleNames();
   const [institute, setInstitute] = useState<Institute | "missing" | "failed" | null>(null);
 
-  const reload = useCallback(async () => {
-    const { data, status } = await getInstitute(slug);
-    if (status === 401 || status === 403) {
-      const next = window.location.pathname + window.location.search;
-      router.replace({ pathname: "/auth/login", query: { next } });
-    } else setInstitute(data ?? (status === 404 ? "missing" : "failed"));
-    return data;
-  }, [router, slug]);
+  const reload = useCallback(
+    () =>
+      getInstitute(slug).then(({ data, status }) => {
+        if (status === 401 || status === 403) {
+          const next = window.location.pathname + window.location.search;
+          router.replace({ pathname: "/auth/login", query: { next } });
+        } else setInstitute(data ?? (status === 404 ? "missing" : "failed"));
+        return data;
+      }),
+    [router, slug],
+  );
 
   useEffect(() => {
     void reload();

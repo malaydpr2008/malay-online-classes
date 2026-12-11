@@ -28,16 +28,19 @@ export function ApplyForm({ slug }: { slug?: string }) {
   const [pending, setPending] = useState(false);
   const sent = useRef<HTMLHeadingElement>(null);
 
-  const load = useCallback(async (): Promise<boolean> => {
-    const [{ data }, mine] = await Promise.all([getSetu(), slug ? getApplication(slug) : undefined]);
-    if (!data || (mine && !mine.data)) setState("failed");
-    else {
-      setBefore(mine?.data);
-      setPlace(data.institutes.find((one) => one.slug === slug));
-      setState(!slug && !data.may_apply ? "closed" : data.telegram ? "form" : "telegram");
-    }
-    return Boolean(data?.telegram);
-  }, [slug]);
+  const load = useCallback(
+    () =>
+      Promise.all([getSetu(), slug ? getApplication(slug) : undefined]).then(([{ data }, mine]) => {
+        if (!data || (mine && !mine.data)) setState("failed");
+        else {
+          setBefore(mine?.data);
+          setPlace(data.institutes.find((one) => one.slug === slug));
+          setState(!slug && !data.may_apply ? "closed" : data.telegram ? "form" : "telegram");
+        }
+        return Boolean(data?.telegram);
+      }),
+    [slug],
+  );
 
   useEffect(() => {
     void load();

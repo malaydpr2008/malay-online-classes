@@ -36,11 +36,14 @@ export function People() {
   const [error, setError] = useState<string>();
   const { slug } = institute;
 
-  const load = useCallback(async () => {
-    const [found, open] = await Promise.all([getPeople(slug), isHead ? getInvites(slug) : undefined]);
-    setPeople(found.data ?? "failed");
-    setInvites(open?.data ?? []);
-  }, [slug, isHead]);
+  const load = useCallback(
+    () =>
+      Promise.all([getPeople(slug), isHead ? getInvites(slug) : undefined]).then(([found, open]) => {
+        setPeople(found.data ?? "failed");
+        setInvites(open?.data ?? []);
+      }),
+    [slug, isHead],
+  );
 
   useEffect(() => {
     void load();

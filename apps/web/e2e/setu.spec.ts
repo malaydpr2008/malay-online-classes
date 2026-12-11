@@ -11,6 +11,7 @@ import { staffWithTwoFactor } from "./helpers/staff";
 import { newChat, say, sentTo } from "./helpers/telegram";
 
 test.skip(({ browserName }) => browserName === "webkit", "account flows run once (desktop Chromium)");
+test.use({ actionTimeout: slow(30_000) }); // one long test: say early where it stops
 
 const t = en.setu;
 
@@ -100,7 +101,8 @@ test("an institute from the application to its first colleague", async ({ page: 
     await openVidyaSetu(owner);
     await owner
       .getByTestId("setu-waiting")
-      .getByRole("link", { name: `Look at it: ${institute}` })
+      .getByRole("row", { name: institute })
+      .getByRole("link", { name: /^Look at it/ })
       .click();
     await expect(owner.getByTestId("setu-applicant")).toContainText("Asha Head");
     const paper = await owner.request.get(
