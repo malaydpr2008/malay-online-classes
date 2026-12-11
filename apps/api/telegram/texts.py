@@ -133,6 +133,48 @@ TEXTS: dict[str, tuple[str, str]] = {
     "auto_lesson": ("▶️ New lesson in {title}", "▶️ {title} में नया पाठ"),
     "auto_lessons": ("▶️ {number} new lessons in {title}", "▶️ {title} में {number} नए पाठ"),
     "auto_more": ("and {number} more", "और {number}"),
+    # Vidya Setu (slice 024); `…_subject` is the email's
+    "setu_code": (
+        "{code} is your code for Vidya Setu. It works for 10 minutes.\n\n"
+        "Never give it to anybody, not even to us. If you didn't ask for it, change your password.",
+        "{code} विद्या सेतु के लिए आपका कोड है। यह 10 मिनट तक चलेगा।\n\n"
+        "यह कोड किसी को न बताएँ, हमें भी नहीं। अगर आपने यह नहीं माँगा, तो अपना पासवर्ड बदल लें।",
+    ),
+    "setu_applied_subject": (
+        "New institute on Vidya Setu: {name}",
+        "विद्या सेतु पर नया संस्थान: {name}",
+    ),
+    "setu_applied": (
+        "{name} ({city}) wants to join Vidya Setu. Look at the application: {url}",
+        "{name} ({city}) विद्या सेतु से जुड़ना चाहता है। आवेदन देखें: {url}",
+    ),
+    "setu_approved_subject": ("{name} is approved", "{name} को मंज़ूरी मिल गई"),
+    "setu_approved": (
+        "Welcome to Vidya Setu! {name} is approved and you are its head. Open it: {url}",
+        "विद्या सेतु में आपका स्वागत है! {name} को मंज़ूरी मिल गई है और आप इसके प्रमुख हैं। यहाँ खोलें: {url}",
+    ),
+    "setu_declined_subject": ("About your application: {name}", "आपके आवेदन के बारे में: {name}"),
+    "setu_declined": (
+        "We can't approve {name} yet. The reason: {reason}\n\n"
+        "You can correct the application and send it again: {url}",
+        "हम अभी {name} को मंज़ूरी नहीं दे सकते। कारण: {reason}\n\nआप आवेदन सुधारकर दोबारा भेज सकते हैं: {url}",
+    ),
+    "setu_paused_subject": ("{name} is paused", "{name} रोका गया है"),
+    "setu_paused": (
+        "{name} is paused on Vidya Setu. The reason: {reason}\n\n"
+        "You can still read everything, but change nothing: {url}",
+        "विद्या सेतु पर {name} को रोका गया है। कारण: {reason}\n\n"
+        "आप सब कुछ पढ़ सकते हैं, पर बदल नहीं सकते: {url}",
+    ),
+    "setu_resumed_subject": ("{name} is open again", "{name} फिर से खुल गया है"),
+    "setu_resumed": (
+        "{name} is open again on Vidya Setu. You can work as before: {url}",
+        "विद्या सेतु पर {name} फिर से खुल गया है। आप पहले की तरह काम कर सकते हैं: {url}",
+    ),
+    "setu_joined": (
+        "{person} accepted an invitation to {name}: {roles}.\n\nNot the right person? {url}",
+        "{person} ने {name} का निमंत्रण स्वीकार किया: {roles}।\n\nसही व्यक्ति नहीं है? {url}",
+    ),
     "test": (
         "Test message from Malay Online Classes. Telegram is working.",
         "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",

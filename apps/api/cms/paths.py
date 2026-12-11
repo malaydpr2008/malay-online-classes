@@ -19,8 +19,9 @@ RESERVED_SLUGS = frozenset(
     {
         "accounts", "admin", "answers", "api", "auth", "blog", "cms-admin", "cms-preview",
         "cms-revalidate", "courses", "dev", "donate", "embed", "en", "feeds", "healthz", "hi",
-        "institute", "masterclass", "me", "media", "paths", "portal", "robots.txt", "sitemap.xml",
-        "staff", "static", "subjects", "uploads", "_next", "_allauth",
+        "institute", "institutes", "masterclass", "me", "media", "paths", "portal", "robots.txt",
+        "setu", "sitemap.xml", "staff", "static", "subjects", "uploads", "vidya-setu", "_next",
+        "_allauth",
     }
 )  # fmt: skip
 

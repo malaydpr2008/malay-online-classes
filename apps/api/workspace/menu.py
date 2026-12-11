@@ -57,6 +57,7 @@ ORDER = (
     "blog",  # slice 018: categories and authors (articles are in Pages)
     "community",
     "telegram",
+    "vidya-setu",  # slice 024: the owner's page of the institute service
     "donations",
     "reports",
     "settings",
