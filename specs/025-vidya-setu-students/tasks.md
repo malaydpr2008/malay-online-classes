@@ -17,4 +17,4 @@
 
 **B**
 - [x] T012 Public page, pictures, the owner's check; web, E2E, Lighthouse budget
-- [ ] T013 Docs (domain model, roles, routes, ops, CLAUDE.md), validation, roadmap; the owner tries it with Shreeji
+- [x] T013 Docs (domain model, roles, routes, ops, CLAUDE.md), validation, roadmap; the owner tries it with Shreeji

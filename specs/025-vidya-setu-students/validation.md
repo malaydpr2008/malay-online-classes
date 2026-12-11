@@ -38,3 +38,6 @@ Built as slice 024 was: the code is written on the first PC, every check runs on
   both went in with one merge; `main` run 48810771004 passed. PR #45's own run was cut off at the 25-minute limit of one E2E
   shard after slow downloads, no test had failed; the limit is 35 minutes now.
 - Live since 2026-12-11 16:20 UTC as `v2026.12.11-5`. Watched from outside during the deploy: no error page, slowest page 9.2 s.
+- B: live since 2026-12-11 17:31 UTC (PRs #47 and #49, `v2026.12.11-6`, then `v2026.12.12`). Its `main` run 48824626015
+  needed one repeat of the Lighthouse hi leg (scores 77, 84, 100 across the three passes: noise of the runner).
+- The owner tried 024 and 025 on the real site on 2026-12-11: "everything is working".
