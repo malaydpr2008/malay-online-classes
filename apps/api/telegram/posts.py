@@ -208,6 +208,11 @@ def change(post: Post, action: str) -> None:
     transaction.on_commit(lambda: change_post.delay(post_pk, action))
 
 
+def stop_following(post: Post) -> None:
+    """Staff wrote their own words into an automatic post: they stay (023 FR-006)."""
+    Post.objects.filter(pk=post.pk).update(follows=False)
+
+
 def failed() -> QuerySet[Post]:
     return Post.objects.filter(
         status__in=(Status.PARTLY_FAILED, Status.FAILED), failures_seen_at=None

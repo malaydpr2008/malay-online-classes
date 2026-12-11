@@ -319,6 +319,7 @@ CELERY_BEAT_SCHEDULE = {
     "telegram-purge": {"task": "telegram.purge", "schedule": crontab(hour=3, minute=50)},  # UTC
     # slice 021: scheduled posts and what a stopped worker left; rights and counts of our chats
     "telegram-due": {"task": "telegram.due", "schedule": 60.0},
+    "telegram-notice-new": {"task": "telegram.notice_new", "schedule": 60.0},  # slice 023
     "telegram-check-chats": {
         "task": "telegram.check_chats",
         "schedule": crontab(hour=22, minute=20),  # daily, 03:50 IST

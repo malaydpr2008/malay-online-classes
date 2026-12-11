@@ -211,10 +211,10 @@ def change_post(post_pk: int, action: str, after: int = 0) -> None:
 @shared_task(name="telegram.post_to_me", ignore_result=True)
 def post_to_me(post_pk: int, account_pk: int) -> None:
     """The author's own look at a post before anybody gets it (FR-015); at a message to members
-    in both languages."""
+    and an automatic post in both languages."""
     post = Post.objects.filter(pk=post_pk).first()
     if post is not None:
-        _show(post, account_pk, ["en", "hi"] if post.for_members and post.body_hi else ["en"])
+        _show(post, account_pk, ["en", "hi"] if post.body_hi else ["en"])
 
 
 def _show(post: Post, account_pk: int, languages: list[str]) -> None:
@@ -259,3 +259,11 @@ def due() -> None:
     events.due()
     posts.start_due()
     posts.pick_up()
+
+
+@shared_task(name="telegram.notice_new", ignore_result=True)
+def notice_new() -> None:
+    """Every minute: posts about what is new on the website (slice 023)."""
+    from . import auto
+
+    auto.notice()

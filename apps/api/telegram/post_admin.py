@@ -31,7 +31,7 @@ from wagtail.admin.panels import (
 from wagtail.admin.ui.tables import Column, DateColumn, TitleColumn
 from wagtail.snippets.views.snippets import CreateView, DeleteView, EditView, SnippetViewSet
 
-from . import audience, markup, posts
+from . import audience, auto, markup, posts
 from .models import Chat, Post, SavedText
 from .staff import (
     CAPTION_LIMIT,
@@ -96,6 +96,8 @@ class PostForm(WithTargets):
             self.add_error("body", "Write the text.")
         if length > limit:
             self.add_error("body", too_long(length, limit))
+        if "body_hi" in self.fields and (hindi := length_of(cleaned.get("body_hi"))) > limit:
+            self.add_error("body_hi", too_long(hindi, limit))
 
     def _clean_poll(self, cleaned: dict[str, Any], kind: str) -> None:
         if not (cleaned.get("question") or "").strip():
@@ -126,13 +128,6 @@ class MessageForm(PostForm):
 
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean()
-        kind = cleaned.get("kind") or self.instance.kind
-        limit, length = (
-            TEXT_LIMIT if kind == Kind.TEXT else CAPTION_LIMIT,
-            length_of(cleaned.get("body_hi")),
-        )
-        if length > limit:
-            self.add_error("body_hi", too_long(length, limit))
         if "kind" in self.fields:  # not sent yet: drawn by `AudiencePanel`, not a form field
             self.instance.audience = {
                 **audience.read(self.data),
@@ -259,13 +254,39 @@ def write_to_members() -> Any:
     ).bind_to_model(Post)
 
 
+@cache
+def change_automatic() -> Any:
+    """The panels of a post the bot wrote (slice 023): its picture and button come from the page."""
+    return ObjectList(
+        [
+            HelpPanel(
+                "<p>The bot wrote this from the page on the website, and follows it until you "
+                "change a text here. The picture and the button come from the page. Saving sends "
+                "nothing.</p>",
+                heading="How it works",
+            ),
+            FieldPanel("targets"),
+            BODY,
+            FieldPanel(
+                "body_hi", help_text="For the chats in Hindi. Empty: they get the text above."
+            ),
+            MultiFieldPanel([FieldPanel("silent"), FieldPanel("pin")], heading="When it arrives"),
+        ],
+        base_form_class=PostForm,
+    ).bind_to_model(Post)
+
+
+def _words(post: Post) -> tuple[str, str]:
+    return markup.convert(post.body).html, markup.convert(post.body_hi).html
+
+
 def _correction(post: Post) -> Any:
     """After sending, only what Telegram lets a bot change: the text and the buttons (FR-018)."""
     is_poll = post.kind in (Kind.POLL, Kind.QUIZ)
     is_album = len(post.sent_files) > 1
-    texts = [] if is_poll else [BODY, BODY_HI] if post.for_members else [BODY]
+    texts = [] if is_poll else [BODY, BODY_HI] if post.for_members or post.source else [BODY]
     form = MessageForm if post.for_members else PostForm
-    panels = [*texts, *([] if is_album else [BUTTONS])]
+    panels = [*texts, *([] if is_album or post.source else [BUTTONS])]
     return ObjectList(panels, base_form_class=form).bind_to_model(Post)
 
 
@@ -341,6 +362,8 @@ class PostEditView(OfAPost, EditView):
     def get_panel(self) -> Any:
         if not self.object.is_open:
             return _correction(self.object)
+        if self.object.source:
+            return change_automatic()
         return write_to_members() if self.for_members else super().get_panel()
 
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
@@ -363,6 +386,8 @@ class PostEditView(OfAPost, EditView):
                 )
                 return redirect(post_url(now))
             response = super().form_valid(form)
+            if now.follows and _words(now) != _words(form.instance):
+                posts.stop_following(now)
             if now.is_out and form.has_changed():
                 posts.change(now, "edit")
         return response
@@ -411,6 +436,7 @@ class PostFilterSet(WagtailFilterSet):
             ("scheduled", "Scheduled"),
             ("sent", "Sent"),
             ("failed", "With failures, not looked at"),
+            ("auto", "Automatic, waiting for you"),
         ],
     )
 
@@ -421,6 +447,8 @@ class PostFilterSet(WagtailFilterSet):
     def filter_status(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         if value == "failed":
             return queryset.filter(pk__in=posts.failed().values("pk"))
+        if value == "auto":
+            return queryset.filter(pk__in=auto.waiting().values("pk"))
         if value == "sent":
             return queryset.filter(status__in=(Status.SENT, Status.PARTLY_FAILED, Status.SENDING))
         return queryset.filter(status=value)
@@ -432,6 +460,10 @@ def summary(post: Post) -> str:
         return f"{post.event.title}: {post.get_part_display()}"
     words = post.question or " ".join(markup.convert(post.body).plain.split())
     return Truncator(words).chars(80) or f"({post.get_kind_display().lower()})"
+
+
+def _type(post: Post) -> str:
+    return f"Automatic: {post.get_source_display()}" if post.source else post.get_kind_display()
 
 
 class PostViewSet(SnippetViewSet):
@@ -462,7 +494,7 @@ class PostViewSet(SnippetViewSet):
             get_url=post_url,
         ),
         NextStepColumn(next_step, post_url, summary, lambda post: post.status == Status.DRAFT),
-        Column("kind", label="Type", accessor=lambda post: post.get_kind_display()),
+        Column("kind", label="Type", accessor=_type),
         Column("status", label="Status", accessor=lambda post: post.get_status_display()),
         Column("chats", label="Chats", accessor=lambda post: len(post.targets)),
         DateColumn("created_at", label="Written"),

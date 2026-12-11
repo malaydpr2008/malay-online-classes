@@ -43,18 +43,25 @@ class Message:
 # ── What is sent ─────────────────────────────────────────────────────────────────────────────
 
 
-def keyboard(post: Post) -> dict[str, Any] | None:
+def keyboard(post: Post, language: str = "en") -> dict[str, Any] | None:
     if post.event is not None:
         return event_text.keyboard(post.event, post.part, post.to)
-    rows = [[{"text": button.label, "url": button.url}] for button in post.buttons.all()]
+    hindi = language == "hi" and bool(post.body_hi)
+    rows = [
+        [{"text": button.label_hi, "url": button.url_hi}]
+        if hindi and button.url_hi
+        else [{"text": button.label, "url": button.url}]
+        for button in post.buttons.all()
+    ]
     return {"inline_keyboard": rows} if rows else None
 
 
 def body_of(post: Post, language: str = "en") -> markup.Text:
-    """The words of it: an event's are built, a message to members may have Hindi ones."""
+    """The words of it: an event's are built, a message to members and an automatic post may have
+    Hindi ones."""
     if post.event is not None:
         return event_text.text(post.event, post.part)
-    if language == "hi" and post.for_members:
+    if language == "hi" and post.body_hi:
         hindi = markup.convert(post.body_hi)
         if hindi.plain:
             return hindi
@@ -89,9 +96,22 @@ def _photo_files(post: Post) -> client.Files:
     return files
 
 
+def _card_file(post: Post, language: str) -> client.Files:
+    """An automatic post shows its page's share card, in each chat's language (023 research R4)."""
+    from . import auto
+
+    card = auto.card(post, language)
+    if card is None:
+        raise Incomplete("The page isn't on the website any more.")
+    return {"photo0": ("card.jpg", auto.picture(card))}
+
+
 def _photos(post: Post, language: str) -> Message:
-    files = {} if post.sent_files else _photo_files(post)
-    media = post.sent_files or [f"attach://{name}" for name in files]
+    if post.source:
+        files, sent = _card_file(post, language), []
+    else:
+        files, sent = {} if post.sent_files else _photo_files(post), post.sent_files
+    media = sent or [f"attach://{name}" for name in files]
     if len(media) == 1:
         return Message("sendPhoto", {"photo": media[0], **_caption(post, language)}, files)
     items: list[dict[str, Any]] = [{"type": "photo", "media": item} for item in media]
@@ -144,7 +164,7 @@ def build(post: Post, language: str = "en") -> Message:
         message = Message("sendMessage", {"text": body.html, "parse_mode": "HTML"})
     if post.silent:
         message.params["disable_notification"] = True
-    buttons = keyboard(post)
+    buttons = keyboard(post, language)
     if buttons and message.method != "sendMediaGroup":
         message.params["reply_markup"] = buttons
     if post.event is not None:
@@ -187,16 +207,20 @@ def run(post_pk: int) -> float | None:
     if post is None:
         return None
     waiting = post.deliveries.filter(status=Status.WAITING)
+    messages: dict[str, Message] = {}
+    ready = post.deliveries.filter(_ready(timezone.now())).select_related("chat", "topic")
     try:
-        message = build(post)
+        for row in ready:
+            language = row.chat.language if post.source else "en"
+            if language not in messages:
+                messages[language] = build(post, language)
+            _deliver(post, row, messages[language])
+            if not post.source and messages[language].files and post.sent_files:
+                messages.clear()  # the next chats reuse what the first one uploaded
     except Incomplete as error:
         waiting.update(status=Status.FAILED, error=str(error))
         finish(post_pk)
         return None
-    for row in post.deliveries.filter(_ready(timezone.now())).select_related("chat", "topic"):
-        _deliver(post, row, message)
-        if message.files and post.sent_files:
-            message = build(post)  # the next chats reuse what the first one uploaded
     times = list(waiting.all().values_list("not_before", flat=True))
     if not times:
         finish(post_pk)
@@ -332,7 +356,7 @@ def _one_change(post: Post, row: Delivery, action: str) -> None:
         "delete": lambda: client.call(
             "deleteMessages", chat_id=chat_id, message_ids=row.message_ids
         ),
-        "edit": lambda: _correct(post, chat_id, first),
+        "edit": lambda: _correct(post, chat_id, first, row.chat.language),
     }
     shown = event_text.numbers_on(post.event, post.part, post.to) if post.event else None
     results: dict[str, dict[str, Any]] = {
@@ -350,8 +374,8 @@ def _one_change(post: Post, row: Delivery, action: str) -> None:
     _set(row, note="", **results[action])
 
 
-def _correct(post: Post, chat_id: int, message_id: int) -> None:
-    method, params = correction(post)
+def _correct(post: Post, chat_id: int, message_id: int, language: str) -> None:
+    method, params = correction(post, language if post.source else "en")
     client.call(method, chat_id=chat_id, message_id=message_id, **params)
 
 
@@ -359,7 +383,7 @@ def correction(post: Post, language: str = "en") -> tuple[str, dict[str, Any]]:
     """The call that makes a message already sent say what the post says now."""
     buttons: dict[str, Any] = {}
     if len(post.sent_files) < 2:  # an album has no buttons
-        buttons = {"reply_markup": keyboard(post) or {"inline_keyboard": []}}
+        buttons = {"reply_markup": keyboard(post, language) or {"inline_keyboard": []}}
     if post.kind in (Post.Kind.POLL, Post.Kind.QUIZ):
         return "editMessageReplyMarkup", buttons
     if post.kind == Post.Kind.TEXT:

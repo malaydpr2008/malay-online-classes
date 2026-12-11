@@ -40,6 +40,7 @@ GROUPS = (
             "telegram-messages",
             "telegram-events",
             "telegram-texts",
+            "telegram-automatic",  # slice 023
             "telegram-chats",
             "telegram-requests",
         ),

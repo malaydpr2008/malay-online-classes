@@ -6,7 +6,7 @@ All in app `telegram`, migration `0006`. Permission: `telegram.run_telegram` (ex
 `send`; default `draft`) · `targets` (as a post's; null = every chat) · `since` (when it was made, or turned on again).
 The four rows are made on first use.
 
-**Noticed**: `kind` (`course`, `article`, `question`, `lesson`) · `key` (`translation_key`) · `post` (null; SET_NULL) ·
+**Noticed**: `kind` (as the rule) · `key` (`translation_key`) · `post` (null; SET_NULL) ·
 `created_at`. Unique (kind, key). Never deleted.
 
 **Post** gains: `source` (`""` or a rule's kind) · `source_key` (the page; for lessons the course) · `follows` (the texts

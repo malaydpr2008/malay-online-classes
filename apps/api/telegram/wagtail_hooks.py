@@ -1,5 +1,6 @@
 """Telegram in the workspace: Settings → Telegram (slice 020 US3), and the Telegram menu with Posts,
-Chats and Join requests (slice 021), Messages to members, Events and Saved texts (slice 022).
+Chats and Join requests (slice 021), Messages to members, Events and Saved texts (slice 022),
+Automatic posts (slice 023).
 Super Admin and Admin, each by its own permission."""
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from wagtail.snippets.models import register_snippet
 from workspace import attention, quick_actions
 from workspace.wagtail_hooks import PermissionMenuItem
 
-from . import joining, posts
+from . import auto, joining, posts
 from .event_admin import EventViewSet
 from .models import MANAGE_TELEGRAM, RUN_TELEGRAM, Event, Post
 from .post_admin import PostViewSet
@@ -29,10 +30,11 @@ hooks.register("construct_snippet_action_menu", name_the_save_button)
 
 @hooks.register("register_admin_urls")
 def telegram_urls() -> list[Any]:
-    from . import admin_views, event_views, workspace_views
+    from . import admin_views, auto_views, event_views, workspace_views
 
     patterns = [
         path("", admin_views.TelegramSettingsView.as_view(), name="settings"),
+        path("automatic/", auto_views.AutomaticPage.as_view(), name="automatic"),
         path("chats/", workspace_views.ChatsPage.as_view(), name="chats"),
         path("chats/<int:pk>/", workspace_views.ChatPage.as_view(), name="chat"),
         path("requests/", workspace_views.RequestsPage.as_view(), name="requests"),
@@ -78,6 +80,18 @@ def messages_menu_item() -> MenuItem:
 
 
 @hooks.register("register_admin_menu_item")
+def automatic_menu_item() -> MenuItem:
+    return RunTelegramMenuItem(
+        "Automatic posts",
+        reverse("telegram:automatic"),
+        RUN_TELEGRAM,
+        name="telegram-automatic",
+        icon_name="rotate",
+        order=295,
+    )
+
+
+@hooks.register("register_admin_menu_item")
 def chats_menu_item() -> MenuItem:
     return RunTelegramMenuItem(
         "Chats",
@@ -85,7 +99,7 @@ def chats_menu_item() -> MenuItem:
         RUN_TELEGRAM,
         name="telegram-chats",
         icon_name="group",
-        order=295,
+        order=296,
     )
 
 
@@ -106,7 +120,7 @@ def requests_menu_item() -> MenuItem:
         RUN_TELEGRAM,
         name="telegram-requests",
         icon_name="user",
-        order=296,
+        order=297,
     )
 
 
@@ -127,6 +141,15 @@ attention.register(
     count=lambda user: posts.failed().count(),
     allowed=allowed,
     url=lambda: f"{snippet_url(Post, 'list')}?status=failed",
+)
+attention.register(
+    key="telegram-auto",
+    label="Automatic Telegram posts to check",
+    icon="mail",
+    order=63,
+    count=lambda user: auto.waiting().count(),
+    allowed=allowed,
+    url=lambda: f"{snippet_url(Post, 'list')}?status=auto",
 )
 quick_actions.register(
     key="telegram-post",

@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Telegram workspace II (Slice 023)
+# Specification Quality Checklist: Automatic Telegram posts (Slice 023)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-11
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No open questions remain (the owner decided FR-008 and FR-011 on 2026-12-11)
+- [x] No open questions remain (the owner decided FR-002, FR-007 and FR-008 on 2026-12-11)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] All acceptance scenarios are defined
@@ -29,4 +29,4 @@
 
 ## Notes
 
-- House names appear on purpose, as in earlier specs (the Telegram menu, `/stop`, the JS budget).
+- House names appear on purpose, as in earlier specs (the Telegram menu, the JS budget).

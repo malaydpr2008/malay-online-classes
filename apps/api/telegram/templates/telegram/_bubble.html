@@ -1,5 +1,6 @@
 {% load wagtailimages_tags %}
   <div class="telegram-bubble"{% if testid %} data-testid="{{ testid }}"{% endif %}>
+    {% if card %}<img class="telegram-bubble__photo" src="{{ card.url }}" alt="" width="1200" height="630">{% endif %}
     {% if pictures %}<div class="telegram-bubble__photos">{% for picture in pictures %}{% image picture width-320 class="telegram-bubble__photo" %}{% endfor %}</div>{% endif %}
     {% if post.kind == "document" and post.document %}<p>📄 {{ post.document.filename }}</p>{% endif %}
     {% if post.kind == "poll" or post.kind == "quiz" %}
@@ -9,5 +10,5 @@
     <div class="telegram-bubble__text">{{ body }}</div>
     {% endif %}
     {% if taps %}<div class="telegram-bubble__row">{% for label in taps %}<span class="telegram-bubble__button">{{ label }}</span>{% endfor %}</div>{% endif %}
-    {% for button in buttons %}{% if button.url %}<a class="telegram-bubble__button" href="{{ button.url }}" target="_blank" rel="noreferrer">{{ button.label }}</a>{% else %}<span class="telegram-bubble__button">{{ button.label }}</span>{% endif %}{% endfor %}
+    {% for button in buttons %}{% if hindi and button.url_hi %}<a class="telegram-bubble__button" href="{{ button.url_hi }}" target="_blank" rel="noreferrer">{{ button.label_hi }}</a>{% elif button.url %}<a class="telegram-bubble__button" href="{{ button.url }}" target="_blank" rel="noreferrer">{{ button.label }}</a>{% else %}<span class="telegram-bubble__button">{{ button.label }}</span>{% endif %}{% endfor %}
   </div>
