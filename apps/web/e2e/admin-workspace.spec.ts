@@ -27,6 +27,11 @@ test("an Admin sees waiting work and the KPIs on login; each queue is one click 
   await staffWithTwoFactor(page, "Admin", HOME);
   await expect(page.getByTestId("workspace-dashboard")).toBeVisible();
 
+  // quick actions: one line each, the icon no bigger than its words
+  const action = page.getByTestId("quick-page");
+  expect((await action.boundingBox())!.height).toBeLessThan(60);
+  expect((await action.locator("svg").boundingBox())!.width).toBeLessThan(40);
+
   // Needs your attention: the seeds leave comments, suggested questions and donation reports waiting
   const attention = page.getByTestId("workspace-attention");
   await expect(attention.getByRole("heading", { name: "Needs your attention" })).toBeVisible();

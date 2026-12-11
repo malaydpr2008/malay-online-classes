@@ -30,7 +30,7 @@ export function TelegramFirst({
   return (
     <div className="max-w-xl space-y-6" data-testid="setu-telegram-first">
       <Alert title={title}>{body}</Alert>
-      <TelegramConnect />
+      <TelegramConnect required />
       {missing ? <Alert variant="warning">{t("notYet")}</Alert> : null}
       <Button variant="primary" size="lg" loading={pending} onClick={() => void again()}>
         {t("continue")}

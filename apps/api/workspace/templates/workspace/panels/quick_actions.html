@@ -4,7 +4,7 @@
     <ul class="workspace-quick-actions__list">
         {% for action in actions %}
             <li>
-                <a class="button button-secondary bicolor icon" href="{{ action.url }}" data-testid="quick-{{ action.key }}">{% icon name=action.icon %}{{ action.label }}</a>
+                <a class="button button-secondary bicolor button--icon" href="{{ action.url }}" data-testid="quick-{{ action.key }}">{% icon name=action.icon wrapped=1 %}{{ action.label }}</a>
             </li>
         {% endfor %}
     </ul>

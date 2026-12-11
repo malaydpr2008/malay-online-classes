@@ -22,7 +22,7 @@
 </section>
 {% elif show == "all_set" %}
 <section class="workspace-section" data-testid="workspace-checklist-done">
-    <p class="workspace-calm">{% icon name="success" %} Your site is set up: every getting-started step is done.</p>
+    <p class="workspace-calm">{% icon name="success" classname="default" %} Your site is set up: every getting-started step is done.</p>
 </section>
 {% elif show == "restore" %}
 <p class="workspace-note" data-testid="workspace-checklist-restore"><a href="{% url 'wagtailadmin_home' %}?checklist=show">Show the getting-started list</a></p>
