@@ -360,14 +360,14 @@ test("an institute from the application to its first colleague", async ({ page: 
     await desk.getByRole("button", { name: docs.make }).click();
     await expect(desk.getByText(docs.madeNow)).toBeVisible();
     expect(Date.now() - started).toBeLessThan(60_000);
-    const shown = desk.getByTestId("setu-document");
-    await expect(shown).toContainText("Rupees One Thousand Five Hundred only");
+    const madeOne = desk.getByTestId("setu-document");
+    await expect(madeOne).toContainText("Rupees One Thousand Five Hundred only");
     await accessible(colleague, "a receipt");
     const receipt = await colleague.request.get(
       (await desk.getByRole("link", { name: docs.downloadPdf }).getAttribute("href"))!,
     );
     expect(receipt.headers()["content-type"]).toBe("application/pdf");
-    const checkCode = (await shown.getByText(/^[2-9A-Z]{5}-[2-9A-Z]{5}$/).textContent())!;
+    const checkCode = (await madeOne.getByText(/^[2-9A-Z]{5}-[2-9A-Z]{5}$/).textContent())!;
     await expect(desk.getByRole("button", { name: docs.cancel })).toHaveCount(0); // only a head cancels
 
     const checker = await visitorContext.newPage();
