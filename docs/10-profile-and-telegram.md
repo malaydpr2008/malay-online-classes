@@ -266,13 +266,13 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D14 | Automatic posts for new courses, articles and Answers start as a draft that staff send; can be changed per kind | 2026-12-11 |
 | D15 | New lessons of a published course: one post a day per course | 2026-12-11 |
 | D16 | Automatic posts use the language set for each chat | 2026-12-11 |
+| D17 | The lawyer's check is done (by phone): as an educational website nothing else is asked about age or parents, and the texts may be used (decides O3). Version 1.0 of the Terms and the Privacy notice says what Telegram, groups and events keep | 2026-12-11 |
+| D18 | Questions and complaints: Malay Dixit, `support@malayonlineclasses.in`, on `/contact` and in the Privacy notice (decides O7) | 2026-12-11 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|
-| O3 | Lawyer check of terms, privacy policy and consent texts | Yes, before the Telegram launch | Slice 020 |
 | O4 | Public profile pages (anyone sees name, photo, badges) | Not now | Later |
 | O5 | Creating Telegram groups from the website (needs a user-account login on the server) | No (ADR-0018); if ever, a separate organisation account, never a personal one | Later |
-| O7 | Grievance contact named on the site | The owner, with a dedicated email | Slice 020 |
 | O9 | Who may use the Telegram screens | Built (021) for Super Admin and Admin, one permission `telegram.run_telegram`; a "Community manager" role later if needed | Later |
 
 ## 11. Fits the current site (checked against the code, 2026-12-09)

@@ -419,8 +419,8 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL", default="Malay Online Classes <no-reply@malayonlineclasses.local>"
 )
-LEGAL_TERMS_VERSION = env("LEGAL_TERMS_VERSION", default="0.1")
-LEGAL_PRIVACY_VERSION = env("LEGAL_PRIVACY_VERSION", default="0.1")
+LEGAL_TERMS_VERSION = env("LEGAL_TERMS_VERSION", default="1.0")
+LEGAL_PRIVACY_VERSION = env("LEGAL_PRIVACY_VERSION", default="1.0")
 EXPORTS_ROOT = env("EXPORTS_ROOT", default=str(BASE_DIR / "exports"))
 ACCOUNT_DELETION_GRACE_DAYS = 30  # sign in before then to cancel (spec US5)
 
