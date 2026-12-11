@@ -25,3 +25,10 @@ Built as slice 024 was: the code is written on the first PC, every check runs on
 - The E2E takes the address out of the downloaded slip and uses it as a second parent: it works once.
 - Changed while building: the photo is kept at 480 px instead of 800 (a teacher's batch opens fast on mobile data); the slip can
   be tapped, because a PDF that comes on WhatsApp can't be scanned by the phone that shows it.
+
+## CI, delivery B
+- Quick run 48795915852: API (1,224 tests), Contract and the E2E passed; two guards of the web refused a plain white behind the
+  logo and a type taken from the wrong place. Both repaired.
+- Screenshots of the editor, the public page in both languages and the owner's check were looked at.
+- The full run of PR #45 found that the open page wasn't explained to the lost content guard. The quick run includes this guard
+  now.

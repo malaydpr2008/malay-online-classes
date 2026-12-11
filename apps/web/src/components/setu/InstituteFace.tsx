@@ -35,7 +35,7 @@ export function InstituteFace({ name, city, page, picture, preview = false, chil
             alt=""
             width={page.logo.width}
             height={page.logo.height}
-            className="size-24 rounded-xl border border-border bg-white object-contain p-1"
+            className="size-24 rounded-xl border border-border bg-surface object-contain p-1"
           />
         ) : null}
         <div className="min-w-0 space-y-1">

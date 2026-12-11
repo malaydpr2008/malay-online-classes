@@ -118,6 +118,7 @@ NOT_CONTENT: dict[str, str] = {
     "comment": "one comment by id; threads hang off content anchors (engagement cases)",
     "comment-replies": "replies of one comment by id (engagement cases)",
     "setu-open": "one institute by its address, in the words it wrote; same for both languages",
+    "setu-open-picture": "a picture of a published institute page by number",
 }
 
 # Page types that are single pages `setup_site` creates in both languages (research R9).

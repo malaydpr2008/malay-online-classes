@@ -183,7 +183,7 @@ function Editor({ first }: { first: InstitutePage }) {
                 alt={t("page.logo")}
                 width={96}
                 height={96}
-                className="size-24 rounded-xl border border-border bg-white object-contain p-1"
+                className="size-24 rounded-xl border border-border bg-surface object-contain p-1"
               />
               <Button variant="ghost" aria-label={t("page.removeLogo")} onClick={() => change({ logo: null })}>
                 {t("people.remove")}
