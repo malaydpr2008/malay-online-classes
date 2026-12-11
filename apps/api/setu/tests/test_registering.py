@@ -111,11 +111,13 @@ def test_the_sender_corrects_and_takes_back(institute):
     body = {
         "course": course.pk,
         "answers": {**CHILD, "city": "Udaipur"},
-        "agreed": True,
+        "agreed": False,  # it was given when it was sent
         "for_self": False,
     }
     assert client.put(url, body, format="json").status_code == 200
     assert client.get(url).json()["answers"]["city"] == "Udaipur"
+    row = Registration.objects.of(institute).get()
+    assert (row.agreed_name, row.agreed_at is not None) == ("Suresh Shah", True)
     stranger = api(make(), code=False)
     assert {stranger.get(url).status_code, stranger.delete(url).status_code} == {404}
     assert client.delete(url).status_code == 204

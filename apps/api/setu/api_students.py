@@ -483,12 +483,9 @@ class StudentView(InstituteView):
         student, user = self.student(pk), _user(request)
         values = checked(StudentWriteSerializer, request.data)
         if "answers" in values:
-            before = student.agreed_at is not None
             answers = form.read(
-                self.institute, values["answers"], agreed=values["agreed"] or before
+                self.institute, values["answers"], agreed=values["agreed"], before=student
             )
-            if before and not values["agreed"]:
-                answers.agreed = dict(form.NOT_AGREED)  # the one given before stays
             student = students.change(student, user, answers)
         if "seat" in values:
             student = students.move(student, user, **values["seat"])

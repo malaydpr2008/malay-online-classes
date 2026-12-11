@@ -83,7 +83,12 @@ export function RegisterForm({
         ) : null}
       </fieldset>
       <CourseField courses={courses} value={before?.course} error={errors.course} />
-      <AnswerFields parts={institute.parts} values={before?.answers} errors={errors} agreement={institute.agreement} />
+      <AnswerFields
+        parts={institute.parts}
+        values={before?.answers}
+        errors={errors}
+        agreement={before?.agreed ? undefined : institute.agreement}
+      />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" loading={pending}>
           {submit}

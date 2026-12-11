@@ -20,6 +20,7 @@ from accounts.models import e164_validator
 from accounts.phones import normalize
 
 from .models import FormChoices, Institute
+from .models.students import Agreement
 
 Words = tuple[str, str]  # English, Hindi
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -285,8 +286,15 @@ class Answers:
 NOT_AGREED: dict[str, Any] = {"agreed_version": "", "agreed_name": "", "agreed_at": None}
 
 
-def read(institute: Institute, typed: Mapping[str, Any], *, agreed: bool) -> Answers:
-    """Everything checked at once, so the page can show all that is wrong. `agreed`: the tick."""
+def read(
+    institute: Institute,
+    typed: Mapping[str, Any],
+    *,
+    agreed: bool,
+    before: Agreement | None = None,
+) -> Answers:
+    """Everything checked at once, so the page can show all that is wrong. `agreed`: the tick;
+    `before`: the row that is corrected, whose agreement stays unless a new one is given."""
     values: dict[str, Any] = {}
     errors: dict[str, str] = {}
     for item in (item for part in parts_for(institute) for item in part.items):
@@ -299,18 +307,20 @@ def read(institute: Institute, typed: Mapping[str, Any], *, agreed: bool) -> Ans
             errors[item.key] = "required"
         elif value != "":
             values[item.key] = value
-    agreement = dict(NOT_AGREED)
+    given = before is not None and before.agreed_at is not None
+    agreement = {key: getattr(before, key) if given else NOT_AGREED[key] for key in NOT_AGREED}
     born = values.get("born")
     if born is not None and age(born, today()) < GROWN_UP:
         if "parent1_name" not in values:
             errors.setdefault("parent1_name", "required")
-        if not agreed:
+        if agreed:
+            agreement = {
+                "agreed_version": AGREEMENT_VERSION,
+                "agreed_name": values.get("parent1_name", ""),
+                "agreed_at": timezone.now(),
+            }
+        elif not given:
             errors["agreed"] = "agreement"
-        agreement = {
-            "agreed_version": AGREEMENT_VERSION,
-            "agreed_name": values.get("parent1_name", ""),
-            "agreed_at": timezone.now(),
-        }
     if errors:
         raise Wrong(errors)
     details = {key: value for key, value in values.items() if key not in COLUMNS}

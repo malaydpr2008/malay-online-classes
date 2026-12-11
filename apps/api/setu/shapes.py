@@ -288,6 +288,7 @@ class MyRegistrationSerializer(serializers.Serializer):
 class MyRegistrationFormSerializer(MyRegistrationSerializer):
     course = serializers.IntegerField()
     for_self = serializers.BooleanField()
+    agreed = serializers.BooleanField(help_text="A parent agreed before; it isn't asked again")
     answers = AnswersField()
 
 

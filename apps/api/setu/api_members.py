@@ -125,6 +125,7 @@ class MyRegistrationView(SetuView):
             **_mine(row),
             "course": row.course_id,
             "for_self": row.for_self,
+            "agreed": row.agreed_at is not None,
             "answers": typed_in(row),
         }
         return Response(MyRegistrationFormSerializer(body).data)
@@ -138,7 +139,7 @@ class MyRegistrationView(SetuView):
     def put(self, request: Request, pk: int) -> Response:
         row = self.row(request, pk)
         values = checked(SendSerializer, request.data)
-        answers = form.read(row.institute, values["answers"], agreed=values["agreed"])
+        answers = form.read(row.institute, values["answers"], agreed=values["agreed"], before=row)
         row = registrations.correct(
             row, answers, course=values["course"], for_self=values["for_self"]
         )

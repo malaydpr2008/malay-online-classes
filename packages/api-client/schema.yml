@@ -7236,10 +7236,14 @@ components:
           type: integer
         for_self:
           type: boolean
+        agreed:
+          type: boolean
+          description: A parent agreed before; it isn't asked again
         answers:
           type: object
           additionalProperties: {}
       required:
+      - agreed
       - answers
       - course
       - course_name

@@ -3797,6 +3797,8 @@ export interface components {
             status: components["schemas"]["RegistrationStatusEnum"];
         };
         MyRegistrationForm: {
+            /** @description A parent agreed before; it isn't asked again */
+            agreed: boolean;
             answers: {
                 [key: string]: unknown;
             };

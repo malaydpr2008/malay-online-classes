@@ -143,15 +143,13 @@ def _again(student: Student) -> Student:
 
 @transaction.atomic
 def change(student: Student, by: User, answers: form.Answers) -> Student:
-    """The form's answers. The agreement stays the one that was given, unless a new one came."""
+    """The form's answers, read with `before=student`."""
     student = _again(student)
     columns = answers.columns()
     # what the institute doesn't ask any more isn't in the form, and isn't lost either
     asked = {item.key for part in form.parts_for(student.institute) for item in part.items}
     kept = {key: value for key, value in student.details.items() if key not in asked}
     columns["details"] = {**kept, **answers.details}
-    if student.agreed_at is not None and not answers.agreed["agreed_at"]:
-        columns = {key: value for key, value in columns.items() if key not in form.NOT_AGREED}
     changed = [key for key in form.COLUMNS if getattr(student, key) != columns[key]]
     now = columns["details"]
     keys = set(student.details) | set(now)
