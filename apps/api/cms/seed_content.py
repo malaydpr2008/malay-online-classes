@@ -303,12 +303,17 @@ HOME: dict[str, dict[str, Any]] = {
     },
 }  # fmt: skip
 
-LEGAL_VERSION = "0.1"
+# The final texts (the lawyer's check and the Owner's yes: 2026-12-11). A changed text gets a new
+# version here and in LEGAL_TERMS_VERSION / LEGAL_PRIVACY_VERSION, and the old one in
+# LEGAL_REPLACED: the next deploy then publishes it (`seed_cms`, `seed_legal`).
+LEGAL_VERSION = "1.0"
+LEGAL_REPLACED = ("0.1",)
+CONTACT_EMAIL = "support@malayonlineclasses.in"
+_MAIL = f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
 
 LEGAL: dict[str, dict[str, Any]] = {
     "en": {
         "container": "Legal",
-        "draft": "Draft — this text will be replaced by the final legal version before launch.",
         "terms": ("Terms of use", [
             "Malay Online Classes provides free courses for learning. You may watch and read them "
             "for personal, non-commercial study.",
@@ -325,14 +330,26 @@ LEGAL: dict[str, dict[str, Any]] = {
             "We don't sell your data.",
             "If you learn without signing in, your progress stays in your browser and is not sent "
             "to us. When you sign in, it moves to your account so you can continue on any device.",
+            "You may also add profile details if you wish: your city, state, who you are, class, "
+            "school, subjects, what you want to learn, how you heard of us, and a short bio. This "
+            "is optional. It helps us send you the right information. Only you and our Admins can "
+            "see it.",
+            "If you connect Telegram, we save your Telegram ID, first name and username so that "
+            "our bot can send you updates about classes, lessons and announcements. If you share "
+            "your phone number with the bot, we use it to verify the number on your profile. If "
+            "your profile has no number, we save the one you shared. Connecting is optional. You "
+            "can stop updates or disconnect at any time, on the website or in the bot. Telegram "
+            "also handles these messages under its own privacy policy.",
+            "We also keep which of our Telegram groups you are in, your answers to our events (for "
+            "90 days after the event), and whether our messages reached you (for 90 days). If you "
+            "answer an event without an account, we keep only a code, not your name, for 30 days.",
             "You can download your data or delete your account at any time from My account → "
             "Privacy.",
-            "For privacy questions, contact us using the details on our contact page.",
+            f"For privacy questions or complaints, write to Malay Dixit at {_MAIL}.",
         ]),
     },
     "hi": {
         "container": "कानूनी",
-        "draft": "मसौदा — लॉन्च से पहले इस पाठ की जगह अंतिम कानूनी संस्करण आएगा।",
         "terms": ("उपयोग के नियम", [
             "मलय ऑनलाइन क्लासेस पढ़ाई के लिए मुफ़्त कोर्स देता है। आप इन्हें निजी, गैर-व्यावसायिक "
             "पढ़ाई के लिए देख और पढ़ सकते हैं।",
@@ -348,15 +365,53 @@ LEGAL: dict[str, dict[str, Any]] = {
             "होता है। हम आपका डेटा बेचते नहीं हैं।",
             "अगर आप बिना साइन इन किए पढ़ते हैं, तो आपकी प्रगति आपके ब्राउज़र में ही रहती है और हमें "
             "नहीं भेजी जाती। साइन इन करने पर वह आपके खाते में आ जाती है, ताकि आप किसी भी डिवाइस पर जारी रख सकें।",
+            "आप चाहें तो प्रोफ़ाइल की कुछ और जानकारी भी जोड़ सकते हैं: शहर, राज्य, आप कौन हैं, कक्षा, "
+            "स्कूल, विषय, आप क्या सीखना चाहते हैं, आपको हमारे बारे में कैसे पता चला, और अपना छोटा "
+            "परिचय। यह देना ज़रूरी नहीं है। इससे हम आपको सही जानकारी भेज पाते हैं। इसे केवल आप और हमारे "
+            "एडमिन देख सकते हैं।",
+            "अगर आप Telegram जोड़ते हैं, तो हम आपकी Telegram ID, पहला नाम और यूज़रनेम सहेजते हैं, ताकि "
+            "हमारा बॉट आपको कक्षाओं, पाठों और सूचनाओं के अपडेट भेज सके। अगर आप बॉट के साथ अपना फ़ोन "
+            "नंबर साझा करते हैं, तो हम उससे आपकी प्रोफ़ाइल का नंबर सत्यापित करते हैं। अगर प्रोफ़ाइल में कोई "
+            "नंबर नहीं है, तो हम साझा किया गया नंबर सहेज लेते हैं। Telegram जोड़ना ज़रूरी नहीं है। आप "
+            "वेबसाइट पर या बॉट में कभी भी अपडेट बंद कर सकते हैं या Telegram हटा सकते हैं। Telegram भी इन "
+            "संदेशों को अपनी गोपनीयता नीति के अनुसार संभालता है।",
+            "हम यह भी रखते हैं कि आप हमारे किन Telegram ग्रुप में हैं, हमारे कार्यक्रमों पर आपके जवाब "
+            "(कार्यक्रम के बाद 90 दिन तक), और हमारे संदेश आप तक पहुँचे या नहीं (90 दिन तक)। अगर आप बिना "
+            "खाते के किसी कार्यक्रम का जवाब देते हैं, तो हम आपका नाम नहीं, सिर्फ़ एक कोड 30 दिन तक रखते हैं।",
             "आप कभी भी मेरा खाता → गोपनीयता से अपना डेटा डाउनलोड कर सकते हैं या खाता हटा सकते हैं।",
-            "गोपनीयता से जुड़े सवालों के लिए हमारे संपर्क पेज पर दी गई जानकारी से हमसे संपर्क करें।",
+            f"गोपनीयता से जुड़े सवालों या शिकायतों के लिए Malay Dixit को {_MAIL} पर लिखें।",
         ]),
     },
 }  # fmt: skip
 
 
-def legal_body(draft: str, paragraphs: list[str]) -> list[Raw]:
-    html = f"<p><em>{draft}</em></p>" + "".join(f"<p>{p}</p>" for p in paragraphs)
+CONTACT: dict[str, dict[str, Any]] = {
+    "en": {
+        "title": "Contact us",
+        "label": "Contact",
+        "paragraphs": [
+            "For questions, help with your account, or complaints, write to us:",
+            f"Malay Dixit, Malay Online Classes<br/>{_MAIL}",
+            "If it is about your account, please write from the email address you signed up with, "
+            "so that we can find it. Never send us your password.",
+        ],
+    },
+    "hi": {
+        "title": "संपर्क करें",
+        "label": "संपर्क",
+        "paragraphs": [
+            "सवाल, खाते से जुड़ी मदद या शिकायत के लिए हमें लिखें:",
+            f"Malay Dixit, मलय ऑनलाइन क्लासेस<br/>{_MAIL}",
+            "बात आपके खाते की हो, तो कृपया उसी ईमेल से लिखें जिससे आपने खाता बनाया था, ताकि हम उसे ढूँढ "
+            "सकें। अपना पासवर्ड हमें कभी न भेजें।",
+        ],
+    },
+}
+
+
+def plain_body(paragraphs: list[str]) -> list[Raw]:
+    """A page of text only: the legal pages and the contact page."""
+    html = "".join(f"<p>{p}</p>" for p in paragraphs)
     return [
         {
             "type": "rich_text",
@@ -371,6 +426,7 @@ INSTITUTE = "/institute"
 # The Blog entry is a page link to the BlogIndexPage too, hidden until the Owner publishes it (018 R13).
 BLOG = "/blog"
 PAGE_ENTRIES = (INSTITUTE, BLOG)
+CONTACT_URL = "/contact"
 
 NAVIGATION: dict[str, list[tuple[str, str]]] = {
     "en": [("Courses", "/courses"), ("Answers", "/answers"), ("Blog", BLOG), ("Shreeji Tutorials", INSTITUTE), ("Donate", "/donate")],
@@ -381,12 +437,12 @@ FOOTER: dict[str, dict[str, Any]] = {
     "en": {
         "about": "Free, well-structured courses in English and Hindi — plus offline classes at our institute.",
         "copyright": "© {year} Malay Online Classes. All rights reserved.",
-        "columns": [("Explore", [*NAVIGATION["en"], ("About us", "/about")]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy")])],
+        "columns": [("Explore", [*NAVIGATION["en"], ("About us", "/about")]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy"), ("Contact", CONTACT_URL)])],
     },
     "hi": {
         "about": "हिन्दी और अंग्रेज़ी में मुफ़्त, सुव्यवस्थित कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
         "copyright": "© {year} मलय ऑनलाइन क्लासेस। सर्वाधिकार सुरक्षित।",
-        "columns": [("देखें", [*NAVIGATION["hi"], ("हमारे बारे में", "/about")]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy")])],
+        "columns": [("देखें", [*NAVIGATION["hi"], ("हमारे बारे में", "/about")]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy"), ("संपर्क", CONTACT_URL)])],
     },
 }  # fmt: skip
 

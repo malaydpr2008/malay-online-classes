@@ -24,6 +24,9 @@ CMS_REVALIDATE_SECRET = ""
 ENABLE_DUMMY_SOCIAL = True
 _DUMMY = "allauth.socialaccount.providers.dummy"
 INSTALLED_APPS = [*_BASE_APPS, _DUMMY] if _DUMMY not in _BASE_APPS else list(_BASE_APPS)
+LEGAL_TERMS_VERSION = LEGAL_PRIVACY_VERSION = (
+    "0.1"  # what the consent tests expect; no text hangs on it
+)
 VIDEO_FETCH_YOUTUBE_POSTERS = False  # no network from tests
 TELEGRAM_FAKE = True  # tests never call Telegram (slice 020 R13)
 TELEGRAM_BOT_TOKEN = "0:fake"  # noqa: S105

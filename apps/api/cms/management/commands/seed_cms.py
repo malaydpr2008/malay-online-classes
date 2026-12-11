@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-import datetime
 from typing import Any
 
 from django.core.management.base import BaseCommand, CommandParser
 from django.db import transaction
+from django.utils import timezone
 from wagtail.models import Locale
 
 from cms import seed_content as content
 from cms.models import Footer, HomePage, LegalPage, NavigationMenu, StandardPage
 from cms.paths import find_live_page
 from cms.site_setup import ensure_home, ensure_saved_block_review, ensure_translation
-
-LEGAL_DATE = datetime.date(2026, 11, 2)
 
 
 def edited_by_a_person(*pages: Any) -> bool:
@@ -83,6 +81,7 @@ class Command(BaseCommand):
         self.seed_legal(home)
         self.seed_donate(force)
         self.seed_about(home)
+        self.seed_contact(home)
         self.seed_chrome()
         if gallery_sample:
             from institute.samples import publish_gallery_sample
@@ -177,8 +176,44 @@ class Command(BaseCommand):
         page.save_revision().publish()
         ensure_translation(page, "hi", title=hi["title"], body=content.about_body(hi))
 
+    def seed_contact(self, home: HomePage) -> None:
+        """/contact, which the Privacy notice leads to; once, also in the footers made before."""
+        if find_live_page(content.CONTACT_URL) is not None:
+            return
+        en, hi = content.CONTACT["en"], content.CONTACT["hi"]
+        page = StandardPage(
+            title=en["title"], slug="contact", body=content.plain_body(en["paragraphs"])
+        )
+        home.add_child(instance=page)
+        page.save_revision().publish()
+        ensure_translation(page, "hi", title=hi["title"], body=content.plain_body(hi["paragraphs"]))
+        for footer in Footer.objects.select_related("locale"):
+            raw = [dict(column) for column in footer.columns.raw_data]
+            lists = [column["value"].get("links", []) for column in raw]
+            urls = [[link.get("url") for link in links] for links in lists]
+            legal = next((i for i, found in enumerate(urls) if "/legal/privacy" in found), None)
+            if legal is None or any(content.CONTACT_URL in found for found in urls):
+                continue  # an Editor arranged it
+            label = content.CONTACT[footer.locale.language_code]["label"]
+            lists[legal].append(content.link(label, content.CONTACT_URL))
+            footer.columns = raw
+            footer.save()
+
+    def upgrade_legal(self) -> None:
+        """Publish the current texts over those of an older version (`LEGAL_REPLACED`)."""
+        for page in LegalPage.objects.filter(
+            slug__in=("terms", "privacy"), version__in=content.LEGAL_REPLACED
+        ).select_related("locale"):
+            title, paragraphs = content.LEGAL[page.locale.language_code][page.slug]
+            page.title = title
+            page.version, page.last_updated = content.LEGAL_VERSION, timezone.localdate()
+            page.body = content.plain_body(paragraphs)
+            page.save_revision().publish()
+            self.stdout.write(f"{title}: version {page.version} published.")
+
     def seed_legal(self, home: HomePage) -> None:
         if find_live_page("/legal") is not None:
+            self.upgrade_legal()
             return
         en, hi = content.LEGAL["en"], content.LEGAL["hi"]
         container = StandardPage(title=en["container"], slug="legal")
@@ -191,15 +226,13 @@ class Command(BaseCommand):
                 title=title,
                 slug=slug,
                 version=content.LEGAL_VERSION,
-                last_updated=LEGAL_DATE,
-                body=content.legal_body(en["draft"], paragraphs),
+                last_updated=timezone.localdate(),
+                body=content.plain_body(paragraphs),
             )
             container.add_child(instance=page)
             page.save_revision().publish()
             hi_title, hi_paragraphs = hi[slug]
-            ensure_translation(
-                page, "hi", title=hi_title, body=content.legal_body(hi["draft"], hi_paragraphs)
-            )
+            ensure_translation(page, "hi", title=hi_title, body=content.plain_body(hi_paragraphs))
 
     def seed_chrome(self) -> None:
         from blog.content import blog_page_id

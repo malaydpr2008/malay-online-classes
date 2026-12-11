@@ -4,7 +4,8 @@ import pytest
 from django.core.management import call_command
 from django.test import Client
 
-from cms.models import Footer, HomePage, LegalPage, NavigationMenu
+from cms.models import Footer, HomePage, LegalPage, NavigationMenu, StandardPage
+from cms.seed_content import plain_body
 
 pytestmark = pytest.mark.django_db
 
@@ -49,7 +50,43 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
     assert hi["fallback"] is False
     assert hi["body"][0]["value"]["title"].startswith("अपनी भाषा")
     privacy = resolve("/legal/privacy", "hi")
-    assert privacy["page_type"] == "legal" and privacy["legal"]["version"] == "0.1"
+    assert privacy["page_type"] == "legal" and privacy["legal"]["version"] == "1.0"
+
+
+def test_older_legal_texts_are_replaced_once_and_the_contact_page_is_added():
+    """The final texts of 2026-12-11, on a site made with the first ones."""
+    call_command("seed_cms")
+    StandardPage.objects.get(slug="contact", locale__language_code="en").delete()
+    StandardPage.objects.filter(slug="contact").delete()
+    for footer in Footer.objects.all():
+        raw = [dict(column) for column in footer.columns.raw_data]
+        for column in raw:
+            links = column["value"]["links"]
+            column["value"]["links"] = [link for link in links if link["url"] != "/contact"]
+        footer.columns = raw
+        footer.save()
+    for page in LegalPage.objects.all():
+        page.version, page.body = "0.1", plain_body(["Draft"])
+        page.save_revision().publish()
+
+    call_command("seed_cms")
+    for locale, label in (("en", "Contact"), ("hi", "संपर्क")):
+        privacy = resolve("/legal/privacy", locale)
+        assert privacy["legal"]["version"] == "1.0" and privacy["fallback"] is False
+        text = str(privacy["body"])
+        assert "Telegram" in text and "mailto:support@malayonlineclasses.in" in text
+        assert "Draft" not in text and "Draft" not in str(resolve("/legal/terms", locale)["body"])
+        contact = resolve("/contact", locale)
+        assert contact["fallback"] is False and "Malay Dixit" in str(contact["body"])
+        footer = Client().get("/api/v1/cms/site/", {"locale": locale}).json()["footer"]
+        links = [link for column in footer["columns"] for link in column["links"]]
+        assert [link["label"] for link in links if link["href"] == "/contact"] == [label]
+
+    page = LegalPage.objects.get(slug="privacy", locale__language_code="en")
+    page.body = plain_body(["Staff wrote this"])
+    page.save_revision().publish()
+    call_command("seed_cms")  # the same version: staff's words stay
+    assert "Staff wrote this" in str(resolve("/legal/privacy")["body"])
 
 
 def test_force_resets_an_edited_home(django_user_model):

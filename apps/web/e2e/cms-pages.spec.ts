@@ -59,7 +59,10 @@ test("unknown paths are 404", async ({ page }) => {
 test("legal pages come from the CMS with their version, in both languages", async ({ page }) => {
   await page.goto("/legal/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy notice");
-  await expect(page.getByText(/^Version 0\.1 · Last updated/)).toBeVisible();
+  await expect(page.getByText(/^Version 1\.0 · Last updated/)).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact us");
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveText("support@malayonlineclasses.in");
   await page.goto("/hi/legal/terms");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("उपयोग के नियम");
   await page.goto("/auth/signup");
