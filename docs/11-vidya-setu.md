@@ -35,8 +35,9 @@ One person can have several roles, also in different institutes. Institute staff
 (`/cms-admin/`), and our staff don't see an institute's students or documents.
 
 ## 3. How an institute joins
-1. The head signs in, **connects Telegram (every institute must have it)**, opens **Vidya Setu → Open an institute** and gives the name, city, address, phone,
-   what is taught, and one paper that shows the institute is real (a registration paper, or a photo of the signboard).
+1. The head signs in, **connects Telegram (every institute must have it)**, opens **Vidya Setu →
+   Open an institute** and gives the name, city, address, phone, what is taught, and one paper that shows the institute is
+   real (a registration paper, or a photo of the signboard).
 2. You get an alert, call them, and press **Approve** or **Decline** with a reason.
 3. The head gets a short list of first steps: logo, courses, batches, people, page.
 4. You check the public page before it goes public, and again when its main text or pictures change.
@@ -197,15 +198,15 @@ arrange both), and the lawyer's look at the list below.
 | V2 | Same website, repo and accounts; its own name (**Vidya Setu**), section and code module. No second site |
 | V3 | An institute joins only after the owner's approval |
 | V4 | No money and no payment details anywhere: no gateway, no institute UPI or bank account, not even to accepted students. We keep no fee accounts: a receipt is a document the institute fills in |
-| V10 | Reach, events and organisation first; academics stay light (attendance and documents) |
-| V12 | Telegram is mandatory for institutes: the head must have it connected; sign-in codes come through it |
-| V13 | The work turns around programs and coins. First version: scan a card → website → sign in or up → coins. Game profile, challenges, lobbies, tasks and the mobile game follow later |
-| V11 | After approval an institute works inside at once; its public page waits for the owner's check |
 | V5 | A registration alerts the institute, which decides about course and batch. Visitors never see batches |
 | V6 | The owner and our staff see totals, never an institute's students or documents, unless its head opens them for support |
 | V7 | Every student has a website account, connected by the registration or by a slip with a code; one parent account may hold several children |
 | V8 | Only the owner creates coins. Institutes and members receive volumes and hand them out. Never sold or changed into money |
 | V9 | An institute can download its records; they are deleted 90 days after it leaves |
+| V10 | Reach, events and organisation first; academics stay light (attendance and documents) |
+| V11 | After approval an institute works inside at once; its public page waits for the owner's check |
+| V12 | Telegram is mandatory for institutes: the head must have it connected; sign-in codes come through it |
+| V13 | The work turns around programs and coins. First version: scan a card → website → sign in or up → coins. Game profile, challenges, lobbies, tasks and the mobile game follow later |
 
 **Shape**
 - A new Django app `setu`, apart from `institute` (Shreeji's CMS pages). Other apps never import its models; it uses
@@ -214,8 +215,8 @@ arrange both), and the lawyer's look at the list below.
   area, Next.js, replaces the planned `/staff`), `/me/institutes/{slug}` (portal, replaces `/portal`). `vidya-setu`,
   `institutes` and `setu` join `RESERVED_SLUGS`. The owner's screens (approvals, totals, coins) are in `/cms-admin/`.
 - **Tenancy:** every row carries its `institute`. One scoped manager is the only way to query; composite foreign keys
-  `(institute, id)` make a cross-institute reference impossible in PostgreSQL. Slice 024's research decides on row level
-  security as a second wall (it must work with the app's one database role, Celery and migrations). Another institute's
+  `(institute, id)` make a cross-institute reference impossible in PostgreSQL. No row level security (specs/024-vidya-setu/research.md R1);
+  looked at again in 031. Another institute's
   object answers 404, never 403. Private tables are in neither admin.
 - **Roles** are rows (`Person`: account, institute, roles), not Django groups, and never set `is_staff`. The
   seeded groups Front Desk, Accountant, Teacher and Student aren't used.
