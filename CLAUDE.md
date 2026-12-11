@@ -460,7 +460,7 @@ over everything else.
   (`sharing`), drawn when it is sent. A page that is gone can't be sent.
 - Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
 
-## Vidya Setu, the institute service (slices 024, 025, `apps/api/setu/`, ADR-0019, docs/11)
+## Vidya Setu, the institute service (slices 024 to 026, `apps/api/setu/`, ADR-0019, docs/11)
 - **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
   404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
   with an `institute` uses the tenant manager.
@@ -477,6 +477,13 @@ over everything else.
 - **PDFs** (`setu/pdf.py`, WeasyPrint): import it inside the view that needs it (it loads Pango). After a deliberate change look
   at `setu/tests/pictures/<name>-now.png` and keep it as `<name>.png`.
 - **Public page:** `draft` → the owner's check → `live`; the owner publishes a `version`, never what changed meanwhile.
+- **Documents (026, `documents.py`):** every paper is an `IssuedDocument` whose `values` freeze what was printed; it is
+  never changed, only cancelled (its number stays). Numbers per kind and financial year (`numbers.py`, `Series` locked).
+  **Never add up amounts** (V5; `test_source.py` refuses `Sum(`/`aggregate(`/`annotate(` there). The public check
+  `/api/v1/check/{code}/` is a lookup registered in `core/verify.py`; the browser asks it directly (throttle per
+  address) and nothing caches it but the server's own key, cleared on cancel. Letterhead and QR: `pdf/document.html`.
+- **Attendance (026, `attendance.py`):** a `ClassDay` with one `Mark` per student; every save appends a `ClassDayLog`.
+  A teacher may change today and yesterday (`TEACHER_DAYS`); the head and front desk any past day, never one ahead.
 - Staff menu Vidya Setu: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
   an institute".
 

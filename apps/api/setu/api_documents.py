@@ -211,7 +211,7 @@ class StudentDocumentView(OneStudent):
     needs = {"POST": DESK}
     kind = Kind.ADMISSION
 
-    def post(self, request: Request, slug: str, pk: int) -> Response:
+    def made(self, request: Request, pk: int) -> Response:
         student = self.student(pk)
         values = coded(LetterWriteSerializer, request.data)
         language = values.get("language") or student.language
@@ -230,19 +230,34 @@ class StudentDocumentView(OneStudent):
         return Response(MadeSerializer(body).data, status=status.HTTP_201_CREATED)
 
 
-def _made(kind: Kind) -> type[StudentDocumentView]:
-    view = type(f"{kind.value.title()}View", (StudentDocumentView,), {"kind": kind})
-    return extend_schema(
-        operation_id=f"setu_students_{kind.value}_create",
-        tags=["setu"],
-        request=LetterWriteSerializer,
-        responses={201: MadeSerializer, 409: CONFLICT},
-    )(view)
+MADE = {201: MadeSerializer, 409: CONFLICT}
 
 
-AdmissionView = _made(Kind.ADMISSION)
-StudiesView = _made(Kind.STUDIES)
-CardView = _made(Kind.CARD)
+class AdmissionView(StudentDocumentView):
+    kind = Kind.ADMISSION
+
+    @extend_schema(operation_id="setu_students_admission_create", tags=["setu"],
+                   request=LetterWriteSerializer, responses=MADE)  # fmt: skip
+    def post(self, request: Request, slug: str, pk: int) -> Response:
+        return self.made(request, pk)
+
+
+class StudiesView(StudentDocumentView):
+    kind = Kind.STUDIES
+
+    @extend_schema(operation_id="setu_students_studies_create", tags=["setu"],
+                   request=LetterWriteSerializer, responses=MADE)  # fmt: skip
+    def post(self, request: Request, slug: str, pk: int) -> Response:
+        return self.made(request, pk)
+
+
+class CardView(StudentDocumentView):
+    kind = Kind.CARD
+
+    @extend_schema(operation_id="setu_students_card_create", tags=["setu"],
+                   request=LetterWriteSerializer, responses=MADE)  # fmt: skip
+    def post(self, request: Request, slug: str, pk: int) -> Response:
+        return self.made(request, pk)
 
 
 class BatchCardsView(InstituteView):

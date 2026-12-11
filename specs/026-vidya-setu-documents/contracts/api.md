@@ -8,7 +8,7 @@ Under `/api/v1/setu/` unless the path starts with `/`.
 | `GET, PUT institutes/{slug}/documents/settings/` | D; PUT head | `{signer_name, signer_title, receipt_note, kinds}` |
 | `GET institutes/{slug}/documents/?kind=&q=&month=&cancelled=&page=` | D | pages of 50: `{id, kind, number, date, name, student, cancelled}`; **no amount sums, no totals** |
 | `POST institutes/{slug}/documents/receipts/` | D | `{student?, received_from, purpose, rupees, way, reference?, date?, language}` → 201 `{id, number}` · 400 by field · 409 `kind_off`, `no_signer` |
-| `POST institutes/{slug}/students/{id}/documents/{admission,studies,card}/` | D | `{language, purpose?, from?, valid_until?}` → 201 `{id, number}` · 409 `kind_off`, `no_signer`, `no_batch` |
+| `POST institutes/{slug}/students/{id}/documents/{admission,studies,card}/` | D | `{language?, purpose?, start?, valid_until?}` → 201 `{id, number}` · 409 `kind_off`, `no_signer`, `no_batch`, `valid_until` (a card: today to two years ahead) |
 | `POST institutes/{slug}/batches/{id}/cards/` | D | `{valid_until, language}` → PDF of all active students (one new card each, earlier ones cancelled) · 409 `empty` |
 | `GET institutes/{slug}/documents/{id}/` · `GET …/{id}.pdf` | D | the row with `values` · the PDF |
 | `POST institutes/{slug}/documents/{id}/cancel/` | head | `{reason}` → 200 · 409 `already_cancelled` |
@@ -19,7 +19,7 @@ Under `/api/v1/setu/` unless the path starts with `/`.
 | `GET institutes/{slug}/batches/{id}/attendance.pdf?month=&language=` · `…/attendance.csv?month=` | D, or its teacher (PDF only); CSV head | A4 landscape · rows only |
 | `GET my/students/` | member | each student gains `attendance: [{month, marked, present, absent_days}]` (2 months) and `documents: [{id, kind, number, date}]` |
 | `GET my/students/{id}/documents/{doc}.pdf` | connected student or parent | the PDF · 404 otherwise, also when cancelled |
-| `GET /api/v1/check/{code}/` | anybody | `{issuer, kind, number, date, valid, cancelled_on}` · 404 `{}` the same for every unknown code · 429 after 30 an hour by address · `Cache-Control: public, max-age=300` |
+| `GET /api/v1/check/{code}/` | anybody | `{issuer, kind, number, date, valid, cancelled_on}` · 404 `{}` the same for every unknown code · 429 after 30 an hour by address · `Cache-Control: no-store` (as built: a cancelled paper must not read valid from a cache; the server keeps its own answer 300 s and forgets it on cancel). A card after its `valid_until` answers `valid: false` with `cancelled_on: null` |
 
 Kinds of `kind`: `receipt`, `admission`, `studies`, `card`. Ways: `cash`, `upi`, `cheque`, `bank`, `other`.
 

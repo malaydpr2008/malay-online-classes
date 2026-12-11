@@ -94,7 +94,7 @@ institute's name and logo.
 | **Notices** | To a batch, a course or everybody: on the website, on Telegram, and as text to copy into WhatsApp |
 | **Questions** | A student or parent writes to the institute, the office or teacher answers. The head can read every conversation: no hidden chats between adults and children |
 
-### Documents and attendance (only if they want)
+### Documents and attendance (only if they want; built in slice 026)
 | Part | What it does |
 |---|---|
 | **Receipt** | Enter name, for what, amount and how it was paid → numbered PDF with name, logo and amount in words. A wrong one is marked cancelled, its number stays. No fee plans, no dues, no totals |
