@@ -16,3 +16,9 @@ Built as slices 019 to 023 were: the code is written on the first PC, every chec
 - Screenshots of every page (owner, head, colleague) were looked at. Found there and repaired: the dashboard's quick
   actions showed a large icon and no words (since slice 018c; `admin-workspace.spec.ts` now measures them), and the
   Telegram step called itself optional.
+
+## Full run, merge, deploy
+- Full run 48772359802 (3 E2E shards, 16 Lighthouse legs): all 22 jobs passed. Merged as PR #44; `main` run 48784583379 passed.
+- Live since 2026-12-11 13:40 UTC as `v2026.12.11-4`. Watched from outside during the deploy: no error page, slowest page 9 s.
+  Afterwards: `/vidya-setu` (en, hi) and `/setu` answer, `/api/v1/setu/` asks for sign-in.
+- Owed: the owner opens Shreeji Tutorials (T014).
