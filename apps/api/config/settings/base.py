@@ -247,6 +247,12 @@ SPECTACULAR_SETTINGS = {
         "InstituteKindEnum": "setu.models.Institute.Kind",
         "InstituteRoleEnum": "setu.models.Role",
         "InstituteRecordEnum": "setu.models.Record.Action",
+        "RegistrationStatusEnum": "setu.models.Registration.Status",  # slice 025
+        "StudentStatusEnum": "setu.models.Student.Status",
+        "StudentRelationEnum": "setu.models.StudentAccess.Relation",
+        "StudentLogEnum": "setu.models.StudentLog.Action",
+        "FormItemKindEnum": "setu.shapes.KINDS",
+        "FormQuestionKindEnum": "setu.shapes.OWN_KINDS",
         "InstituteGateEnum": ["telegram", "code", "open"],
         "DataExportStatusEnum": "accounts.models.DataExport.Status",
         "CourseLevelEnum": "courses.models.Level",

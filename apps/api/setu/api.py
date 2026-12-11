@@ -27,7 +27,7 @@ from accounts.tasks import mask_address
 from telegram.access import reaches
 from telegram.texts import site_url
 
-from . import access, papers, services, step
+from . import access, form, papers, services, step
 from .models import Institute, Invite, Person, Record, Role
 
 RECORDS_SHOWN = 100
@@ -189,6 +189,14 @@ class SetuView(APIView):
 
     def get_throttles(self) -> list[Any]:
         return [] if self.request.method in SAFE_METHODS else super().get_throttles()
+
+    def handle_exception(self, exc: Exception) -> Response:
+        """A rule that says no is an answer: 409 with its code, 400 for what was typed."""
+        if isinstance(exc, services.Refused):
+            exc = _conflict(exc)
+        elif isinstance(exc, form.Wrong):
+            exc = serializers.ValidationError({key: [code] for key, code in exc.errors.items()})
+        return super().handle_exception(exc)
 
     def finalize_response(self, *args: Any, **kwargs: Any) -> Any:
         response = super().finalize_response(*args, **kwargs)

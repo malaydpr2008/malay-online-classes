@@ -23,7 +23,8 @@ def test_the_export_has_places_and_applications():
     application = found["applications"][0]
     assert {key: application[key] for key in FORM} == values
     assert application["status"] == "waiting"
-    assert export_payload(make())["institutes"] == {"places": [], "applications": []}
+    nothing = {"places": [], "applications": [], "registrations": [], "students": []}
+    assert export_payload(make())["institutes"] == nothing
 
 
 def test_deleting_an_account_leaves_every_institute():

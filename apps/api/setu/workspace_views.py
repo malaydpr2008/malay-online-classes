@@ -19,7 +19,16 @@ from workspace.views import WorkspacePage
 
 from . import services
 from .api import invite_url
-from .models import RUN_SETU, Institute, Paper, Person, Record, Role, SetuSettings
+from .models import (
+    RUN_SETU,
+    Institute,
+    Paper,
+    Person,
+    Record,
+    Role,
+    SetuSettings,
+    Student,
+)
 
 RECORDS_SHOWN = 50
 REASON_MAX = 500
@@ -133,6 +142,7 @@ class InstitutePage(SetuPage):
             paper=Paper.objects.of(institute).defer("content").first(),
             people=people,
             heads=heads,
+            students=Student.objects.headcount().get(institute.pk, 0),
             records=records.select_related("actor")[:RECORDS_SHOWN],
             head_link=link,
         )

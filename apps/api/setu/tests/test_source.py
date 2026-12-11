@@ -5,11 +5,25 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from django.apps import apps
+
 from setu import models
 
-APP = Path(models.__file__).parent
-TENANT = ["Paper", "Person", "Invite", "Record"]
-NAMED = ["of", "held_by", "headcount", "with_digest", "expired", "decided_before"]
+APP = Path(models.__file__).parent.parent
+TENANT = [
+    *("Paper", "Person", "Invite", "Record"),
+    *("Course", "Batch", "FormChoices", "Registration", "Student", "StudentAccess", "StudentLog"),
+    "Series",
+]
+NAMED = [
+    "of",
+    "held_by",
+    "headcount",
+    "with_digest",
+    "expired",
+    "decided_before",
+    "declined_before",
+]
 USE = re.compile(
     rf"\b({'|'.join(TENANT)})\.(?:_default_manager|_base_manager|objects)\b(.{{0,40}})", re.S
 )
@@ -33,11 +47,8 @@ def test_no_query_forgets_the_institute():
 def test_every_tenant_model_is_watched():
     rows = {
         model.__name__
-        for model in vars(models).values()
-        if isinstance(model, type)
-        and issubclass(model, models.models.Model)
-        and model.__module__ == models.__name__
-        and any(field.name == "institute" for field in model._meta.get_fields())
+        for model in apps.get_app_config("setu").get_models()
+        if any(field.name == "institute" for field in model._meta.get_fields())
     }
     assert rows == set(TENANT)
 

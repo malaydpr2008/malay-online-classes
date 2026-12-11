@@ -26,7 +26,7 @@ from .models import Institute, Invite, Person, Record, Role, in_order
 INVITE_TTL = timedelta(days=7)
 SLUG_MAX = 60
 # Names of our own pages under /setu/
-TAKEN_SLUGS = frozenset({"apply", "invite", "new", "help"})
+TAKEN_SLUGS = frozenset({"apply", "invite", "new", "help", "join", "my", "open"})
 APPLICATION_FIELDS = ("kind", "name", "city", "address", "phone", "teaches")
 DETAIL_FIELDS = ("city", "address", "phone", "teaches")
 

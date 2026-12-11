@@ -56,7 +56,7 @@ def test_the_export_holds_the_connection_and_every_choice(member, deliver):
     api(member).patch("/api/v1/me/telegram/", {"updates": False}, format="json")
     member.refresh_from_db()
     payload = privacy.export_payload(member)
-    assert payload["format_version"] == 9
+    assert payload["format_version"] == 10
     assert payload["telegram"]["tg_user_id"] == CHAT
     assert payload["telegram"]["updates_off_at"] is not None
     assert payload["profile"]["phone_verified_at"] is not None

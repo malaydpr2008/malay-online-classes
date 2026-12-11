@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import api
+from . import api, api_members, api_students
 
 urlpatterns = [
     path("", api.OverviewView.as_view(), name="setu"),
@@ -22,4 +22,35 @@ urlpatterns = [
         name="setu-invite",
     ),
     path("institutes/<slug:slug>/records/", api.RecordsView.as_view(), name="setu-records"),
+    # slice 025
+    path("open/<slug:slug>/", api_members.OpenInstituteView.as_view(), name="setu-open"),
+    path("open/<slug:slug>/registrations/", api_members.SendView.as_view(), name="setu-send"),
+    path("my/registrations/", api_members.MyRegistrationsView.as_view(), name="setu-mine"),
+    path("my/registrations/<int:pk>/", api_members.MyRegistrationView.as_view(), name="setu-my"),
+    path("my/students/", api_members.MyStudentsView.as_view(), name="setu-my-students"),
+    *(
+        path(f"institutes/<slug:slug>/{rest}", view.as_view(), name=f"setu-{name}")
+        for rest, view, name in [
+            ("courses/", api_students.CoursesView, "courses"),
+            ("courses/<int:pk>/", api_students.CourseView, "course"),
+            ("batches/", api_students.BatchesView, "batches"),
+            ("batches/<int:pk>/", api_students.BatchView, "batch"),
+            ("batches/<int:pk>/students/", api_students.BatchStudentsView, "batch-students"),
+            ("form/", api_students.FormView, "form"),
+            ("registrations/", api_students.RegistrationsView, "registrations"),
+            ("registrations/<int:pk>/", api_students.RegistrationView, "registration"),
+            ("registrations/<int:pk>/contact/", api_students.RegistrationContactView, "contact"),
+            ("registrations/<int:pk>/waiting/", api_students.RegistrationWaitingView, "waiting"),
+            ("registrations/<int:pk>/decline/", api_students.RegistrationDeclineView, "decline"),
+            ("registrations/<int:pk>/accept/", api_students.RegistrationAcceptView, "accept"),
+            ("students/", api_students.StudentsView, "students"),
+            ("students/<int:pk>/", api_students.StudentView, "student"),
+            ("students/<int:pk>/log/", api_students.StudentLogView, "student-log"),
+            (
+                "students/<int:pk>/access/<int:access>/",
+                api_students.StudentAccessView,
+                "student-access",
+            ),
+        ]
+    ),
 ]
