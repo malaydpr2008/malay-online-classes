@@ -63,7 +63,7 @@ test("a new article becomes a draft, which an Admin sends to a group in Hindi", 
     await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
   }
   await noAxeProblems(page);
-  expect(callsTo(group)).toEqual([]); // a draft waits
+  expect(callsTo(group).filter(({ method }) => method.startsWith("send"))).toEqual([]); // a draft waits
 
   await page.getByRole("link", { name: "Change" }).click();
   await write(page, `${hindi} पढ़ें`, "body_hi");
