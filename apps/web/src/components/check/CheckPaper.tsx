@@ -53,7 +53,11 @@ export function CheckPaper({ code }: { code?: string }) {
           data-testid="check-result"
         >
           <p className={`text-2xl font-bold ${found.valid ? "text-success" : "text-danger"}`}>
-            {found.valid ? t("valid") : t("cancelled", { date: found.cancelled_on ? day(found.cancelled_on) : "" })}
+            {found.valid
+              ? t("valid")
+              : found.cancelled_on
+                ? t("cancelled", { date: day(found.cancelled_on) })
+                : t("expired")}
           </p>
           <dl className="grid gap-3 sm:grid-cols-2">
             {(

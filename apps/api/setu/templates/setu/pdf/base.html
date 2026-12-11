@@ -15,7 +15,10 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 17pt; line-height: 1.25; }
 h2 { font-size: 11pt; }
 .small { font-size: 8.5pt; color: #4b5568; }
-.head { border-bottom: 1.5pt solid #1b2437; padding-bottom: 3mm; }
+.letterhead { width: 100%; border-collapse: collapse; border-bottom: 1.5pt solid #1b2437; }
+.letterhead td { vertical-align: middle; padding: 0 0 3mm 0; }
+.letterhead .logo { width: 20mm; padding-right: 4mm; }
+.letterhead .logo img { width: 18mm; height: 18mm; object-fit: contain; }
 {% block style %}{% endblock %}
 </style>
 </head>

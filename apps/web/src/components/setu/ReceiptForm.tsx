@@ -49,8 +49,7 @@ export function ReceiptForm({ student: first }: { student?: number }) {
   const [pending, setPending] = useState(false);
   const { run, ...said } = useChange(reload, async () => undefined);
 
-  async function choose(id: number) {
-    const { data } = await getStudent(slug, id);
+  function take(data: Awaited<ReturnType<typeof getStudent>>["data"]) {
     setLoading(false);
     if (!data) return;
     setChosen({ id: data.id, name: data.name, number: data.number });
@@ -60,8 +59,12 @@ export function ReceiptForm({ student: first }: { student?: number }) {
     setQ("");
   }
 
+  async function choose(id: number) {
+    take((await getStudent(slug, id)).data);
+  }
+
   useEffect(() => {
-    if (first !== undefined) void choose(first);
+    if (first !== undefined) void getStudent(slug, first).then(({ data }) => take(data));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the student the page was opened with
   }, [first]);
 

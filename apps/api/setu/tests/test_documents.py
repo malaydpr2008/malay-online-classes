@@ -347,3 +347,104 @@ def test_the_check_answers_for_an_institute_that_is_paused(institute, desk):
     row = receipt(institute, desk)
     Institute.objects.filter(pk=institute.pk).update(status="paused")
     assert APIClient().get(f"{CHECK}{row.code}/").json()["valid"] is True
+
+
+# ── Letters and identity cards (delivery C) ──────────────────────────────────────────────────
+
+
+def with_kinds(institute, head, *kinds):
+    documents.save_settings(
+        institute, head, {"signer_name": "Asha Verma", "signer_title": "Head",
+                          "receipt_note": "", "kinds": list(kinds)},
+    )  # fmt: skip
+
+
+def test_letters_copy_the_batch_and_count_on_their_own(institute, desk, head):
+    with_kinds(institute, head, "admission", "studies")
+    student = student_in(institute)["student"]
+    admission = documents.make_admission(institute, desk, student, "en")
+    studies = documents.make_studies(institute, desk, student, "hi", "  For the school  ")
+    assert admission.number.startswith("AL/") and admission.number.endswith("/0001")
+    assert studies.number.startswith("SL/") and studies.number.endswith("/0001")
+    batch = student.batch
+    assert admission.values["batch"] == batch.name
+    assert admission.values["days"] == list(batch.days)
+    assert admission.values["from"] == documents.joined_on(student).isoformat()
+    assert studies.values["purpose"] == "For the school"
+    assert StudentLog.objects.of(institute).filter(student=student, action="document").count() == 2
+
+
+def test_a_letter_needs_its_kind_and_a_batch(institute, desk, head):
+    student = student_in(institute)["student"]
+    with pytest.raises(documents.Refused, match="kind_off"):
+        documents.make_admission(institute, desk, student, "en")
+    with_kinds(institute, head, "admission")
+    student.batch = None
+    student.save(update_fields=["batch"])
+    with pytest.raises(documents.Refused, match="no_batch"):
+        documents.make_admission(institute, desk, student, "en")
+
+
+def test_a_new_card_cancels_the_earlier_one(institute, desk):
+    student = student_in(institute)["student"]
+    first = documents.make_card(institute, desk, student, "en")
+    second = documents.make_card(institute, desk, student, "en")
+    first.refresh_from_db()
+    assert (first.cancelled, first.reason) == (True, "new card")
+    assert not second.cancelled
+    assert first.values["valid_until"] == documents.end_of_year(documents.today()).isoformat()
+    old = APIClient().get(f"{CHECK}{first.code}/").json()
+    assert old["valid"] is False
+
+
+def test_a_card_runs_out(institute, desk, monkeypatch):
+    student = student_in(institute)["student"]
+    on_day(monkeypatch, date(2027, 6, 1))
+    card = documents.make_card(institute, desk, student, "en")
+    assert card.values["valid_until"] == "2028-03-31"
+    with pytest.raises(documents.Refused, match="valid_until"):
+        documents.make_card(institute, desk, student, "en", date(2027, 5, 31))
+    on_day(monkeypatch, date(2028, 4, 1))
+    cache.clear()
+    seen = APIClient().get(f"{CHECK}{card.code}/").json()
+    assert (seen["valid"], seen["cancelled_on"]) == (False, None)
+
+
+def test_the_desk_makes_papers_for_a_student(institute, desk, head):
+    with_kinds(institute, head, "admission", "studies", "card")
+    student = student_in(institute)["student"]
+    client = api(desk)
+    for kind, body in [("admission", {}), ("studies", {"purpose": "Bank"}), ("card", {})]:
+        made = client.post(
+            inside(institute, f"students/{student.pk}/documents/{kind}/"), body, format="json"
+        )
+        assert made.status_code == 201, (kind, made.json())
+        pdf = client.get(inside(institute, f"documents/{made.json()['id']}.pdf"))
+        assert (pdf.status_code, pdf["Content-Type"]) == (200, "application/pdf")
+    wrong = client.post(
+        inside(institute, f"students/{student.pk}/documents/card/"),
+        {"valid_until": "2001-01-01"},
+        format="json",
+    )
+    assert (wrong.status_code, wrong.json()["valid_until"]) == (400, ["valid_until"])
+
+
+def test_the_batch_sheet_gives_every_student_one_card(institute, desk):
+    there = student_in(institute)
+    client = api(desk)
+    url = inside(institute, f"batches/{there['batch'].pk}/cards/")
+    for _ in range(2):
+        sheet = client.post(url, {"language": "hi"}, format="json")
+        assert (sheet.status_code, sheet["Content-Type"]) == (200, "application/pdf")
+    live = documents.IssuedDocument.objects.of(institute).filter(kind="card")
+    assert live.filter(cancelled_at__isnull=True).count() == 1
+    assert live.count() == 2
+
+
+def test_a_teacher_makes_no_card(institute):
+    from setu.models import Person
+
+    there = student_in(institute)
+    url = inside(institute, f"batches/{there['batch'].pk}/cards/")
+    teacher = Person.objects.of(institute).get(roles__contains=["teacher"]).user
+    assert api(teacher).post(url, {"language": "en"}, format="json").status_code == 403

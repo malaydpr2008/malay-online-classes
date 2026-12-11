@@ -157,3 +157,64 @@ def test_a_cancelled_receipt_says_so(student, settings):
     text = pypdfium2.PdfDocument(content)[0].get_textpage().get_text_range()
     assert "Cancelled" in text
     assert "ABCDE-23456" in text and "malayonlineclasses.in/check" in text
+
+
+def fixed(row: Any, number: str, values: dict[str, Any]) -> Any:
+    """Number, code, date and the student's words fixed, so the picture is always the same."""
+    row.number, row.code = number, "ABCDE23456"
+    row.values = {**row.values, "date": "2027-04-01", "student_number": "2027-0001",
+                  "student_name": "मीना शर्मा", **values}  # fmt: skip
+    return row
+
+
+def ready_for_letters(student: Student) -> Any:
+    from setu import documents
+
+    head = make_head()
+    kinds = {"signer_name": "आशा वर्मा", "signer_title": "प्रधान", "receipt_note": "",
+             "kinds": ["admission", "studies", "card"]}  # fmt: skip
+    documents.save_settings(student.institute, head, kinds)
+    return head
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_letters(student, language, settings):
+    from setu import documents
+
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    head = ready_for_letters(student)
+    admission = documents.make_admission(student.institute, head, student, language)
+    studies = documents.make_studies(student.institute, head, student, language, "School")
+    for name, row, values in [
+        ("admission", admission, {"from": "2027-04-01", "guardian": "सुरेश शर्मा"}),
+        ("studies", studies, {"since": "2027-04-01", "guardian": "सुरेश शर्मा"}),
+    ]:
+        number = f"{'AL' if name == 'admission' else 'SL'}/2027-28/0001"
+        pages = drawn(pdf.document(fixed(row, number, values)))
+        assert len(pages) == 1
+        compare(f"{name}-{language}", pages[0])
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_card(student, language, settings):
+    from setu import documents
+
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    head = ready_for_letters(student)
+    row = documents.make_card(student.institute, head, student, language)
+    pages = drawn(pdf.document(fixed(row, "ID/2027-28/0001", {"valid_until": "2028-03-31"})))
+    assert len(pages) == 1
+    compare(f"card-{language}", pages[0])
+
+
+def test_ten_cards_fit_on_one_sheet(student, settings):
+    from setu import documents
+
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    head = ready_for_letters(student)
+    rows = [
+        fixed(documents.make_card(student.institute, head, student, "en"), f"ID/{n}", {})
+        for n in range(10)
+    ]
+    assert len(drawn(pdf.cards(rows, sheet=True))) == 1
+    assert len(drawn(pdf.cards([*rows, rows[0]], sheet=True))) == 2

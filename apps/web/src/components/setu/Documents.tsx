@@ -8,7 +8,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   DOCUMENT_KINDS,
   type DocumentKind,
@@ -17,10 +17,12 @@ import {
   type DocumentSettings,
   getDocumentSettings,
   getDocuments,
+  makePaper,
+  type PaperKind,
   receiptsFileAddress,
 } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
-import { Loading, Part, useDay, useProblem } from "./parts";
+import { Loading, Part, Said, useChange, useDay, useProblem } from "./parts";
 
 /** `/setu/{slug}/documents`: receipts, letters and cards made here (slice 026). No amounts, no totals (FR-005). */
 export function Documents() {
@@ -176,6 +178,7 @@ export function StudentDocuments({ slug, student, mayDesk }: { slug: string; stu
   const t = useTranslations("setu.documents");
   const day = useDay();
   const [rows, setRows] = useState<DocumentRow[] | null>(null);
+  const [making, setMaking] = useState<PaperKind | null>(null);
 
   useEffect(() => {
     void getDocuments(slug, { student }).then(({ data }) => setRows(data?.rows ?? []));
@@ -207,14 +210,74 @@ export function StudentDocuments({ slug, student, mayDesk }: { slug: string; stu
         <p className="text-muted">{t("noneForStudent")}</p>
       )}
       {mayDesk ? (
-        <Link
-          href={`/setu/${slug}/documents/new?student=${student}`}
-          prefetch={false}
-          className={buttonClasses({ variant: "outline", size: "lg" })}
-        >
-          {t("newReceipt")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/setu/${slug}/documents/new?student=${student}`}
+            prefetch={false}
+            className={buttonClasses({ variant: "outline", size: "lg" })}
+          >
+            {t("newReceipt")}
+          </Link>
+          {PAPERS.map((kind) => (
+            <Button
+              key={kind}
+              variant="outline"
+              size="lg"
+              aria-expanded={making === kind}
+              onClick={() => setMaking(making === kind ? null : kind)}
+            >
+              {t(`paper.${kind}`)}
+            </Button>
+          ))}
+        </div>
       ) : null}
+      {making ? <MakePaper slug={slug} student={student} kind={making} /> : null}
     </section>
+  );
+}
+
+const PAPERS = ["admission", "studies", "card"] as const satisfies readonly PaperKind[];
+
+/** A letter or a card for one student: made at once, then opened to download or share (026 US4). */
+function MakePaper({ slug, student, kind }: { slug: string; student: number; kind: PaperKind }) {
+  const t = useTranslations("setu.documents");
+  const router = useRouter();
+  const { reload } = useInstitute();
+  const { run, ...said } = useChange(reload, async () => undefined);
+  const [purpose, setPurpose] = useState("");
+  const [until, setUntil] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function make(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    const body = kind === "studies" ? { purpose } : kind === "card" && until ? { valid_until: until } : {};
+    const answer = await run(() => makePaper(slug, student, kind, body), t("madeNow"));
+    setPending(false);
+    if (answer.data) router.push(`/setu/${slug}/documents/${answer.data.id}`);
+  }
+
+  return (
+    <form onSubmit={(event) => void make(event)} className="max-w-xl space-y-4 rounded-lg bg-surface-2 p-4">
+      <p className="text-text">{t(`paperIntro.${kind}`)}</p>
+      {kind === "studies" ? (
+        <Field id="paper-purpose" label={t("letterPurpose")} help={t("letterPurposeHint")}>
+          {(control) => (
+            <Input {...control} value={purpose} maxLength={160} onChange={(event) => setPurpose(event.target.value)} />
+          )}
+        </Field>
+      ) : null}
+      {kind === "card" ? (
+        <Field id="paper-until" label={t("validUntil")} help={t("validUntilHint")}>
+          {(control) => (
+            <Input {...control} type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
+          )}
+        </Field>
+      ) : null}
+      <Said {...said} />
+      <Button type="submit" size="lg" loading={pending}>
+        {t(`paperNow.${kind}`)}
+      </Button>
+    </form>
   );
 }

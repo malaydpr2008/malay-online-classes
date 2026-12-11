@@ -58,6 +58,8 @@ const KNOWN = [
   "day_closed",
   "empty",
   "not_in_batch",
+  "no_batch",
+  "valid_until",
 ] as const;
 
 /** Words for why something didn't work; a plain "try again" for what we have no words for. */

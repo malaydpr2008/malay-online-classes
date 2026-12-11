@@ -23,7 +23,7 @@ from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 from sharing.render import FONTS
 
-from . import documents, form
+from . import documents, form, student_papers
 from .download import phone
 from .models import Institute, IssuedDocument, Kind, PagePicture, Student
 from .pages import page_of
@@ -91,6 +91,15 @@ WORDS: dict[str, form.Words] = {
     "way_cheque": ("Cheque", "चेक"),
     "way_bank": ("Bank transfer", "बैंक ट्रांसफ़र"),
     "way_other": ("Other", "अन्य"),
+    "admission": ("Admission letter", "प्रवेश पत्र"),
+    "studies": ("Letter: studies here", "पत्र: यहाँ पढ़ाई"),
+    "letter_no": ("Letter no.", "पत्र क्र."),
+    "concern": ("To whom it may concern", "जिसे भी संबंधित हो"),
+    "days": ("Days", "दिन"),
+    "time": ("Time", "समय"),
+    "room": ("Room", "कमरा"),
+    "card": ("Identity card", "पहचान पत्र"),
+    "valid_until": ("Valid until", "मान्य"),
     "attendance": ("Attendance", "हाज़िरी"),
     "batch": ("Batch", "बैच"),
     "name": ("Name", "नाम"),
@@ -143,6 +152,12 @@ def _day(day: date, language: str) -> str:
 
 def _local(moment: datetime) -> date:
     return timezone.localtime(moment, form.INDIA).date()
+
+
+def _head(institute: Institute) -> dict[str, str]:
+    """The letterhead of the 025 papers: the institute as it is now (research R8)."""
+    where = ", ".join(part for part in (institute.address, institute.city) if part)
+    return {"name": institute.name, "address": where, "phone": phone(institute.phone)}
 
 
 # ── The registration form ────────────────────────────────────────────────────────────────────
@@ -209,8 +224,10 @@ def registration_form(
         if student and student.agreed_at
         else "",
         "photo": photo is not None,
+        "letterhead": _head(institute),
     }
-    files = {"photo": (photo, "image/jpeg")} if photo else {}
+    files: dict[str, File] = {"photo": (photo, "image/jpeg")} if photo else {}
+    _with_logo(institute, context, files)
     return _document("setu/pdf/form.html", language, context, files)
 
 
@@ -229,10 +246,11 @@ def slip(student: Student, code: str, until: datetime, language: str) -> bytes:
         "address": page.partition("://")[2],
         "link": f"{page}/{code}",
         "until": _day(_local(until), language),
+        "letterhead": _head(student.institute),
     }
-    return _document(
-        "setu/pdf/slip.html", language, context, {"qr": (qr.getvalue(), "image/svg+xml")}
-    )
+    files: dict[str, File] = {"qr": (qr.getvalue(), "image/svg+xml")}
+    _with_logo(student.institute, context, files)
+    return _document("setu/pdf/slip.html", language, context, files)
 
 
 # ── Documents (slice 026) ────────────────────────────────────────────────────────────────────
@@ -256,8 +274,8 @@ def file_name(row: IssuedDocument) -> str:
     return f"{row.kind}-{row.number.replace('/', '-')}.pdf"
 
 
-def document(row: IssuedDocument) -> bytes:
-    """Drawn again from what was copied in when it was made (research R1)."""
+def _paper(row: IssuedDocument) -> tuple[dict[str, Any], dict[str, File]]:
+    """What every paper shares: letterhead, the check by QR, its words."""
     language = row.language
     page = f"{settings.SITE_URL}{'/hi' if language == 'hi' else ''}/check"
     n = 1 if language == "hi" else 0
@@ -278,13 +296,104 @@ def document(row: IssuedDocument) -> bytes:
         "way": WORDS.get(f"way_{values.get('way', '')}", ("", ""))[n],
         "on_behalf": (f"For {values['institute_name']}", f"{values['institute_name']} की ओर से")[n],
     }
-    files: dict[str, File] = {"qr": (_qr(f"{page}/{row.code}"), "image/svg+xml")}
-    logo = logo_of(row.institute)
+    return context, {"qr": (_qr(f"{page}/{row.code}"), "image/svg+xml")}
+
+
+def _with_logo(institute: Institute, context: dict[str, Any], files: dict[str, File]) -> None:
+    logo = logo_of(institute)
     if logo:
         files["logo"] = (logo, "image/jpeg")
     context["logo"] = logo is not None
-    template = {Kind.RECEIPT: "setu/pdf/receipt.html"}[Kind(row.kind)]
-    return _document(template, language, context, files)
+
+
+def _weekdays(days: Sequence[int], language: str) -> str:
+    """1 Monday to 7 Sunday; 1 January 2024 was a Monday."""
+    with translation.override(language):
+        return ", ".join(date_format(date(2024, 1, day), "l") for day in days)
+
+
+def _letter(values: Mapping[str, Any], kind: Kind, language: str) -> list[str]:
+    """The sentences of a letter, as plain text (the template escapes them)."""
+    hindi = language == "hi"
+    name, number, course = values["student_name"], values["student_number"], values["course"]
+    guardian = values.get("guardian") or ""
+    if kind == Kind.ADMISSION:
+        start = _day(date.fromisoformat(values["from"]), language)
+        if hindi:
+            who = f", अभिभावक {guardian}," if guardian else ""
+            return [
+                f"यह पुष्टि की जाती है कि {name} (विद्यार्थी क्रमांक {number}){who} को {start} से "
+                f"{course}, बैच {values['batch']} में प्रवेश दिया गया है।"
+            ]
+        who = f", whose parent or guardian is {guardian}," if guardian else ""
+        return [
+            f"This is to confirm that {name} (student number {number}){who} has been admitted to "
+            f"{course}, batch {values['batch']}, from {start}."
+        ]
+    since = _day(date.fromisoformat(values["since"]), language)
+    purpose = values.get("purpose") or ""
+    if hindi:
+        who = f", अभिभावक {guardian}," if guardian else ""
+        said = [
+            f"प्रमाणित किया जाता है कि {name} (विद्यार्थी क्रमांक {number}){who} {since} से "
+            f"{values['institute_name']} में {course} के विद्यार्थी हैं।"
+        ]
+        return said + ([f"यह पत्र इस काम के लिए दिया गया: {purpose}।"] if purpose else [])
+    who = f", whose parent or guardian is {guardian}," if guardian else ""
+    said = [
+        f"This is to certify that {name} (student number {number}){who} has been a student of "
+        f"{values['institute_name']} in {course} since {since}."
+    ]
+    return said + ([f"This letter is given for: {purpose}."] if purpose else [])
+
+
+TEMPLATES = {
+    Kind.RECEIPT: "setu/pdf/receipt.html",
+    Kind.ADMISSION: "setu/pdf/letter.html",
+    Kind.STUDIES: "setu/pdf/letter.html",
+}
+
+
+def document(row: IssuedDocument) -> bytes:
+    """Drawn again from what was copied in when it was made (research R1)."""
+    kind = Kind(row.kind)
+    if kind == Kind.CARD:
+        return cards([row], sheet=False)
+    context, files = _paper(row)
+    _with_logo(row.institute, context, files)
+    if kind != Kind.RECEIPT:
+        values = row.values
+        context["title"] = WORDS[kind.value][1 if row.language == "hi" else 0]
+        context["sentences"] = _letter(values, kind, row.language)
+        if kind == Kind.ADMISSION:
+            context["weekdays"] = _weekdays(values["days"], row.language)
+    return _document(TEMPLATES[kind], row.language, context, files)
+
+
+def cards(rows: Sequence[IssuedDocument], *, sheet: bool) -> bytes:
+    """Identity cards: one on a page of its size, or a sheet of 10 on A4 to cut (research R7)."""
+    first = rows[0]
+    language = first.language
+    files: dict[str, File] = {}
+    shown = []
+    for number, row in enumerate(rows):
+        context, own = _paper(row)
+        files[f"qr{number}"] = own["qr"]
+        photo = student_papers.photo_of(row.student) if row.student else None
+        if photo:
+            files[f"photo{number}"] = (photo, "image/jpeg")
+        until = date.fromisoformat(row.values["valid_until"])
+        shown.append(
+            {
+                **context,
+                "n": number,
+                "photo": photo is not None,
+                "until": _day(until, language),
+            }
+        )
+    context = {"institute": first.institute, "cards": shown, "sheet": sheet}
+    _with_logo(first.institute, context, files)
+    return _document("setu/pdf/card.html", language, context, files)
 
 
 def attendance_sheet(sheet: Any, year: int, month: int, language: str) -> bytes:

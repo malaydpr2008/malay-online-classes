@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import type { Schemas } from "@moc/api-client";
 import { ErrorSummary, TextField } from "@/components/auth/fields";
@@ -10,7 +10,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
-import { Select, Textarea } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import {
   addBatch,
@@ -24,12 +24,15 @@ import {
   getBatchStudents,
   getCourses,
   getPeople,
+  type Language,
+  makeCards,
   type Person,
   type Result,
   saveCourse,
 } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, Said, useChange, useDays, useProblem } from "./parts";
+import { save } from "./StudentPapers";
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 type Found = { courses: Course[]; batches: Batch[]; people: Person[] };
@@ -260,6 +263,52 @@ function Buttons({ pending, onClose }: { pending: boolean; onClose: () => void }
   );
 }
 
+type Opened = "change" | "students" | "cards";
+
+/** A new identity card for every student of the batch, 10 to an A4 sheet (026 US4, research R7). */
+function BatchCards({ slug, batch }: { slug: string; batch: Batch }) {
+  const t = useTranslations("setu.batch");
+  const locale = useLocale();
+  const { reload } = useInstitute();
+  const { run, ...said } = useChange(reload, async () => undefined);
+  const [language, setLanguage] = useState<Language>(locale === "hi" ? "hi" : "en");
+  const [until, setUntil] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function make(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    const { data } = await run(() => makeCards(slug, batch.id, language, until), t("cardsMade"));
+    setPending(false);
+    if (data) save(data, `cards-${batch.name}.pdf`);
+  }
+
+  return (
+    <form onSubmit={(event) => void make(event)} className="max-w-xl space-y-4" aria-label={t("cards")}>
+      <p className="text-text">{t("cardsIntro")}</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field id={`cards-until-${batch.id}`} label={t("validUntil")} help={t("validUntilHint")}>
+          {(control) => (
+            <Input {...control} type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
+          )}
+        </Field>
+        <Field id={`cards-language-${batch.id}`} label={t("language")}>
+          {(control) => (
+            <Select {...control} value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+            </Select>
+          )}
+        </Field>
+      </div>
+      <Said {...said} />
+      <Button type="submit" size="lg" loading={pending}>
+        {t("cardsMake")}
+      </Button>
+    </form>
+  );
+}
+
 function BatchRow({
   batch,
   slug,
@@ -275,9 +324,9 @@ function BatchRow({
 }) {
   const t = useTranslations("setu.batch");
   const days = useDays();
-  const [open, setOpen] = useState<"change" | "students" | null>(null);
+  const [open, setOpen] = useState<Opened | null>(null);
   const { name } = batch;
-  const toggle = (part: "change" | "students") => setOpen(open === part ? null : part);
+  const toggle = (part: Opened) => setOpen(open === part ? null : part);
   return (
     <li className="space-y-4 rounded-lg bg-surface-2 p-4" data-testid="setu-batch">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -306,6 +355,16 @@ function BatchRow({
             >
               {t("attendance")}
             </Link>
+          ) : null}
+          {batch.taken && run ? (
+            <Button
+              variant="outline"
+              aria-expanded={open === "cards"}
+              aria-label={t("cardsNamed", { name })}
+              onClick={() => toggle("cards")}
+            >
+              {t("cards")}
+            </Button>
           ) : null}
           {batch.taken ? (
             <Button
@@ -353,6 +412,7 @@ function BatchRow({
         </div>
       </div>
       {open === "students" ? <Classmates slug={slug} batch={batch.id} /> : null}
+      {open === "cards" ? <BatchCards slug={slug} batch={batch} /> : null}
       {open === "change" && run ? (
         <BatchForm
           slug={slug}

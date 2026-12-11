@@ -20,6 +20,7 @@ from accounts.models import User
 from . import students, words
 from .form import INDIA, today
 from .models import (
+    Batch,
     DocumentSettings,
     Institute,
     IssuedDocument,
@@ -197,11 +198,150 @@ def cancel(row: IssuedDocument, by: User, reason: str) -> IssuedDocument:
     return locked
 
 
+# ── Letters and identity cards (slice 026 US4, research R7) ──────────────────────────────────
+
+NEW_CARD = "new card"
+PURPOSE_MOST = 160
+
+
+def end_of_year(day: date) -> date:
+    """31 March of the financial year of `day`: what a card is valid until unless typed."""
+    return date(financial_year(day) + 1, 3, 31)
+
+
+def joined_on(student: Student) -> date:
+    return timezone.localtime(student.created_at, INDIA).date()
+
+
+def _batch_of(student: Student) -> Batch:
+    if student.batch is None:
+        raise Refused("no_batch")
+    return student.batch
+
+
+def _who(student: Student) -> dict[str, Any]:
+    return {
+        "student_name": student.name,
+        "student_number": student.number,
+        "guardian": guardian_of(student),
+        "course": student.course.name,
+    }
+
+
+@transaction.atomic
+def make_admission(
+    institute: Institute, by: User, student: Student, language: str, start: date | None = None
+) -> IssuedDocument:
+    institute = _locked(institute)
+    batch = _batch_of(student)
+    values = {
+        **_who(student),
+        "batch": batch.name,
+        "days": list(batch.days),
+        "starts": batch.starts.strftime("%H:%M"),
+        "ends": batch.ends.strftime("%H:%M"),
+        "room": batch.room,
+        "from": (start or joined_on(student)).isoformat(),
+    }
+    return _make(institute, by, Kind.ADMISSION, today(), language, values, student)
+
+
+@transaction.atomic
+def make_studies(
+    institute: Institute, by: User, student: Student, language: str, purpose: str = ""
+) -> IssuedDocument:
+    institute = _locked(institute)
+    values = {
+        **_who(student),
+        "since": joined_on(student).isoformat(),
+        "purpose": purpose.strip()[:PURPOSE_MOST],
+    }
+    return _make(institute, by, Kind.STUDIES, today(), language, values, student)
+
+
+def _retire_cards(student: Student, by: User) -> None:
+    """The earlier live card stops being valid when a new one is made (research R7)."""
+    live = (
+        IssuedDocument.objects.of(student.institute)
+        .select_for_update()
+        .filter(kind=Kind.CARD, student=student, cancelled_at__isnull=True)
+    )
+    for row in live:
+        row.cancelled_at, row.cancelled_by, row.reason = timezone.now(), by, NEW_CARD
+        row.save(update_fields=["cancelled_at", "cancelled_by", "reason"])
+        _note(
+            student.institute,
+            Record.Action.DOCUMENT_CANCELLED,
+            by,
+            kind=row.kind,
+            number=row.number,
+        )
+        cache.delete(_check_key(row.code))
+
+
+def valid_until_allowed(day: date) -> bool:
+    """From today to two years ahead."""
+    now = today()
+    return now <= day <= now + timedelta(days=731)
+
+
+@transaction.atomic
+def make_card(
+    institute: Institute,
+    by: User,
+    student: Student,
+    language: str,
+    valid_until: date | None = None,
+) -> IssuedDocument:
+    institute = _locked(institute)
+    batch = _batch_of(student)
+    ready_for(institute, Kind.CARD)
+    until = valid_until or end_of_year(today())
+    if not valid_until_allowed(until):
+        raise Refused("valid_until")
+    _retire_cards(student, by)
+    values = {
+        "student_name": student.name,
+        "student_number": student.number,
+        "course": student.course.name,
+        "batch": batch.name,
+        "valid_until": until.isoformat(),
+    }
+    return _make(institute, by, Kind.CARD, today(), language, values, student)
+
+
+@transaction.atomic
+def make_cards(
+    institute: Institute, by: User, batch: Batch, language: str, valid_until: date | None = None
+) -> list[IssuedDocument]:
+    """One new card for each active student of the batch, in the order of their names."""
+    institute = _locked(institute)
+    rows = list(
+        Student.objects.of(institute)
+        .filter(batch=batch, status=Student.Status.ACTIVE)
+        .select_related("course", "batch")
+        .order_by("name", "pk")
+    )
+    if not rows:
+        raise Refused("empty")
+    made = []
+    for student in rows:
+        student.institute = institute
+        made.append(make_card(institute, by, student, language, valid_until))
+    return made
+
+
 # ── The public check (research R3) ───────────────────────────────────────────────────────────
 
 
 def _check_key(code: str) -> str:
     return f"setu:check:{code}"
+
+
+def _in_date(row: IssuedDocument) -> bool:
+    """A card stops being valid after its last day; other papers don't run out."""
+    until = row.values.get("valid_until")
+    return not until or date.fromisoformat(until) >= today()
 
 
 def check(code: str) -> dict[str, Any] | None:
@@ -218,7 +358,7 @@ def check(code: str) -> dict[str, Any] | None:
             "kind": row.kind,
             "number": row.number,
             "date": row.values.get("date", ""),
-            "valid": not row.cancelled,
+            "valid": not row.cancelled and _in_date(row),
             "cancelled_on": timezone.localtime(row.cancelled_at, INDIA).date().isoformat()
             if row.cancelled_at
             else None,

@@ -343,6 +343,8 @@ test("an institute from the application to its first colleague", async ({ page: 
     await head.getByLabel(docs.signerName).fill("Asha Head");
     await head.getByLabel(docs.signerTitle).fill("Head");
     await head.getByRole("checkbox", { name: docs.kinds.receipt }).check();
+    await head.getByRole("checkbox", { name: docs.kinds.admission }).check();
+    await head.getByRole("checkbox", { name: docs.kinds.card }).check();
     await head.getByRole("button", { name: docs.saveSettings }).click();
     await expect(head.getByText(docs.settingsSaved)).toBeVisible();
     await accessible(head, "the papers' settings");
@@ -408,6 +410,29 @@ test("an institute from the application to its first colleague", async ({ page: 
       (await desk.getByRole("link", { name: att.sheetPdf }).getAttribute("href"))!,
     );
     expect([sheet.status(), sheet.headers()["content-type"]]).toEqual([200, "application/pdf"]);
+
+    // ── a letter for the student and a sheet of identity cards for the batch (slice 026 delivery C) ──
+    await deskNav.getByRole("link", { name: t.shell.nav.students }).click();
+    await desk.getByTestId("setu-students").getByRole("link", { name: "Meena Shah" }).click();
+    await desk.getByRole("button", { name: docs.paper.admission, exact: true }).click();
+    await accessible(colleague, "a letter to make");
+    await desk.getByRole("button", { name: docs.paperNow.admission }).click();
+    await expect(desk.getByTestId("setu-document")).toContainText(/AL\/\d{4}-\d{2}\/0001/);
+    const letter = await colleague.request.get(
+      (await desk.getByRole("link", { name: docs.downloadPdf }).getAttribute("href"))!,
+    );
+    expect(letter.headers()["content-type"]).toBe("application/pdf");
+    await deskNav.getByRole("link", { name: t.shell.nav.courses }).click();
+    await desk.getByRole("button", { name: "Identity cards for 10-A" }).click();
+    await accessible(colleague, "identity cards");
+    const cards = colleague.waitForEvent("download");
+    await desk.getByRole("button", { name: t.batch.cardsMake }).click();
+    expect(
+      readFileSync(await (await cards).path())
+        .subarray(0, 4)
+        .toString(),
+    ).toBe("%PDF");
+    await expect(desk.getByText(t.batch.cardsMade)).toBeVisible();
 
     // ── and the parent sees the batch, in Hindi too ──
     await ready(parent, "/me");

@@ -1192,7 +1192,9 @@
       "future": "A day that hasn't come yet can't be marked.",
       "day_closed": "This day is too old to change. Ask the head if it must be corrected.",
       "empty": "This batch has no students on that day.",
-      "not_in_batch": "One of these students isn't in this batch any more. Open the day again."
+      "not_in_batch": "One of these students isn't in this batch any more. Open the day again.",
+      "no_batch": "This student has no batch yet. Choose a batch first.",
+      "valid_until": "Choose a date from today to two years ahead."
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
@@ -1430,7 +1432,15 @@
       "deleteNamed": "Delete {name}",
       "deleted": "{name} was deleted.",
       "attendance": "Attendance",
-      "attendanceNamed": "Attendance of {name}"
+      "attendanceNamed": "Attendance of {name}",
+      "cards": "Identity cards",
+      "cardsNamed": "Identity cards for {name}",
+      "cardsIntro": "Makes a new card for every student of this batch, 10 on each A4 sheet with lines to cut. Each student's earlier card stops being valid.",
+      "validUntil": "Valid until",
+      "validUntilHint": "Leave empty for 31 March, the end of this year.",
+      "language": "Language of the cards",
+      "cardsMake": "Make the cards and download",
+      "cardsMade": "The cards are made."
     },
     "registrations": {
       "share": "Send the link",
@@ -1761,7 +1771,26 @@
       "receiptNoteHint": "For example: Fees once paid are not returned.",
       "kindsUsed": "Papers this institute uses",
       "saveSettings": "Save",
-      "settingsSaved": "Saved."
+      "settingsSaved": "Saved.",
+      "paper": {
+        "admission": "Admission letter",
+        "studies": "\"Studies here\" letter",
+        "card": "Identity card"
+      },
+      "paperIntro": {
+        "admission": "The letter shows the course, batch, days and time from the student's details.",
+        "studies": "A letter that says the student studies here, for a school, a bank or an office.",
+        "card": "A card with photo and number. The student's earlier card stops being valid."
+      },
+      "paperNow": {
+        "admission": "Make the admission letter",
+        "studies": "Make the letter",
+        "card": "Make the card"
+      },
+      "letterPurpose": "What it is for (optional)",
+      "letterPurposeHint": "For example: for the school, for a bank account",
+      "validUntil": "Valid until",
+      "validUntilHint": "Leave empty for 31 March, the end of this year."
     },
     "attendance": {
       "title": "Attendance",
@@ -1836,6 +1865,7 @@
     "typeIt": "Type a check code",
     "code": "Check code",
     "codeHint": "Ten letters and numbers, for example ABCDE-23456",
-    "check": "Check"
+    "check": "Check",
+    "expired": "Real, but its time has run out"
   }
 }

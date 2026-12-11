@@ -18,13 +18,25 @@ from rest_framework.response import Response
 
 from . import documents, download
 from .api import InstituteView, _name, _user
-from .api_students import CONFLICT, DESK, HEAD, PDF, checked, pick, sent_file
+from .api_students import (
+    CONFLICT,
+    DESK,
+    HEAD,
+    PDF,
+    OneStudent,
+    _batches,
+    checked,
+    pick,
+    sent_file,
+)
 from .models import IssuedDocument, Kind, Student
 from .shapes import (
     CancelSerializer,
+    CardsWriteSerializer,
     DocumentSerializer,
     DocumentSettingsSerializer,
     DocumentsSerializer,
+    LetterWriteSerializer,
     MadeSerializer,
     ReceiptWriteSerializer,
 )
@@ -54,6 +66,8 @@ def coded(serializer: type[serializers.Serializer], data: Any) -> dict[str, Any]
             code = "amount"
         elif name == "date" and code != "required":
             code = "receipt_date"
+        elif name == "valid_until" and code != "required":
+            code = "valid_until"
         errors[name] = [CODES.get(code, code)]
     raise serializers.ValidationError(errors)
 
@@ -189,6 +203,68 @@ class ReceiptsView(InstituteView):
         )
         body = {"id": row.pk, "number": row.number}
         return Response(MadeSerializer(body).data, status=status.HTTP_201_CREATED)
+
+
+class StudentDocumentView(OneStudent):
+    """`students/{id}/documents/{kind}/`: a letter or a card for one student (slice 026 US4)."""
+
+    needs = {"POST": DESK}
+    kind = Kind.ADMISSION
+
+    def post(self, request: Request, slug: str, pk: int) -> Response:
+        student = self.student(pk)
+        values = coded(LetterWriteSerializer, request.data)
+        language = values.get("language") or student.language
+        by = _user(request)
+        if self.kind == Kind.ADMISSION:
+            row = documents.make_admission(
+                self.institute, by, student, language, values.get("start")
+            )
+        elif self.kind == Kind.STUDIES:
+            row = documents.make_studies(self.institute, by, student, language, values["purpose"])
+        else:
+            row = documents.make_card(
+                self.institute, by, student, language, values.get("valid_until")
+            )
+        body = {"id": row.pk, "number": row.number}
+        return Response(MadeSerializer(body).data, status=status.HTTP_201_CREATED)
+
+
+def _made(kind: Kind) -> type[StudentDocumentView]:
+    view = type(f"{kind.value.title()}View", (StudentDocumentView,), {"kind": kind})
+    return extend_schema(
+        operation_id=f"setu_students_{kind.value}_create",
+        tags=["setu"],
+        request=LetterWriteSerializer,
+        responses={201: MadeSerializer, 409: CONFLICT},
+    )(view)
+
+
+AdmissionView = _made(Kind.ADMISSION)
+StudiesView = _made(Kind.STUDIES)
+CardView = _made(Kind.CARD)
+
+
+class BatchCardsView(InstituteView):
+    """`batches/{id}/cards/`: a new card for every active student, on A4 sheets to cut (R7)."""
+
+    needs = {"POST": DESK}
+
+    @extend_schema(
+        operation_id="setu_batches_cards",
+        tags=["setu"],
+        request=CardsWriteSerializer,
+        responses={(200, "application/pdf"): OpenApiTypes.BINARY, 409: CONFLICT},
+    )
+    def post(self, request: Request, slug: str, pk: int) -> HttpResponse:
+        from . import pdf  # loads Pango
+
+        batch = pick(_batches(self), pk)
+        values = coded(CardsWriteSerializer, request.data)
+        rows = documents.make_cards(
+            self.institute, _user(request), batch, values["language"], values.get("valid_until")
+        )
+        return sent_file(pdf.cards(rows, sheet=True), "application/pdf", f"cards-{batch.pk}.pdf")
 
 
 class OneDocument(InstituteView):

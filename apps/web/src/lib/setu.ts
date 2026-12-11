@@ -495,3 +495,26 @@ export const attendancePdfAddress = (slug: string, id: number, month: string, la
   inside(slug, `batches/${id}/attendance.pdf?month=${month}&language=${language}`);
 export const attendanceFileAddress = (slug: string, id: number, month: string) =>
   inside(slug, `batches/${id}/attendance.csv?month=${month}`);
+
+// ── Letters and identity cards (slice 026 delivery C) ───────────────────────────────────────
+
+export type PaperKind = "admission" | "studies" | "card";
+export type PaperValues = { purpose?: string; valid_until?: string };
+
+export const makePaper = (slug: string, id: number, kind: PaperKind, body: PaperValues) => {
+  const params = { path: { slug, id } };
+  return ask<Schemas["Made"]>(() => {
+    if (kind === "admission")
+      return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/admission/", { params, body });
+    if (kind === "studies")
+      return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/studies/", { params, body });
+    return api().POST("/api/v1/setu/institutes/{slug}/students/{id}/documents/card/", { params, body });
+  }, true);
+};
+
+export const makeCards = (slug: string, id: number, language: Language, validUntil: string) => {
+  const form = new FormData();
+  form.set("language", language);
+  if (validUntil) form.set("valid_until", validUntil);
+  return plain<Blob>(`institutes/${slug}/batches/${id}/cards/`, "POST", form, "blob");
+};

@@ -496,6 +496,20 @@ class MadeSerializer(serializers.Serializer):
     number = serializers.CharField()
 
 
+class LetterWriteSerializer(serializers.Serializer):
+    """For an admission letter, a "studies here" letter or one identity card (slice 026 US4)."""
+
+    language = serializers.ChoiceField(choices=LANGUAGES, required=False)
+    purpose = serializers.CharField(max_length=160, allow_blank=True, default="")
+    start = serializers.DateField(required=False, help_text="Admission: from (default: joined)")
+    valid_until = serializers.DateField(required=False, help_text="Card (default: 31 March)")
+
+
+class CardsWriteSerializer(serializers.Serializer):
+    language = serializers.ChoiceField(choices=LANGUAGES)
+    valid_until = serializers.DateField(required=False, help_text="Default: 31 March")
+
+
 class CancelSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=200)
 

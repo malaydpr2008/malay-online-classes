@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from typing import Any
 
 import pytest
 
@@ -209,7 +210,7 @@ def test_a_family_sees_attendance_and_its_own_papers(institute, batch, people):
         people["head"],
         {"signer_name": "Asha", "signer_title": "", "receipt_note": "", "kinds": ["receipt"]},
     )
-    common = {"purpose": "Fee", "rupees": 100, "way": "cash", "language": "en"}
+    common: dict[str, Any] = {"purpose": "Fee", "rupees": 100, "way": "cash", "language": "en"}
     mine = documents.make_receipt(
         institute, people["desk"], received_from="S", student=meena, **common
     )
