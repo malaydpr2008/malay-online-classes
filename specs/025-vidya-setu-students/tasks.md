@@ -8,12 +8,12 @@
 - [x] T005 `students.py`: numbers, add at the desk, change, left, delete, search
 - [x] T006 Members: my registrations, my students; export, account deletion, purge
 - [x] T007 Web: courses and batches, registrations, students, register form, my students; texts en/hi
-- [ ] T008 E2E: from the link to the child's page; axe, screenshots; `full-ci`, merge, deploy
+- [x] T008 E2E: from the link to the child's page; axe, screenshots; `full-ci`, merge, deploy
 
 **A2**
 - [x] T009 WeasyPrint, segno, fonts; form and slip PDFs, pictures compared in both languages
 - [x] T010 Slip codes and connecting; papers and photo; history; download
-- [ ] T011 Web and E2E for A2; `full-ci`, merge, deploy
+- [x] T011 Web and E2E for A2; `full-ci`, merge, deploy
 
 **B**
 - [x] T012 Public page, pictures, the owner's check; web, E2E, Lighthouse budget

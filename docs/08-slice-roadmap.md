@@ -39,7 +39,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 021 | Telegram workspace I: chats, join links and requests, posts (compose, schedule, edit, pin, delete) | 020 | ✅ (`specs/021-telegram-workspace/`) |
 | 022 | Telegram workspace II: events with reminders and answers, messages to members, saved texts | 021 | ✅ (`specs/022-telegram-events/`) |
 | 023 | Automatic Telegram posts for new courses, lessons, articles and Answers | 021 | ✅ (`specs/023-automatic-posts/`) |
-| 024 | Vidya Setu opens: institutes apply, the owner approves, people and roles, separate records, codes by Telegram | 020 | 🟨 (`specs/024-vidya-setu/`) |
+| 024 | Vidya Setu opens: institutes apply, the owner approves, people and roles, separate records, codes by Telegram | 020 | ✅ (`specs/024-vidya-setu/`) |
 | 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | 🟨 (`specs/025-vidya-setu-students/`; latest 2027-02-10) |
 | 026 | Institute documents (forms, receipts, identity cards, letters) and attendance | 025 | ⬜ (2027-02-25; Shreeji starts 2027-03-01) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
