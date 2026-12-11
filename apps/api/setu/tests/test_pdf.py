@@ -77,7 +77,7 @@ def test_own_questions_and_long_answers_fit(student):
         pdf.registration_form(student.institute, "en", student=student, answers=typed)
     )
     text = " ".join(page.get_textpage().get_text_range() for page in pages)
-    assert text.count("A very long address") == 9
+    assert " ".join(text.split()).count("A very long address") == 9
 
 
 def test_a_typed_text_opens_nothing(student):

@@ -23,6 +23,7 @@ from weasyprint.urls import URLFetcher, URLFetcherResponse
 from sharing.render import FONTS
 
 from . import form
+from .download import phone
 from .models import Institute, Student
 
 File = tuple[bytes, str]  # content, type
@@ -93,6 +94,7 @@ def _document(
             **context,
             "language": language,
             "fonts": FONT_FILES,
+            "institute_phone": phone(context["institute"].phone),
             "words": {key: words[n] for key, words in WORDS.items()},
         },
     )
