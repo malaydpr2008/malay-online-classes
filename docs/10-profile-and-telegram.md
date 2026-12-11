@@ -252,6 +252,9 @@ Not collected: location tracking, contacts lists, analytics or ad ids.
 | D11 | Everybody's tap on an event counts; names only of registered members, the others as a code that can't be read back | 2026-12-11 |
 | D12 | Members who said Going or Maybe also get the last reminder themselves (off per event, and for whoever turned messages off) | 2026-12-11 |
 | D13 | Messages to members: a warning, never a block, once 3 went out in 7 days (the recommendation, decides O8) | 2026-12-11 |
+| D14 | Automatic posts for new courses, articles and Answers start as a draft that staff send; can be changed per kind | 2026-12-11 |
+| D15 | New lessons of a published course: one post a day per course | 2026-12-11 |
+| D16 | Automatic posts use the language set for each chat | 2026-12-11 |
 
 | # | Open question | Recommendation | Needed by |
 |---|---|---|---|

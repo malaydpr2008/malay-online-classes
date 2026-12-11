@@ -38,7 +38,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 020 | Telegram link: bot, webhook, link code, phone verification, `/stop`, consent | 019, owner: bot created (O1) | ✅ (`specs/020-telegram-link/`; live for staff; waiting for the lawyer's check before it opens to members) |
 | 021 | Telegram workspace I: chats, join links and requests, posts (compose, schedule, edit, pin, delete) | 020 | ✅ (`specs/021-telegram-workspace/`) |
 | 022 | Telegram workspace II: events with reminders and answers, messages to members, saved texts | 021 | ✅ (`specs/022-telegram-events/`) |
-| 023 | Automatic Telegram posts for new courses, articles and Answers | 021 | ⬜ |
+| 023 | Automatic Telegram posts for new courses, lessons, articles and Answers | 021 | 🟨 (`specs/023-automatic-posts/`) |
 | — | Bot inbox (members' messages to the bot) · badges on profiles · ranking tools | 022 | ⏸ (owner: "no hurry") |
 
 ---
