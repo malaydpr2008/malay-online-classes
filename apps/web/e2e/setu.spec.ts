@@ -122,7 +122,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     const code = codeIn(chat)!;
     await head.getByLabel(t.gate.code).fill(code === "000000" ? "111111" : "000000");
     await head.getByRole("button", { name: t.gate.check }).click();
-    await expect(head.getByRole("alert")).toContainText(t.gate.wrong);
+    await expect(head.getByTestId("setu-institute").getByRole("alert")).toContainText(t.gate.wrong);
     await accessible(head, "the code");
     await head.getByLabel(t.gate.code).fill(code);
     await head.getByRole("button", { name: t.gate.check }).click();
@@ -163,7 +163,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(ravi).toContainText(`${t.roles.front_desk}, ${t.roles.teacher}`);
     await head.getByRole("button", { name: t.people.leave }).click();
     await head.getByRole("button", { name: t.people.leaveYes }).click();
-    await expect(head.getByRole("alert")).toContainText(t.errors.last_head);
+    await expect(head.getByTestId("setu-institute").getByRole("alert")).toContainText(t.errors.last_head);
 
     await nav.getByRole("link", { name: t.shell.nav.details }).click();
     await head.getByLabel(t.fields.city).fill("Udaipur");
