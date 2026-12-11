@@ -37,6 +37,7 @@ const PARTS = [
   { path: "", key: "overview", roles: [] },
   { path: "/registrations", key: "registrations", roles: DESK },
   { path: "/students", key: "students", roles: DESK },
+  { path: "/documents", key: "documents", roles: DESK }, // slice 026
   { path: "/courses", key: "courses", roles: DESK },
   { path: "/courses", key: "batches", roles: ["teacher"] }, // a teacher's own; the desk has them under its courses
   { path: "/page", key: "page", roles: ["head", "page_manager"] },

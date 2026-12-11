@@ -129,7 +129,7 @@ def test_a_receipt_is_dated_at_most_thirty_days_back_and_never_ahead(institute, 
     on_day(monkeypatch, date(2027, 5, 31))
     receipt(institute, desk, day=date(2027, 5, 1))
     for day in (date(2027, 4, 30), date(2027, 6, 1)):
-        with pytest.raises(documents.Refused, match="date"):
+        with pytest.raises(documents.Refused, match="receipt_date"):
             receipt(institute, desk, day=day)
 
 
@@ -235,8 +235,7 @@ def test_amounts_out_of_range_are_refused(institute, desk):
     for rupees in (0, -1, 10_00_001):
         answer = client.post(inside(institute, "documents/receipts/"), {**BODY, "rupees": rupees},
                              format="json")  # fmt: skip
-        assert answer.status_code == 400
-        assert "rupees" in answer.json()
+        assert (answer.status_code, answer.json()) == (400, {"rupees": ["amount"]})
 
 
 def test_only_a_head_cancels_and_changes_settings(institute, desk, head):

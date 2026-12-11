@@ -256,6 +256,8 @@ SPECTACULAR_SETTINGS = {
         "StudentLogEnum": "setu.models.StudentLog.Action",
         "PublicPageStateEnum": "setu.models.PublicPage.State",
         "PagePictureKindEnum": "setu.models.PagePicture.Kind",
+        "DocumentKindEnum": "setu.models.Kind",  # slice 026
+        "PaymentWayEnum": "setu.models.IssuedDocument.Way",
         "FormItemKindEnum": "setu.shapes.KINDS",
         "FormQuestionKindEnum": "setu.shapes.OWN_KINDS",
         "InstituteGateEnum": ["telegram", "code", "open"],

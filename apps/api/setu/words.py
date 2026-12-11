@@ -67,7 +67,7 @@ def in_figures(rupees: int) -> str:
     if len(text) <= 3:
         return f"₹{text}"
     head, last = text[:-3], text[-3:]
-    groups = []
+    groups: list[str] = []
     while len(head) > 2:
         groups.insert(0, head[-2:])
         head = head[:-2]

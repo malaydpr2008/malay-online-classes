@@ -158,7 +158,7 @@ def make_receipt(
     institute = _locked(institute)
     day = day or today()
     if not date_allowed(day):
-        raise Refused("date")
+        raise Refused("receipt_date")
     if not words.LOWEST <= rupees <= words.HIGHEST:
         raise Refused("amount")
     signer = ready_for(institute, Kind.RECEIPT)

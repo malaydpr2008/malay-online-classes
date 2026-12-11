@@ -30,6 +30,32 @@ from .shapes import (
 )
 
 PAGE = 50
+# DRF's reasons → the codes the website has words for (`parts.tsx` KNOWN)
+CODES = {
+    "blank": "required",
+    "null": "required",
+    "max_length": "too_long",
+    "invalid_choice": "choice",
+}
+
+
+def coded(serializer: type[serializers.Serializer], data: Any) -> dict[str, Any]:
+    """As `checked`, with one code per field instead of a sentence."""
+    asked = serializer(data=data)
+    if asked.is_valid():
+        values: dict[str, Any] = asked.validated_data
+        return values
+    errors = {}
+    for name, found in asked.errors.items():
+        code = (
+            getattr(found[0], "code", "invalid") if isinstance(found, list) and found else "invalid"
+        )
+        if name == "rupees" and code != "required":
+            code = "amount"
+        elif name == "date" and code != "required":
+            code = "receipt_date"
+        errors[name] = [CODES.get(code, code)]
+    raise serializers.ValidationError(errors)
 
 
 def _date(row: IssuedDocument) -> str:
@@ -142,13 +168,13 @@ class ReceiptsView(InstituteView):
         responses={201: MadeSerializer, 409: CONFLICT},
     )
     def post(self, request: Request, slug: str) -> Response:
-        values = checked(ReceiptWriteSerializer, request.data)
+        values = coded(ReceiptWriteSerializer, request.data)
         student = None
         if values["student"] is not None:
             student = pick(Student.objects.of(self.institute), values["student"])
         day: date | None = values.get("date")
         if day is not None and not documents.date_allowed(day):
-            raise serializers.ValidationError({"date": ["not_allowed"]})
+            raise serializers.ValidationError({"date": ["receipt_date"]})
         row = documents.make_receipt(
             self.institute,
             _user(request),

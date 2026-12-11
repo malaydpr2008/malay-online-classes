@@ -1183,7 +1183,12 @@
       "self_taken": "The student is already here with another account. Choose parent or guardian, or ask the institute.",
       "page_empty": "Write something about your institute first.",
       "page_unchanged": "This page is already public. Change something first.",
-      "picture_gone": "A picture isn’t here any more. Remove it and add it again."
+      "picture_gone": "A picture isn’t here any more. Remove it and add it again.",
+      "no_signer": "First the head writes who signs the papers: Documents → Settings.",
+      "kind_off": "This institute doesn't use this paper. A head can switch it on under Documents → Settings.",
+      "amount": "Write an amount from 1 to 10,00,000 rupees, without paise.",
+      "receipt_date": "Choose today or a day of the last 30 days.",
+      "already_cancelled": "This paper was already cancelled."
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
@@ -1250,7 +1255,8 @@
         "students": "Students",
         "courses": "Courses",
         "batches": "My batches",
-        "page": "Public page"
+        "page": "Public page",
+        "documents": "Documents"
       }
     },
     "overview": {
@@ -1339,7 +1345,12 @@
         "students_downloaded": "List of students downloaded ({count})",
         "page_sent": "Public page sent for the check",
         "page_published": "Public page published",
-        "page_returned": "Public page sent back: {reason}"
+        "page_returned": "Public page sent back: {reason}",
+        "document_made": "{kind, select, receipt {Receipt} admission {Admission letter} studies {\"Studies here\" letter} card {Identity card} other {Paper}} {number} made",
+        "document_cancelled": "{kind, select, receipt {Receipt} admission {Admission letter} studies {\"Studies here\" letter} card {Identity card} other {Paper}} {number} cancelled",
+        "documents_set": "Document settings changed",
+        "receipts_downloaded": "List of receipts downloaded ({count})",
+        "attendance_downloaded": "Attendance downloaded"
       }
     },
     "registrationStatus": {
@@ -1528,7 +1539,8 @@
         "disconnected": "Account removed",
         "paper_added": "{kind, select, photo {Photo added} other {Paper added}}",
         "paper_removed": "{kind, select, photo {Photo deleted} other {Paper deleted}}",
-        "slip": "Joining slip made"
+        "slip": "Joining slip made",
+        "document": "{kind, select, receipt {Receipt} admission {Admission letter} studies {\"Studies here\" letter} card {Identity card} other {Paper}} {number} made"
       },
       "download": "Download the list for Excel",
       "downloadBody": "All students with everything you keep about them. Keep the file safe. “What happened” notes who downloaded it."
@@ -1654,6 +1666,92 @@
       "previewShow": "Show what was saved last",
       "previewHide": "Hide it",
       "follows": "Your courses, phone and address come from the other pages and are always up to date."
+    },
+    "documents": {
+      "title": "Documents",
+      "intro": "Receipts and other papers of the institute. Each has a number and a QR code that anybody can scan to see that it is real. A paper is never changed: a wrong one is cancelled, and its number stays.",
+      "firstSettings": "Before the first paper, write who signs them and choose the papers you use.",
+      "askHead": "The head hasn't set up the papers yet. Please ask the head.",
+      "settings": "Settings",
+      "newReceipt": "New receipt",
+      "download": "Receipts for Excel",
+      "search": "Find a paper",
+      "searchLabel": "Name or number",
+      "kind": "Kind",
+      "allKinds": "All papers",
+      "kinds": {
+        "receipt": "Receipt",
+        "admission": "Admission letter",
+        "studies": "\"Studies here\" letter",
+        "card": "Identity card"
+      },
+      "kindHints": {
+        "receipt": "For money the institute received. Numbers start again at 1 each April.",
+        "admission": "Says that a student was admitted to a course and batch.",
+        "studies": "Says that a student studies here, for a school or a scholarship.",
+        "card": "With photo, to print and cut."
+      },
+      "month": "Month",
+      "find": "Find",
+      "none": "No paper yet.",
+      "noneForStudent": "No paper for this student yet.",
+      "cancelled": "Cancelled",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page} of {pages}",
+      "receiptIntro": "Fill in the receipt and press the button. The number and the amount in words are added for you.",
+      "student": "Student",
+      "otherStudent": "Choose another student",
+      "findStudent": "Find the student (you may leave it empty)",
+      "findStudentHint": "Type a name or a number. For somebody who isn't a student yet, just write the name below.",
+      "matches": "Students found",
+      "receivedFrom": "Received from",
+      "purpose": "For",
+      "purposeHint": "For example: Fee for April 2027",
+      "rupees": "Amount in rupees",
+      "rupeesHint": "Only the number, for example 1500",
+      "inWords": "In words",
+      "way": "Paid by",
+      "ways": {
+        "cash": "Cash",
+        "upi": "UPI",
+        "cheque": "Cheque",
+        "bank": "Bank transfer",
+        "other": "Other"
+      },
+      "reference": "Reference (you may leave it empty)",
+      "referenceHint": "The UPI or cheque number",
+      "date": "Date",
+      "dateHint": "Today, or a day of the last 30 days",
+      "language": "Language of the paper",
+      "make": "Make receipt",
+      "back": "Back to documents",
+      "gone": "We can't find this paper.",
+      "number": "Number",
+      "checkCode": "Check code",
+      "madeBy": "Made by",
+      "former": "a former person",
+      "madeNow": "Done. Download the PDF, or send it.",
+      "cancelledBy": "Cancelled by {name} on {date}. The reason: {reason}",
+      "downloadPdf": "Download PDF",
+      "share": "Send (WhatsApp and more)",
+      "shareHint": "On a computer: download the PDF, then attach it in WhatsApp or print it.",
+      "cancel": "Cancel this paper",
+      "cancelledNow": "The paper is cancelled. Its number stays used.",
+      "cancelSure": "A cancelled paper stays in the list, and anybody who scans it reads \"Cancelled\". This can't be undone.",
+      "cancelReason": "Why?",
+      "cancelYes": "Yes, cancel it",
+      "keep": "Keep it",
+      "settingsIntro": "What every paper of the institute says about who signs it. Papers already made keep what they said.",
+      "signerName": "Name of the person who signs",
+      "signerNameHint": "As it should stand on papers, for example the head's full name",
+      "signerTitle": "Their title (you may leave it empty)",
+      "signerTitleHint": "For example: Head, Director",
+      "receiptNote": "A line at the foot of receipts (you may leave it empty)",
+      "receiptNoteHint": "For example: Fees once paid are not returned.",
+      "kindsUsed": "Papers this institute uses",
+      "saveSettings": "Save",
+      "settingsSaved": "Saved."
     }
   },
   "setuAbout": {
@@ -1676,5 +1774,30 @@
     "soon": "We are building Vidya Setu step by step with our first institute. Applications of others open later.",
     "safeTitle": "Your records stay yours",
     "safeBody": "No other institute can see them, and we see only totals. We take no money, and no payment goes through this website."
+  },
+  "check": {
+    "title": "Is this paper real?",
+    "intro": "Papers of institutes on this website carry a QR code and a check code. Scan the QR code, or type the check code here.",
+    "checking": "Looking it up…",
+    "valid": "Real and valid",
+    "cancelled": "Real, but cancelled on {date}",
+    "issuer": "Issued by",
+    "kind": "Kind",
+    "kinds": {
+      "receipt": "Receipt",
+      "admission": "Admission letter",
+      "studies": "\"Studies here\" letter",
+      "card": "Identity card"
+    },
+    "number": "Number",
+    "date": "Date",
+    "compare": "Compare the number and the date with the paper you hold. We show no names here.",
+    "unknown": "No paper has this code. Check that it was typed correctly.",
+    "tooMany": "Too many checks from here in one hour. Please try again later.",
+    "failed": "We couldn't check it now. Please try again.",
+    "typeIt": "Type a check code",
+    "code": "Check code",
+    "codeHint": "Ten letters and numbers, for example ABCDE-23456",
+    "check": "Check"
   }
 }
