@@ -9,5 +9,5 @@
 - [x] T005 US3: the page, menu, list filter, attention, the form and page of an automatic post; `test_auto_pages.py`, `test_workspace_access.py`
 - [x] T006 `telegram_fake look`; `e2e/workspace-telegram-automatic.spec.ts`
 - [x] T007 Docs: CLAUDE.md, `docs/10`, `docs/03`, `docs/04`, `docs/05`, `docs/09-ops.md`, roadmap
-- [ ] T008 Look at the E2E screenshots; `full-ci` green; merge; watch the deploy from outside
+- [x] T008 Look at the E2E screenshots; `full-ci` green; merge; watch the deploy from outside
 - [ ] T009 The owner's try (quickstart)
