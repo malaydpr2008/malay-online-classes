@@ -48,6 +48,8 @@ const config = [
                 "@/lib/sharing/*",
                 "@/components/donations/client/*",
                 "@/lib/donations",
+                "@/components/setu/*",
+                "@/lib/setu",
                 "@/components/search/client/*",
                 "@/lib/search/*",
               ],

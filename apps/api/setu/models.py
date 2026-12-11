@@ -256,7 +256,7 @@ class Record(AppendOnlyModel):
     detail = models.JSONField(default=dict)
     created_at = models.DateTimeField(default=timezone.now)
 
-    objects = RecordQuerySet.as_manager()
+    objects = RecordQuerySet.as_manager()  # type: ignore[misc]  # the base's, with `of`
 
     class Meta:
         ordering = ["-created_at", "-pk"]

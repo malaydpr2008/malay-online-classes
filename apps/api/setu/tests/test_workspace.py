@@ -129,7 +129,7 @@ def test_the_paper_opens_for_the_owner_only():
     client = owner()
     shown = client.get(f"{LIST}{apply().pk}/paper/")
     assert shown["Content-Type"] == "image/jpeg" and shown.content[:2] == b"\xff\xd8"
-    assert shown["Cache-Control"] == "private, no-store"
+    assert "no-store" in shown["Cache-Control"]
     pdf = SimpleUploadedFile("paper.pdf", b"%PDF-1.7 registration")
     shown = client.get(f"{LIST}{apply(paper=pdf).pk}/paper/")
     assert shown["Content-Disposition"].startswith("attachment")

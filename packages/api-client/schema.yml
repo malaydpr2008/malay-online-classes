@@ -2536,6 +2536,441 @@ paths:
               schema:
                 $ref: '#/components/schemas/SitemapSectionEntries'
           description: ''
+  /api/v1/setu/:
+    get:
+      operationId: setu_retrieve
+      description: Never cached, and every change counts against one limit per person.
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Setu'
+          description: ''
+  /api/v1/setu/applications/:
+    post:
+      operationId: setu_applications_create
+      description: Never cached, and every change counts against one limit per person.
+      tags:
+      - setu
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationFormRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+          description: ''
+        '404':
+          description: Not open to this member
+        '409':
+          description: telegram_missing, already_waiting
+  /api/v1/setu/applications/{slug}/:
+    get:
+      operationId: setu_applications_retrieve
+      description: The applicant's own application, until it is approved.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+    put:
+      operationId: setu_applications_update
+      description: The applicant's own application, until it is approved.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationFormRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+          description: ''
+        '409':
+          description: already_decided, already_waiting
+  /api/v1/setu/code/:
+    post:
+      operationId: setu_code_create
+      description: Never cached, and every change counts against one limit per person.
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: telegram_missing
+  /api/v1/setu/code/check/:
+    post:
+      operationId: setu_code_check
+      description: Never cached, and every change counts against one limit per person.
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepCheckRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StepCheckRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StepCheckRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          description: 'code: wrong, expired'
+  /api/v1/setu/institutes/{slug}/:
+    get:
+      operationId: setu_institutes_retrieve
+      description: The one address that answers before the gate, with the gate's name
+        in it.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Institute'
+          description: ''
+    patch:
+      operationId: setu_institutes_update
+      description: The one address that answers before the gate, with the gate's name
+        in it.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDetailsRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Institute'
+          description: ''
+  /api/v1/setu/institutes/{slug}/invites/:
+    get:
+      operationId: setu_invites_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invite'
+          description: ''
+    post:
+      operationId: setu_invites_create
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InviteRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InviteRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewInvite'
+          description: ''
+  /api/v1/setu/institutes/{slug}/invites/{id}/:
+    delete:
+      operationId: setu_invites_destroy
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/setu/institutes/{slug}/people/:
+    get:
+      operationId: setu_people_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Person'
+          description: ''
+  /api/v1/setu/institutes/{slug}/people/{id}/:
+    patch:
+      operationId: setu_people_update
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRolesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRolesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRolesRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          description: ''
+        '409':
+          description: last_head
+    delete:
+      operationId: setu_people_destroy
+      description: A head takes somebody out; anybody can leave, in a paused institute
+        too.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: last_head
+  /api/v1/setu/institutes/{slug}/records/:
+    get:
+      operationId: setu_records_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Record'
+          description: ''
+  /api/v1/setu/invites/{token}/:
+    get:
+      operationId: setu_invitation_retrieve
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+        '404':
+          description: Used, expired or wrong
+    post:
+      operationId: setu_invitation_accept
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+          description: ''
+        '404':
+          description: Used, expired or wrong
   /api/v1/share-events/:
     post:
       operationId: share_events_create
@@ -2804,6 +3239,13 @@ paths:
           description: ''
 components:
   schemas:
+    Accepted:
+      type: object
+      properties:
+        slug:
+          type: string
+      required:
+      - slug
     Announcement:
       type: object
       properties:
@@ -2889,6 +3331,70 @@ components:
       - page_id
       - results
       - title
+    Application:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/InstituteKindEnum'
+        name:
+          type: string
+          maxLength: 120
+        city:
+          type: string
+          maxLength: 80
+        address:
+          type: string
+          maxLength: 300
+        phone:
+          type: string
+          maxLength: 32
+        teaches:
+          type: string
+          maxLength: 500
+      required:
+      - address
+      - city
+      - kind
+      - name
+      - phone
+      - teaches
+    ApplicationFormRequest:
+      type: object
+      description: 'What the form sends: multipart, the paper with it. A correction
+        may leave the paper out.'
+      properties:
+        kind:
+          $ref: '#/components/schemas/InstituteKindEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 32
+        teaches:
+          type: string
+          minLength: 1
+          maxLength: 500
+        paper:
+          type: string
+          format: binary
+      required:
+      - address
+      - city
+      - kind
+      - name
+      - phone
+      - teaches
     Applied:
       type: object
       properties:
@@ -4511,6 +5017,130 @@ components:
         * `phonepe` - phonepe
         * `paytm` - paytm
         * `other` - other
+    Institute:
+      type: object
+      description: 'With `gate` not `open`, the details are null: only what the gate''s
+        page needs.'
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/InstituteStatusEnum'
+        reason:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+        gate:
+          $ref: '#/components/schemas/InstituteGateEnum'
+        city:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        teaches:
+          type:
+          - string
+          - 'null'
+      required:
+      - address
+      - city
+      - gate
+      - name
+      - phone
+      - reason
+      - roles
+      - slug
+      - status
+      - teaches
+    InstituteGateEnum:
+      enum:
+      - telegram
+      - code
+      - open
+      type: string
+      description: |-
+        * `telegram` - telegram
+        * `code` - code
+        * `open` - open
+    InstituteKindEnum:
+      enum:
+      - coaching
+      - school
+      - college
+      type: string
+      description: |-
+        * `coaching` - Coaching institute
+        * `school` - School
+        * `college` - College
+    InstituteRecordEnum:
+      enum:
+      - applied
+      - corrected
+      - approved
+      - declined
+      - paused
+      - resumed
+      - renamed
+      - head_link
+      - invited
+      - invite_withdrawn
+      - joined
+      - roles_changed
+      - removed
+      - left
+      - details_changed
+      type: string
+      description: |-
+        * `applied` - Applied
+        * `corrected` - Corrected the application
+        * `approved` - Approved
+        * `declined` - Declined
+        * `paused` - Paused
+        * `resumed` - Opened again
+        * `renamed` - Name changed
+        * `head_link` - Link for a new head made
+        * `invited` - Invitation made
+        * `invite_withdrawn` - Invitation taken back
+        * `joined` - Joined
+        * `roles_changed` - Roles changed
+        * `removed` - Removed
+        * `left` - Left
+        * `details_changed` - Details changed
+    InstituteRoleEnum:
+      enum:
+      - head
+      - front_desk
+      - page_manager
+      - teacher
+      type: string
+      description: |-
+        * `head` - Head
+        * `front_desk` - Front desk
+        * `page_manager` - Page manager
+        * `teacher` - Teacher
+    InstituteStatusEnum:
+      enum:
+      - waiting
+      - approved
+      - declined
+      - paused
+      type: string
+      description: |-
+        * `waiting` - Waiting for you
+        * `approved` - Open
+        * `declined` - Declined
+        * `paused` - Paused
     Instructor:
       type: object
       properties:
@@ -4529,6 +5159,56 @@ components:
       - name
       - photo
       - title
+    Invitation:
+      type: object
+      description: What the person with the link reads before they accept.
+      properties:
+        institute:
+          type: string
+        city:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+      required:
+      - city
+      - institute
+      - roles
+    Invite:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - id
+      - name
+      - roles
+    InviteRequestRequest:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+          maxItems: 4
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+      - roles
     JoiningEnum:
       enum:
       - approval
@@ -5122,6 +5802,9 @@ components:
         telegram_available:
           type: boolean
           readOnly: true
+        setu_available:
+          type: boolean
+          readOnly: true
       required:
       - avatar_url
       - bio
@@ -5139,6 +5822,7 @@ components:
       - phone_verified
       - preferred_language
       - roles
+      - setu_available
       - telegram_available
     MergeEntryRequest:
       type: object
@@ -5197,6 +5881,30 @@ components:
       required:
       - name
       - slug
+    NewInvite:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+        expires_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          format: uri
+          description: Shown this one time
+      required:
+      - expires_at
+      - id
+      - name
+      - roles
+      - url
     NullEnum:
       type: 'null'
     PagePath:
@@ -5296,6 +6004,25 @@ components:
       properties:
         text:
           type: string
+    PatchedDetailsRequest:
+      type: object
+      properties:
+        city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 32
+        teaches:
+          type: string
+          minLength: 1
+          maxLength: 500
     PatchedMeUpdateRequest:
       type: object
       properties:
@@ -5311,6 +6038,14 @@ components:
         bio:
           type: string
           maxLength: 160
+    PatchedRolesRequest:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+          maxItems: 4
     PatchedSuggestionUpdateRequest:
       type: object
       properties:
@@ -5394,6 +6129,60 @@ components:
       required:
       - course_key
       - progress
+    Person:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+          description: For heads only
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+        since:
+          type: string
+          format: date-time
+        me:
+          type: boolean
+      required:
+      - email
+      - id
+      - me
+      - name
+      - roles
+      - since
+    Place:
+      type: object
+      description: 'One institute in "my institutes": a place in it, or an application
+        of one''s own.'
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        city:
+          type: string
+        status:
+          $ref: '#/components/schemas/InstituteStatusEnum'
+        reason:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstituteRoleEnum'
+      required:
+      - city
+      - name
+      - reason
+      - roles
+      - slug
+      - status
     Playable:
       type: object
       properties:
@@ -5837,6 +6626,32 @@ components:
       - question
       type: string
       description: '* `question` - question'
+    Record:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/InstituteRecordEnum'
+        actor:
+          type:
+          - string
+          - 'null'
+          description: 'Null: a former person'
+        subject:
+          type:
+          - string
+          - 'null'
+        detail:
+          type: object
+          additionalProperties: {}
+        at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor
+      - at
+      - detail
+      - subject
     Redirect:
       type: object
       properties:
@@ -6212,6 +7027,21 @@ components:
       - can_admin
       - email
       - full_name
+    Setu:
+      type: object
+      properties:
+        may_apply:
+          type: boolean
+        telegram:
+          type: boolean
+        institutes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+      required:
+      - institutes
+      - may_apply
+      - telegram
     ShareChannelEnum:
       enum:
       - whatsapp
@@ -6497,6 +7327,15 @@ components:
         * `none` - none
         * `waiting` - waiting
         * `in` - in
+    StepCheckRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 12
+      required:
+      - code
     Subject:
       type: object
       properties:

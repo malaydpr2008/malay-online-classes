@@ -201,7 +201,9 @@ class OverviewView(SetuView):
     def get(self, request: Request) -> Response:
         user = _user(request)
         places = [(person.institute, person.roles) for person in Person.objects.held_by(user)]
-        mine = [(institute, []) for institute in access.applications_of(user)]
+        mine: list[tuple[Institute, list[str]]] = [
+            (institute, []) for institute in access.applications_of(user)
+        ]
         body = {
             "may_apply": access.may_apply(user),
             "telegram": reaches(user),

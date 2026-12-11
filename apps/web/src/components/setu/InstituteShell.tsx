@@ -1,0 +1,134 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { buttonClasses } from "@/components/ui/button";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { getInstitute, type Institute } from "@/lib/setu";
+import { CodeStep } from "./CodeStep";
+import { Loading, useRoleNames } from "./parts";
+import { TelegramFirst } from "./TelegramFirst";
+
+type Value = {
+  institute: Institute;
+  setInstitute: (institute: Institute) => void;
+  /** Asks again, for example when an answer said the code is needed. */
+  reload: () => Promise<Institute | undefined>;
+  isHead: boolean;
+  /** A head in an institute that isn't paused: shows the buttons. The API decides again. */
+  mayChange: boolean;
+};
+
+const InstituteContext = createContext<Value | null>(null);
+
+export function useInstitute() {
+  const value = useContext(InstituteContext);
+  if (!value) throw new Error("useInstitute() outside <InstituteShell>");
+  return value;
+}
+
+const PARTS = [
+  { path: "", key: "overview", headOnly: false },
+  { path: "/people", key: "people", headOnly: false },
+  { path: "/details", key: "details", headOnly: false },
+  { path: "/records", key: "records", headOnly: true },
+] as const;
+
+/**
+ * The frame of `/setu/{slug}/…` (024): signed in, one of its people, Telegram and code for a head. Which of these is
+ * missing is the API's `gate`; until it is open the pages inside aren't rendered at all.
+ */
+export function InstituteShell({ slug, children }: { slug: string; children: ReactNode }) {
+  const t = useTranslations("setu");
+  const router = useRouter();
+  const pathname = usePathname();
+  const roleNames = useRoleNames();
+  const [institute, setInstitute] = useState<Institute | "missing" | "failed" | null>(null);
+
+  const reload = useCallback(async () => {
+    const { data, status } = await getInstitute(slug);
+    if (status === 401 || status === 403) {
+      const next = window.location.pathname + window.location.search;
+      router.replace({ pathname: "/auth/login", query: { next } });
+    } else setInstitute(data ?? (status === 404 ? "missing" : "failed"));
+    return data;
+  }, [router, slug]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  if (institute === null || typeof institute === "string") {
+    return (
+      <section className="mx-auto w-full max-w-5xl space-y-5 px-4 py-10 sm:px-6">
+        <h1 className="text-3xl font-bold text-text">{t("title")}</h1>
+        {institute === null ? (
+          <Loading />
+        ) : (
+          <>
+            <Alert variant="warning">{t(institute === "missing" ? "shell.missing" : "loadFailed")}</Alert>
+            <Link href="/setu" prefetch={false} className={buttonClasses({ variant: "outline" })}>
+              {t("apply.back")}
+            </Link>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  const isHead = institute.roles.includes("head");
+  const open = institute.gate === "open";
+  return (
+    <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6" data-testid="setu-institute">
+      <p className="text-sm">
+        <Link href="/setu" prefetch={false} className="font-semibold text-text underline">
+          {t("title")}
+        </Link>
+      </p>
+      <h1 className="mt-1 text-3xl font-bold break-words text-text">{institute.name}</h1>
+      <p className="mt-1 text-muted">{t("shell.yourRoles", { roles: roleNames(institute.roles) })}</p>
+      {open ? (
+        <nav aria-label={t("shell.nav.label")} className="mt-6 flex gap-1 overflow-x-auto border-b border-border">
+          {PARTS.filter((part) => isHead || !part.headOnly).map(({ path, key }) => {
+            const href = `/setu/${slug}${path}`;
+            const active = pathname === href;
+            return (
+              <Link
+                key={key}
+                href={href}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${
+                  active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
+                }`}
+              >
+                {t(`shell.nav.${key}`)}
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
+      <div className="mt-8 space-y-6">
+        {open && institute.status === "paused" ? (
+          <Alert variant="warning">{t("shell.paused", { reason: institute.reason })}</Alert>
+        ) : null}
+        {open ? (
+          <InstituteContext.Provider
+            value={{ institute, setInstitute, reload, isHead, mayChange: isHead && institute.status === "approved" }}
+          >
+            {children}
+          </InstituteContext.Provider>
+        ) : institute.gate === "telegram" ? (
+          <TelegramFirst
+            title={t("gate.telegramTitle")}
+            body={t("gate.telegramBody")}
+            onContinue={async () => (await reload())?.gate !== "telegram"}
+          />
+        ) : (
+          <CodeStep onDone={reload} />
+        )}
+      </div>
+    </section>
+  );
+}

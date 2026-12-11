@@ -1,0 +1,36 @@
+// Slice 024: the institute service stays on its own pages (never in blocks, the shell or the CMS route).
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import en from "../../messages/en.json";
+import { ROLES } from "@/lib/setu";
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? files(path) : /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
+}
+
+const importersOf = (pattern: RegExp) =>
+  files("src")
+    .filter((path) => pattern.test(readFileSync(path, "utf8")))
+    .map((path) => path.replaceAll("\\", "/"));
+
+describe("Vidya Setu stays on its routes", () => {
+  it("only /setu pages import its components", () => {
+    const importers = importersOf(/from "@\/components\/setu\//);
+    expect(importers.length).toBeGreaterThan(0);
+    expect(importers.filter((path) => !path.startsWith("src/app/[locale]/(site)/setu/"))).toEqual([]);
+  });
+
+  it("only its components call its API", () => {
+    const importers = importersOf(/from "@\/lib\/setu"/);
+    expect(importers.filter((path) => !path.startsWith("src/components/setu/"))).toEqual([]);
+  });
+
+  it("has a name and a hint for every role", () => {
+    expect(Object.keys(en.setu.roles)).toEqual([...ROLES]);
+    expect(Object.keys(en.setu.roleHints)).toEqual([...ROLES]);
+  });
+});
