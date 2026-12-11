@@ -1,0 +1,101 @@
+"""The PDFs as a person sees them: Hindi is shaped, and every box has its place (research R8)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pypdfium2
+import pytest
+from PIL import Image, ImageChops, ImageStat
+
+from setu import form, pdf
+from setu.models import Student
+
+from .conftest import CHILD, answers, open_institute, photo, student_in
+
+pytestmark = pytest.mark.django_db
+PICTURES = Path(__file__).resolve().parent / "pictures"
+DAY = datetime(2027, 3, 1, 6, 30, tzinfo=UTC)
+
+
+@pytest.fixture
+def student() -> Student:
+    """Always the same words, so the picture is always the same."""
+    there = student_in(open_institute(name="श्रीजी ट्यूटोरियल्स"))
+    student: Student = there["student"]
+    student.number, student.name, student.agreed_at = "2027-0001", "मीना शर्मा", DAY
+    return student
+
+
+def drawn(content: bytes) -> list[Image.Image]:
+    return [page.render(scale=1.2).to_pil().convert("L") for page in pypdfium2.PdfDocument(content)]
+
+
+def compare(name: str, made: Image.Image) -> None:
+    """After a deliberate change, look at `<name>-now.png` and keep it as `<name>.png`."""
+    known = PICTURES / f"{name}.png"
+    if known.exists():
+        picture = Image.open(known).convert("L")
+        far = ImageStat.Stat(ImageChops.difference(made, picture)).mean[0]
+        if picture.size == made.size and far < 1.0:
+            return
+    PICTURES.mkdir(exist_ok=True)
+    made.save(PICTURES / f"{name}-now.png", optimize=True)
+    pytest.fail(f"{name} looks different from its picture: see {name}-now.png")
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_slip(student, language, settings):
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    pages = drawn(pdf.slip(student, "ABCD-2345", DAY, language))
+    assert len(pages) == 1
+    compare(f"slip-{language}", pages[0])
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_empty_form(student, language):
+    pages = drawn(pdf.registration_form(student.institute, language))
+    assert len(pages) <= 2
+    compare(f"empty-{language}", pages[0])
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_filled_form(student, language):
+    typed: dict[str, Any] = {**CHILD, "city": "डूंगरपुर", "parent1_name": "सुरेश शर्मा"}
+    content = pdf.registration_form(
+        student.institute, language, student=student, answers=typed, photo=photo((300, 360)).read()
+    )
+    compare(f"filled-{language}", drawn(content)[0])
+
+
+def test_own_questions_and_long_answers_fit(student):
+    given = answers(student.institute, address="A very long address, " * 9)
+    typed = {"name": given.name, **given.details}
+    pages = pypdfium2.PdfDocument(
+        pdf.registration_form(student.institute, "en", student=student, answers=typed)
+    )
+    text = " ".join(page.get_textpage().get_text_range() for page in pages)
+    assert text.count("A very long address") == 9
+
+
+def test_a_typed_text_opens_nothing(student):
+    evil = '<img src="file:///etc/passwd"><link rel="stylesheet" href="https://example.com/a.css">'
+    student.institute.name = evil
+    content = pdf.slip(student, "ABCD-2345", DAY, "en")
+    assert "etc/passwd" in drawn_text(content)  # shown as it was typed
+    fetcher = pdf.OnlyOurs({"qr": (b"", "image/svg+xml")})
+    for address in ("file:///etc/passwd", "https://example.com/", "http://127.0.0.1:8000/", "qr"):
+        with pytest.raises(ValueError, match="not ours"):
+            fetcher.fetch(address)
+
+
+def drawn_text(content: bytes) -> str:
+    return "".join(p.get_textpage().get_text_range() for p in pypdfium2.PdfDocument(content))
+
+
+def test_every_choice_of_the_form_is_on_the_empty_one(student):
+    text = drawn_text(pdf.registration_form(student.institute, "en"))
+    for part in form.PARTS:
+        assert part.label[0] in text

@@ -17,11 +17,13 @@ from .students import (
     Batch,
     Course,
     FormChoices,
+    JoinCode,
     Registration,
     Series,
     Student,
     StudentAccess,
     StudentLog,
+    StudentPaper,
 )
 
 __all__ = [
@@ -31,6 +33,7 @@ __all__ = [
     "FormChoices",
     "Institute",
     "Invite",
+    "JoinCode",
     "Paper",
     "Person",
     "Record",
@@ -42,5 +45,6 @@ __all__ = [
     "Student",
     "StudentAccess",
     "StudentLog",
+    "StudentPaper",
     "in_order",
 ]

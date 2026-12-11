@@ -8,15 +8,26 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import Count, Model, QuerySet
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import courses, form, registrations, students
+from . import courses, download, form, papers, registrations, slips, students
 from .api import InstituteView, _name, _user
-from .models import Batch, Course, Registration, Role, Student, StudentAccess, StudentLog
+from .models import (
+    Batch,
+    Course,
+    Registration,
+    Role,
+    Student,
+    StudentAccess,
+    StudentLog,
+    StudentPaper,
+)
 from .shapes import (
     AddSerializer,
     BatchSerializer,
@@ -30,6 +41,8 @@ from .shapes import (
     RegistrationsSerializer,
     SeatSerializer,
     StudentLogSerializer,
+    StudentPaperFormSerializer,
+    StudentPaperSerializer,
     StudentSerializer,
     StudentsSerializer,
     StudentWriteSerializer,
@@ -42,6 +55,22 @@ PAGE = 50
 REGISTRATIONS_SHOWN = 200
 LOG_SHOWN = 100
 CONFLICT = OpenApiResponse(description="`code`: which rule said no")
+PDF = {(200, "application/pdf"): OpenApiTypes.BINARY}
+LANGUAGE = OpenApiParameter("language", enum=["en", "hi"])
+
+
+def sent_file(content: bytes, kind: str, name: str) -> HttpResponse:
+    """A photo opens; everything else is only ever downloaded."""
+    response = HttpResponse(content, content_type=kind)
+    how = "inline" if kind == "image/jpeg" else "attachment"
+    response["Content-Disposition"] = f'{how}; filename="{name}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def language_of(request: Request, otherwise: str) -> str:
+    asked = request.query_params.get("language", "")
+    return asked if asked in ("en", "hi") else otherwise
 
 
 def pick[Row: Model](rows: QuerySet[Row], pk: int) -> Row:
@@ -112,6 +141,7 @@ def _student(student: Student) -> dict[str, Any]:
 
 def _whole_student(student: Student) -> dict[str, Any]:
     accounts = StudentAccess.objects.of(student.institute).filter(student=student)
+    kept = StudentPaper.objects.of(student.institute).filter(student=student)
     return {
         **_student(student),
         "course": student.course_id,
@@ -130,6 +160,7 @@ def _whole_student(student: Student) -> dict[str, Any]:
             }
             for access in accounts.select_related("user")
         ],
+        "papers": list(kept.values("id", "kind", "name", "type")),
     }
 
 
@@ -245,8 +276,46 @@ class BatchStudentsView(InstituteView):
     )
     def get(self, request: Request, slug: str, pk: int) -> Response:
         batch = pick(_batches(self), pk)
-        rows = Student.objects.of(self.institute).filter(batch=batch, status="active")
+        photos = dict(_photos(batch).values_list("student", "pk"))
+        found = Student.objects.of(self.institute).filter(batch=batch, status="active")
+        rows = [
+            {"number": row.number, "name": row.name, "photo": photos.get(row.pk)} for row in found
+        ]
         return Response(ClassmateSerializer(rows, many=True).data)
+
+
+def _photos(batch: Batch) -> QuerySet[StudentPaper]:
+    """Of the batch's active students only."""
+    rows: QuerySet[StudentPaper] = StudentPaper.objects.of(batch.institute)
+    return rows.filter(kind="photo", student__batch=batch, student__status="active")
+
+
+class BatchPhotoView(InstituteView):
+    needs = {"GET": DESK_AND_TEACHER}
+
+    @extend_schema(
+        operation_id="setu_batches_photo",
+        tags=["setu"],
+        responses={(200, "image/jpeg"): OpenApiTypes.BINARY},
+    )
+    def get(self, request: Request, slug: str, pk: int, paper: int) -> HttpResponse:
+        photo = pick(_photos(pick(_batches(self), pk)), paper)
+        return sent_file(bytes(photo.content), photo.type, "photo.jpg")
+
+
+class FormPdfView(InstituteView):
+    needs = {"GET": DESK}
+
+    @extend_schema(
+        operation_id="setu_form_pdf", tags=["setu"], parameters=[LANGUAGE], responses=PDF
+    )
+    def get(self, request: Request, slug: str) -> HttpResponse:
+        """The empty form, to fill in by hand."""
+        from . import pdf  # loads Pango
+
+        language = language_of(request, "hi")
+        made = pdf.registration_form(self.institute, language)
+        return sent_file(made, "application/pdf", f"form-{language}.pdf")
 
 
 class FormView(InstituteView):
@@ -456,14 +525,16 @@ class StudentsView(InstituteView):
         )
 
 
-class StudentView(InstituteView):
-    needs = {"GET": DESK, "PATCH": DESK, "DELETE": HEAD}
-
+class OneStudent(InstituteView):
     def student(self, pk: int) -> Student:
         rows = Student.objects.of(self.institute).select_related("course", "batch")
         student = pick(rows, pk)
         student.institute = self.institute
         return student
+
+
+class StudentView(OneStudent):
+    needs = {"GET": DESK, "PATCH": DESK, "DELETE": HEAD}
 
     @extend_schema(
         operation_id="setu_students_retrieve", tags=["setu"], responses=StudentSerializer
@@ -537,3 +608,114 @@ class StudentLogView(InstituteView):
             for row in found[:LOG_SHOWN]
         ]
         return Response(StudentLogSerializer(rows, many=True).data)
+
+
+# ── Slips, papers, files (delivery A2) ───────────────────────────────────────────────────────
+
+
+class SlipView(OneStudent):
+    needs = {"POST": DESK}
+
+    @extend_schema(
+        operation_id="setu_students_slip",
+        tags=["setu"],
+        parameters=[LANGUAGE],
+        request=None,
+        responses=PDF,
+    )
+    def post(self, request: Request, slug: str, pk: int) -> HttpResponse:
+        """The only time the code is shown. The slip before it stops working."""
+        from . import pdf  # loads Pango
+
+        student = self.student(pk)
+        row, code = slips.make(student, _user(request))
+        language = language_of(request, student.language)
+        made = pdf.slip(student, slips.shown(code), row.expires_at, language)
+        return sent_file(made, "application/pdf", f"slip-{student.number}.pdf")
+
+
+class StudentFormView(OneStudent):
+    needs = {"GET": DESK}
+
+    @extend_schema(
+        operation_id="setu_students_form", tags=["setu"], parameters=[LANGUAGE], responses=PDF
+    )
+    def get(self, request: Request, slug: str, pk: int) -> HttpResponse:
+        from . import pdf  # loads Pango
+
+        student = self.student(pk)
+        students.looked_at(student, _user(request))
+        made = pdf.registration_form(
+            self.institute,
+            language_of(request, student.language),
+            student=student,
+            answers=typed_in(student),
+            photo=papers.photo_of(student),
+        )
+        return sent_file(made, "application/pdf", f"form-{student.number}.pdf")
+
+
+class StudentPapersView(OneStudent):
+    needs = {"POST": DESK}
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="setu_students_papers_create",
+        tags=["setu"],
+        request={"multipart/form-data": StudentPaperFormSerializer},
+        responses={201: StudentPaperSerializer, 409: CONFLICT},
+    )
+    def post(self, request: Request, slug: str, pk: int) -> Response:
+        student = self.student(pk)
+        values = checked(StudentPaperFormSerializer, request.data)
+        try:
+            paper = papers.add(
+                student, _user(request), values["kind"], values["name"], values["file"]
+            )
+        except papers.BadPaper as error:
+            raise serializers.ValidationError({"file": [str(error)]}) from None
+        return Response(StudentPaperSerializer(paper).data, status=status.HTTP_201_CREATED)
+
+
+class StudentPaperView(InstituteView):
+    needs = {"GET": DESK, "DELETE": DESK}
+
+    def paper(self, pk: int, paper: int) -> StudentPaper:
+        rows = StudentPaper.objects.of(self.institute).filter(student=pk)
+        return pick(rows.select_related("student__institute"), paper)
+
+    @extend_schema(
+        operation_id="setu_students_papers_retrieve",
+        tags=["setu"],
+        responses={
+            (200, "image/jpeg"): OpenApiTypes.BINARY,
+            (200, "application/pdf"): OpenApiTypes.BINARY,
+        },
+    )
+    def get(self, request: Request, slug: str, pk: int, paper: int) -> HttpResponse:
+        row = self.paper(pk, paper)
+        students.looked_at(row.student, _user(request))
+        ending = "jpg" if row.type == "image/jpeg" else "pdf"
+        return sent_file(bytes(row.content), row.type, f"paper-{row.pk}.{ending}")
+
+    @extend_schema(
+        operation_id="setu_students_papers_destroy", tags=["setu"], responses={204: None}
+    )
+    def delete(self, request: Request, slug: str, pk: int, paper: int) -> Response:
+        papers.remove(self.paper(pk, paper), _user(request))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DownloadView(InstituteView):
+    needs = {"GET": HEAD}
+
+    @extend_schema(
+        operation_id="setu_students_download",
+        tags=["setu"],
+        parameters=[LANGUAGE],
+        responses={(200, "text/csv"): OpenApiTypes.BINARY},
+    )
+    def get(self, request: Request, slug: str) -> HttpResponse:
+        """All students as a file for Excel; each download is written down for the heads."""
+        made = download.students_file(self.institute, _user(request), language_of(request, "en"))
+        return sent_file(made, "text/csv; charset=utf-8", "students.csv")

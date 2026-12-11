@@ -14,17 +14,19 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import form, registrations
+from . import form, registrations, slips
 from .api import SetuView, _user
 from .api_students import checked, typed_in
 from .models import Course, Institute, Registration, StudentAccess
 from .shapes import (
+    JoinSerializer,
     MyRegistrationFormSerializer,
     MyRegistrationSerializer,
     MyStudentSerializer,
     OpenInstituteSerializer,
     SendSerializer,
     SentSerializer,
+    SlipSerializer,
 )
 
 CONFLICT = OpenApiResponse(description="`code`: which rule said no")
@@ -176,3 +178,35 @@ class MyStudentsView(SetuView):
             for access in StudentAccess.objects.held_by(_user(request))
         ]
         return Response(MyStudentSerializer(rows, many=True).data)
+
+
+class JoinView(SetuView):
+    """A joining slip. Looking at one counts too, so nobody can try out codes."""
+
+    throttle_scope = "setu_join"
+
+    def get_throttles(self) -> list[Any]:
+        return [throttle() for throttle in self.throttle_classes]
+
+    @extend_schema(
+        operation_id="setu_join_retrieve",
+        tags=["setu"],
+        responses={200: SlipSerializer, 404: OpenApiResponse(description="Wrong, used or old")},
+    )
+    def get(self, request: Request, code: str) -> Response:
+        found = slips.find(code)
+        if found is None:
+            raise Http404
+        first = found.student.name.split()[0]
+        return Response(SlipSerializer({"institute": found.institute.name, "name": first}).data)
+
+    @extend_schema(
+        operation_id="setu_join_create",
+        tags=["setu"],
+        request=JoinSerializer,
+        responses={204: None, 409: CONFLICT},
+    )
+    def post(self, request: Request, code: str) -> Response:
+        values = checked(JoinSerializer, request.data)
+        slips.join(code, _user(request), values["relation"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -286,6 +286,70 @@ class StudentAccess(Tenant):
         return f"access {self.pk}"
 
 
+class JoinCodeQuerySet(models.QuerySet):
+    def of(self, institute: Institute) -> JoinCodeQuerySet:
+        return self.filter(institute=institute)
+
+    def with_digest(self, digest: str) -> JoinCodeQuerySet:
+        """The code itself is the key: whoever has the slip may use it."""
+        found = self.filter(digest=digest, expires_at__gt=timezone.now())
+        return found.select_related("institute", "student")
+
+    def expired(self, now: datetime) -> JoinCodeQuerySet:
+        return self.filter(expires_at__lte=now)
+
+
+class JoinCode(Tenant):
+    """A joining slip (`slips.py`): one at a time per student, gone once used or too old."""
+
+    student = within("setu.Student", models.CASCADE)
+    digest = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    made_by = member(models.SET_NULL, null=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    objects = JoinCodeQuerySet.as_manager()
+
+    class Meta(Tenant.Meta):
+        constraints = [models.UniqueConstraint(fields=["student"], name="setu_one_slip")]
+
+    def __str__(self) -> str:
+        return f"slip {self.pk}"
+
+
+class StudentPaperQuerySet(models.QuerySet):
+    def of(self, institute: Institute) -> StudentPaperQuerySet:
+        return self.filter(institute=institute)
+
+
+class StudentPaper(Tenant):
+    """A student's photo, or a paper they gave. In the database until slice 031 (research R9)."""
+
+    class Kind(models.TextChoices):
+        PHOTO = "photo", "Photo of the student"
+        PAPER = "paper", "Paper"
+
+    student = within("setu.Student", models.CASCADE)
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    name = models.CharField(max_length=80, blank=True)
+    content = models.BinaryField()
+    type = models.CharField(max_length=20)  # image/jpeg or application/pdf
+    created_at = models.DateTimeField(default=timezone.now)
+
+    objects = StudentPaperQuerySet.as_manager()
+
+    class Meta(Tenant.Meta):
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student"], condition=Q(kind="photo"), name="setu_one_photo"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"student paper {self.pk}"
+
+
 class StudentLogQuerySet(AppendOnlyQuerySet):
     def of(self, institute: Institute) -> StudentLogQuerySet:
         return self.filter(institute=institute)
@@ -300,6 +364,9 @@ class StudentLog(AppendOnlyModel):
         OPENED = "opened", "Looked at"
         CHANGED = "changed", "Changed"
         BATCH = "batch", "Batch changed"
+        PAPER_ADDED = "paper_added", "Paper added"
+        PAPER_REMOVED = "paper_removed", "Paper removed"
+        SLIP = "slip", "Joining slip made"
         LEFT = "left", "Left the institute"
         BACK = "back", "Came back"
         CONNECTED = "connected", "Account connected"

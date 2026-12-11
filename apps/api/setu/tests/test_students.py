@@ -135,7 +135,9 @@ def test_a_teacher_sees_only_their_own_batches():
     client = api(ravi)
     assert [row["name"] for row in client.get(inside(institute, "batches/")).json()] == ["Own"]
     seen = client.get(inside(institute, f"batches/{own.pk}/students/")).json()
-    assert seen == [{"number": there["student"].number, "name": "Meena Shah"}]
+    assert seen == [
+        {"number": there["student"].number, "name": "Meena Shah", "photo": there["photo"].pk}
+    ]
     other = inside(institute, f"batches/{there['batch'].pk}/students/")
     assert client.get(other).status_code == 404
     assert client.post(inside(institute, "batches/"), {}, format="json").status_code == 403

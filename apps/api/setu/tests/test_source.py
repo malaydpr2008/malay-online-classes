@@ -13,7 +13,7 @@ APP = Path(models.__file__).parent.parent
 TENANT = [
     *("Paper", "Person", "Invite", "Record"),
     *("Course", "Batch", "FormChoices", "Registration", "Student", "StudentAccess", "StudentLog"),
-    "Series",
+    *("Series", "JoinCode", "StudentPaper"),
 ]
 NAMED = [
     "of",

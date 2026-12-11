@@ -53,7 +53,8 @@ def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -
         "students": target["student"],
     }.get(rest.partition("/")[0])
     rest = rest.replace("<int:pk>", str(row.pk if row else 0))
-    return inside(institute, rest.replace("<int:access>", str(target["access"].pk)))
+    rest = rest.replace("<int:access>", str(target["access"].pk))
+    return inside(institute, rest.replace("<int:paper>", str(target["photo"].pk)))
 
 
 def test_every_inside_address_has_the_guard():
@@ -114,7 +115,7 @@ def test_visitors_are_asked_to_sign_in():
         if rest == "open/<slug:slug>/":
             continue  # what anybody may read before they register (`test_registering.py`)
         for part, value in [("<slug:slug>", "x"), ("<str:token>", "x"), ("<int:pk>", "1")]:
-            rest = rest.replace(part, value)
+            rest = rest.replace(part, value).replace("<str:code>", "x")
         inside_it = pattern in INSIDE
         url = address(pattern, there["institute"], there) if inside_it else HOME + rest
         assert set(answers(APIClient(), url).values()) <= {401, 403}, url

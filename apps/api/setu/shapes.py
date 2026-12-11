@@ -9,7 +9,7 @@ from rest_framework import serializers
 from accounts.models import User
 
 from . import form
-from .models import Registration, Student, StudentAccess, StudentLog
+from .models import Registration, Student, StudentAccess, StudentLog, StudentPaper
 
 KINDS = ["text", "long", "date", "phone", "choice", "yes_no"]
 OWN_KINDS = ["text", "choice", "yes_no"]
@@ -210,6 +210,21 @@ class AccessSerializer(serializers.Serializer):
     relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)
 
 
+class StudentPaperSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    kind = serializers.ChoiceField(choices=StudentPaper.Kind.choices)
+    name = serializers.CharField()
+    type = serializers.CharField()
+
+
+class StudentPaperFormSerializer(serializers.Serializer):
+    """Multipart: JPG, PNG or WebP up to 5 MB; a paper may be a PDF up to 2 MB."""
+
+    kind = serializers.ChoiceField(choices=StudentPaper.Kind.choices)
+    name = serializers.CharField(max_length=80, allow_blank=True, default="")
+    file = serializers.FileField()
+
+
 class StudentSerializer(StudentRowSerializer):
     course = serializers.IntegerField()
     batch = serializers.IntegerField(allow_null=True)
@@ -219,6 +234,7 @@ class StudentSerializer(StudentRowSerializer):
     agreed_at = serializers.DateTimeField(allow_null=True)
     since = serializers.DateTimeField()
     accounts = AccessSerializer(many=True)
+    papers = StudentPaperSerializer(many=True)
 
 
 class StudentWriteSerializer(serializers.Serializer):
@@ -235,6 +251,9 @@ class ClassmateSerializer(serializers.Serializer):
 
     number = serializers.CharField()
     name = serializers.CharField()
+    photo = serializers.IntegerField(
+        allow_null=True, help_text="For `batches/{id}/photos/{photo}/`"
+    )
 
 
 class StudentLogSerializer(serializers.Serializer):
@@ -311,3 +330,15 @@ class MyStudentSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Student.Status.choices)
     course_name = serializers.CharField()
     batch = MyBatchSerializer(allow_null=True)
+
+
+# ── The joining slip ─────────────────────────────────────────────────────────────────────────
+
+
+class SlipSerializer(serializers.Serializer):
+    institute = serializers.CharField()
+    name = serializers.CharField(help_text="The student's first name only")
+
+
+class JoinSerializer(serializers.Serializer):
+    relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)

@@ -1,0 +1,70 @@
+{% extends "setu/pdf/base.html" %}
+{% block title %}{{ words.form_title }}: {{ institute.name }}{% endblock %}
+{% block style %}
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.top td { vertical-align: top; padding: 0; }
+.top .picture { width: 32mm; }
+.photo { width: 30mm; height: 36mm; border: 0.75pt solid #4b5568; margin-left: 2mm; text-align: center; padding-top: 15mm; }
+.photo.filled { border: 0; padding: 0; }
+.photo img { width: 30mm; height: 36mm; object-fit: cover; }
+.part { margin-top: 4mm; }
+.part h2 { background: #eef1f6; padding: 1mm 2mm; }
+.part tr { break-inside: avoid; }
+.part td { vertical-align: bottom; padding: 1.6mm 4mm 0 0; }
+.label { font-size: 8.5pt; color: #4b5568; }
+.value { min-height: 6.5mm; border-bottom: 0.5pt solid #8a94a6; font-size: 10.5pt; }
+.tick { display: inline-block; width: 3.4mm; height: 3.4mm; border: 0.75pt solid #1b2437; margin: 0 1.5mm 0 0; }
+.choice { margin-right: 6mm; }
+.agree { margin-top: 5mm; break-inside: avoid; }
+.sign td { padding: 13mm 6mm 0 0; }
+.line { border-top: 0.75pt solid #1b2437; padding-top: 1mm; font-size: 8.5pt; }
+{% endblock %}
+{% block body %}
+<table class="top"><tr>
+  <td>
+    <div class="head">
+      <h1>{{ institute.name }}</h1>
+      <p class="small">{{ institute.address }}, {{ institute.city }} · {{ words.phone }}: {{ institute.phone }}</p>
+    </div>
+    <p style="margin-top: 4mm; font-size: 13pt; font-weight: 700">{{ words.form_title }}</p>
+    {% if student %}
+    <p>{{ words.number }}: <b>{{ student.number }}</b></p>
+    <p>{{ words.course }}: <b>{{ student.course.name }}{% if student.batch %}, {{ student.batch.name }}{% endif %}</b></p>
+    {% else %}
+    <p style="margin-top: 3mm">{{ words.course }}: ______________________________________</p>
+    {% endif %}
+  </td>
+  <td class="picture">
+    {% if photo %}<div class="photo filled"><img src="setu:photo" alt=""></div>
+    {% else %}<div class="photo small">{{ words.photo }}</div>{% endif %}
+  </td>
+</tr></table>
+{% for label, rows in parts %}
+<div class="part">
+  <h2>{{ label }}</h2>
+  <table>
+    {% for row in rows %}
+    <tr>
+      {% for cell in row %}
+      <td{% if cell.wide %} colspan="2"{% endif %}>
+        <div class="label">{{ cell.label }}</div>
+        <div class="value">
+          {% for choice in cell.choices %}<span class="choice"><span class="tick"></span>{{ choice }}</span>{% empty %}{{ cell.value|linebreaksbr }}{% endfor %}
+        </div>
+      </td>
+      {% endfor %}
+      {% if row|length == 1 and not row.0.wide %}<td></td>{% endif %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endfor %}
+<div class="agree">
+  <p>{{ agreement }}</p>
+  {% if agreed_on %}<p>{{ words.agreed }}: <b>{{ student.agreed_name }}</b>, {{ agreed_on }}</p>{% endif %}
+  <table class="sign"><tr>
+    <td><div class="line">{{ words.place_date }}</div></td>
+    <td><div class="line">{{ words.signature }}</div></td>
+  </tr></table>
+</div>
+{% endblock %}

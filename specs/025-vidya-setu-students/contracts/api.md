@@ -9,7 +9,7 @@ Refusals and their order as in 024. **D** = Head or Front desk.
 | `GET my/registrations/` | member | own ones that aren't accepted: institute, name, course, status, reason, `paused` |
 | `GET, PUT, DELETE my/registrations/{id}/` | sender | PUT and DELETE while `new`, `contact` or `waiting` · 409 `already_decided`, `paused` |
 | `GET my/students/` | member | `[{institute, phone, name, number, relation, status, course_name, batch: {name, days, starts, ends, room} or null}]` |
-| `GET, POST join/{code}/` | member | `{institute, name}` (first name only) · POST `{relation}` → 200 · 404 · 429 |
+| `GET, POST join/{code}/` | member | `{institute, name}` (first name only) · POST `{relation}` → 204 · 404 · 409 `slip_gone`, `already_connected`, `self_taken` · 429 (20 an hour, both together) |
 | `GET, POST institutes/{slug}/courses/` · `PATCH, DELETE …/{id}/` | D | 409 `in_use`, `name_taken` |
 | `GET, POST institutes/{slug}/batches/` · `PATCH, DELETE …/{id}/` | D; a teacher gets own ones | with `taken` · 409 `in_use`, `name_taken`, `times` |
 | `GET institutes/{slug}/batches/{id}/students/` | D, or its teacher | `[{number, name}]` (the photo with A2) |

@@ -28,6 +28,7 @@ urlpatterns = [
     path("my/registrations/", api_members.MyRegistrationsView.as_view(), name="setu-mine"),
     path("my/registrations/<int:pk>/", api_members.MyRegistrationView.as_view(), name="setu-my"),
     path("my/students/", api_members.MyStudentsView.as_view(), name="setu-my-students"),
+    path("join/<str:code>/", api_members.JoinView.as_view(), name="setu-join"),
     *(
         path(f"institutes/<slug:slug>/{rest}", view.as_view(), name=f"setu-{name}")
         for rest, view, name in [
@@ -36,7 +37,9 @@ urlpatterns = [
             ("batches/", api_students.BatchesView, "batches"),
             ("batches/<int:pk>/", api_students.BatchView, "batch"),
             ("batches/<int:pk>/students/", api_students.BatchStudentsView, "batch-students"),
+            ("batches/<int:pk>/photos/<int:paper>/", api_students.BatchPhotoView, "batch-photo"),
             ("form/", api_students.FormView, "form"),
+            ("form.pdf", api_students.FormPdfView, "form-pdf"),
             ("registrations/", api_students.RegistrationsView, "registrations"),
             ("registrations/<int:pk>/", api_students.RegistrationView, "registration"),
             ("registrations/<int:pk>/contact/", api_students.RegistrationContactView, "contact"),
@@ -45,6 +48,15 @@ urlpatterns = [
             ("registrations/<int:pk>/accept/", api_students.RegistrationAcceptView, "accept"),
             ("students/", api_students.StudentsView, "students"),
             ("students/<int:pk>/", api_students.StudentView, "student"),
+            ("students.csv", api_students.DownloadView, "students-file"),
+            ("students/<int:pk>/slip/", api_students.SlipView, "slip"),
+            ("students/<int:pk>/form.pdf", api_students.StudentFormView, "student-form"),
+            ("students/<int:pk>/papers/", api_students.StudentPapersView, "student-papers"),
+            (
+                "students/<int:pk>/papers/<int:paper>/",
+                api_students.StudentPaperView,
+                "student-paper",
+            ),
             ("students/<int:pk>/log/", api_students.StudentLogView, "student-log"),
             (
                 "students/<int:pk>/access/<int:access>/",

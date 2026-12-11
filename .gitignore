@@ -47,6 +47,9 @@ test-results/
 .verify/
 .test-clips/
 
+# Pictures a failed PDF test leaves (slice 025)
+apps/api/setu/tests/pictures/*-now.png
+
 # Search model files (slice 010, `just search-model`)
 .cache/
 

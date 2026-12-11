@@ -252,6 +252,7 @@ class Record(AppendOnlyModel):
         BATCH_DELETED = "batch_deleted", "Batch deleted"
         FORM_CHANGED = "form_changed", "Registration form changed"
         STUDENT_DELETED = "student_deleted", "Student deleted"
+        STUDENTS_DOWNLOADED = "students_downloaded", "Student list downloaded"
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
     action = models.CharField(max_length=20, choices=Action.choices)
