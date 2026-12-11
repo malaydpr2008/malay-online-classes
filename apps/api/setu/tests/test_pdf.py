@@ -91,6 +91,12 @@ def test_a_typed_text_opens_nothing(student):
             fetcher.fetch(address)
 
 
+def test_a_tap_on_the_slip_opens_the_page_with_the_code(student, settings):
+    settings.SITE_URL = "https://malayonlineclasses.in"
+    page = pypdfium2.PdfDocument(pdf.slip(student, "ABCD-2345", DAY, "hi"))[0]
+    assert pypdfium2.raw.FPDFPage_GetAnnotCount(page) >= 2  # the picture and the address
+
+
 def drawn_text(content: bytes) -> str:
     return "".join(p.get_textpage().get_text_range() for p in pypdfium2.PdfDocument(content))
 

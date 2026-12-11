@@ -1242,6 +1242,23 @@ export interface paths {
         patch: operations["setu_batches_update"];
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/batches/{id}/photos/{paper}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_batches_photo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/batches/{id}/students/": {
         parameters: {
             query?: never;
@@ -1293,6 +1310,23 @@ export interface paths {
         head?: never;
         /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
         patch: operations["setu_courses_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/form.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The empty form, to fill in by hand. */
+        get: operations["setu_form_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/setu/institutes/{slug}/form/": {
@@ -1502,6 +1536,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/students.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description All students as a file for Excel; each download is written down for the heads. */
+        get: operations["setu_students_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/students/": {
         parameters: {
             query?: never;
@@ -1556,6 +1607,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/students/{id}/form.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_students_form"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/students/{id}/log/": {
         parameters: {
             query?: never;
@@ -1567,6 +1635,58 @@ export interface paths {
         get: operations["setu_students_log"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/papers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_students_papers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/papers/{paper}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_students_papers_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_students_papers_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/slip/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The only time the code is shown. The slip before it stops working. */
+        post: operations["setu_students_slip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1585,6 +1705,24 @@ export interface paths {
         put?: never;
         /** @description Never cached, and every change counts against one limit per person. */
         post: operations["setu_invitation_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/join/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A joining slip. Looking at one counts too, so nobody can try out codes. */
+        get: operations["setu_join_retrieve"];
+        put?: never;
+        /** @description A joining slip. Looking at one counts too, so nobody can try out codes. */
+        post: operations["setu_join_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2424,6 +2562,8 @@ export interface components {
         Classmate: {
             name: string;
             number: string;
+            /** @description For `batches/{id}/photos/{photo}/` */
+            photo: number | null;
         };
         CmsPage: {
             body: components["schemas"]["PageBodyBlock"][];
@@ -3347,9 +3487,10 @@ export interface components {
          *     * `batch_deleted` - Batch deleted
          *     * `form_changed` - Registration form changed
          *     * `student_deleted` - Student deleted
+         *     * `students_downloaded` - Student list downloaded
          * @enum {string}
          */
-        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted";
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded";
         /**
          * @description * `head` - Head
          *     * `front_desk` - Front desk
@@ -3411,6 +3552,9 @@ export interface components {
          * @enum {string}
          */
         JoiningEnum: "approval" | "open";
+        JoinRequest: {
+            relation: components["schemas"]["StudentRelationEnum"];
+        };
         /**
          * @description * `en` - English
          *     * `hi` - हिन्दी
@@ -4961,6 +5105,11 @@ export interface components {
             upi_vpa: string;
             whatsapp: string;
         };
+        Slip: {
+            institute: string;
+            /** @description The student's first name only */
+            name: string;
+        };
         SocialLinks: {
             facebook: string;
             instagram: string;
@@ -5022,6 +5171,7 @@ export interface components {
             id: number;
             name: string;
             number: string;
+            papers: components["schemas"]["StudentPaper"][];
             phone: string;
             /** Format: date-time */
             since: string;
@@ -5042,13 +5192,36 @@ export interface components {
          *     * `opened` - Looked at
          *     * `changed` - Changed
          *     * `batch` - Batch changed
+         *     * `paper_added` - Paper added
+         *     * `paper_removed` - Paper removed
+         *     * `slip` - Joining slip made
          *     * `left` - Left the institute
          *     * `back` - Came back
          *     * `connected` - Account connected
          *     * `disconnected` - Account removed
          * @enum {string}
          */
-        StudentLogEnum: "added" | "opened" | "changed" | "batch" | "left" | "back" | "connected" | "disconnected";
+        StudentLogEnum: "added" | "opened" | "changed" | "batch" | "paper_added" | "paper_removed" | "slip" | "left" | "back" | "connected" | "disconnected";
+        StudentPaper: {
+            id: number;
+            kind: components["schemas"]["StudentPaperKindEnum"];
+            name: string;
+            type: string;
+        };
+        /** @description Multipart: JPG, PNG or WebP up to 5 MB; a paper may be a PDF up to 2 MB. */
+        StudentPaperFormRequest: {
+            /** Format: binary */
+            file: string;
+            kind: components["schemas"]["StudentPaperKindEnum"];
+            /** @default  */
+            name: string;
+        };
+        /**
+         * @description * `photo` - Photo of the student
+         *     * `paper` - Paper
+         * @enum {string}
+         */
+        StudentPaperKindEnum: "photo" | "paper";
         /**
          * @description * `self` - The student
          *     * `parent` - A parent
@@ -8292,6 +8465,29 @@ export interface operations {
             };
         };
     };
+    setu_batches_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                paper: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
     setu_batches_students: {
         parameters: {
             query?: never;
@@ -8429,6 +8625,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setu_form_pdf: {
+        parameters: {
+            query?: {
+                language?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
             };
         };
     };
@@ -8827,6 +9046,29 @@ export interface operations {
             };
         };
     };
+    setu_students_download: {
+        parameters: {
+            query?: {
+                language?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     setu_students_list: {
         parameters: {
             query?: {
@@ -8997,6 +9239,30 @@ export interface operations {
             };
         };
     };
+    setu_students_form: {
+        parameters: {
+            query?: {
+                language?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     setu_students_log: {
         parameters: {
             query?: never;
@@ -9015,6 +9281,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentLog"][];
+                };
+            };
+        };
+    };
+    setu_students_papers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StudentPaperFormRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentPaper"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_papers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                paper: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    setu_students_papers_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                paper: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_slip: {
+        parameters: {
+            query?: {
+                language?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };
@@ -9068,6 +9437,67 @@ export interface operations {
             };
             /** @description Used, expired or wrong */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_join_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Slip"];
+                };
+            };
+            /** @description Wrong, used or old */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_join_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JoinRequest"];
+                "multipart/form-data": components["schemas"]["JoinRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `code`: which rule said no */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

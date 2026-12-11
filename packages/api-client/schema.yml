@@ -2852,6 +2852,40 @@ paths:
           description: No response body
         '409':
           description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/photos/{paper}/:
+    get:
+      operationId: setu_batches_photo
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: paper
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/setu/institutes/{slug}/batches/{id}/students/:
     get:
       operationId: setu_batches_students
@@ -3065,6 +3099,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Form'
+          description: ''
+  /api/v1/setu/institutes/{slug}/form.pdf:
+    get:
+      operationId: setu_form_pdf
+      description: The empty form, to fill in by hand.
+      parameters:
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/setu/institutes/{slug}/invites/:
     get:
@@ -3551,6 +3615,37 @@ paths:
           description: ''
         '409':
           description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students.csv:
+    get:
+      operationId: setu_students_download
+      description: All students as a file for Excel; each download is written down
+        for the heads.
+      parameters:
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/setu/institutes/{slug}/students/{id}/:
     get:
       operationId: setu_students_retrieve
@@ -3678,6 +3773,42 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/setu/institutes/{slug}/students/{id}/form.pdf:
+    get:
+      operationId: setu_students_form
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/setu/institutes/{slug}/students/{id}/log/:
     get:
       operationId: setu_students_log
@@ -3707,6 +3838,143 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StudentLog'
+          description: ''
+  /api/v1/setu/institutes/{slug}/students/{id}/papers/:
+    post:
+      operationId: setu_students_papers_create
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentPaperFormRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentPaper'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/{id}/papers/{paper}/:
+    get:
+      operationId: setu_students_papers_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: paper
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    delete:
+      operationId: setu_students_papers_destroy
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: paper
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/setu/institutes/{slug}/students/{id}/slip/:
+    post:
+      operationId: setu_students_slip
+      description: The only time the code is shown. The slip before it stops working.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/setu/invites/{token}/:
     get:
@@ -3755,6 +4023,63 @@ paths:
           description: ''
         '404':
           description: Used, expired or wrong
+  /api/v1/setu/join/{code}/:
+    get:
+      operationId: setu_join_retrieve
+      description: A joining slip. Looking at one counts too, so nobody can try out
+        codes.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slip'
+          description: ''
+        '404':
+          description: Wrong, used or old
+    post:
+      operationId: setu_join_create
+      description: A joining slip. Looking at one counts too, so nobody can try out
+        codes.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: '`code`: which rule said no'
   /api/v1/setu/my/registrations/:
     get:
       operationId: setu_my_registrations_list
@@ -5009,9 +5334,15 @@ components:
           type: string
         name:
           type: string
+        photo:
+          type:
+          - integer
+          - 'null'
+          description: For `batches/{id}/photos/{photo}/`
       required:
       - name
       - number
+      - photo
     CmsPage:
       type: object
       properties:
@@ -6376,6 +6707,7 @@ components:
       - batch_deleted
       - form_changed
       - student_deleted
+      - students_downloaded
       type: string
       description: |-
         * `applied` - Applied
@@ -6399,6 +6731,7 @@ components:
         * `batch_deleted` - Batch deleted
         * `form_changed` - Registration form changed
         * `student_deleted` - Student deleted
+        * `students_downloaded` - Student list downloaded
     InstituteRoleEnum:
       enum:
       - head
@@ -6491,6 +6824,13 @@ components:
       required:
       - name
       - roles
+    JoinRequest:
+      type: object
+      properties:
+        relation:
+          $ref: '#/components/schemas/StudentRelationEnum'
+      required:
+      - relation
     JoiningEnum:
       enum:
       - approval
@@ -9028,6 +9368,17 @@ components:
         * `subjects` - subjects
         * `questions` - questions
         * `blog` - blog
+    Slip:
+      type: object
+      properties:
+        institute:
+          type: string
+        name:
+          type: string
+          description: The student's first name only
+      required:
+      - institute
+      - name
     SocialLinks:
       type: object
       properties:
@@ -9134,6 +9485,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Access'
+        papers:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentPaper'
       required:
       - accounts
       - age
@@ -9147,6 +9502,7 @@ components:
       - id
       - name
       - number
+      - papers
       - phone
       - since
       - status
@@ -9177,6 +9533,9 @@ components:
       - opened
       - changed
       - batch
+      - paper_added
+      - paper_removed
+      - slip
       - left
       - back
       - connected
@@ -9187,10 +9546,54 @@ components:
         * `opened` - Looked at
         * `changed` - Changed
         * `batch` - Batch changed
+        * `paper_added` - Paper added
+        * `paper_removed` - Paper removed
+        * `slip` - Joining slip made
         * `left` - Left the institute
         * `back` - Came back
         * `connected` - Account connected
         * `disconnected` - Account removed
+    StudentPaper:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/StudentPaperKindEnum'
+        name:
+          type: string
+        type:
+          type: string
+      required:
+      - id
+      - kind
+      - name
+      - type
+    StudentPaperFormRequest:
+      type: object
+      description: 'Multipart: JPG, PNG or WebP up to 5 MB; a paper may be a PDF up
+        to 2 MB.'
+      properties:
+        kind:
+          $ref: '#/components/schemas/StudentPaperKindEnum'
+        name:
+          type: string
+          default: ''
+          maxLength: 80
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+      - kind
+    StudentPaperKindEnum:
+      enum:
+      - photo
+      - paper
+      type: string
+      description: |-
+        * `photo` - Photo of the student
+        * `paper` - Paper
     StudentRelationEnum:
       enum:
       - self

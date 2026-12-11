@@ -50,8 +50,8 @@ WORDS: dict[str, form.Words] = {
     "slip_title": ("See your batch and times online", "अपना बैच और समय ऑनलाइन देखें"),
     "slip_for": ("This slip is for", "यह पर्ची इनके लिए है"),
     "step1": (
-        "Scan this code with a phone camera, or open:",
-        "इस कोड को फ़ोन के कैमरे से स्कैन करें, या यह पता खोलें:",
+        "Scan this picture with a phone camera. On your phone already? Tap it. Or open:",
+        "इस चित्र को फ़ोन के कैमरे से स्कैन करें। पर्ची फ़ोन पर है तो इस पर टैप करें। या यह पता खोलें:",
     ),
     "step2": (
         "Sign in. If you are new, make a free account.",
@@ -182,7 +182,7 @@ def registration_form(
 
 
 def slip(student: Student, code: str, until: datetime, language: str) -> bytes:
-    """`code` as it is shown. The QR opens the page with the code already typed."""
+    """`code` as it is shown. The QR, and a tap on it, open the page with the code already typed."""
     page = f"{settings.SITE_URL}{'/hi' if language == 'hi' else ''}/setu/join"
     qr = io.BytesIO()
     segno.make(f"{page}/{code}", error="m").save(qr, kind="svg", border=2, omitsize=True)
@@ -191,6 +191,7 @@ def slip(student: Student, code: str, until: datetime, language: str) -> bytes:
         "student": student,
         "code": code,
         "address": page.partition("://")[2],
+        "link": f"{page}/{code}",
         "until": _day(_local(until), language),
     }
     return _document(

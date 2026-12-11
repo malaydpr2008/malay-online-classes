@@ -1,5 +1,7 @@
 // Slices 024 and 025 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from
 // Telegram and brings people in with a link; a parent registers a child and sees the batch. The only spec that turns "Who may open an institute", so it is one test.
+import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/test";
@@ -44,6 +46,22 @@ const codeIn = (chat: number) =>
     .filter(Boolean)
     .at(-1);
 
+/** Where a tap on the joining slip leads: the address stands in one of the packed parts of the PDF. */
+function slipAddress(file: string): string {
+  const pdf = readFileSync(file);
+  const parts = [pdf.toString("latin1")];
+  for (let at = pdf.indexOf("stream\n"); at >= 0; at = pdf.indexOf("stream\n", at + 7)) {
+    try {
+      parts.push(inflateSync(pdf.subarray(at + 7)).toString("latin1"));
+    } catch {
+      // "endstream", or a part that isn't packed
+    }
+  }
+  const found = /\/setu\/join\/[0-9A-Z]{4}-[0-9A-Z]{4}/.exec(parts.join("\n"));
+  expect(found, "the address on the slip").toBeTruthy();
+  return found![0];
+}
+
 test("what Vidya Setu is, in both languages", async ({ page }) => {
   for (const [path, words] of [
     ["/vidya-setu", en.setuAbout],
@@ -61,7 +79,7 @@ test("a signed-out person is asked to sign in and keeps the invitation", async (
 });
 
 test("an institute from the application to its first colleague", async ({ page: owner, browser }) => {
-  test.setTimeout(slow(480_000));
+  test.setTimeout(slow(600_000));
   const institute = `Setu Classes ${Date.now() % 1_000_000}`;
   const chat = newChat();
 
@@ -70,6 +88,7 @@ test("an institute from the application to its first colleague", async ({ page: 
   const headContext = await browser.newContext();
   const colleagueContext = await browser.newContext();
   const parentContext = await browser.newContext();
+  const motherContext = await browser.newContext();
   try {
     // ── the application, Telegram first ──
     const head = await headContext.newPage();
@@ -252,12 +271,63 @@ test("an institute from the application to its first colleague", async ({ page: 
     await desk.getByRole("button", { name: t.registrations.acceptYes }).click();
     await expect(desk.getByTestId("setu-student")).toContainText(/\d{4}-0001/);
     await expect(desk.getByTestId("setu-accounts")).toContainText("Suresh Shah");
+
+    // ── photo, paper, the forms to print and the slip for the mother ──
+    const sign = { name: "meena.png", mimeType: "image/png", buffer: PNG_1PX };
+    const addPhoto = desk.getByRole("form", { name: t.papers.addPhoto });
+    await addPhoto.getByRole("button", { name: t.details.save }).click();
+    await expect(addPhoto).toContainText(t.errors.required);
+    await addPhoto.getByLabel(t.papers.photo).setInputFiles(sign);
+    await addPhoto.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByRole("img", { name: "Photo of Meena Shah" })).toBeVisible();
+    const addPaper = desk.getByRole("form", { name: t.papers.addPaper });
+    await addPaper.getByLabel(t.papers.name).fill("Mark sheet");
+    await addPaper.getByLabel(t.papers.file).setInputFiles(sign);
+    await addPaper.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByTestId("setu-papers")).toContainText("Mark sheet");
+    const printed = await colleague.request.get(
+      (await desk.getByRole("link", { name: t.papers.form }).getAttribute("href"))!,
+    );
+    expect([printed.status(), printed.headers()["content-type"]]).toEqual([200, "application/pdf"]);
+    const saved = colleague.waitForEvent("download");
+    await desk.getByRole("button", { name: t.papers.slip }).click();
+    const slip = slipAddress(await (await saved).path());
+    await expect(desk.getByText(t.papers.slipMade)).toBeVisible();
     await accessible(colleague, "a student");
+
+    const mother = await motherContext.newPage();
+    await signUpAndVerify(mother, "setu-mother", "Rekha Shah");
+    await ready(mother, "/setu");
+    await mother.getByRole("link", { name: t.home.slip }).click();
+    await mother.getByLabel(t.join.code).fill("ABCD 2345");
+    await mother.getByRole("button", { name: t.join.next }).click();
+    await expect(mother.getByText(t.errors.slip_gone)).toBeVisible();
+    await accessible(mother, "a wrong code");
+    await ready(mother, slip);
+    await expect(mother.getByTestId("setu-slip")).toContainText(`Meena at ${institute}`);
+    await accessible(mother, "the slip");
+    await mother.getByLabel("Parent or guardian of Meena").check();
+    await mother.getByRole("button", { name: t.join.connect, exact: true }).click();
+    await expect(mother.getByTestId("setu-my-students")).toContainText("07:00 – 09:00");
+    await ready(mother, `/hi${slip}`); // it works once
+    await expect(mother.getByText(hi.setu.errors.slip_gone)).toBeVisible();
+
     await deskNav.getByRole("link", { name: t.shell.nav.students }).click();
     await desk.getByLabel(t.students.find).fill("meena");
     await desk.getByRole("button", { name: t.students.go, exact: true }).click();
     await expect(desk.getByTestId("setu-students").getByRole("link", { name: "Meena Shah" })).toBeVisible();
     await accessible(colleague, "students");
+    await expect(desk.getByRole("link", { name: t.students.download })).toHaveCount(0); // for a head only
+    await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
+    const empty = await colleague.request.get(
+      (await desk.getByRole("link", { name: t.registrations.print.hi }).getAttribute("href"))!,
+    );
+    expect(empty.headers()["content-type"]).toBe("application/pdf");
+    await ready(head, `${inside}/students`);
+    await expect(head.getByRole("link", { name: t.students.download })).toBeVisible();
+    const list = head.waitForEvent("download");
+    await head.getByRole("link", { name: t.students.download }).click();
+    expect(readFileSync(await (await list).path(), "utf8")).toContain("Meena Shah");
     await ready(head, `${inside}/form`);
     await expect(head.getByRole("heading", { name: t.formSettings.questions })).toBeVisible();
     await accessible(head, "the form's settings");
@@ -286,5 +356,6 @@ test("an institute from the application to its first colleague", async ({ page: 
     await headContext.close();
     await colleagueContext.close();
     await parentContext.close();
+    await motherContext.close();
   }
 });
