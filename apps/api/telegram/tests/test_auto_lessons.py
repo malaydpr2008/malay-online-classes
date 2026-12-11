@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from django.utils import timezone
+from django.utils.text import slugify
 from wagtail.models import Page
 
 from courses.models import ChapterPage, LessonPage
@@ -31,7 +32,7 @@ def old_course():
 def add(page, *titles: str) -> None:
     chapter = ChapterPage.objects.child_of(page).get()
     for title in titles:
-        slug = title.lower().replace(" ", "-")
+        slug = slugify(title)
         lesson = LessonPage(title=title, slug=slug, body=[rich_text("<p>Words</p>")], live=False)
         chapter.add_child(instance=lesson)
         lesson.save_revision().publish()

@@ -76,10 +76,9 @@ test("a new article becomes a draft, which an Admin sends to a group in Hindi", 
   const call = callsTo(group).at(-1)!;
   expect(call.method).toBe("sendPhoto");
   expect(call.params.caption).toContain(`${hindi} पढ़ें`);
-  expect(call.params.reply_markup?.inline_keyboard?.flat()[0]).toMatchObject({
-    text: "लेख पढ़ें",
-    url: expect.stringContaining(`/hi/blog/`) as string,
-  });
+  const button = call.params.reply_markup?.inline_keyboard?.flat()[0];
+  expect(button?.text).toBe("लेख पढ़ें");
+  expect(button?.url).toContain("/hi/blog/");
   await noAxeProblems(page);
 
   // the blog's own specs count on the sample articles

@@ -1,6 +1,7 @@
 """023 US3: Telegram → Automatic posts, the bot's drafts in the list, the form and the dashboard."""
 
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.utils import timezone
@@ -39,7 +40,7 @@ def draft():
 def rules(**changed):
     """The form as the page sends it: drafts, for the first chat."""
     chat = Chat.objects.order_by("pk")[0]
-    data = {"action": "rules"}
+    data: dict[str, Any] = {"action": "rules"}
     for kind in ("course", "article", "question", "lessons"):
         data |= {f"mode_{kind}": "draft", f"targets_{kind}": [str(chat.pk)]}
     return {**data, **changed}
