@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from accounts.tasks import send_email
 from telegram import messages, texts
 
-from .models import Institute, Person, Role
+from .models import Institute, Person, Registration, Role, Student, StudentAccess
 
 ROLE_WORDS: dict[str, tuple[str, str]] = {
     Role.HEAD.value: ("Head", "प्रमुख"),
@@ -88,3 +91,43 @@ def joined(person: Person) -> None:
             roles=role_words(person.roles, language),
             url=texts.site_url(f"/setu/{institute.slug}/people", language),
         )
+
+
+# ── Registrations (slice 025, research R6): no text names the student ────────────────────────
+
+EMAILS_TO = 3  # heads
+EMAILS_A_DAY = 30  # per institute: the website can send 300 a day in all
+
+
+def office(institute: Institute) -> list[User]:
+    """Heads first, then the front desk."""
+    people = Person.objects.of(institute).filter(
+        roles__overlap=[Role.HEAD.value, Role.FRONT_DESK.value], user__is_active=True
+    )
+    found = sorted(people.select_related("user"), key=lambda person: not person.is_head)
+    return [person.user for person in found]
+
+
+def registration(row: Registration) -> None:
+    institute = row.institute
+    since = timezone.now() - timedelta(days=1)
+    today = Registration.objects.of(institute).filter(created_at__gt=since).count()
+    emails = {user.pk for user in heads(institute)[:EMAILS_TO]} if today <= EMAILS_A_DAY else set()
+    for user in office(institute):
+        url = texts.site_url(f"/setu/{institute.slug}/registrations", user.preferred_language)
+        _tell(user, "setu_reg_new", email=user.pk in emails, name=institute.name, url=url)
+
+
+def registration_state(row: Registration, key: str, *, email: bool = False) -> None:
+    """To the person who sent it."""
+    if row.sent_by is None:
+        return
+    url = texts.site_url("/setu", row.sent_by.preferred_language)
+    _tell(row.sent_by, key, email=email, name=row.institute.name, reason=row.reason or "-", url=url)
+
+
+def batch(student: Student) -> None:
+    """To the student and the parents who are connected."""
+    for access in StudentAccess.objects.of(student.institute).filter(student=student):
+        url = texts.site_url("/setu", access.user.preferred_language)
+        _tell(access.user, "setu_batch", email=False, name=student.institute.name, url=url)

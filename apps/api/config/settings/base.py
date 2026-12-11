@@ -213,6 +213,7 @@ REST_FRAMEWORK = {
         "telegram_code": "20/hour",  # slice 020: one-time connect links
         "setu_write": "60/min",  # slice 024, per person
         "setu_apply": "20/hour",
+        "setu_join": "20/hour",  # looking at a slip and using it: ten slips, or twenty guesses
         "setu_code": "6/hour",  # codes a head may ask for
     },
 }
@@ -247,6 +248,13 @@ SPECTACULAR_SETTINGS = {
         "InstituteKindEnum": "setu.models.Institute.Kind",
         "InstituteRoleEnum": "setu.models.Role",
         "InstituteRecordEnum": "setu.models.Record.Action",
+        "RegistrationStatusEnum": "setu.models.Registration.Status",  # slice 025
+        "StudentStatusEnum": "setu.models.Student.Status",
+        "StudentRelationEnum": "setu.models.StudentAccess.Relation",
+        "StudentPaperKindEnum": "setu.models.StudentPaper.Kind",
+        "StudentLogEnum": "setu.models.StudentLog.Action",
+        "FormItemKindEnum": "setu.shapes.KINDS",
+        "FormQuestionKindEnum": "setu.shapes.OWN_KINDS",
         "InstituteGateEnum": ["telegram", "code", "open"],
         "DataExportStatusEnum": "accounts.models.DataExport.Status",
         "CourseLevelEnum": "courses.models.Level",

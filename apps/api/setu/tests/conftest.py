@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import io
 import itertools
-from datetime import timedelta
+from datetime import time, timedelta
 from typing import Any
 
 import pytest
@@ -15,6 +15,7 @@ from rest_framework.test import APIClient
 
 from accounts import roles
 from accounts.models import User
+from setu import courses, form, registrations, student_papers, students
 from setu.models import Institute, Person
 from telegram.models import TelegramAccount
 
@@ -98,3 +99,60 @@ def photo(size: tuple[int, int] = (3000, 2000), **save: Any) -> SimpleUploadedFi
 
 def chat_of(user: User) -> int:
     return int(TelegramAccount.objects.get(user=user).tg_user_id)
+
+
+# ── Slice 025 ────────────────────────────────────────────────────────────────────────────────
+
+CHILD = {
+    "name": "Meena Shah",
+    "born": "2013-05-04",
+    "phone": "98765 43210",
+    "parent1_name": "Suresh Shah",
+    "parent1_relation": "father",
+    "parent1_phone": "91234 56789",
+    "city": "Dungarpur",
+}
+
+
+def answers(institute: Institute, **more: Any) -> form.Answers:
+    return form.read(institute, {**CHILD, **more}, agreed=True)
+
+
+def course_in(institute: Institute, name: str = "Class 10") -> Any:
+    return courses.save_course(institute, make("Desk"), {"name": name, "subjects": ["Maths"]})
+
+
+def batch_in(institute: Institute, course: Any, **more: Any) -> Any:
+    values = {"name": "10-A", "days": [1, 3], "starts": time(7), "ends": time(9), "seats": 30}
+    return courses.save_batch(institute, make("Desk"), {**values, "course": course.pk, **more})
+
+
+def sent_to(institute: Institute, course: Any, sender: User | None = None, **more: Any) -> Any:
+    return registrations.send(
+        institute,
+        sender or make("Suresh Shah"),
+        answers(institute, **more),
+        course=course.pk,
+        for_self=False,
+        language="en",
+    )
+
+
+def student_in(institute: Institute) -> dict[str, Any]:
+    """A course, a batch, a student in it with a connected parent, and a waiting registration."""
+    course = course_in(institute)
+    batch = batch_in(institute, course)
+    parent = make("Suresh Shah")
+    student = registrations.accept(sent_to(institute, course, parent), make("Desk"), batch=batch.pk)
+    access = students.StudentAccess.objects.of(institute).get(student=student)
+    waits = sent_to(institute, course, name="Ravi Shah")
+    picture = student_papers.add(student, make("Desk"), "photo", "", photo((30, 40)))
+    return {
+        "course": course,
+        "batch": batch,
+        "student": student,
+        "access": access,
+        "parent": parent,
+        "registration": waits,
+        "photo": picture,
+    }

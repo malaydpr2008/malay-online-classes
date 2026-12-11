@@ -1,0 +1,344 @@
+"""What travels in slice 025: the shapes of requests and answers. No rules here."""
+
+from __future__ import annotations
+
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from accounts.models import User
+
+from . import form
+from .models import Registration, Student, StudentAccess, StudentLog, StudentPaper
+
+KINDS = ["text", "long", "date", "phone", "choice", "yes_no"]
+OWN_KINDS = ["text", "choice", "yes_no"]
+LANGUAGES = User.Language.choices
+
+
+@extend_schema_field(OpenApiTypes.OBJECT)
+class AnswersField(serializers.DictField):
+    """Form field → what was typed. `form.read` checks it."""
+
+
+@extend_schema_field(OpenApiTypes.OBJECT)
+class LogDetailField(serializers.JSONField):
+    pass
+
+
+# ── Courses and batches ──────────────────────────────────────────────────────────────────────
+
+
+class CourseSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    name = serializers.CharField(max_length=120)
+    about = serializers.CharField(max_length=500, allow_blank=True, required=False)
+    subjects = serializers.ListField(
+        child=serializers.CharField(max_length=60), max_length=15, required=False
+    )
+    in_form = serializers.BooleanField(required=False)
+
+
+class TeacherSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class BatchSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    course = serializers.IntegerField()
+    course_name = serializers.CharField()
+    days = serializers.ListField(child=serializers.IntegerField())
+    starts = serializers.TimeField(format="%H:%M")
+    ends = serializers.TimeField(format="%H:%M")
+    room = serializers.CharField()
+    teacher = TeacherSerializer(allow_null=True)
+    seats = serializers.IntegerField()
+    taken = serializers.IntegerField()
+    closed = serializers.BooleanField()
+
+
+class BatchWriteSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=60)
+    course = serializers.IntegerField()
+    days = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7), allow_empty=False, max_length=7
+    )
+    starts = serializers.TimeField(input_formats=["%H:%M"])
+    ends = serializers.TimeField(input_formats=["%H:%M"])
+    room = serializers.CharField(max_length=60, allow_blank=True, required=False)
+    teacher = serializers.IntegerField(allow_null=True, required=False)
+    seats = serializers.IntegerField(min_value=1, max_value=500)
+    closed = serializers.BooleanField(required=False)
+
+    def validate_days(self, value: list[int]) -> list[int]:
+        return sorted(set(value))
+
+
+# ── The form ─────────────────────────────────────────────────────────────────────────────────
+
+
+class WordsSerializer(serializers.Serializer):
+    en = serializers.CharField()
+    hi = serializers.CharField()
+
+
+class FormChoiceSerializer(serializers.Serializer):
+    value = serializers.CharField()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
+
+
+class FormItemSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
+    kind = serializers.ChoiceField(choices=KINDS)
+    max = serializers.IntegerField()
+    required = serializers.BooleanField()  # type: ignore[assignment]  # shadows Field's (typing only)
+    choices = FormChoiceSerializer(many=True)
+
+
+class FormPartSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = WordsSerializer()  # type: ignore[assignment]  # shadows Field's (typing only)
+    items = FormItemSerializer(many=True)
+
+
+class QuestionSerializer(serializers.Serializer):
+    key = serializers.CharField(max_length=10, allow_blank=True, required=False)
+    en = serializers.CharField(max_length=200)
+    hi = serializers.CharField(max_length=200, allow_blank=True, required=False)
+    kind = serializers.ChoiceField(choices=OWN_KINDS)
+    choices = serializers.ListField(
+        child=serializers.CharField(max_length=80), max_length=8, required=False
+    )
+
+
+class FormWriteSerializer(serializers.Serializer):
+    hidden = serializers.ListField(child=serializers.CharField(max_length=40), max_length=40)
+    questions = serializers.ListField(child=QuestionSerializer(), max_length=form.MAX_QUESTIONS)
+
+
+class FormSerializer(serializers.Serializer):
+    parts = FormPartSerializer(many=True, help_text="The form as people see it")
+    agreement = WordsSerializer()
+    everything = FormPartSerializer(many=True, help_text="With the hidden fields")
+    can_hide = serializers.ListField(child=serializers.CharField())
+    hidden = serializers.ListField(child=serializers.CharField())
+    questions = QuestionSerializer(many=True)
+
+
+class FilledSerializer(serializers.Serializer):
+    """A filled-in form: from the website, or at the counter."""
+
+    course = serializers.IntegerField()
+    answers = AnswersField()
+    agreed = serializers.BooleanField(default=False)
+
+
+# ── Registrations ────────────────────────────────────────────────────────────────────────────
+
+
+class RegistrationRowSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    course_name = serializers.CharField()
+    status = serializers.ChoiceField(choices=Registration.Status.choices)
+    forgotten = serializers.BooleanField(help_text="Nobody opened it for two days")
+    sent = serializers.DateTimeField()
+    student = serializers.IntegerField(allow_null=True)
+
+
+class RegistrationsSerializer(serializers.Serializer):
+    counts = serializers.DictField(child=serializers.IntegerField())
+    rows = RegistrationRowSerializer(many=True)
+
+
+class RegistrationSerializer(RegistrationRowSerializer):
+    course = serializers.IntegerField()
+    answers = AnswersField()
+    age = serializers.IntegerField(allow_null=True)
+    for_self = serializers.BooleanField()
+    sender = serializers.CharField(allow_null=True)
+    agreed_name = serializers.CharField()
+    agreed_at = serializers.DateTimeField(allow_null=True)
+    reason = serializers.CharField()
+    same_child = serializers.ListField(
+        child=serializers.CharField(), help_text="Numbers of students who look the same"
+    )
+
+
+class ReasonSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=500)
+
+
+class SeatSerializer(serializers.Serializer):
+    course = serializers.IntegerField()
+    batch = serializers.IntegerField(allow_null=True, default=None)
+    full_ok = serializers.BooleanField(default=False, help_text="Into a full batch, on purpose")
+
+
+# ── Students ─────────────────────────────────────────────────────────────────────────────────
+
+
+class AddSerializer(FilledSerializer):
+    batch = serializers.IntegerField(allow_null=True, default=None)
+    full_ok = serializers.BooleanField(default=False)
+    language = serializers.ChoiceField(choices=LANGUAGES, default="hi")
+
+
+class StudentRowSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    number = serializers.CharField()
+    name = serializers.CharField()
+    phone = serializers.CharField()
+    course_name = serializers.CharField()
+    batch_name = serializers.CharField(allow_null=True)
+    status = serializers.ChoiceField(choices=Student.Status.choices)
+
+
+class StudentsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    pages = serializers.IntegerField()
+    rows = StudentRowSerializer(many=True)
+
+
+class AccessSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    email = serializers.CharField()
+    relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)
+
+
+class StudentPaperSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    kind = serializers.ChoiceField(choices=StudentPaper.Kind.choices)
+    name = serializers.CharField()
+    type = serializers.CharField()
+
+
+class StudentPaperFormSerializer(serializers.Serializer):
+    """Multipart: JPG, PNG or WebP up to 5 MB; a paper may be a PDF up to 2 MB."""
+
+    kind = serializers.ChoiceField(choices=StudentPaper.Kind.choices)
+    name = serializers.CharField(max_length=80, allow_blank=True, default="")
+    file = serializers.FileField()
+
+
+class StudentSerializer(StudentRowSerializer):
+    course = serializers.IntegerField()
+    batch = serializers.IntegerField(allow_null=True)
+    answers = AnswersField()
+    age = serializers.IntegerField()
+    agreed_name = serializers.CharField()
+    agreed_at = serializers.DateTimeField(allow_null=True)
+    since = serializers.DateTimeField()
+    accounts = AccessSerializer(many=True)
+    papers = StudentPaperSerializer(many=True)
+
+
+class StudentWriteSerializer(serializers.Serializer):
+    """The answers, the seat, or whether the student left."""
+
+    answers = AnswersField(required=False)
+    agreed = serializers.BooleanField(default=False)
+    seat = SeatSerializer(required=False)
+    left = serializers.BooleanField(required=False)
+
+
+class ClassmateSerializer(serializers.Serializer):
+    """What a teacher sees of a student. Never a phone or an address (research R13)."""
+
+    number = serializers.CharField()
+    name = serializers.CharField()
+    photo = serializers.IntegerField(
+        allow_null=True, help_text="For `batches/{id}/photos/{photo}/`"
+    )
+
+
+class StudentLogSerializer(serializers.Serializer):
+    action = serializers.ChoiceField(choices=StudentLog.Action.choices)
+    by = serializers.CharField(allow_null=True, help_text="Null: a former person")
+    detail = LogDetailField()
+    at = serializers.DateTimeField()
+
+
+# ── The member's side ────────────────────────────────────────────────────────────────────────
+
+
+class OpenCourseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    about = serializers.CharField()
+    subjects = serializers.ListField(child=serializers.CharField())
+
+
+class OpenInstituteSerializer(serializers.Serializer):
+    """What anybody reads before they register. No batches, seats or prices (V4, V5)."""
+
+    name = serializers.CharField()
+    city = serializers.CharField()
+    courses = OpenCourseSerializer(many=True)
+    parts = FormPartSerializer(many=True)
+    agreement = WordsSerializer()
+
+
+class SendSerializer(FilledSerializer):
+    for_self = serializers.BooleanField()
+    language = serializers.ChoiceField(choices=LANGUAGES, default="hi")
+
+
+class SentSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+
+
+class MyRegistrationSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    institute = serializers.CharField()
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    course_name = serializers.CharField()
+    status = serializers.ChoiceField(choices=Registration.Status.choices)
+    reason = serializers.CharField()
+    sent = serializers.DateTimeField()
+    paused = serializers.BooleanField(help_text="The institute can't decide at the moment")
+
+
+class MyRegistrationFormSerializer(MyRegistrationSerializer):
+    course = serializers.IntegerField()
+    for_self = serializers.BooleanField()
+    agreed = serializers.BooleanField(help_text="A parent agreed before; it isn't asked again")
+    answers = AnswersField()
+
+
+class MyBatchSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    days = serializers.ListField(child=serializers.IntegerField())
+    starts = serializers.TimeField(format="%H:%M")
+    ends = serializers.TimeField(format="%H:%M")
+    room = serializers.CharField()
+
+
+class MyStudentSerializer(serializers.Serializer):
+    """The student's page: for the student and the connected parents (FR-009)."""
+
+    institute = serializers.CharField()
+    phone = serializers.CharField(help_text="Of the institute")
+    name = serializers.CharField()
+    number = serializers.CharField()
+    relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)
+    status = serializers.ChoiceField(choices=Student.Status.choices)
+    course_name = serializers.CharField()
+    batch = MyBatchSerializer(allow_null=True)
+
+
+# ── The joining slip ─────────────────────────────────────────────────────────────────────────
+
+
+class SlipSerializer(serializers.Serializer):
+    institute = serializers.CharField()
+    name = serializers.CharField(help_text="The student's first name only")
+
+
+class JoinSerializer(serializers.Serializer):
+    relation = serializers.ChoiceField(choices=StudentAccess.Relation.choices)

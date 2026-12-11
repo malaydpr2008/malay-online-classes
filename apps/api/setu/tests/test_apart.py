@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 from django.urls import URLPattern
 from rest_framework.test import APIClient
 
@@ -16,7 +17,7 @@ from setu import services, urls
 from setu.api import InstituteView
 from setu.models import Institute, Person
 
-from .conftest import HOME, api, inside, make, open_institute, place
+from .conftest import HOME, api, inside, make, open_institute, place, student_in
 
 pytestmark = pytest.mark.django_db
 PREFIX = "institutes/<slug:slug>/"
@@ -29,22 +30,31 @@ def view_of(pattern: URLPattern) -> Any:
 
 
 def world() -> dict[str, Any]:
-    """Two institutes, each with a head, a teacher and an open invitation."""
+    """Two institutes, each with people, an open invitation, a student and a registration."""
     found: dict[str, Any] = {}
     for key in ("ours", "theirs"):
         head, teacher = make(f"{key} head"), make(f"{key} teacher")
         institute = open_institute((head, ["head"]), (teacher, ["teacher"]), name=f"{key} School")
         row, _ = services.invite(institute, head, "Somebody", ["teacher"])
         found[key] = {"institute": institute, "head": head, "teacher": teacher, "invite": row}
+        found[key].update(student_in(institute))
     return found
 
 
 def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -> str:
-    """The address in `institute`, with the number of `target`'s teacher or invitation in it."""
+    """The address in `institute`, with the numbers of `target`'s rows in it."""
     rest = str(pattern.pattern).removeprefix(PREFIX)
-    person = place(target["institute"], target["teacher"])
-    number = person.pk if rest.startswith("people") else target["invite"].pk
-    return inside(institute, rest.replace("<int:pk>", str(number)))
+    row = {
+        "people": place(target["institute"], target["teacher"]),
+        "invites": target["invite"],
+        "courses": target["course"],
+        "batches": target["batch"],
+        "registrations": target["registration"],
+        "students": target["student"],
+    }.get(rest.partition("/")[0])
+    rest = rest.replace("<int:pk>", str(row.pk if row else 0))
+    rest = rest.replace("<int:access>", str(target["access"].pk))
+    return inside(institute, rest.replace("<int:paper>", str(target["photo"].pk)))
 
 
 def test_every_inside_address_has_the_guard():
@@ -65,6 +75,7 @@ def test_people_of_another_institute_find_nothing():
     ours, theirs = there["ours"], there["theirs"]
     for who in (ours["head"], ours["teacher"], make("Somebody else")):
         for pattern in INSIDE:
+            cache.clear()  # more writes than a person may make in a minute
             url = address(pattern, theirs["institute"], theirs)
             assert answers(api(who), url) == dict.fromkeys(METHODS, 404), url
     assert Person.objects.of(theirs["institute"]).count() == 2
@@ -101,11 +112,12 @@ def test_visitors_are_asked_to_sign_in():
     there = world()["ours"]
     for pattern in urls.urlpatterns:
         rest = str(pattern.pattern)
-        url = (
-            address(pattern, there["institute"], there)
-            if pattern in INSIDE
-            else HOME + rest.replace("<slug:slug>", "x").replace("<str:token>", "x")
-        )
+        if rest == "open/<slug:slug>/":
+            continue  # what anybody may read before they register (`test_registering.py`)
+        for part, value in [("<slug:slug>", "x"), ("<str:token>", "x"), ("<int:pk>", "1")]:
+            rest = rest.replace(part, value).replace("<str:code>", "x")
+        inside_it = pattern in INSIDE
+        url = address(pattern, there["institute"], there) if inside_it else HOME + rest
         assert set(answers(APIClient(), url).values()) <= {401, 403}, url
 
 

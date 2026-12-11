@@ -27,6 +27,8 @@ dependencies = [
     "pgvector>=0.4",
     "onnxruntime>=1.20",
     "tokenizers>=0.21",
+    "weasyprint>=70",  # slice 025: PDFs with Hindi (research R8)
+    "segno>=1.6",  # slice 025: the QR code on a joining slip
 ]
 
 [dependency-groups]
@@ -35,6 +37,7 @@ dev = [
     "pytest-django>=4.9",
     "factory-boy>=3.3",
     "coverage>=7",
+    "pypdfium2>=5",  # slice 025: the PDFs are compared as pictures
     "ruff>=0.8",
     "mypy>=1.13",
     "django-stubs>=5.1",
@@ -101,7 +104,7 @@ disallow_untyped_defs = false
 module = [
     "onnxruntime.*", "environ.*", "celery.*", "drf_spectacular.*", "allauth.*", "auditlog.*",
     "wagtail.*", "wagtail_localize.*", "wagtail_headless_preview.*", "modelcluster.*",
-    "taggit.*", "treebeard.*", "modelsearch.*",
+    "taggit.*", "treebeard.*", "modelsearch.*", "weasyprint.*", "segno.*", "pypdfium2.*",
 ]
 ignore_missing_imports = true
 

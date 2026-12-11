@@ -1,0 +1,23 @@
+{# PDFs of an institute (slice 025). `setu:` names the only files a document may open. #}
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{% endblock %}</title>
+<style>
+{% for family, weight, name in fonts %}
+@font-face { font-family: "{{ family }}"; font-weight: {{ weight }}; src: url("setu:{{ name }}"); }
+{% endfor %}
+@page { size: A4; margin: 14mm 15mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #1b2437; font: 10pt/1.45 "Inter", "Noto Sans Devanagari"; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 17pt; line-height: 1.25; }
+h2 { font-size: 11pt; }
+.small { font-size: 8.5pt; color: #4b5568; }
+.head { border-bottom: 1.5pt solid #1b2437; padding-bottom: 3mm; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>{% block body %}{% endblock %}</body>
+</html>

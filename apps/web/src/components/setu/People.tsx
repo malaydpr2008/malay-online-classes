@@ -5,7 +5,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { ErrorSummary, Notice, TextField } from "@/components/auth/fields";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -22,7 +22,7 @@ import {
   withdrawInvite,
 } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
-import { Loading, Part, RoleBoxes, useDay, useProblem, useRoleNames } from "./parts";
+import { Loading, Part, RoleBoxes, ShareLink, useDay, useProblem, useRoleNames } from "./parts";
 
 /** `/setu/{slug}/people` (024 US2): who works here; the head invites, changes roles and removes. */
 export function People() {
@@ -302,45 +302,16 @@ function InviteForm({ slug, name, onMade }: { slug: string; name: string; onMade
   );
 }
 
-/** The link, this one time, with the two ways people here send it. */
+/** The link, this one time. */
 function NewLink({ invite, institute }: { invite: NewInvite; institute: string }) {
   const t = useTranslations("setu.people");
-  const [copied, setCopied] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const text = t("whatsappText", { institute, url: invite.url });
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(invite.url);
-      setCopied(true);
-    } catch {
-      field.current?.select(); // the browser refused: marked, ready to copy by hand
-    }
-  }
-
   return (
     <div className="max-w-xl space-y-4 rounded-lg bg-surface-2 p-5" data-testid="setu-new-link">
       <div role="status">
         <p className="font-semibold text-text">{t("linkTitle", { name: invite.name })}</p>
         <p className="text-sm text-text">{t("linkBody")}</p>
       </div>
-      <TextField ref={field} label={t("link")} value={invite.url} readOnly />
-      <div className="flex flex-wrap gap-3">
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(text)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClasses({ variant: "primary" })}
-        >
-          {t("whatsapp")}
-        </a>
-        <Button variant="outline" onClick={() => void copy()}>
-          {t("copy")}
-        </Button>
-        <span role="status" className="self-center text-sm text-text">
-          {copied ? t("copied") : null}
-        </span>
-      </div>
+      <ShareLink url={invite.url} text={t("whatsappText", { institute, url: invite.url })} />
     </div>
   );
 }

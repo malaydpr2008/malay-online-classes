@@ -170,6 +170,8 @@ class Person(models.Model):
         default_permissions = ()
         constraints = [
             models.UniqueConstraint(fields=["institute", "user"], name="setu_person_once"),
+            # what a batch's teacher points at (slice 025, `students.within`)
+            models.UniqueConstraint(fields=["institute", "id"], name="setu_person_pair"),
             models.CheckConstraint(condition=Q(roles__len__gt=0), name="setu_person_has_a_role"),
         ]
 
@@ -243,6 +245,14 @@ class Record(AppendOnlyModel):
         REMOVED = "removed", "Removed"
         LEFT = "left", "Left"
         DETAILS_CHANGED = "details_changed", "Details changed"
+        # slice 025
+        COURSE_SAVED = "course_saved", "Course changed"
+        COURSE_DELETED = "course_deleted", "Course deleted"
+        BATCH_SAVED = "batch_saved", "Batch changed"
+        BATCH_DELETED = "batch_deleted", "Batch deleted"
+        FORM_CHANGED = "form_changed", "Registration form changed"
+        STUDENT_DELETED = "student_deleted", "Student deleted"
+        STUDENTS_DOWNLOADED = "students_downloaded", "Student list downloaded"
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
     action = models.CharField(max_length=20, choices=Action.choices)

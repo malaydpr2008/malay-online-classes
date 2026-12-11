@@ -175,6 +175,36 @@ TEXTS: dict[str, tuple[str, str]] = {
         "{person} accepted an invitation to {name}: {roles}.\n\nNot the right person? {url}",
         "{person} ने {name} का निमंत्रण स्वीकार किया: {roles}।\n\nसही व्यक्ति नहीं है? {url}",
     ),
+    # slice 025: never the student's name, age or phone
+    "setu_reg_new_subject": ("New registration at {name}", "{name} में नया पंजीकरण"),
+    "setu_reg_new": (
+        "A new registration came to {name}. Look at it and call: {url}",
+        "{name} में एक नया पंजीकरण आया है। देखें और फ़ोन करें: {url}",
+    ),
+    "setu_reg_accepted_subject": (
+        "{name} accepted the registration",
+        "{name} ने पंजीकरण स्वीकार किया",
+    ),
+    "setu_reg_accepted": (
+        "{name} accepted the registration. The course, batch and times are in your account: {url}",
+        "{name} ने पंजीकरण स्वीकार कर लिया है। कोर्स, बैच और समय आपके खाते में हैं: {url}",
+    ),
+    "setu_reg_waiting": (
+        "{name} put the registration on the waiting list. They tell you when a seat is free: {url}",
+        "{name} ने पंजीकरण को प्रतीक्षा सूची में रखा है। सीट मिलने पर वे आपको बताएँगे: {url}",
+    ),
+    "setu_reg_declined_subject": (
+        "About your registration at {name}",
+        "{name} में आपके पंजीकरण के बारे में",
+    ),
+    "setu_reg_declined": (
+        "{name} can't accept the registration. The reason: {reason}\n\n{url}",
+        "{name} पंजीकरण स्वीकार नहीं कर सकता। कारण: {reason}\n\n{url}",
+    ),
+    "setu_batch": (
+        "{name} changed the batch. The new times are in your account: {url}",
+        "{name} ने बैच बदला है। नया समय आपके खाते में है: {url}",
+    ),
     "test": (
         "Test message from Malay Online Classes. Telegram is working.",
         "मलय ऑनलाइन क्लासेस का परीक्षण संदेश। Telegram काम कर रहा है।",

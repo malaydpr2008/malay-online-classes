@@ -23,9 +23,11 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
     PYTHONDONTWRITEBYTECODE=1 \
     CI=true
 
-# ffmpeg: video pipeline tests and the E2E test clips; libraqm0: Hindi preview cards (slice 008)
+# ffmpeg: video pipeline tests and the E2E test clips; libraqm0: Hindi preview cards (slice 008);
+# libpango, libharfbuzz-subset0: Hindi PDFs (slice 025)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg libraqm0 git curl ca-certificates xz-utils \
+    && apt-get install -y --no-install-recommends ffmpeg libraqm0 libpango-1.0-0 \
+        libpangoft2-1.0-0 libharfbuzz-subset0 git curl ca-certificates xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 RUN set -eu; \

@@ -13,7 +13,7 @@ pytestmark = pytest.mark.django_db
 def test_export_lists_suggestions_without_staff_details(pages, user):
     suggestion(user, details="My details", credit_consent=True, flagged_words=["x"])
     payload = export_payload(user)
-    assert payload["format_version"] == 9
+    assert payload["format_version"] == 10
     [row] = payload["questions"]
     assert row["title"] and row["details"] == "My details" and row["show_my_name"] is True
     assert "flagged_words" not in row and "decided_by" not in row

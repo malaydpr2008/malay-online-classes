@@ -1,5 +1,7 @@
-// Slice 024 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from Telegram and
-// brings people in with a link. The only spec that turns "Who may open an institute", so it is one test.
+// Slices 024 and 025 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from
+// Telegram and brings people in with a link; a parent registers a child and sees the batch. The only spec that turns "Who may open an institute", so it is one test.
+import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/test";
@@ -44,6 +46,22 @@ const codeIn = (chat: number) =>
     .filter(Boolean)
     .at(-1);
 
+/** Where a tap on the joining slip leads: the address stands in one of the packed parts of the PDF. */
+function slipAddress(file: string): string {
+  const pdf = readFileSync(file);
+  const parts = [pdf.toString("latin1")];
+  for (let at = pdf.indexOf("stream\n"); at >= 0; at = pdf.indexOf("stream\n", at + 7)) {
+    try {
+      parts.push(inflateSync(pdf.subarray(at + 7)).toString("latin1"));
+    } catch {
+      // "endstream", or a part that isn't packed
+    }
+  }
+  const found = /\/setu\/join\/[0-9A-Z]{4}-[0-9A-Z]{4}/.exec(parts.join("\n"));
+  expect(found, "the address on the slip").toBeTruthy();
+  return found![0];
+}
+
 test("what Vidya Setu is, in both languages", async ({ page }) => {
   for (const [path, words] of [
     ["/vidya-setu", en.setuAbout],
@@ -61,7 +79,7 @@ test("a signed-out person is asked to sign in and keeps the invitation", async (
 });
 
 test("an institute from the application to its first colleague", async ({ page: owner, browser }) => {
-  test.setTimeout(slow(300_000));
+  test.setTimeout(slow(600_000));
   const institute = `Setu Classes ${Date.now() % 1_000_000}`;
   const chat = newChat();
 
@@ -69,6 +87,8 @@ test("an institute from the application to its first colleague", async ({ page: 
   await whoMayOpen(owner, "Every member of the website");
   const headContext = await browser.newContext();
   const colleagueContext = await browser.newContext();
+  const parentContext = await browser.newContext();
+  const motherContext = await browser.newContext();
   try {
     // ── the application, Telegram first ──
     const head = await headContext.newPage();
@@ -177,6 +197,153 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(head.getByRole("heading", { name: hi.setu.records.title })).toBeVisible();
     await accessible(head, "records in Hindi");
 
+    // ── a course with a batch (slice 025) ──
+    const desk = colleague.getByTestId("setu-institute");
+    const deskNav = colleague.getByRole("navigation", { name: t.shell.nav.label });
+    await ready(colleague, inside);
+    await deskNav.getByRole("link", { name: t.shell.nav.courses }).click();
+    await desk.getByRole("button", { name: t.courses.add }).click();
+    await desk.getByLabel(t.courses.name).fill("Class 10");
+    await desk.getByLabel(t.courses.subjects).fill("Maths, Science");
+    await desk.getByRole("button", { name: t.details.save }).click();
+    await desk.getByRole("button", { name: "New batch in Class 10" }).click();
+    await desk.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByText(t.errors.required).first()).toBeVisible();
+    await accessible(colleague, "a batch with errors");
+    await desk.getByLabel(t.batch.name).fill("10-A");
+    await desk.getByLabel(t.batch.starts).fill("07:00");
+    await desk.getByLabel(t.batch.ends).fill("09:00");
+    await desk.getByLabel(t.batch.room).fill("Room 2");
+    await desk.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByTestId("setu-batch")).toContainText("07:00 – 09:00");
+    await accessible(colleague, "courses");
+
+    // ── a parent registers a child with the institute's link ──
+    await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
+    await desk.getByRole("button", { name: t.registrations.share }).click();
+    const register = new URL(await desk.getByLabel(t.people.link, { exact: true }).inputValue()).pathname;
+    expect(register).toMatch(/^\/institutes\//);
+    const parent = await parentContext.newPage();
+    await ready(parent, register);
+    await expect(parent.getByRole("heading", { level: 1, name: institute })).toBeVisible();
+    await expect(parent.getByTestId("setu-open")).toContainText("Maths, Science");
+    await expect(parent.getByTestId("setu-open")).not.toContainText("10-A"); // visitors never see batches
+    await accessible(parent, "the open page");
+    await expect(parent.getByRole("link", { name: t.register.signInButton })).toHaveAttribute(
+      "href",
+      `/auth/login?next=${encodeURIComponent(register)}`,
+    );
+    await signUpAndVerify(parent, "setu-parent", "Suresh Shah");
+    await ready(parent, register);
+    const filled = parent.getByTestId("setu-register");
+    await filled.getByRole("button", { name: t.register.send }).click();
+    await filled.getByLabel(t.register.child).check();
+    await filled.getByLabel("Date of birth").fill("2013-05-04");
+    await filled.getByRole("button", { name: t.register.send }).click();
+    await expect(filled.getByRole("alert")).toContainText(t.errors.agreement);
+    await accessible(parent, "the form with errors");
+    await filled.getByLabel("Full name").fill("Meena Shah");
+    await filled.getByLabel("Phone number we can call").fill("98765 43210");
+    await filled.getByLabel("Parent or guardian: name").fill("Suresh Shah");
+    await filled.getByLabel(/^I am a parent or guardian/).check();
+    await filled.getByRole("button", { name: t.register.send }).click();
+    await expect(parent.getByTestId("setu-registered")).toContainText(institute);
+    await expect.poll(() => sentTo(chat).some((text) => text.startsWith("A new registration came to"))).toBe(true);
+    expect(sentTo(chat).join(" ")).not.toContain("Meena");
+    await parent.getByRole("link", { name: t.register.see }).click();
+    await expect(parent.getByTestId("setu-my-registrations")).toContainText(t.registrationStatus.new);
+    await accessible(parent, "what was sent");
+    await parent.getByRole("link", { name: "Correct the registration of Meena Shah" }).click();
+    await parent.getByTestId("setu-register").getByLabel("City or village").fill("Dungarpur");
+    await parent.getByRole("button", { name: t.details.save }).click();
+    await expect(parent.getByTestId("setu-my-registrations")).toBeVisible();
+
+    // ── the front desk accepts ──
+    await ready(colleague, inside);
+    await expect(desk).toContainText("1 new registration");
+    await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
+    await accessible(colleague, "registrations");
+    await desk.getByRole("link", { name: "Look at Meena Shah" }).click();
+    await expect(desk.getByTestId("setu-answers")).toContainText("Dungarpur");
+    await desk.getByRole("button", { name: t.registrations.accept, exact: true }).click();
+    await desk.getByLabel(t.seat.batch, { exact: true }).selectOption({ index: 1 });
+    await accessible(colleague, "a registration");
+    await desk.getByRole("button", { name: t.registrations.acceptYes }).click();
+    await expect(desk.getByTestId("setu-student")).toContainText(/\d{4}-0001/);
+    await expect(desk.getByTestId("setu-accounts")).toContainText("Suresh Shah");
+
+    // ── photo, paper, the forms to print and the slip for the mother ──
+    const sign = { name: "meena.png", mimeType: "image/png", buffer: PNG_1PX };
+    const addPhoto = desk.getByRole("form", { name: t.papers.addPhoto });
+    await addPhoto.getByRole("button", { name: t.details.save }).click();
+    await expect(addPhoto).toContainText(t.errors.required);
+    await addPhoto.getByLabel(t.papers.photo).setInputFiles(sign);
+    await addPhoto.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByRole("img", { name: "Photo of Meena Shah" })).toBeVisible();
+    const addPaper = desk.getByRole("form", { name: t.papers.addPaper });
+    await addPaper.getByLabel(t.papers.name).fill("Mark sheet");
+    await addPaper.getByLabel(t.papers.file).setInputFiles(sign);
+    await addPaper.getByRole("button", { name: t.details.save }).click();
+    await expect(desk.getByTestId("setu-papers")).toContainText("Mark sheet");
+    const printed = await colleague.request.get(
+      (await desk.getByRole("link", { name: t.papers.form }).getAttribute("href"))!,
+    );
+    expect([printed.status(), printed.headers()["content-type"]]).toEqual([200, "application/pdf"]);
+    const saved = colleague.waitForEvent("download");
+    await desk.getByRole("button", { name: t.papers.slip }).click();
+    const slip = slipAddress(await (await saved).path());
+    await expect(desk.getByText(t.papers.slipMade)).toBeVisible();
+    await accessible(colleague, "a student");
+
+    const mother = await motherContext.newPage();
+    await signUpAndVerify(mother, "setu-mother", "Rekha Shah");
+    await ready(mother, "/setu");
+    await mother.getByRole("link", { name: t.home.slip }).click();
+    await mother.getByLabel(t.join.code).fill("ABCD 2345");
+    await mother.getByRole("button", { name: t.join.next }).click();
+    await expect(mother.getByText(t.errors.slip_gone)).toBeVisible();
+    await accessible(mother, "a wrong code");
+    await ready(mother, slip);
+    await expect(mother.getByTestId("setu-slip")).toContainText(`Meena at ${institute}`);
+    await accessible(mother, "the slip");
+    await mother.getByLabel("Parent or guardian of Meena").check();
+    await mother.getByRole("button", { name: t.join.connect, exact: true }).click();
+    await expect(mother.getByTestId("setu-my-students")).toContainText("07:00 – 09:00");
+    await ready(mother, `/hi${slip}`); // it works once
+    await expect(mother.getByText(hi.setu.errors.slip_gone)).toBeVisible();
+
+    await deskNav.getByRole("link", { name: t.shell.nav.students }).click();
+    await desk.getByLabel(t.students.find).fill("meena");
+    await desk.getByRole("button", { name: t.students.go, exact: true }).click();
+    await expect(desk.getByTestId("setu-students").getByRole("link", { name: "Meena Shah" })).toBeVisible();
+    await accessible(colleague, "students");
+    await expect(desk.getByRole("link", { name: t.students.download })).toHaveCount(0); // for a head only
+    await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
+    const empty = await colleague.request.get(
+      (await desk.getByRole("link", { name: t.registrations.print.hi }).getAttribute("href"))!,
+    );
+    expect(empty.headers()["content-type"]).toBe("application/pdf");
+    await ready(head, `${inside}/students`);
+    await expect(head.getByRole("link", { name: t.students.download })).toBeVisible();
+    const list = head.waitForEvent("download");
+    await head.getByRole("link", { name: t.students.download }).click();
+    expect(readFileSync(await (await list).path(), "utf8")).toContain("Meena Shah");
+    await ready(head, `${inside}/form`);
+    await expect(head.getByRole("heading", { name: t.formSettings.questions })).toBeVisible();
+    await accessible(head, "the form's settings");
+
+    // ── and the parent sees the batch, in Hindi too ──
+    await ready(parent, "/me");
+    await parent.getByRole("link", { name: en.me.setu.cardOpen }).click();
+    const child = parent.getByTestId("setu-my-students");
+    await expect(child).toContainText("Meena Shah");
+    await expect(child).toContainText("07:00 – 09:00");
+    await expect(child).toContainText("Room 2");
+    await accessible(parent, "the child's page");
+    await ready(parent, "/hi/setu");
+    await expect(parent.getByRole("heading", { name: hi.setu.mine.students })).toBeVisible();
+    await accessible(parent, "the child's page in Hindi");
+
     // ── and out again ──
     await ready(head, `${inside}/people`);
     await head.getByRole("button", { name: "Remove Ravi Desk" }).click();
@@ -188,5 +355,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await whoMayOpen(owner, "Only our own staff");
     await headContext.close();
     await colleagueContext.close();
+    await parentContext.close();
+    await motherContext.close();
   }
 });

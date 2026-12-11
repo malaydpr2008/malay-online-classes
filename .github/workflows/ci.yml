@@ -64,8 +64,8 @@ jobs:
           enable-cache: true
           python-version: ${{ env.PYTHON_VERSION }}
       - run: uv sync --frozen --group dev
-      - name: ffmpeg + libraqm0 (video pipeline tests process generated clips, slice 004; Hindi cards, slice 008)
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg libraqm0
+      - name: ffmpeg, libraqm0, Pango (video pipeline tests, slice 004; Hindi cards, slice 008; Hindi PDFs, slice 025)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg libraqm0 libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
       - name: Cache the search model (about 135 MB; the key changes when the pinned revision does)
         uses: actions/cache@v6
         with:

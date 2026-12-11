@@ -15,6 +15,7 @@
     <dt>Sent on</dt><dd>{{ institute.applied_at|date:"j M Y, H:i" }}</dd>
     {% if institute.was_approved %}
     <dt>People</dt><dd>{{ people }} ({{ heads }} with the role Head)</dd>
+    <dt>Students</dt><dd>{{ students }}</dd>
     {% endif %}
   </dl>
   {% if paper %}

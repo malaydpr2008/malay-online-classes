@@ -16,6 +16,29 @@ export type Invitation = Schemas["Invitation"];
 export type InstituteRecord = Schemas["Record"];
 export type Role = Schemas["InstituteRoleEnum"];
 
+export type Course = Schemas["Course"];
+export type Batch = Schemas["Batch"];
+export type BatchValues = Schemas["BatchWriteRequest"];
+export type FormPart = Schemas["FormPart"];
+export type FormItem = Schemas["FormItem"];
+export type Question = Schemas["Question"];
+export type InstituteForm = Schemas["Form"];
+export type RegistrationRow = Schemas["RegistrationRow"];
+export type Registration = Schemas["Registration"];
+export type RegistrationStatus = Schemas["RegistrationStatusEnum"];
+export type Seat = Schemas["SeatRequest"];
+export type StudentRow = Schemas["StudentRow"];
+export type Student = Schemas["Student"];
+export type StudentLine = Schemas["StudentLog"];
+export type StudentPaper = Schemas["StudentPaper"];
+export type Slip = Schemas["Slip"];
+export type Language = "en" | "hi";
+export type OpenInstitute = Schemas["OpenInstitute"];
+export type MyRegistration = Schemas["MyRegistration"];
+export type MyStudent = Schemas["MyStudent"];
+/** Form field → what was typed. */
+export type Answers = Record<string, unknown>;
+
 export const ROLES: readonly Role[] = ["head", "front_desk", "page_manager", "teacher"];
 export const KINDS = ["coaching", "school", "college"] as const;
 
@@ -54,19 +77,22 @@ export const getSetu = () => ask<Setu>(() => api().GET("/api/v1/setu/"));
 export const getApplication = (slug: string) =>
   ask<Application>(() => api().GET("/api/v1/setu/applications/{slug}/", { params: { path: { slug } } }));
 
-/** Plain fetch: the browser must set the multipart boundary itself. With `slug`: the same application, corrected. */
-export async function sendApplication(form: FormData, slug?: string): Promise<Result<{ slug: string }>> {
-  return ask<{ slug: string }>(async () => {
-    const response = await fetch(`/api/v1/setu/applications/${slug ? `${slug}/` : ""}`, {
-      method: slug ? "PUT" : "POST",
-      body: form,
+/** Plain fetch: for a form with a file (the browser sets the multipart boundary itself) and an answer that is a file. */
+const plain = <T>(rest: string, method: "POST" | "PUT", body?: FormData, read: "json" | "blob" = "json") =>
+  ask<T>(async () => {
+    const response = await fetch(`/api/v1/setu/${rest}`, {
+      method,
+      body,
       credentials: "include",
       headers: { "X-CSRFToken": readCookie("csrftoken") ?? "" },
     });
-    const body: unknown = await response.json().catch(() => undefined);
-    return response.ok ? { data: body as { slug: string }, response } : { error: body, response };
+    if (response.ok) return { data: (await response[read]()) as T, response };
+    return { error: (await response.json().catch(() => undefined)) as unknown, response };
   }, true);
-}
+
+/** With `slug`: the same application, corrected. */
+export const sendApplication = (form: FormData, slug?: string) =>
+  plain<{ slug: string }>(`applications/${slug ? `${slug}/` : ""}`, slug ? "PUT" : "POST", form);
 
 // ── The head's code ─────────────────────────────────────────────────────────────────────────
 
@@ -116,3 +142,207 @@ export const getInvitation = (token: string) =>
 
 export const acceptInvitation = (token: string) =>
   ask<{ slug: string }>(() => api().POST("/api/v1/setu/invites/{token}/", { params: { path: { token } } }), true);
+
+// ── Courses, batches and the form (slice 025) ───────────────────────────────────────────────
+
+export const getCourses = (slug: string) =>
+  ask<Course[]>(() => api().GET("/api/v1/setu/institutes/{slug}/courses/", { params: { path: { slug } } }));
+
+/** With `id`: the same course, changed. */
+export const saveCourse = (slug: string, body: Schemas["CourseRequest"], id?: number) =>
+  ask<Course>(
+    () =>
+      id
+        ? api().PATCH("/api/v1/setu/institutes/{slug}/courses/{id}/", { params: { path: { slug, id } }, body })
+        : api().POST("/api/v1/setu/institutes/{slug}/courses/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const deleteCourse = (slug: string, id: number) =>
+  ask(() => api().DELETE("/api/v1/setu/institutes/{slug}/courses/{id}/", { params: { path: { slug, id } } }), true);
+
+export const getBatches = (slug: string) =>
+  ask<Batch[]>(() => api().GET("/api/v1/setu/institutes/{slug}/batches/", { params: { path: { slug } } }));
+
+export const addBatch = (slug: string, body: BatchValues) =>
+  ask<Batch>(() => api().POST("/api/v1/setu/institutes/{slug}/batches/", { params: { path: { slug } }, body }), true);
+
+export const changeBatch = (slug: string, id: number, body: Partial<BatchValues>) =>
+  ask<Batch>(
+    () => api().PATCH("/api/v1/setu/institutes/{slug}/batches/{id}/", { params: { path: { slug, id } }, body }),
+    true,
+  );
+
+export const deleteBatch = (slug: string, id: number) =>
+  ask(() => api().DELETE("/api/v1/setu/institutes/{slug}/batches/{id}/", { params: { path: { slug, id } } }), true);
+
+export const getBatchStudents = (slug: string, id: number) =>
+  ask<Schemas["Classmate"][]>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/batches/{id}/students/", { params: { path: { slug, id } } }),
+  );
+
+export const getForm = (slug: string) =>
+  ask<InstituteForm>(() => api().GET("/api/v1/setu/institutes/{slug}/form/", { params: { path: { slug } } }));
+
+export const changeForm = (slug: string, body: Schemas["FormWriteRequest"]) =>
+  ask<InstituteForm>(
+    () => api().PUT("/api/v1/setu/institutes/{slug}/form/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+// ── Registrations and students (slice 025) ──────────────────────────────────────────────────
+
+/** Without `status`: everything undecided. */
+export const getRegistrations = (slug: string, status?: RegistrationStatus) =>
+  ask<Schemas["Registrations"]>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/registrations/", { params: { path: { slug }, query: { status } } }),
+  );
+
+export const getRegistration = (slug: string, id: number) =>
+  ask<Registration>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/registrations/{id}/", { params: { path: { slug, id } } }),
+  );
+
+export const markContact = (slug: string, id: number) =>
+  ask<Registration>(
+    () => api().POST("/api/v1/setu/institutes/{slug}/registrations/{id}/contact/", { params: { path: { slug, id } } }),
+    true,
+  );
+
+export const markWaiting = (slug: string, id: number) =>
+  ask<Registration>(
+    () => api().POST("/api/v1/setu/institutes/{slug}/registrations/{id}/waiting/", { params: { path: { slug, id } } }),
+    true,
+  );
+
+export const declineRegistration = (slug: string, id: number, reason: string) =>
+  ask<Registration>(
+    () =>
+      api().POST("/api/v1/setu/institutes/{slug}/registrations/{id}/decline/", {
+        params: { path: { slug, id } },
+        body: { reason },
+      }),
+    true,
+  );
+
+export const acceptRegistration = (slug: string, id: number, body: Seat) =>
+  ask<Student>(
+    () =>
+      api().POST("/api/v1/setu/institutes/{slug}/registrations/{id}/accept/", { params: { path: { slug, id } }, body }),
+    true,
+  );
+
+export type StudentSearch = { q?: string; course?: number; status?: Schemas["StudentStatusEnum"]; page?: number };
+
+export const getStudents = (slug: string, query: StudentSearch) =>
+  ask<Schemas["Students"]>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/students/", { params: { path: { slug }, query } }),
+  );
+
+export const addStudent = (slug: string, body: Schemas["AddRequest"]) =>
+  ask<Student>(
+    () => api().POST("/api/v1/setu/institutes/{slug}/students/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const getStudent = (slug: string, id: number) =>
+  ask<Student>(() => api().GET("/api/v1/setu/institutes/{slug}/students/{id}/", { params: { path: { slug, id } } }));
+
+export const changeStudent = (slug: string, id: number, body: Partial<Schemas["PatchedStudentWriteRequest"]>) =>
+  ask<Student>(
+    () =>
+      api().PATCH("/api/v1/setu/institutes/{slug}/students/{id}/", {
+        params: { path: { slug, id } },
+        body: { agreed: false, ...body },
+      }),
+    true,
+  );
+
+export const deleteStudent = (slug: string, id: number, reason: string) =>
+  ask(
+    () =>
+      api().DELETE("/api/v1/setu/institutes/{slug}/students/{id}/", {
+        params: { path: { slug, id }, query: { reason } },
+      }),
+    true,
+  );
+
+export const disconnectAccount = (slug: string, id: number, access: number) =>
+  ask(
+    () =>
+      api().DELETE("/api/v1/setu/institutes/{slug}/students/{id}/access/{access}/", {
+        params: { path: { slug, id, access } },
+      }),
+    true,
+  );
+
+export const getStudentLog = (slug: string, id: number) =>
+  ask<StudentLine[]>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/students/{id}/log/", { params: { path: { slug, id } } }),
+  );
+
+// ── Papers, slips and files (slice 025) ─────────────────────────────────────────────────────
+
+const inside = (slug: string, rest: string) => `/api/v1/setu/institutes/${slug}/${rest}`;
+
+export const emptyFormAddress = (slug: string, language: Language) => inside(slug, `form.pdf?language=${language}`);
+export const studentFormAddress = (slug: string, id: number, language: Language) =>
+  inside(slug, `students/${id}/form.pdf?language=${language}`);
+export const studentsFileAddress = (slug: string, language: Language) =>
+  inside(slug, `students.csv?language=${language}`);
+export const paperAddress = (slug: string, id: number, paper: number) =>
+  inside(slug, `students/${id}/papers/${paper}/`);
+export const classmatePhotoAddress = (slug: string, batch: number, photo: number) =>
+  inside(slug, `batches/${batch}/photos/${photo}/`);
+
+/** The only time the code is shown: the PDF has to be kept or printed. */
+export const makeSlip = (slug: string, id: number, language: Language) =>
+  plain<Blob>(`institutes/${slug}/students/${id}/slip/?language=${language}`, "POST", undefined, "blob");
+
+export async function addPaper(slug: string, id: number, form: FormData): Promise<Result<StudentPaper>> {
+  const answer = await plain<StudentPaper>(`institutes/${slug}/students/${id}/papers/`, "POST", form);
+  const why = answer.fields?.file?.[0];
+  return why ? { ...answer, code: why === "too_large" ? "paper_too_large" : why } : answer;
+}
+
+export const deletePaper = (slug: string, id: number, paper: number) =>
+  ask(
+    () =>
+      api().DELETE("/api/v1/setu/institutes/{slug}/students/{id}/papers/{paper}/", {
+        params: { path: { slug, id, paper } },
+      }),
+    true,
+  );
+
+export const getSlip = (code: string) =>
+  ask<Slip>(() => api().GET("/api/v1/setu/join/{code}/", { params: { path: { code } } }));
+
+export const joinStudent = (code: string, relation: Schemas["JoinRequest"]["relation"]) =>
+  ask(() => api().POST("/api/v1/setu/join/{code}/", { params: { path: { code } }, body: { relation } }), true);
+
+// ── Who registers, and who sees a student (slice 025) ───────────────────────────────────────
+
+/** What anybody reads before they register. */
+export const getOpenInstitute = (slug: string) =>
+  ask<OpenInstitute>(() => api().GET("/api/v1/setu/open/{slug}/", { params: { path: { slug } } }));
+
+export const sendRegistration = (slug: string, body: Schemas["SendRequest"]) =>
+  ask<{ id: number }>(
+    () => api().POST("/api/v1/setu/open/{slug}/registrations/", { params: { path: { slug } }, body }),
+    true,
+  );
+
+export const getMyRegistrations = () => ask<MyRegistration[]>(() => api().GET("/api/v1/setu/my/registrations/"));
+
+export const getMyRegistration = (id: number) =>
+  ask<Schemas["MyRegistrationForm"]>(() =>
+    api().GET("/api/v1/setu/my/registrations/{id}/", { params: { path: { id } } }),
+  );
+
+export const correctRegistration = (id: number, body: Schemas["SendRequest"]) =>
+  ask<{ id: number }>(() => api().PUT("/api/v1/setu/my/registrations/{id}/", { params: { path: { id } }, body }), true);
+
+export const takeBackRegistration = (id: number) =>
+  ask(() => api().DELETE("/api/v1/setu/my/registrations/{id}/", { params: { path: { id } } }), true);
+
+export const getMyStudents = () => ask<MyStudent[]>(() => api().GET("/api/v1/setu/my/students/"));
