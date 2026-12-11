@@ -499,7 +499,7 @@ export const attendanceFileAddress = (slug: string, id: number, month: string) =
 // ── Letters and identity cards (slice 026 delivery C) ───────────────────────────────────────
 
 export type PaperKind = "admission" | "studies" | "card";
-export type PaperValues = { purpose?: string; valid_until?: string };
+export type PaperValues = { purpose: string; valid_until?: string };
 
 export const makePaper = (slug: string, id: number, kind: PaperKind, body: PaperValues) => {
   const params = { path: { slug, id } };

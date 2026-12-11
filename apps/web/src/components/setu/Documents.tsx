@@ -251,7 +251,10 @@ function MakePaper({ slug, student, kind }: { slug: string; student: number; kin
   async function make(event: FormEvent) {
     event.preventDefault();
     setPending(true);
-    const body = kind === "studies" ? { purpose } : kind === "card" && until ? { valid_until: until } : {};
+    const body = {
+      purpose: kind === "studies" ? purpose : "",
+      ...(kind === "card" && until ? { valid_until: until } : {}),
+    };
     const answer = await run(() => makePaper(slug, student, kind, body), t("madeNow"));
     setPending(false);
     if (answer.data) router.push(`/setu/${slug}/documents/${answer.data.id}`);
