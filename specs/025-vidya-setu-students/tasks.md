@@ -7,7 +7,7 @@
 - [x] T004 `registrations.py`: send, correct, take back, states, accept into a batch, alerts
 - [x] T005 `students.py`: numbers, add at the desk, change, left, delete, search
 - [x] T006 Members: my registrations, my students; export, account deletion, purge
-- [ ] T007 Web: courses and batches, registrations, students, register form, my students; texts en/hi
+- [x] T007 Web: courses and batches, registrations, students, register form, my students; texts en/hi
 - [ ] T008 E2E: from the link to the child's page; axe, screenshots; `full-ci`, merge, deploy
 
 **A2**
