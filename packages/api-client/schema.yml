@@ -2725,6 +2725,347 @@ paths:
               schema:
                 $ref: '#/components/schemas/Institute'
           description: ''
+  /api/v1/setu/institutes/{slug}/batches/:
+    get:
+      operationId: setu_batches_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Batch'
+          description: ''
+    post:
+      operationId: setu_batches_create
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BatchWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BatchWriteRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/:
+    patch:
+      operationId: setu_batches_update
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBatchWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBatchWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBatchWriteRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+    delete:
+      operationId: setu_batches_destroy
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/students/:
+    get:
+      operationId: setu_batches_students
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Classmate'
+          description: ''
+  /api/v1/setu/institutes/{slug}/courses/:
+    get:
+      operationId: setu_courses_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+          description: ''
+    post:
+      operationId: setu_courses_create
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/courses/{id}/:
+    patch:
+      operationId: setu_courses_update
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCourseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCourseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCourseRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+    delete:
+      operationId: setu_courses_destroy
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/form/:
+    get:
+      operationId: setu_form_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Form'
+          description: ''
+    put:
+      operationId: setu_form_update
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FormWriteRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Form'
+          description: ''
   /api/v1/setu/institutes/{slug}/invites/:
     get:
       operationId: setu_invites_list
@@ -2924,6 +3265,449 @@ paths:
                 items:
                   $ref: '#/components/schemas/Record'
           description: ''
+  /api/v1/setu/institutes/{slug}/registrations/:
+    get:
+      operationId: setu_registrations_list
+      description: 'Without `status`: everything undecided, the forgotten ones first.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - accepted
+          - contact
+          - declined
+          - new
+          - waiting
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registrations'
+          description: ''
+  /api/v1/setu/institutes/{slug}/registrations/{id}/:
+    get:
+      operationId: setu_registrations_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /api/v1/setu/institutes/{slug}/registrations/{id}/accept/:
+    post:
+      operationId: setu_registrations_accept
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeatRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/registrations/{id}/contact/:
+    post:
+      operationId: setu_registrations_contact
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/registrations/{id}/decline/:
+    post:
+      operationId: setu_registrations_decline
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/registrations/{id}/waiting/:
+    post:
+      operationId: setu_registrations_waiting
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/:
+    get:
+      operationId: setu_students_list
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: query
+        name: batch
+        schema:
+          type: integer
+      - in: query
+        name: course
+        schema:
+          type: integer
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - left
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Students'
+          description: ''
+    post:
+      operationId: setu_students_create
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/{id}/:
+    get:
+      operationId: setu_students_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    patch:
+      operationId: setu_students_update
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentWriteRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+    delete:
+      operationId: setu_students_destroy
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: reason
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/{id}/access/{access}/:
+    delete:
+      operationId: setu_students_disconnect
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: access
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/setu/institutes/{slug}/students/{id}/log/:
+    get:
+      operationId: setu_students_log
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentLog'
+          description: ''
   /api/v1/setu/invites/{token}/:
     get:
       operationId: setu_invitation_retrieve
@@ -2971,6 +3755,179 @@ paths:
           description: ''
         '404':
           description: Used, expired or wrong
+  /api/v1/setu/my/registrations/:
+    get:
+      operationId: setu_my_registrations_list
+      description: What became a student is in `my/students/` and isn't repeated here.
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyRegistration'
+          description: ''
+  /api/v1/setu/my/registrations/{id}/:
+    get:
+      operationId: setu_my_registrations_retrieve
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRegistrationForm'
+          description: ''
+    put:
+      operationId: setu_my_registrations_update
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sent'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+    delete:
+      operationId: setu_my_registrations_destroy
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/my/students/:
+    get:
+      operationId: setu_my_students_list
+      description: Never cached, and every change counts against one limit per person.
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyStudent'
+          description: ''
+  /api/v1/setu/open/{slug}/:
+    get:
+      operationId: setu_open_retrieve
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenInstitute'
+          description: ''
+        '404':
+          description: Not open
+  /api/v1/setu/open/{slug}/registrations/:
+    post:
+      operationId: setu_open_register
+      description: Never cached, and every change counts against one limit per person.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sent'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
   /api/v1/share-events/:
     post:
       operationId: share_events_create
@@ -3246,6 +4203,48 @@ components:
           type: string
       required:
       - slug
+    Access:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        relation:
+          $ref: '#/components/schemas/StudentRelationEnum'
+      required:
+      - email
+      - id
+      - name
+      - relation
+    AddRequest:
+      type: object
+      description: 'A filled-in form: from the website, or at the counter.'
+      properties:
+        course:
+          type: integer
+        answers:
+          type: object
+          additionalProperties: {}
+        agreed:
+          type: boolean
+          default: false
+        batch:
+          type:
+          - integer
+          - 'null'
+        full_ok:
+          type: boolean
+          default: false
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: hi
+      required:
+      - answers
+      - course
     Announcement:
       type: object
       properties:
@@ -3690,6 +4689,94 @@ components:
           format: binary
       required:
       - file
+    Batch:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        course:
+          type: integer
+        course_name:
+          type: string
+        days:
+          type: array
+          items:
+            type: integer
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        room:
+          type: string
+        teacher:
+          oneOf:
+          - $ref: '#/components/schemas/Teacher'
+          - type: 'null'
+        seats:
+          type: integer
+        taken:
+          type: integer
+        closed:
+          type: boolean
+      required:
+      - closed
+      - course
+      - course_name
+      - days
+      - ends
+      - id
+      - name
+      - room
+      - seats
+      - starts
+      - taken
+      - teacher
+    BatchWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        course:
+          type: integer
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          maxItems: 7
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        room:
+          type: string
+          maxLength: 60
+        teacher:
+          type:
+          - integer
+          - 'null'
+        seats:
+          type: integer
+          maximum: 500
+          minimum: 1
+        closed:
+          type: boolean
+      required:
+      - course
+      - days
+      - ends
+      - name
+      - seats
+      - starts
     Blog:
       type: object
       properties:
@@ -3913,6 +5000,18 @@ components:
       description: |-
         * `ok` - ok
         * `fail` - fail
+    Classmate:
+      type: object
+      description: What a teacher sees of a student. Never a phone or an address (research
+        R13).
+      properties:
+        number:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - number
     CmsPage:
       type: object
       properties:
@@ -4223,6 +5322,29 @@ components:
       - count
       - name
       - slug
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        about:
+          type: string
+          maxLength: 500
+        subjects:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 15
+        in_form:
+          type: boolean
+      required:
+      - id
+      - name
     CourseCard:
       type: object
       properties:
@@ -4597,6 +5719,27 @@ components:
       - resume
       - status
       - total
+    CourseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        about:
+          type: string
+          maxLength: 500
+        subjects:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 15
+        in_form:
+          type: boolean
+      required:
+      - name
     CourseSeo:
       type: object
       properties:
@@ -4972,6 +6115,133 @@ components:
       required:
       - links
       - title
+    Form:
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormPart'
+          description: The form as people see it
+        agreement:
+          $ref: '#/components/schemas/Words'
+        everything:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormPart'
+          description: With the hidden fields
+        can_hide:
+          type: array
+          items:
+            type: string
+        hidden:
+          type: array
+          items:
+            type: string
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+      required:
+      - agreement
+      - can_hide
+      - everything
+      - hidden
+      - parts
+      - questions
+    FormChoice:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          $ref: '#/components/schemas/Words'
+      required:
+      - label
+      - value
+    FormItem:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          $ref: '#/components/schemas/Words'
+        kind:
+          $ref: '#/components/schemas/FormItemKindEnum'
+        max:
+          type: integer
+        required:
+          type: boolean
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormChoice'
+      required:
+      - choices
+      - key
+      - kind
+      - label
+      - max
+      - required
+    FormItemKindEnum:
+      enum:
+      - text
+      - long
+      - date
+      - phone
+      - choice
+      - yes_no
+      type: string
+      description: |-
+        * `text` - text
+        * `long` - long
+        * `date` - date
+        * `phone` - phone
+        * `choice` - choice
+        * `yes_no` - yes_no
+    FormPart:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          $ref: '#/components/schemas/Words'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormItem'
+      required:
+      - items
+      - key
+      - label
+    FormQuestionKindEnum:
+      enum:
+      - text
+      - choice
+      - yes_no
+      type: string
+      description: |-
+        * `text` - text
+        * `choice` - choice
+        * `yes_no` - yes_no
+    FormWriteRequest:
+      type: object
+      properties:
+        hidden:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          maxItems: 40
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionRequest'
+          maxItems: 10
+      required:
+      - hidden
+      - questions
     HealthChecks:
       type: object
       properties:
@@ -5100,6 +6370,12 @@ components:
       - removed
       - left
       - details_changed
+      - course_saved
+      - course_deleted
+      - batch_saved
+      - batch_deleted
+      - form_changed
+      - student_deleted
       type: string
       description: |-
         * `applied` - Applied
@@ -5117,6 +6393,12 @@ components:
         * `removed` - Removed
         * `left` - Left
         * `details_changed` - Details changed
+        * `course_saved` - Course changed
+        * `course_deleted` - Course deleted
+        * `batch_saved` - Batch changed
+        * `batch_deleted` - Batch deleted
+        * `form_changed` - Registration form changed
+        * `student_deleted` - Student deleted
     InstituteRoleEnum:
       enum:
       - head
@@ -5871,6 +7153,138 @@ components:
       required:
       - merged
       - skipped
+    MyBatch:
+      type: object
+      properties:
+        name:
+          type: string
+        days:
+          type: array
+          items:
+            type: integer
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        room:
+          type: string
+      required:
+      - days
+      - ends
+      - name
+      - room
+      - starts
+    MyRegistration:
+      type: object
+      properties:
+        id:
+          type: integer
+        institute:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        course_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatusEnum'
+        reason:
+          type: string
+        sent:
+          type: string
+          format: date-time
+        paused:
+          type: boolean
+          description: The institute can't decide at the moment
+      required:
+      - course_name
+      - id
+      - institute
+      - name
+      - paused
+      - reason
+      - sent
+      - slug
+      - status
+    MyRegistrationForm:
+      type: object
+      properties:
+        id:
+          type: integer
+        institute:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        course_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatusEnum'
+        reason:
+          type: string
+        sent:
+          type: string
+          format: date-time
+        paused:
+          type: boolean
+          description: The institute can't decide at the moment
+        course:
+          type: integer
+        for_self:
+          type: boolean
+        answers:
+          type: object
+          additionalProperties: {}
+      required:
+      - answers
+      - course
+      - course_name
+      - for_self
+      - id
+      - institute
+      - name
+      - paused
+      - reason
+      - sent
+      - slug
+      - status
+    MyStudent:
+      type: object
+      description: 'The student''s page: for the student and the connected parents
+        (FR-009).'
+      properties:
+        institute:
+          type: string
+        phone:
+          type: string
+          description: Of the institute
+        name:
+          type: string
+        number:
+          type: string
+        relation:
+          $ref: '#/components/schemas/StudentRelationEnum'
+        status:
+          $ref: '#/components/schemas/StudentStatusEnum'
+        course_name:
+          type: string
+        batch:
+          oneOf:
+          - $ref: '#/components/schemas/MyBatch'
+          - type: 'null'
+      required:
+      - batch
+      - course_name
+      - institute
+      - name
+      - number
+      - phone
+      - relation
+      - status
     NamedRef:
       type: object
       properties:
@@ -5907,6 +7321,49 @@ components:
       - url
     NullEnum:
       type: 'null'
+    OpenCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        about:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+      required:
+      - about
+      - id
+      - name
+      - subjects
+    OpenInstitute:
+      type: object
+      description: What anybody reads before they register. No batches, seats or prices
+        (V4, V5).
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenCourse'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormPart'
+        agreement:
+          $ref: '#/components/schemas/Words'
+      required:
+      - agreement
+      - city
+      - courses
+      - name
+      - parts
     PagePath:
       type: object
       properties:
@@ -5999,11 +7456,65 @@ components:
       - phone
       - tel_href
       - whatsapp_href
+    PatchedBatchWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        course:
+          type: integer
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          maxItems: 7
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        room:
+          type: string
+          maxLength: 60
+        teacher:
+          type:
+          - integer
+          - 'null'
+        seats:
+          type: integer
+          maximum: 500
+          minimum: 1
+        closed:
+          type: boolean
     PatchedCommentEditRequest:
       type: object
       properties:
         text:
           type: string
+    PatchedCourseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        about:
+          type: string
+          maxLength: 500
+        subjects:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 15
+        in_form:
+          type: boolean
     PatchedDetailsRequest:
       type: object
       properties:
@@ -6046,6 +7557,20 @@ components:
           items:
             $ref: '#/components/schemas/InstituteRoleEnum'
           maxItems: 4
+    PatchedStudentWriteRequest:
+      type: object
+      description: The answers, the seat, or whether the student left.
+      properties:
+        answers:
+          type: object
+          additionalProperties: {}
+        agreed:
+          type: boolean
+          default: false
+        seat:
+          $ref: '#/components/schemas/SeatRequest'
+        left:
+          type: boolean
     PatchedSuggestionUpdateRequest:
       type: object
       properties:
@@ -6417,6 +7942,29 @@ components:
       required:
       - subjects
       - tags
+    Question:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 10
+        en:
+          type: string
+          maxLength: 200
+        hi:
+          type: string
+          maxLength: 200
+        kind:
+          $ref: '#/components/schemas/FormQuestionKindEnum'
+        choices:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 8
+      required:
+      - en
+      - kind
     QuestionCard:
       type: object
       properties:
@@ -6626,6 +8174,40 @@ components:
       - question
       type: string
       description: '* `question` - question'
+    QuestionRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 10
+        en:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hi:
+          type: string
+          maxLength: 200
+        kind:
+          $ref: '#/components/schemas/FormQuestionKindEnum'
+        choices:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          maxItems: 8
+      required:
+      - en
+      - kind
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
     Record:
       type: object
       properties:
@@ -6663,6 +8245,130 @@ components:
       required:
       - permanent
       - to
+    Registration:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        course_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatusEnum'
+        forgotten:
+          type: boolean
+          description: Nobody opened it for two days
+        sent:
+          type: string
+          format: date-time
+        student:
+          type:
+          - integer
+          - 'null'
+        course:
+          type: integer
+        answers:
+          type: object
+          additionalProperties: {}
+        age:
+          type:
+          - integer
+          - 'null'
+        for_self:
+          type: boolean
+        sender:
+          type:
+          - string
+          - 'null'
+        agreed_name:
+          type: string
+        agreed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reason:
+          type: string
+        same_child:
+          type: array
+          items:
+            type: string
+          description: Numbers of students who look the same
+      required:
+      - age
+      - agreed_at
+      - agreed_name
+      - answers
+      - course
+      - course_name
+      - for_self
+      - forgotten
+      - id
+      - name
+      - reason
+      - same_child
+      - sender
+      - sent
+      - status
+      - student
+    RegistrationRow:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        course_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatusEnum'
+        forgotten:
+          type: boolean
+          description: Nobody opened it for two days
+        sent:
+          type: string
+          format: date-time
+        student:
+          type:
+          - integer
+          - 'null'
+      required:
+      - course_name
+      - forgotten
+      - id
+      - name
+      - sent
+      - status
+      - student
+    RegistrationStatusEnum:
+      enum:
+      - new
+      - contact
+      - waiting
+      - accepted
+      - declined
+      type: string
+      description: |-
+        * `new` - New
+        * `contact` - In contact
+        * `waiting` - Waiting list
+        * `accepted` - Accepted
+        * `declined` - Declined
+    Registrations:
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationRow'
+      required:
+      - counts
+      - rows
     RelatedContent:
       type: object
       properties:
@@ -6951,6 +8657,50 @@ components:
       - path
       - thumbnail
       - title
+    SeatRequest:
+      type: object
+      properties:
+        course:
+          type: integer
+        batch:
+          type:
+          - integer
+          - 'null'
+        full_ok:
+          type: boolean
+          default: false
+          description: Into a full batch, on purpose
+      required:
+      - course
+    SendRequest:
+      type: object
+      description: 'A filled-in form: from the website, or at the counter.'
+      properties:
+        course:
+          type: integer
+        answers:
+          type: object
+          additionalProperties: {}
+        agreed:
+          type: boolean
+          default: false
+        for_self:
+          type: boolean
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: hi
+      required:
+      - answers
+      - course
+      - for_self
+    Sent:
+      type: object
+      properties:
+        id:
+          type: integer
+      required:
+      - id
     Seo:
       type: object
       properties:
@@ -7336,6 +9086,165 @@ components:
           maxLength: 12
       required:
       - code
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        course_name:
+          type: string
+        batch_name:
+          type:
+          - string
+          - 'null'
+        status:
+          $ref: '#/components/schemas/StudentStatusEnum'
+        course:
+          type: integer
+        batch:
+          type:
+          - integer
+          - 'null'
+        answers:
+          type: object
+          additionalProperties: {}
+        age:
+          type: integer
+        agreed_name:
+          type: string
+        agreed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        since:
+          type: string
+          format: date-time
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Access'
+      required:
+      - accounts
+      - age
+      - agreed_at
+      - agreed_name
+      - answers
+      - batch
+      - batch_name
+      - course
+      - course_name
+      - id
+      - name
+      - number
+      - phone
+      - since
+      - status
+    StudentLog:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/StudentLogEnum'
+        by:
+          type:
+          - string
+          - 'null'
+          description: 'Null: a former person'
+        detail:
+          type: object
+          additionalProperties: {}
+        at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - at
+      - by
+      - detail
+    StudentLogEnum:
+      enum:
+      - added
+      - opened
+      - changed
+      - batch
+      - left
+      - back
+      - connected
+      - disconnected
+      type: string
+      description: |-
+        * `added` - Added
+        * `opened` - Looked at
+        * `changed` - Changed
+        * `batch` - Batch changed
+        * `left` - Left the institute
+        * `back` - Came back
+        * `connected` - Account connected
+        * `disconnected` - Account removed
+    StudentRelationEnum:
+      enum:
+      - self
+      - parent
+      type: string
+      description: |-
+        * `self` - The student
+        * `parent` - A parent
+    StudentRow:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        course_name:
+          type: string
+        batch_name:
+          type:
+          - string
+          - 'null'
+        status:
+          $ref: '#/components/schemas/StudentStatusEnum'
+      required:
+      - batch_name
+      - course_name
+      - id
+      - name
+      - number
+      - phone
+      - status
+    StudentStatusEnum:
+      enum:
+      - active
+      - left
+      type: string
+      description: |-
+        * `active` - Active
+        * `left` - Left
+    Students:
+      type: object
+      properties:
+        total:
+          type: integer
+        pages:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentRow'
+      required:
+      - pages
+      - rows
+      - total
     Subject:
       type: object
       properties:
@@ -7589,6 +9498,16 @@ components:
       required:
       - name
       - slug
+    Teacher:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
     TelegramCode:
       type: object
       properties:
@@ -7933,6 +9852,16 @@ components:
         * `processing` - Processing
         * `ready` - Ready
         * `failed` - Failed
+    Words:
+      type: object
+      properties:
+        en:
+          type: string
+        hi:
+          type: string
+      required:
+      - en
+      - hi
     YouTubeVideo:
       type: object
       properties:

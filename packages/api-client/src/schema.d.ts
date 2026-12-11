@@ -1206,6 +1206,113 @@ export interface paths {
         patch: operations["setu_institutes_update"];
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/batches/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_batches_list"];
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_batches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/batches/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_batches_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        patch: operations["setu_batches_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/batches/{id}/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_batches_students"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/courses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_courses_list"];
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_courses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/courses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_courses_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        patch: operations["setu_courses_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/form/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_form_retrieve"];
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        put: operations["setu_form_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/invites/": {
         parameters: {
             query?: never;
@@ -1293,6 +1400,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/registrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Without `status`: everything undecided, the forgotten ones first. */
+        get: operations["setu_registrations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/registrations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_registrations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/registrations/{id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_registrations_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/registrations/{id}/contact/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_registrations_contact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/registrations/{id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_registrations_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/registrations/{id}/waiting/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_registrations_waiting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_students_list"];
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_students_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_students_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_students_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        patch: operations["setu_students_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/access/{access}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        delete: operations["setu_students_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/students/{id}/log/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_students_log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/invites/{token}/": {
         parameters: {
             query?: never;
@@ -1305,6 +1585,93 @@ export interface paths {
         put?: never;
         /** @description Never cached, and every change counts against one limit per person. */
         post: operations["setu_invitation_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/my/registrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What became a student is in `my/students/` and isn't repeated here. */
+        get: operations["setu_my_registrations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/my/registrations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never cached, and every change counts against one limit per person. */
+        get: operations["setu_my_registrations_retrieve"];
+        /** @description Never cached, and every change counts against one limit per person. */
+        put: operations["setu_my_registrations_update"];
+        post?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        delete: operations["setu_my_registrations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/my/students/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never cached, and every change counts against one limit per person. */
+        get: operations["setu_my_students_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/open/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Never cached, and every change counts against one limit per person. */
+        get: operations["setu_open_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/open/{slug}/registrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Never cached, and every change counts against one limit per person. */
+        post: operations["setu_open_register"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1471,6 +1838,26 @@ export interface components {
     schemas: {
         Accepted: {
             slug: string;
+        };
+        Access: {
+            email: string;
+            id: number;
+            name: string;
+            relation: components["schemas"]["StudentRelationEnum"];
+        };
+        /** @description A filled-in form: from the website, or at the counter. */
+        AddRequest: {
+            /** @default false */
+            agreed: boolean;
+            answers: {
+                [key: string]: unknown;
+            };
+            batch?: number | null;
+            course: number;
+            /** @default false */
+            full_ok: boolean;
+            /** @default hi */
+            language: components["schemas"]["LanguageEnum"];
         };
         Announcement: {
             dismissible: boolean;
@@ -1906,6 +2293,35 @@ export interface components {
             /** Format: binary */
             file: string;
         };
+        Batch: {
+            closed: boolean;
+            course: number;
+            course_name: string;
+            days: number[];
+            /** Format: time */
+            ends: string;
+            id: number;
+            name: string;
+            room: string;
+            seats: number;
+            /** Format: time */
+            starts: string;
+            taken: number;
+            teacher: components["schemas"]["Teacher"] | null;
+        };
+        BatchWriteRequest: {
+            closed?: boolean;
+            course: number;
+            days: number[];
+            /** Format: time */
+            ends: string;
+            name: string;
+            room?: string;
+            seats: number;
+            /** Format: time */
+            starts: string;
+            teacher?: number | null;
+        };
         Blog: {
             categories: components["schemas"]["CountedRef"][];
             featured: components["schemas"]["ArticleCard"] | null;
@@ -2004,6 +2420,11 @@ export interface components {
          * @enum {string}
          */
         CheckStatusEnum: "ok" | "fail";
+        /** @description What a teacher sees of a student. Never a phone or an address (research R13). */
+        Classmate: {
+            name: string;
+            number: string;
+        };
         CmsPage: {
             body: components["schemas"]["PageBodyBlock"][];
             /**
@@ -2236,6 +2657,13 @@ export interface components {
             name: string;
             slug: string;
         };
+        Course: {
+            about?: string;
+            readonly id: number;
+            in_form?: boolean;
+            name: string;
+            subjects?: string[];
+        };
         CourseAboutBlock: {
             id: string;
             /** @enum {string} */
@@ -2464,6 +2892,12 @@ export interface components {
             resume: components["schemas"]["ResumeLesson"] | null;
             status: components["schemas"]["CourseProgressStatusEnum"];
             total: number;
+        };
+        CourseRequest: {
+            about?: string;
+            in_form?: boolean;
+            name: string;
+            subjects?: string[];
         };
         CourseSeo: {
             description: string;
@@ -2696,6 +3130,54 @@ export interface components {
             links: components["schemas"]["Link"][];
             title: string;
         };
+        Form: {
+            agreement: components["schemas"]["Words"];
+            can_hide: string[];
+            /** @description With the hidden fields */
+            everything: components["schemas"]["FormPart"][];
+            hidden: string[];
+            /** @description The form as people see it */
+            parts: components["schemas"]["FormPart"][];
+            questions: components["schemas"]["Question"][];
+        };
+        FormChoice: {
+            label: components["schemas"]["Words"];
+            value: string;
+        };
+        FormItem: {
+            choices: components["schemas"]["FormChoice"][];
+            key: string;
+            kind: components["schemas"]["FormItemKindEnum"];
+            label: components["schemas"]["Words"];
+            max: number;
+            required: boolean;
+        };
+        /**
+         * @description * `text` - text
+         *     * `long` - long
+         *     * `date` - date
+         *     * `phone` - phone
+         *     * `choice` - choice
+         *     * `yes_no` - yes_no
+         * @enum {string}
+         */
+        FormItemKindEnum: "text" | "long" | "date" | "phone" | "choice" | "yes_no";
+        FormPart: {
+            items: components["schemas"]["FormItem"][];
+            key: string;
+            label: components["schemas"]["Words"];
+        };
+        /**
+         * @description * `text` - text
+         *     * `choice` - choice
+         *     * `yes_no` - yes_no
+         * @enum {string}
+         */
+        FormQuestionKindEnum: "text" | "choice" | "yes_no";
+        FormWriteRequest: {
+            hidden: string[];
+            questions: components["schemas"]["QuestionRequest"][];
+        };
         GalleryBlock: {
             heading: string;
             items: components["schemas"]["GalleryItem"][];
@@ -2859,9 +3341,15 @@ export interface components {
          *     * `removed` - Removed
          *     * `left` - Left
          *     * `details_changed` - Details changed
+         *     * `course_saved` - Course changed
+         *     * `course_deleted` - Course deleted
+         *     * `batch_saved` - Batch changed
+         *     * `batch_deleted` - Batch deleted
+         *     * `form_changed` - Registration form changed
+         *     * `student_deleted` - Student deleted
          * @enum {string}
          */
-        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed";
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted";
         /**
          * @description * `head` - Head
          *     * `front_desk` - Front desk
@@ -3286,6 +3774,58 @@ export interface components {
             merged: number;
             skipped: number;
         };
+        MyBatch: {
+            days: number[];
+            /** Format: time */
+            ends: string;
+            name: string;
+            room: string;
+            /** Format: time */
+            starts: string;
+        };
+        MyRegistration: {
+            course_name: string;
+            id: number;
+            institute: string;
+            name: string;
+            /** @description The institute can't decide at the moment */
+            paused: boolean;
+            reason: string;
+            /** Format: date-time */
+            sent: string;
+            slug: string;
+            status: components["schemas"]["RegistrationStatusEnum"];
+        };
+        MyRegistrationForm: {
+            answers: {
+                [key: string]: unknown;
+            };
+            course: number;
+            course_name: string;
+            for_self: boolean;
+            id: number;
+            institute: string;
+            name: string;
+            /** @description The institute can't decide at the moment */
+            paused: boolean;
+            reason: string;
+            /** Format: date-time */
+            sent: string;
+            slug: string;
+            status: components["schemas"]["RegistrationStatusEnum"];
+        };
+        /** @description The student's page: for the student and the connected parents (FR-009). */
+        MyStudent: {
+            batch: components["schemas"]["MyBatch"] | null;
+            course_name: string;
+            institute: string;
+            name: string;
+            number: string;
+            /** @description Of the institute */
+            phone: string;
+            relation: components["schemas"]["StudentRelationEnum"];
+            status: components["schemas"]["StudentStatusEnum"];
+        };
         NamedRef: {
             name: string;
             slug: string;
@@ -3303,6 +3843,20 @@ export interface components {
             url: string;
         };
         NullEnum: null;
+        OpenCourse: {
+            about: string;
+            id: number;
+            name: string;
+            subjects: string[];
+        };
+        /** @description What anybody reads before they register. No batches, seats or prices (V4, V5). */
+        OpenInstitute: {
+            agreement: components["schemas"]["Words"];
+            city: string;
+            courses: components["schemas"]["OpenCourse"][];
+            name: string;
+            parts: components["schemas"]["FormPart"][];
+        };
         PageBodyBlock: {
             id: string;
             /** @enum {string} */
@@ -3533,8 +4087,27 @@ export interface components {
             /** @description wa.me link with the message in this language */
             whatsapp_href: string | null;
         };
+        PatchedBatchWriteRequest: {
+            closed?: boolean;
+            course?: number;
+            days?: number[];
+            /** Format: time */
+            ends?: string;
+            name?: string;
+            room?: string;
+            seats?: number;
+            /** Format: time */
+            starts?: string;
+            teacher?: number | null;
+        };
         PatchedCommentEditRequest: {
             text?: string;
+        };
+        PatchedCourseRequest: {
+            about?: string;
+            in_form?: boolean;
+            name?: string;
+            subjects?: string[];
         };
         PatchedDetailsRequest: {
             address?: string;
@@ -3550,6 +4123,16 @@ export interface components {
         };
         PatchedRolesRequest: {
             roles?: components["schemas"]["InstituteRoleEnum"][];
+        };
+        /** @description The answers, the seat, or whether the student left. */
+        PatchedStudentWriteRequest: {
+            /** @default false */
+            agreed: boolean;
+            answers?: {
+                [key: string]: unknown;
+            };
+            left?: boolean;
+            seat?: components["schemas"]["SeatRequest"];
         };
         PatchedSuggestionUpdateRequest: {
             credit_consent?: boolean;
@@ -3722,6 +4305,13 @@ export interface components {
             /** @enum {string} */
             source: "latest" | "manual";
         };
+        Question: {
+            choices?: string[];
+            en: string;
+            hi?: string;
+            key?: string;
+            kind: components["schemas"]["FormQuestionKindEnum"];
+        };
         QuestionCard: {
             /**
              * @description The language of the version shown (slice 018d: the other one when this is missing)
@@ -3814,6 +4404,13 @@ export interface components {
          * @enum {string}
          */
         QuestionPreviewKindEnum: "question";
+        QuestionRequest: {
+            choices?: string[];
+            en: string;
+            hi?: string;
+            key?: string;
+            kind: components["schemas"]["FormQuestionKindEnum"];
+        };
         QuoteBlock: {
             author: string;
             avatar: components["schemas"]["Image"] | null;
@@ -3822,6 +4419,9 @@ export interface components {
             /** @enum {string} */
             style: "quote" | "pull";
             text: string;
+        };
+        ReasonRequest: {
+            reason: string;
         };
         Record: {
             action: components["schemas"]["InstituteRecordEnum"];
@@ -3839,6 +4439,56 @@ export interface components {
             /** @description Locale-free current path */
             to: string;
         };
+        Registration: {
+            age: number | null;
+            /** Format: date-time */
+            agreed_at: string | null;
+            agreed_name: string;
+            answers: {
+                [key: string]: unknown;
+            };
+            course: number;
+            course_name: string;
+            for_self: boolean;
+            /** @description Nobody opened it for two days */
+            forgotten: boolean;
+            id: number;
+            name: string;
+            reason: string;
+            /** @description Numbers of students who look the same */
+            same_child: string[];
+            sender: string | null;
+            /** Format: date-time */
+            sent: string;
+            status: components["schemas"]["RegistrationStatusEnum"];
+            student: number | null;
+        };
+        RegistrationRow: {
+            course_name: string;
+            /** @description Nobody opened it for two days */
+            forgotten: boolean;
+            id: number;
+            name: string;
+            /** Format: date-time */
+            sent: string;
+            status: components["schemas"]["RegistrationStatusEnum"];
+            student: number | null;
+        };
+        Registrations: {
+            counts: {
+                [key: string]: number;
+            };
+            rows: components["schemas"]["RegistrationRow"][];
+        };
+        /**
+         * @description * `new` - New
+         *     * `contact` - In contact
+         *     * `waiting` - Waiting list
+         *     * `accepted` - Accepted
+         *     * `declined` - Declined
+         * @enum {string}
+         */
+        RegistrationStatusEnum: "new" | "contact" | "waiting" | "accepted" | "declined";
         RelatedContent: {
             course: components["schemas"]["CourseCard"];
             kind: components["schemas"]["SavedItemTypeEnum"];
@@ -3966,6 +4616,15 @@ export interface components {
             path: string;
             thumbnail: components["schemas"]["Image"] | null;
             title: string;
+        };
+        SeatRequest: {
+            batch?: number | null;
+            course: number;
+            /**
+             * @description Into a full batch, on purpose
+             * @default false
+             */
+            full_ok: boolean;
         };
         SectionBlock: {
             /** @enum {string} */
@@ -4146,6 +4805,21 @@ export interface components {
             eyebrow: string;
             subtitle: string;
             title: string;
+        };
+        /** @description A filled-in form: from the website, or at the counter. */
+        SendRequest: {
+            /** @default false */
+            agreed: boolean;
+            answers: {
+                [key: string]: unknown;
+            };
+            course: number;
+            for_self: boolean;
+            /** @default hi */
+            language: components["schemas"]["LanguageEnum"];
+        };
+        Sent: {
+            id: number;
         };
         Seo: {
             description: string;
@@ -4330,6 +5004,75 @@ export interface components {
         StepCheckRequest: {
             code: string;
         };
+        Student: {
+            accounts: components["schemas"]["Access"][];
+            age: number;
+            /** Format: date-time */
+            agreed_at: string | null;
+            agreed_name: string;
+            answers: {
+                [key: string]: unknown;
+            };
+            batch: number | null;
+            batch_name: string | null;
+            course: number;
+            course_name: string;
+            id: number;
+            name: string;
+            number: string;
+            phone: string;
+            /** Format: date-time */
+            since: string;
+            status: components["schemas"]["StudentStatusEnum"];
+        };
+        StudentLog: {
+            action: components["schemas"]["StudentLogEnum"];
+            /** Format: date-time */
+            at: string;
+            /** @description Null: a former person */
+            by: string | null;
+            detail: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `added` - Added
+         *     * `opened` - Looked at
+         *     * `changed` - Changed
+         *     * `batch` - Batch changed
+         *     * `left` - Left the institute
+         *     * `back` - Came back
+         *     * `connected` - Account connected
+         *     * `disconnected` - Account removed
+         * @enum {string}
+         */
+        StudentLogEnum: "added" | "opened" | "changed" | "batch" | "left" | "back" | "connected" | "disconnected";
+        /**
+         * @description * `self` - The student
+         *     * `parent` - A parent
+         * @enum {string}
+         */
+        StudentRelationEnum: "self" | "parent";
+        StudentRow: {
+            batch_name: string | null;
+            course_name: string;
+            id: number;
+            name: string;
+            number: string;
+            phone: string;
+            status: components["schemas"]["StudentStatusEnum"];
+        };
+        Students: {
+            pages: number;
+            rows: components["schemas"]["StudentRow"][];
+            total: number;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `left` - Left
+         * @enum {string}
+         */
+        StudentStatusEnum: "active" | "left";
         StudentWork: {
             caption: string;
             image: components["schemas"]["Image"] | null;
@@ -4506,6 +5249,10 @@ export interface components {
         TagRef: {
             name: string;
             slug: string;
+        };
+        Teacher: {
+            id: number;
+            name: string;
         };
         TelegramCode: {
             /** Format: date-time */
@@ -4724,6 +5471,10 @@ export interface components {
          * @enum {string}
          */
         VideoStatusEnum: "uploaded" | "processing" | "ready" | "failed";
+        Words: {
+            en: string;
+            hi: string;
+        };
         YouTubeVideo: {
             id: number;
             status: components["schemas"]["VideoStatusEnum"];
@@ -7421,6 +8172,312 @@ export interface operations {
             };
         };
     };
+    setu_batches_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"][];
+                };
+            };
+        };
+    };
+    setu_batches_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BatchWriteRequest"];
+                "multipart/form-data": components["schemas"]["BatchWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_batches_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_batches_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBatchWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBatchWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBatchWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_batches_students: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Classmate"][];
+                };
+            };
+        };
+    };
+    setu_courses_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"][];
+                };
+            };
+        };
+    };
+    setu_courses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CourseRequest"];
+                "multipart/form-data": components["schemas"]["CourseRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_courses_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_courses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCourseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCourseRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCourseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Course"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_form_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Form"];
+                };
+            };
+        };
+    };
+    setu_form_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FormWriteRequest"];
+                "multipart/form-data": components["schemas"]["FormWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Form"];
+                };
+            };
+        };
+    };
     setu_invites_list: {
         parameters: {
             query?: never;
@@ -7595,6 +8652,371 @@ export interface operations {
             };
         };
     };
+    setu_registrations_list: {
+        parameters: {
+            query?: {
+                status?: "accepted" | "contact" | "declined" | "new" | "waiting";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registrations"];
+                };
+            };
+        };
+    };
+    setu_registrations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    setu_registrations_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeatRequest"];
+                "multipart/form-data": components["schemas"]["SeatRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_registrations_contact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_registrations_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonRequest"];
+                "multipart/form-data": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_registrations_waiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_list: {
+        parameters: {
+            query?: {
+                batch?: number;
+                course?: number;
+                page?: number;
+                q?: string;
+                status?: "active" | "left";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Students"];
+                };
+            };
+        };
+    };
+    setu_students_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddRequest"];
+                "multipart/form-data": components["schemas"]["AddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+        };
+    };
+    setu_students_destroy: {
+        parameters: {
+            query: {
+                reason: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStudentWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStudentWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStudentWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Student"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                access: number;
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_students_log: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentLog"][];
+                };
+            };
+        };
+    };
     setu_invitation_retrieve: {
         parameters: {
             query?: never;
@@ -7644,6 +9066,188 @@ export interface operations {
             };
             /** @description Used, expired or wrong */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_my_registrations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRegistration"][];
+                };
+            };
+        };
+    };
+    setu_my_registrations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRegistrationForm"];
+                };
+            };
+        };
+    };
+    setu_my_registrations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendRequest"];
+                "multipart/form-data": components["schemas"]["SendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sent"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_my_registrations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_my_students_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStudent"][];
+                };
+            };
+        };
+    };
+    setu_open_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenInstitute"];
+                };
+            };
+            /** @description Not open */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_open_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendRequest"];
+                "multipart/form-data": components["schemas"]["SendRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sent"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
