@@ -25,7 +25,8 @@ test("unfiltered catalog shows rows: featured, paths and one per subject", async
 });
 
 test("filters go into the URL and the URL reproduces the results", async ({ page, browser }) => {
-  await page.goto("/courses");
+  // level=beginner keeps out courses-author.spec.ts's intermediate text course, published while this runs in parallel
+  await page.goto("/courses?level=beginner");
   await openFilters(page);
   await visibleForm(page)
     .getByLabel(/Mathematics/)

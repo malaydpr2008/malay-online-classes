@@ -32,3 +32,9 @@ Built as slice 024 was: the code is written on the first PC, every check runs on
 - Screenshots of the editor, the public page in both languages and the owner's check were looked at.
 - The full run of PR #45 found that the open page wasn't explained to the lost content guard. The quick run includes this guard
   now. Quick run 48797596938 after these repairs: all jobs passed.
+
+## Full runs, merges, deploys
+- A1 and A2: full run 48797555551 of PR #46 (3 E2E shards, 16 Lighthouse legs), all jobs passed. PR #46 holds all of PR #45, so
+  both went in with one merge; `main` run 48810771004 passed. PR #45's own run was cut off at the 25-minute limit of one E2E
+  shard after slow downloads, no test had failed; the limit is 35 minutes now.
+- Live since 2026-12-11 16:20 UTC as `v2026.12.11-5`. Watched from outside during the deploy: no error page, slowest page 9.2 s.

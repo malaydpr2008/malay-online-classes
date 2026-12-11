@@ -156,7 +156,7 @@ jobs:
     needs: [api, web]
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35 # shard 1 takes 19 min; slow downloads added 8 more on 2026-12-11
     # ports differ from the dev stack (8080, 8025) and `just e2e-ci` (8090, 8026), so the same commands also
     # work beside them on a developer machine
     env:
