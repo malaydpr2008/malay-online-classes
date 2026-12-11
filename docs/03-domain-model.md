@@ -121,6 +121,9 @@ once).
 `Post`s it makes (`event`, `part`). A `Post` with `to=members` → `MemberDelivery` (one per member, sent once, kept 90
 days). `SavedText` starts a post. Details: `docs/10-profile-and-telegram.md` §6.
 
+**Automatic Telegram posts (built, slice 023):** `AutoRule` (one per kind of page) → `Post` with `source` and
+`source_key`; `Noticed` (kind + `translation_key`, once) remembers every page that was new.
+
 Badges and ranking scores are reserved for later.
 
 ## Institute

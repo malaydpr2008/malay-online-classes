@@ -112,6 +112,9 @@ not the ops alert bot.
   members that a stopped worker left (at most a minute later). 5,000 members take about 4 minutes, in tasks of 10
   seconds on the default `worker`. Button taps need `callback_query` in the webhook; `telegram_setup` asks for it on
   each deploy.
+- **Automatic posts** (slice 023): a third beat job, `telegram.notice_new` (each minute), makes drafts about new pages.
+  No draft 2 minutes after publishing: beat or the default `worker` is down, the kind is set to "Nothing", or the bot may
+  post in no chat. What was published while it was down is found when it runs again (up to 7 days back).
 
 ## Production files (slice 014)
 | What | Where |

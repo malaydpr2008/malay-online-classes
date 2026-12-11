@@ -449,6 +449,16 @@ over everything else.
   from the menu; the E2E specs walk there (`e2e/helpers/telegram-staff.ts` `fromMenu`), never by address.
 - `manage.py telegram_fake tap going --chat -N --by M` plays a tap.
 
+## Automatic Telegram posts (slice 023, `apps/api/telegram/auto.py`, docs/10 §5)
+- The minute beat `telegram.notice_new` asks the public rules (`course_candidates`, `public_articles`,
+  `question_candidates`, `public_lessons_by_key`) what is new; no publish signals. `Noticed` (kind + `translation_key`)
+  makes it once, also after its post is deleted. Nothing older than `AutoRule.since` or 7 days is news.
+- It makes an ordinary `Post` with `source`: a draft by default (D14), lessons one a day per course (D15). While
+  `follows` is true its texts follow the page; staff changing a text ends that.
+- Each chat gets its `Chat.language` (D16): `body`/`body_hi`, `PostButton.url`/`url_hi` and the page's share card
+  (`sharing`), drawn when it is sent. A page that is gone can't be sent.
+- Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this
