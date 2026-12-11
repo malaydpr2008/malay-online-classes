@@ -20,7 +20,8 @@ over everything else.
 | Routes, nav, visual language | `docs/05-information-architecture.md` |
 | CMS blocks | `docs/06-cms-blocks.md` |
 | Staff workspace (dashboard, menu, reports) | `docs/05-information-architecture.md` § Staff workspace, `docs/04-roles-permissions.md` |
-| Institute (fees, attendance…) | `docs/07-institute.md` |
+| Vidya Setu, the institute service (registration, documents, programs, coins) | `docs/11-vidya-setu.md` |
+| Facts about Shreeji Tutorials | `docs/07-institute.md` |
 | Member profiles, Telegram bot and workspace | `docs/10-profile-and-telegram.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
 | Server, backups, deploy | `docs/09-ops.md` |

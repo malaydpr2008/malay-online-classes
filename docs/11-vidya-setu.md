@@ -1,7 +1,7 @@
 # 11 · Vidya Setu (विद्या सेतु): the institute service
 
-> **DRAFT, 2026-12-11. Waiting for the owner's yes.** Nothing here is built. Until the yes, `docs/07-institute.md`
-> and slices 011–013 stay as they are. Parts 1 to 9 are written for the owner, part 10 for whoever builds it.
+> **Approved by the owner on 2026-12-11** ("you may start now and upgrade our plan"). It replaces the institute part of
+> `docs/07-institute.md` and slices 011–013. Parts 1 to 9 are written for the owner, part 10 for whoever builds it.
 
 ## 1. The idea
 Vidya Setu ("bridge of learning") is a free service inside malayonlineclasses.in. It gives a coaching institute what a
@@ -10,6 +10,8 @@ professional institute has, in three parts, in this order of importance:
 1. **Reach:** a public page, events, news, posters and promotion by us, so that more students find the institute.
 2. **Organisation:** registrations, students, batches, notices, and talking with students and parents.
 3. **Documents and attendance:** receipts, forms, identity cards and letters, for institutes that want them.
+
+Our work with institutes turns mostly around their **programs and the coins** we give for them (part 7).
 
 **Academics stay light, and we don't manage anybody's money.** An institute can type an amount and print a receipt; we
 keep no accounts, no dues and no totals, and no payment goes through the website.
@@ -33,7 +35,7 @@ One person can have several roles, also in different institutes. Institute staff
 (`/cms-admin/`), and our staff don't see an institute's students or documents.
 
 ## 3. How an institute joins
-1. The head signs in to the website, opens **Vidya Setu → Open an institute** and gives the name, city, address, phone,
+1. The head signs in, **connects Telegram (every institute must have it)**, opens **Vidya Setu → Open an institute** and gives the name, city, address, phone,
    what is taught, and one paper that shows the institute is real (a registration paper, or a photo of the signboard).
 2. You get an alert, call them, and press **Approve** or **Decline** with a reason.
 3. The head gets a short list of first steps: logo, courses, batches, people, page.
@@ -103,8 +105,8 @@ Not part of it: fee plans, reminders of unpaid fees, salaries and expenses, exam
 everywhere, made for phones first.
 
 ## 6. Privacy and safety
-- **Sign-in codes:** the head signs in with a second step, a code. It comes from our Telegram bot (free) or an app. **SMS
-  codes** can be added later, see part 9.
+- **Sign-in codes:** to work in the institute, the head enters a code our Telegram bot sends (free), once a week on each
+  device. SMS codes can be added later, see part 9.
 - Each institute's records are locked apart from all others. An automatic test tries every page and address as a person of
   another institute, on every change; it must find nothing.
 - **You see totals only** (how many students, batches, registrations). If an institute asks for help, its head can open its
@@ -114,7 +116,7 @@ everywhere, made for phones first.
 - An institute can download everything at any time. After leaving, its records are deleted after 90 days, and from the
   backups within a further 6 months.
 
-## 7. Coins: only the foundation for now
+## 7. Programs, coins and the game
 **Rules you decided**
 - Only you create coins. Institutes and other people can only **receive** a volume from you and hand it out.
 - An institute registers a **program** with us; after your approval it gets its volume. You can also give coins for our own
@@ -122,29 +124,45 @@ everywhere, made for phones first.
 - Coins are handed out as one-time cards, printed or digital. A card works once and then is used up.
 - Coins are never sold for money and never changed into money.
 
-**Built now:** the register of programs with your approval, and the **coin book**: every coin created, given or used is one
-line that can't be changed or deleted, and the totals must always match.
-**Later:** cards and scanning, the members' coin page, the game, certificates.
+**First version, kept simple (slice 027)**
+1. An institute registers a program or event. You approve it and decide how many coins it gets.
+2. The institute makes cards from its volume: a sheet to print, or a picture to send.
+3. Somebody scans a card with their phone. The website opens. Signed in: the coins are theirs at once. Not signed in:
+   they sign in or sign up, and then get them. **Sign-up itself stays as it is.**
+4. Members see their coins and where they came from in their account.
 
-**Open for later:** the name. "Paisa" is real money, and receipts on the same website are in rupees, so I advise another one.
+Behind it is the **coin book**: every coin created, given or used is one line that can't be changed or deleted, and the
+totals must always match.
+
+**Later: the game profile.** Members get game stats on the website. Attendance, results and programs of an institute raise
+them, coins bring progress, and good work makes the profile strong. Then custom challenges, lobbies and tasks, as the
+institutes need them and with our guidance, and events with rewards: mostly coins, sometimes items in the game. The mobile
+game connects to this profile.
+
+**To design well when we get there**
+- Nobody may read a student's marks from their game stats. Stats show levels, never marks, and only what the student shows.
+- Reward effort and improvement too, not only top marks, or the students who need it most give up.
+- The name of the coin: "paisa" is real money, and receipts on the same website are in rupees, so I advise another one.
 
 ## 8. The steps
 Dates are the latest I aim for, if there are no surprises. Each step is tested and goes live by itself.
 
 | Slice | What you get | Latest |
 |---|---|---|
-| **024** | Vidya Setu opens: an institute applies, you approve, roles and people, the locked-apart records, codes by Telegram | 10 January 2027 |
+| **024** | Vidya Setu opens: an institute applies, you approve, people and roles, the locked-apart records, codes by Telegram | 10 January 2027 |
 | **025** | Public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 10 February |
 | **026** | Documents: forms, receipts, identity cards, letters; attendance | 25 February |
 | | **Shreeji tries it with real papers; admissions for April run on it** | **from 1 March** |
-| **027** | Events with registration, passes and reminders; news, gallery, visitors, newsletter | 25 March |
-| **028** | Promotion: posters, QR, "Find an institute", home page and Telegram promotion, reach report | 20 April |
-| **029** | Student and parent page in full, notices, questions | 15 May |
-| **030** | Coin foundation: programs and the coin book | 5 June |
+| **027** | Programs, the coin book, coin cards: scan, sign up, get the coins | 31 March |
+| **028** | Events with seats, registration, passes and reminders; news, gallery, visitors, newsletter | 25 April |
+| **029** | Promotion: posters, "Find an institute", home page and Telegram promotion, reach report | 20 May |
+| **030** | Student and parent page in full, notices, questions | 10 June |
 | **031** | Ready for others: download and leaving, guide in Hindi and English, test with many institutes | July, before the first outside institute |
+| **032 and on** | Game profile, challenges, lobbies, tasks, the connection to the mobile game | planned with you after July |
 
-Later: schools (classes, sections, timetable, transfer certificate), colleges (semesters), coin cards, the game,
-certificates. These slices **replace 011, 012 and 013**.
+Until 031 only people of our own staff can open an institute, so Shreeji is alone in it. A switch opens it to everybody.
+
+Later: schools (classes, sections, timetable, transfer certificate), colleges (semesters), certificates. These slices **replace 011, 012 and 013**.
 
 **Before the first outside institute (July):** backup power for the server, a second copy of the data in another place (you
 arrange both), and the lawyer's look at the list below.
@@ -154,6 +172,7 @@ arrange both), and the lawyer's look at the list below.
 1. A short agreement between you and each institute: the institute is responsible for its students' data, we keep it for them.
 2. A parent's agreement for children in the registration form: is our wording enough?
 3. A paragraph about Vidya Setu in the Privacy notice and the Terms.
+4. Coins for children, used in a game that also sells items for money: what must we tell parents?
 
 **Limits**
 - The website can send **300 emails a day** for free. Vidya Setu therefore uses the website and Telegram for daily notices,
@@ -164,8 +183,8 @@ arrange both), and the lawyer's look at the list below.
 - Sending SMS in India needs a registration with a telecom operator (DLT, a rule of the regulator TRAI): business papers such
   as PAN, and at some operators about ₹5,900. Each message text is approved beforehand.
 - One provider (MSG91) asks ₹0.25 per code at 5,000 codes (₹1,250 plus 18% GST).
-- Suggestion: start with free codes through our Telegram bot and build it so that SMS can be added without changes for
-  anybody. Add SMS when other institutes join, once you have the registration.
+- **Decided:** codes by Telegram, and Telegram is mandatory for every institute. SMS can be added when other institutes
+  join, once you have the registration.
 
 **Agreed:** an institute works inside at once after your approval; only its public page waits for your check.
 **Suggestion:** the page `/institute` of Shreeji stays as it is, and its Vidya Setu page links to it.
@@ -179,6 +198,8 @@ arrange both), and the lawyer's look at the list below.
 | V3 | An institute joins only after the owner's approval |
 | V4 | No money and no payment details anywhere: no gateway, no institute UPI or bank account, not even to accepted students. We keep no fee accounts: a receipt is a document the institute fills in |
 | V10 | Reach, events and organisation first; academics stay light (attendance and documents) |
+| V12 | Telegram is mandatory for institutes: the head must have it connected; sign-in codes come through it |
+| V13 | The work turns around programs and coins. First version: scan a card → website → sign in or up → coins. Game profile, challenges, lobbies, tasks and the mobile game follow later |
 | V11 | After approval an institute works inside at once; its public page waits for the owner's check |
 | V5 | A registration alerts the institute, which decides about course and batch. Visitors never see batches |
 | V6 | The owner and our staff see totals, never an institute's students or documents, unless its head opens them for support |
@@ -196,7 +217,7 @@ arrange both), and the lawyer's look at the list below.
   `(institute, id)` make a cross-institute reference impossible in PostgreSQL. Slice 024's research decides on row level
   security as a second wall (it must work with the app's one database role, Celery and migrations). Another institute's
   object answers 404, never 403. Private tables are in neither admin.
-- **Roles** are rows (`StaffMember`: person, institute, roles), not Django groups, and never set `is_staff`. The
+- **Roles** are rows (`Person`: account, institute, roles), not Django groups, and never set `is_staff`. The
   seeded groups Front Desk, Accountant, Teacher and Student aren't used.
 - **Files** (papers, photos of students): private storage, served through a checked view, never `/media/`.
 - **Alerts:** `Notification` on the website; Telegram through the one bot (ADR-0018) for connected people; email by the
@@ -213,10 +234,10 @@ arrange both), and the lawyer's look at the list below.
   update and delete, a nightly sum check.
 - **PDF** (form, slip, receipt, card, letter) in Hindi and English needs a renderer that shapes Devanagari; chosen in 025.
 
-**Main entities:** Institute · InstituteRequest · StaffMember · Follower (visitor) · Student · StudentAccess (account ↔
+**Main entities:** Institute (applied · approved · declined · paused) · Person (roles) · Invite · Follower (visitor) · Student · StudentAccess (account ↔
 student, as self or parent) · JoinCode · Guardian · StudentPaper · Course · Subject · Batch · FormQuestion · Registration ·
 Enrollment · IssuedDocument · ClassSession · Attendance · PublicPage · News · InstituteEvent · EventPass · Photo · Poster ·
-ReachCount · Notice · Question · SupportAccess · Program · CoinEntry.
+ReachCount · Notice · Question · SupportAccess · Program · CoinCard · CoinEntry.
 
 **Acceptance, across slices:** the other-institute test over every address finds nothing; registration to batch in one sitting
 on a phone; attendance for 30 in under 30 s; receipt numbers without gaps under parallel use; no page of the service contains a

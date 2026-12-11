@@ -1,5 +1,9 @@
 # 07 · Institute Management (offline courses)
 
+> **Since 2026-12-11 the plan is `docs/11-vidya-setu.md`** (the institute service Vidya Setu, slices 024–031). Still valid here:
+> the facts about Shreeji Tutorials. No longer built: fee plans, installments, payments, dues, exams and ranks, `/staff`
+> and `/portal`.
+
 ## The institute: Shreeji Tutorials (owner, 2026-11-27)
 The offline institute is **Shreeji Tutorials**, the partner institute of Malay Online Classes. The website keeps
 its name and domain; the institute is introduced on the home page and has its own page, `/institute`
