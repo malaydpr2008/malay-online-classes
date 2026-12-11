@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft (the plan is approved: `docs/11-vidya-setu.md`, owner, 2026-12-11)
+**Status**: Approved (owner, 2026-12-11: "start slice 025"; plan: `docs/11-vidya-setu.md`, owner, 2026-12-11)
 
 **Input**: "Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts"
 (`docs/08-slice-roadmap.md` § 025, `docs/11-vidya-setu.md` parts 4 and 5)
@@ -14,7 +14,7 @@ and batch, visitors never see batches; V6 our staff see totals only; V7 every st
 registration or a slip, and a parent may hold several children; V11 the public page waits for the owner's check. Still
 valid: D4 website only, D6 and D7 sign-up is not changed.
 
-**Two deliveries**: **A** (US1–US4: inside, registration, slips) and **B** (US5: the public page). A is useful alone: the
+**Deliveries**: **A** (US1–US4: inside, registration, slips; in two steps, see the plan) and **B** (US5: the public page). A is useful alone: the
 institute sends its registration link on WhatsApp.
 
 ## Clarifications
