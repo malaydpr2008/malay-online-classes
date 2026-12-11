@@ -106,7 +106,7 @@ def save_day(batch: Batch, day: date, person: Person, absent: Iterable[int]) -> 
         if line.present is not None and line.present != (pk not in away)
     ]
     Mark.objects.of(institute).filter(class_day=saved).delete()
-    Mark.objects.bulk_create(
+    Mark.objects.of(institute).bulk_create(
         Mark(institute=institute, class_day=saved, student=line.student, present=pk not in away)
         for pk, line in listed.items()
     )

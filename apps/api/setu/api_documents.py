@@ -322,8 +322,9 @@ class DocumentCancelView(OneDocument):
         responses={200: DocumentSerializer, 409: CONFLICT},
     )
     def post(self, request: Request, slug: str, pk: int) -> Response:
+        row = self.document(pk)  # another institute's number: 404 before anything is read
         values = checked(CancelSerializer, request.data)
-        documents.cancel(self.document(pk), _user(request), values["reason"])
+        documents.cancel(row, _user(request), values["reason"])
         return Response(DocumentSerializer(whole(self.document(pk))).data)
 
 

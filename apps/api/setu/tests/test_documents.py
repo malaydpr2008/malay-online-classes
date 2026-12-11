@@ -426,7 +426,7 @@ def test_the_desk_makes_papers_for_a_student(institute, desk, head):
         {"valid_until": "2001-01-01"},
         format="json",
     )
-    assert (wrong.status_code, wrong.json()["valid_until"]) == (400, ["valid_until"])
+    assert (wrong.status_code, wrong.json()["code"]) == (409, "valid_until")
 
 
 def test_the_batch_sheet_gives_every_student_one_card(institute, desk):

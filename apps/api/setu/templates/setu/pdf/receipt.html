@@ -3,10 +3,15 @@
 {% block more_style %}
 @page { size: A5 landscape; margin: 9mm 11mm; }
 .fields { margin-top: 4mm; width: 100%; border-collapse: collapse; }
-.fields td { padding: 1.2mm 0; vertical-align: top; border-bottom: 0.5pt solid #d4d9e2; }
+.fields td { padding: 0.8mm 0; vertical-align: top; border-bottom: 0.5pt solid #d4d9e2; }
 .fields .label { width: 34mm; color: #4b5568; font-size: 9pt; }
 .amount { font-size: 15pt; font-weight: 700; }
 .note { margin-top: 2mm; }
+.sign { margin-top: 5mm; }
+.check { margin-top: 3mm; }
+.check .qr { width: 17mm; }
+.check .qr img { width: 15mm; height: 15mm; }
+.letterhead .logo img { width: 14mm; height: 14mm; }
 {% endblock %}
 {% block paper %}
 <table class="title"><tr>

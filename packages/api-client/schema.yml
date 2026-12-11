@@ -2879,6 +2879,238 @@ paths:
           description: No response body
         '409':
           description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/attendance.csv:
+    get:
+      operationId: setu_attendance_download
+      description: 'One month of a batch as rows for Excel: P, A or empty; written
+        down for the heads.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM; this month when left out
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/setu/institutes/{slug}/batches/{id}/attendance.pdf:
+    get:
+      operationId: setu_attendance_pdf
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM; this month when left out
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/setu/institutes/{slug}/batches/{id}/cards/:
+    post:
+      operationId: setu_batches_cards
+      description: '`batches/{id}/cards/`: a new card for every active student, on
+        A4 sheets to cut (R7).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardsWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CardsWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CardsWriteRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/:
+    get:
+      operationId: setu_day_retrieve
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: day
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+    put:
+      operationId: setu_day_save
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: day
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DayWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DayWriteRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/log/:
+    get:
+      operationId: setu_day_log
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: day
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DayLog'
+          description: ''
   /api/v1/setu/institutes/{slug}/batches/{id}/photos/{paper}/:
     get:
       operationId: setu_batches_photo
@@ -4230,6 +4462,129 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/setu/institutes/{slug}/students/{id}/documents/admission/:
+    post:
+      operationId: setu_students_admission_create
+      description: '`students/{id}/documents/{kind}/`: a letter or a card for one
+        student (slice 026 US4).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Made'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/{id}/documents/card/:
+    post:
+      operationId: setu_students_card_create
+      description: '`students/{id}/documents/{kind}/`: a letter or a card for one
+        student (slice 026 US4).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Made'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
+  /api/v1/setu/institutes/{slug}/students/{id}/documents/studies/:
+    post:
+      operationId: setu_students_studies_create
+      description: '`students/{id}/documents/{kind}/`: a letter or a card for one
+        student (slice 026 US4).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LetterWriteRequest'
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Made'
+          description: ''
+        '409':
+          description: '`code`: which rule said no'
   /api/v1/setu/institutes/{slug}/students/{id}/form.pdf:
     get:
       operationId: setu_students_form
@@ -4432,6 +4787,29 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/setu/institutes/{slug}/today/:
+    get:
+      operationId: setu_today
+      description: 'Order of refusals: not one of its people 404 · gate 403 · role
+        403 · paused 409.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Today'
           description: ''
   /api/v1/setu/invites/{token}/:
     get:
@@ -4648,6 +5026,34 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/MyStudent'
+          description: ''
+  /api/v1/setu/my/students/{id}/documents/{doc}.pdf:
+    get:
+      operationId: setu_my_document_pdf
+      description: A paper of one's own student, for the family (slice 026 FR-010).
+      parameters:
+      - in: path
+        name: doc
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/setu/open/{slug}/:
     get:
@@ -5654,6 +6060,17 @@ components:
       - label
       - language
       - src
+    CardsWriteRequest:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        valid_until:
+          type: string
+          format: date
+          description: 'Default: 31 March'
+      required:
+      - language
     Catalog:
       type: object
       properties:
@@ -6686,6 +7103,92 @@ components:
         * `pending` - Pending
         * `ready` - Ready
         * `failed` - Failed
+    Day:
+      type: object
+      properties:
+        batch:
+          $ref: '#/components/schemas/TodayBatch'
+        date:
+          type: string
+          format: date
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayLine'
+        saved_by:
+          type:
+          - string
+          - 'null'
+        saved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        closed:
+          type: boolean
+          description: This person may no longer change the day
+      required:
+      - batch
+      - closed
+      - date
+      - saved_at
+      - saved_by
+      - students
+    DayLine:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        name:
+          type: string
+        photo:
+          type:
+          - integer
+          - 'null'
+        present:
+          type:
+          - boolean
+          - 'null'
+          description: 'Null: not marked that day'
+      required:
+      - id
+      - name
+      - number
+      - photo
+      - present
+    DayLog:
+      type: object
+      properties:
+        by:
+          type:
+          - string
+          - 'null'
+        at:
+          type: string
+          format: date-time
+        absent:
+          type: integer
+        changed:
+          type: array
+          items:
+            type: string
+      required:
+      - absent
+      - at
+      - by
+      - changed
+    DayWriteRequest:
+      type: object
+      properties:
+        absent:
+          type: array
+          items:
+            type: integer
+          maxItems: 500
+      required:
+      - absent
     DeclineReasonEnum:
       enum:
       - duplicate
@@ -7975,6 +8478,25 @@ components:
       - lesson_key
       - percent
       - position
+    LetterWriteRequest:
+      type: object
+      description: For an admission letter, a "studies here" letter or one identity
+        card (slice 026 US4).
+      properties:
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        purpose:
+          type: string
+          default: ''
+          maxLength: 160
+        start:
+          type: string
+          format: date
+          description: 'Admission: from (default: joined)'
+        valid_until:
+          type: string
+          format: date
+          description: 'Card (default: 31 March)'
     LikeState:
       type: object
       properties:
@@ -8230,6 +8752,43 @@ components:
       - name
       - room
       - starts
+    MyDocument:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/DocumentKindEnum'
+        number:
+          type: string
+        date:
+          type: string
+          format: date
+      required:
+      - date
+      - id
+      - kind
+      - number
+    MyMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          description: YYYY-MM
+        marked:
+          type: integer
+        present:
+          type: integer
+        absent_days:
+          type: array
+          items:
+            type: string
+            format: date
+      required:
+      - absent_days
+      - marked
+      - month
+      - present
     MyRegistration:
       type: object
       properties:
@@ -8334,9 +8893,22 @@ components:
           oneOf:
           - $ref: '#/components/schemas/MyBatch'
           - type: 'null'
+        id:
+          type: integer
+        attendance:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyMonth'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDocument'
       required:
+      - attendance
       - batch
       - course_name
+      - documents
+      - id
       - institute
       - name
       - number
@@ -11035,6 +11607,59 @@ components:
       - id
       - level
       - text
+    Today:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayRow'
+      required:
+      - date
+      - rows
+    TodayBatch:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        course_name:
+          type: string
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        room:
+          type: string
+      required:
+      - course_name
+      - ends
+      - id
+      - name
+      - room
+      - starts
+    TodayRow:
+      type: object
+      properties:
+        batch:
+          $ref: '#/components/schemas/TodayBatch'
+        students:
+          type: integer
+        marked:
+          type: boolean
+        absent:
+          type: integer
+      required:
+      - absent
+      - batch
+      - marked
+      - students
     Trailer:
       type: object
       properties:
