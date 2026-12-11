@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import api, api_documents, api_members, api_pages, api_students
+from . import api, api_attendance, api_documents, api_members, api_pages, api_students
 
 urlpatterns = [
     path("", api.OverviewView.as_view(), name="setu"),
@@ -33,6 +33,11 @@ urlpatterns = [
     path("my/registrations/", api_members.MyRegistrationsView.as_view(), name="setu-mine"),
     path("my/registrations/<int:pk>/", api_members.MyRegistrationView.as_view(), name="setu-my"),
     path("my/students/", api_members.MyStudentsView.as_view(), name="setu-my-students"),
+    path(
+        "my/students/<int:pk>/documents/<int:doc>.pdf",
+        api_members.MyDocumentPdfView.as_view(),
+        name="setu-my-document",
+    ),
     path("join/<str:code>/", api_members.JoinView.as_view(), name="setu-join"),
     *(
         path(f"institutes/<slug:slug>/{rest}", view.as_view(), name=f"setu-{name}")
@@ -75,6 +80,11 @@ urlpatterns = [
             ("documents/<int:pk>.pdf", api_documents.DocumentPdfView, "document-pdf"),
             ("documents/<int:pk>/cancel/", api_documents.DocumentCancelView, "document-cancel"),
             ("receipts.csv", api_documents.ReceiptsFileView, "receipts-file"),
+            ("today/", api_attendance.TodayView, "today"),
+            ("batches/<int:pk>/days/<str:day>/", api_attendance.DayView, "day"),
+            ("batches/<int:pk>/days/<str:day>/log/", api_attendance.DayLogView, "day-log"),
+            ("batches/<int:pk>/attendance.pdf", api_attendance.SheetPdfView, "attendance-pdf"),
+            ("batches/<int:pk>/attendance.csv", api_attendance.SheetFileView, "attendance-file"),
             (
                 "students/<int:pk>/access/<int:access>/",
                 api_students.StudentAccessView,

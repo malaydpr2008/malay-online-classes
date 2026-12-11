@@ -54,6 +54,10 @@ const KNOWN = [
   "amount",
   "receipt_date",
   "already_cancelled",
+  "future",
+  "day_closed",
+  "empty",
+  "not_in_batch",
 ] as const;
 
 /** Words for why something didn't work; a plain "try again" for what we have no words for. */

@@ -1,4 +1,4 @@
-"""Papers an institute gives out (slice 026, specs/026-vidya-setu-documents/data-model.md).
+"""Papers an institute gives out, and attendance (slice 026, see its data-model.md).
 
 A document is made once and never changed: what it prints is copied into `values` when it is made.
 A head can cancel it with a reason; its number stays used.
@@ -10,6 +10,8 @@ from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+
+from accounts.models import AppendOnlyModel, AppendOnlyQuerySet
 
 from .institutes import Institute
 from .students import Tenant, member, within
@@ -101,3 +103,79 @@ class IssuedDocument(Tenant):
     @property
     def cancelled(self) -> bool:
         return self.cancelled_at is not None
+
+
+# ── Attendance (slice 026 delivery B, research R5) ───────────────────────────────────────────
+
+
+class ClassDayQuerySet(models.QuerySet):
+    def of(self, institute: Institute) -> ClassDayQuerySet:
+        return self.filter(institute=institute)
+
+
+class ClassDay(Tenant):
+    """One batch on one day, once its attendance was saved."""
+
+    batch = within("setu.Batch", models.CASCADE)
+    day = models.DateField()
+    saved_by = member(models.SET_NULL, null=True)
+    saved_at = models.DateTimeField(default=timezone.now)
+
+    objects = ClassDayQuerySet.as_manager()
+
+    class Meta(Tenant.Meta):
+        ordering = ["-day", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["institute", "id"], name="setu_classday_pair"),
+            models.UniqueConstraint(fields=["batch", "day"], name="setu_classday_once"),
+        ]
+
+    def __str__(self) -> str:
+        return f"class day {self.pk}"
+
+
+class MarkQuerySet(models.QuerySet):
+    def of(self, institute: Institute) -> MarkQuerySet:
+        return self.filter(institute=institute)
+
+
+class Mark(Tenant):
+    class_day = within("setu.ClassDay", models.CASCADE)
+    student = within("setu.Student", models.CASCADE)
+    present = models.BooleanField()
+
+    objects = MarkQuerySet.as_manager()
+
+    class Meta(Tenant.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["class_day", "student"], name="setu_mark_once")
+        ]
+        indexes = [models.Index(fields=["student", "class_day"], name="setu_mark_student_idx")]
+
+    def __str__(self) -> str:
+        return f"mark {self.pk}"
+
+
+class ClassDayLogQuerySet(AppendOnlyQuerySet):
+    def of(self, institute: Institute) -> ClassDayLogQuerySet:
+        return self.filter(institute=institute)
+
+
+class ClassDayLog(AppendOnlyModel):
+    """Every save of a day: who, when, how many absent, and whose mark changed."""
+
+    institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
+    class_day = within("setu.ClassDay", models.CASCADE)
+    by = member(models.SET_NULL, null=True)
+    absent = models.PositiveSmallIntegerField()
+    changed = ArrayField(models.CharField(max_length=12), default=list)  # student numbers
+    created_at = models.DateTimeField(default=timezone.now)
+
+    objects = ClassDayLogQuerySet.as_manager()  # type: ignore[misc]  # the base's, with `of`
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        default_permissions = ()
+
+    def __str__(self) -> str:
+        return f"class day log {self.pk}"

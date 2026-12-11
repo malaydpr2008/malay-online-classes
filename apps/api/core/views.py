@@ -102,6 +102,6 @@ class CheckView(APIView):
     def get(self, request: Request, code: str) -> Response:
         found = verify.check(code)
         response = Response(CheckSerializer(found).data) if found else Response({}, status=404)
-        response["Cache-Control"] = "public, max-age=300"
+        response["Cache-Control"] = "no-store"  # a cancelled paper must say so at once
         response["X-Robots-Tag"] = "noindex"
         return response

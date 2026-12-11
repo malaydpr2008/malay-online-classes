@@ -14,7 +14,7 @@ TENANT = [
     *("Paper", "Person", "Invite", "Record"),
     *("Course", "Batch", "FormChoices", "Registration", "Student", "StudentAccess", "StudentLog"),
     *("Series", "JoinCode", "StudentPaper", "PublicPage", "PagePicture"),
-    *("DocumentSettings", "IssuedDocument"),
+    *("DocumentSettings", "IssuedDocument", "ClassDay", "Mark", "ClassDayLog"),
 ]
 NAMED = [
     "of",

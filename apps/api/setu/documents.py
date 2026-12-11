@@ -26,6 +26,7 @@ from .models import (
     Kind,
     Record,
     Student,
+    StudentAccess,
     StudentLog,
 )
 from .numbers import financial_year, next_in_year
@@ -224,3 +225,31 @@ def check(code: str) -> dict[str, Any] | None:
         }
     cache.set(key, answer, CHECKED_FOR)
     return answer or None
+
+
+# ── What a family sees (FR-010) ──────────────────────────────────────────────────────────────
+
+
+def of_student(student: Student) -> list[dict[str, Any]]:
+    """The student's own papers that aren't cancelled; a receipt for a typed name has no student."""
+    rows = IssuedDocument.objects.of(student.institute).filter(
+        student=student, cancelled_at__isnull=True
+    )
+    return [
+        {"id": row.pk, "kind": row.kind, "number": row.number, "date": row.values["date"]}
+        for row in rows
+    ]
+
+
+def for_family(user: User, student_pk: int, pk: int) -> IssuedDocument | None:
+    """A paper of a student this account may see, or None (the same 404 for everything else)."""
+    access = StudentAccess.objects.held_by(user).filter(student_id=student_pk).first()
+    if access is None:
+        return None
+    row = (
+        IssuedDocument.objects.of(access.institute)
+        .filter(pk=pk, student_id=student_pk, cancelled_at__isnull=True)
+        .select_related("institute")
+        .first()
+    )
+    return row

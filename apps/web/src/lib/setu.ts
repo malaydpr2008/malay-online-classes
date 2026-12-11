@@ -452,10 +452,46 @@ export type Checked = Schemas["Check"];
 
 export async function checkPaper(code: string): Promise<Result<Checked>> {
   try {
-    const response = await fetch(`/api/v1/check/${encodeURIComponent(code)}/`, { credentials: "omit" });
+    const response = await fetch(`/api/v1/check/${encodeURIComponent(code)}/`, {
+      credentials: "omit",
+      cache: "no-store", // a paper cancelled a minute ago must say so
+    });
     const data = response.ok ? ((await response.json()) as Checked) : undefined;
     return { data, status: response.status };
   } catch {
     return { status: 0 };
   }
 }
+
+/** A paper of one's own student, for the family. */
+export const myDocumentAddress = (student: number, id: number) =>
+  `/api/v1/setu/my/students/${student}/documents/${id}.pdf`;
+
+// ── Attendance (slice 026) ──────────────────────────────────────────────────────────────────
+
+export type Today = Schemas["Today"];
+export type ClassDay = Schemas["Day"];
+export type DayLine = Schemas["DayLine"];
+
+export const getToday = (slug: string) =>
+  ask<Today>(() => api().GET("/api/v1/setu/institutes/{slug}/today/", { params: { path: { slug } } }));
+
+export const getDay = (slug: string, id: number, day: string) =>
+  ask<ClassDay>(() =>
+    api().GET("/api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/", { params: { path: { slug, id, day } } }),
+  );
+
+export const saveDay = (slug: string, id: number, day: string, absent: number[]) =>
+  ask<ClassDay>(
+    () =>
+      api().PUT("/api/v1/setu/institutes/{slug}/batches/{id}/days/{day}/", {
+        params: { path: { slug, id, day } },
+        body: { absent },
+      }),
+    true,
+  );
+
+export const attendancePdfAddress = (slug: string, id: number, month: string, language: Language) =>
+  inside(slug, `batches/${id}/attendance.pdf?month=${month}&language=${language}`);
+export const attendanceFileAddress = (slug: string, id: number, month: string) =>
+  inside(slug, `batches/${id}/attendance.csv?month=${month}`);

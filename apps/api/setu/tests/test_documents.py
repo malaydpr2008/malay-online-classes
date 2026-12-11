@@ -310,7 +310,7 @@ def test_anybody_can_check_a_paper(institute, desk, head):
         "valid": True,
         "cancelled_on": None,
     }
-    assert seen["Cache-Control"] == "public, max-age=300"
+    assert seen["Cache-Control"] == "no-store"
     documents.cancel(row, head, "Wrong")
     again = client.get(f"{CHECK}{row.code}/").json()
     assert (again["valid"], again["cancelled_on"] is not None) == (False, True)

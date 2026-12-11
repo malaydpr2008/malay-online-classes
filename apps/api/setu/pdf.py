@@ -91,6 +91,15 @@ WORDS: dict[str, form.Words] = {
     "way_cheque": ("Cheque", "चेक"),
     "way_bank": ("Bank transfer", "बैंक ट्रांसफ़र"),
     "way_other": ("Other", "अन्य"),
+    "attendance": ("Attendance", "हाज़िरी"),
+    "batch": ("Batch", "बैच"),
+    "name": ("Name", "नाम"),
+    "present_days": ("Present", "उपस्थित"),
+    "legend": (
+        "P present · A absent · \u2013 not marked that day",
+        "P उपस्थित · A अनुपस्थित · \u2013 उस दिन दर्ज नहीं",
+    ),
+    "no_days": ("No day was marked in this month.", "इस महीने कोई दिन दर्ज नहीं हुआ।"),
 }
 
 
@@ -276,3 +285,32 @@ def document(row: IssuedDocument) -> bytes:
     context["logo"] = logo is not None
     template = {Kind.RECEIPT: "setu/pdf/receipt.html"}[Kind(row.kind)]
     return _document(template, language, context, files)
+
+
+def attendance_sheet(sheet: Any, year: int, month: int, language: str) -> bytes:
+    """A month of one batch on A4 across (slice 026 US3): a column per day of class."""
+    institute = sheet.batch.institute
+    with translation.override(language):
+        title = date_format(date(year, month, 1), "F Y")
+    context: dict[str, Any] = {
+        "institute": institute,
+        "sheet": sheet,
+        "title": title,
+        "days": [day.day for day in sheet.days],
+        "rows": [
+            (student, ["" if cell is None else "P" if cell else "A" for cell in cells], present)
+            for student, cells, present in sheet.rows
+        ],
+        "marked": len(sheet.days),
+        "letterhead": {
+            "name": institute.name,
+            "address": institute.address,
+            "phone": phone(institute.phone),
+        },
+    }
+    files: dict[str, File] = {}
+    logo = logo_of(institute)
+    if logo:
+        files["logo"] = (logo, "image/jpeg")
+    context["logo"] = logo is not None
+    return _document("setu/pdf/attendance.html", language, context, files)

@@ -67,6 +67,7 @@ def address(pattern: URLPattern, institute: Institute, target: dict[str, Any]) -
     }.get(rest.partition("/")[0])
     rest = rest.replace("<int:pk>", str(row.pk if row else 0))
     rest = rest.replace("<int:access>", str(target["access"].pk))
+    rest = rest.replace("<str:day>", documents.today().isoformat())
     return inside(institute, rest.replace("<int:paper>", str(target["photo"].pk)))
 
 
@@ -127,7 +128,12 @@ def test_visitors_are_asked_to_sign_in():
         rest = str(pattern.pattern)
         if view_of(pattern) in (OpenInstituteView, OpenPictureView):
             continue  # what anybody may read (`test_registering.py`, `test_pages.py`)
-        for part, value in [("<slug:slug>", "x"), ("<str:token>", "x"), ("<int:pk>", "1")]:
+        for part, value in [
+            ("<slug:slug>", "x"),
+            ("<str:token>", "x"),
+            ("<int:pk>", "1"),
+            ("<int:doc>", "1"),
+        ]:
             rest = rest.replace(part, value).replace("<str:code>", "x")
         inside_it = pattern in INSIDE
         url = address(pattern, there["institute"], there) if inside_it else HOME + rest

@@ -6,11 +6,12 @@ import type { Schemas } from "@moc/api-client";
 import { ErrorSummary, TextField } from "@/components/auth/fields";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
 import {
   addBatch,
   type Batch,
@@ -296,6 +297,16 @@ function BatchRow({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {batch.taken ? (
+            <Link
+              href={`/setu/${slug}/batches/${batch.id}`}
+              prefetch={false}
+              aria-label={t("attendanceNamed", { name })}
+              className={buttonClasses({ variant: "outline" })}
+            >
+              {t("attendance")}
+            </Link>
+          ) : null}
           {batch.taken ? (
             <Button
               variant="outline"

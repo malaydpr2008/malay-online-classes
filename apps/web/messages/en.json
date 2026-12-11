@@ -1188,7 +1188,11 @@
       "kind_off": "This institute doesn't use this paper. A head can switch it on under Documents → Settings.",
       "amount": "Write an amount from 1 to 10,00,000 rupees, without paise.",
       "receipt_date": "Choose today or a day of the last 30 days.",
-      "already_cancelled": "This paper was already cancelled."
+      "already_cancelled": "This paper was already cancelled.",
+      "future": "A day that hasn't come yet can't be marked.",
+      "day_closed": "This day is too old to change. Ask the head if it must be corrected.",
+      "empty": "This batch has no students on that day.",
+      "not_in_batch": "One of these students isn't in this batch any more. Open the day again."
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
@@ -1256,7 +1260,8 @@
         "courses": "Courses",
         "batches": "My batches",
         "page": "Public page",
-        "documents": "Documents"
+        "documents": "Documents",
+        "today": "Today"
       }
     },
     "overview": {
@@ -1423,7 +1428,9 @@
       "opened": "{name} is open again.",
       "delete": "Delete",
       "deleteNamed": "Delete {name}",
-      "deleted": "{name} was deleted."
+      "deleted": "{name} was deleted.",
+      "attendance": "Attendance",
+      "attendanceNamed": "Attendance of {name}"
     },
     "registrations": {
       "share": "Send the link",
@@ -1577,7 +1584,10 @@
       "takeBackSure": "{institute} can no longer see it, and it is deleted.",
       "takeBackYes": "Yes, take it back",
       "takenBack": "The registration was taken back.",
-      "gone": "This registration was already decided or taken back."
+      "gone": "This registration was already decided or taken back.",
+      "attendance": "Attendance",
+      "attendanceMonth": "{month}: present {present} of {marked} class days",
+      "absentOn": "Absent on {days}"
     },
     "join": {
       "title": "Your slip from the institute",
@@ -1752,6 +1762,34 @@
       "kindsUsed": "Papers this institute uses",
       "saveSettings": "Save",
       "settingsSaved": "Saved."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "today": "Today",
+      "todayIntro": "Batches with class today. Open one to mark who is absent.",
+      "noClass": "No batch has class today.",
+      "marked": "Marked · {absent, plural, =0 {nobody absent} one {# absent} other {# absent}}",
+      "notMarked": "Not marked yet",
+      "students": "{count, plural, one {# student} other {# students}}",
+      "gone": "This batch can't be opened. It may have been removed, or it isn't yours.",
+      "day": "Day",
+      "howTo": "Everybody starts as present. Tap a student who is absent, then press Save.",
+      "list": "Students of this batch",
+      "absent": "Absent",
+      "present": "Present",
+      "count": "{absent, plural, =0 {Nobody absent} one {# absent} other {# absent}} of {total}",
+      "save": "Save attendance",
+      "saved": "Attendance saved: {absent, plural, =0 {nobody absent} one {# absent} other {# absent}}.",
+      "savedBy": "Last saved by {name}, {at}",
+      "former": "a former member",
+      "closed": "This day can't be changed any more. Ask the head if it must be corrected.",
+      "nobody": "Nobody was in this batch on that day.",
+      "sheet": "Month sheet",
+      "month": "Month",
+      "sheetPdf": "Download the sheet (PDF)",
+      "sheetExcel": "Download for Excel",
+      "backCourses": "Back to courses",
+      "backToday": "Back to today"
     }
   },
   "setuAbout": {

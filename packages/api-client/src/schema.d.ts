@@ -68,6 +68,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/check/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description `GET /api/v1/check/{code}/`: is a printed paper real? (slice 026, research R3)
+         *
+         *     Anybody may ask. Every unknown code gets the same answer, and one address may ask 30 times an
+         *     hour, so codes can't be found by trying.
+         */
+        get: operations["check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cms/pages/paths/": {
         parameters: {
             query?: never;
@@ -1312,6 +1334,109 @@ export interface paths {
         patch: operations["setu_courses_update"];
         trace?: never;
     };
+    "/api/v1/setu/institutes/{slug}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_documents_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/documents/{id}.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_documents_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/documents/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_documents_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/documents/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_documents_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/documents/receipts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        post: operations["setu_receipts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/documents/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        get: operations["setu_documents_settings"];
+        /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
+        put: operations["setu_documents_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/institutes/{slug}/form.pdf": {
         parameters: {
             query?: never;
@@ -1484,6 +1609,23 @@ export interface paths {
         head?: never;
         /** @description Order of refusals: not one of its people 404 · gate 403 · role 403 · paused 409. */
         patch: operations["setu_people_update"];
+        trace?: never;
+    };
+    "/api/v1/setu/institutes/{slug}/receipts.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Receipts as rows for Excel; each download is written down for the heads. */
+        get: operations["setu_receipts_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/setu/institutes/{slug}/records/": {
@@ -2572,6 +2714,9 @@ export interface components {
             options: components["schemas"]["CommonOptions"];
             title: string;
         };
+        CancelRequest: {
+            reason: string;
+        };
         CaptionTrack: {
             /** @description Language name in the requested locale */
             label: string;
@@ -2631,6 +2776,19 @@ export interface components {
             content_locale: components["schemas"]["LanguageEnum"];
             slug: string;
             title: string;
+        };
+        /** @description The public check of a printed paper (slice 026 research R3): five facts, never a person. */
+        Check: {
+            /** Format: date */
+            cancelled_on: string | null;
+            /** Format: date */
+            date: string;
+            /** @description Who issued it: a name only */
+            issuer: string;
+            /** @description receipt, admission, studies, card; later more */
+            kind: string;
+            number: string;
+            valid: boolean;
         };
         CheckResult: {
             /** @description Error detail; present only in DEBUG or for staff requests. */
@@ -3202,12 +3360,74 @@ export interface components {
             /** @enum {string} */
             style: "line" | "dots" | "wave" | "space";
         };
+        /** @description One line of the list. Never an amount: nothing to add up (FR-005). */
+        Document: {
+            cancelled: boolean;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            cancelled_by: string | null;
+            /** @description As printed, for the check */
+            code: string;
+            /** Format: date */
+            date: string;
+            id: number;
+            kind: components["schemas"]["DocumentKindEnum"];
+            language: components["schemas"]["LanguageEnum"];
+            /** Format: date-time */
+            made_at: string;
+            made_by: string | null;
+            /** @description Received from, or the student */
+            name: string;
+            number: string;
+            reason: string;
+            student: number | null;
+            /** @description What the paper prints, fixed when it was made */
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `receipt` - Receipt
+         *     * `admission` - Admission letter
+         *     * `studies` - "Studies here" letter
+         *     * `card` - Identity card
+         * @enum {string}
+         */
+        DocumentKindEnum: "receipt" | "admission" | "studies" | "card";
         DocumentRef: {
             extension: string;
             size_bytes: number;
             title: string;
             /** @description Download URL (public content only) */
             url: string;
+        };
+        /** @description One line of the list. Never an amount: nothing to add up (FR-005). */
+        DocumentRow: {
+            cancelled: boolean;
+            /** Format: date */
+            date: string;
+            id: number;
+            kind: components["schemas"]["DocumentKindEnum"];
+            /** @description Received from, or the student */
+            name: string;
+            number: string;
+            student: number | null;
+        };
+        Documents: {
+            pages: number;
+            rows: components["schemas"]["DocumentRow"][];
+        };
+        DocumentSettings: {
+            kinds: components["schemas"]["DocumentKindEnum"][];
+            receipt_note: string;
+            signer_name: string;
+            signer_title: string;
+        };
+        DocumentSettingsRequest: {
+            kinds: components["schemas"]["DocumentKindEnum"][];
+            receipt_note: string;
+            signer_name: string;
+            signer_title: string;
         };
         DonationIntentCreated: {
             ok: boolean;
@@ -3577,9 +3797,14 @@ export interface components {
          *     * `page_sent` - Public page sent for the check
          *     * `page_published` - Public page published
          *     * `page_returned` - Public page sent back
+         *     * `document_made` - Document made
+         *     * `document_cancelled` - Document cancelled
+         *     * `documents_set` - Document settings changed
+         *     * `receipts_downloaded` - Receipt list downloaded
+         *     * `attendance_downloaded` - Attendance downloaded
          * @enum {string}
          */
-        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded" | "page_sent" | "page_published" | "page_returned";
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded" | "page_sent" | "page_published" | "page_returned" | "document_made" | "document_cancelled" | "documents_set" | "receipts_downloaded" | "attendance_downloaded";
         /**
          * @description * `head` - Head
          *     * `front_desk` - Front desk
@@ -3936,6 +4161,10 @@ export interface components {
                 url: string;
             }[];
             options: components["schemas"]["CommonOptions"];
+        };
+        Made: {
+            id: number;
+            number: string;
         };
         Marker: {
             label: string;
@@ -4493,6 +4722,15 @@ export interface components {
             course_key: string;
             progress: components["schemas"]["CourseProgressSummary"];
         };
+        /**
+         * @description * `cash` - Cash
+         *     * `upi` - UPI
+         *     * `cheque` - Cheque
+         *     * `bank` - Bank transfer
+         *     * `other` - Other
+         * @enum {string}
+         */
+        PaymentWayEnum: "cash" | "upi" | "cheque" | "bank" | "other";
         Person: {
             /** @description For heads only */
             email: string | null;
@@ -4750,6 +4988,18 @@ export interface components {
         };
         ReasonRequest: {
             reason: string;
+        };
+        ReceiptWriteRequest: {
+            /** Format: date */
+            date?: string;
+            language: components["schemas"]["LanguageEnum"];
+            purpose: string;
+            received_from: string;
+            /** @default  */
+            reference: string;
+            rupees: number;
+            student?: number | null;
+            way: components["schemas"]["PaymentWayEnum"];
         };
         Record: {
             action: components["schemas"]["InstituteRecordEnum"];
@@ -5374,9 +5624,10 @@ export interface components {
          *     * `back` - Came back
          *     * `connected` - Account connected
          *     * `disconnected` - Account removed
+         *     * `document` - Document made
          * @enum {string}
          */
-        StudentLogEnum: "added" | "opened" | "changed" | "batch" | "paper_added" | "paper_removed" | "slip" | "left" | "back" | "connected" | "disconnected";
+        StudentLogEnum: "added" | "opened" | "changed" | "batch" | "paper_added" | "paper_removed" | "slip" | "left" | "back" | "connected" | "disconnected" | "document";
         StudentPaper: {
             id: number;
             kind: components["schemas"]["StudentPaperKindEnum"];
@@ -5977,6 +6228,34 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Feed"];
                 };
+            };
+        };
+    };
+    check_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Check"];
+                };
+            };
+            /** @description No document */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8810,6 +9089,197 @@ export interface operations {
             };
         };
     };
+    setu_documents_list: {
+        parameters: {
+            query?: {
+                cancelled?: boolean;
+                kind?: "admission" | "card" | "receipt" | "studies";
+                /** @description YYYY-MM */
+                month?: string;
+                page?: number;
+                /** @description Name or number */
+                q?: string;
+                student?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Documents"];
+                };
+            };
+        };
+    };
+    setu_documents_pdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    setu_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    setu_documents_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelRequest"];
+                "multipart/form-data": components["schemas"]["CancelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_receipts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReceiptWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description `code`: which rule said no */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_documents_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSettings"];
+                };
+            };
+        };
+    };
+    setu_documents_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentSettingsRequest"];
+                "multipart/form-data": components["schemas"]["DocumentSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSettings"];
+                };
+            };
+        };
+    };
     setu_form_pdf: {
         parameters: {
             query?: {
@@ -9168,6 +9638,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setu_receipts_download: {
+        parameters: {
+            query?: {
+                from?: string;
+                language?: "en" | "hi";
+                to?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
             };
         };
     };

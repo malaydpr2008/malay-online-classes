@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import {
   getMyRegistrations,
   getMyStudents,
+  myDocumentAddress,
   type MyRegistration,
   type MyStudent,
   takeBackRegistration,
@@ -111,7 +112,61 @@ function StudentCard({ student }: { student: MyStudent }) {
           {student.phone}
         </a>
       </p>
+      <FamilyAttendance student={student} />
+      <FamilyPapers student={student} />
     </li>
+  );
+}
+
+/** This month and the last one (026 US4). */
+function FamilyAttendance({ student }: { student: MyStudent }) {
+  const t = useTranslations("setu.mine");
+  const locale = useLocale();
+  const day = useDay();
+  const months = student.attendance.filter((month) => month.marked > 0);
+  if (!months.length) return null;
+  const name = (month: string) =>
+    new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric" }).format(
+      new Date(`${month}-15T12:00:00`),
+    );
+  return (
+    <div className="space-y-1 text-text" data-testid="setu-my-attendance">
+      <p className="font-semibold">{t("attendance")}</p>
+      {months.map((month) => (
+        <p key={month.month}>
+          {t("attendanceMonth", { month: name(month.month), present: month.present, marked: month.marked })}
+          {month.absent_days.length ? (
+            <span className="block text-sm text-muted">
+              {t("absentOn", { days: month.absent_days.map((one) => day(`${one}T12:00:00`)).join(", ") })}
+            </span>
+          ) : null}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** The student's own papers that aren't cancelled (026 FR-010). */
+function FamilyPapers({ student }: { student: MyStudent }) {
+  const t = useTranslations("setu");
+  const day = useDay();
+  if (!student.documents.length) return null;
+  return (
+    <div className="space-y-1 text-text">
+      <p className="font-semibold">{t("documents.title")}</p>
+      <ul>
+        {student.documents.map((paper) => (
+          <li key={paper.id}>
+            <a
+              href={myDocumentAddress(student.id, paper.id)}
+              className="inline-flex min-h-11 items-center font-semibold underline"
+            >
+              {t(`documents.kinds.${paper.kind}`)} {paper.number} · {day(`${paper.date}T12:00:00`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
