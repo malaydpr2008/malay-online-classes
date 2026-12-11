@@ -175,6 +175,28 @@ TEXTS: dict[str, tuple[str, str]] = {
         "{person} accepted an invitation to {name}: {roles}.\n\nNot the right person? {url}",
         "{person} ने {name} का निमंत्रण स्वीकार किया: {roles}।\n\nसही व्यक्ति नहीं है? {url}",
     ),
+    "setu_page_sent_subject": (
+        "A public page to check: {name}",
+        "एक सार्वजनिक पेज जाँचना है: {name}",
+    ),
+    "setu_page_sent": (
+        "{name} sent its public page for your check. Look at it and publish it: {url}",
+        "{name} ने अपना सार्वजनिक पेज जाँच के लिए भेजा है। देखें और प्रकाशित करें: {url}",
+    ),
+    "setu_page_live_subject": ("The page of {name} is public", "{name} का पेज सार्वजनिक है"),
+    "setu_page_live": (
+        "The page of {name} is public now. Share it: {url}",
+        "{name} का पेज अब सार्वजनिक है। इसे साझा करें: {url}",
+    ),
+    "setu_page_returned_subject": (
+        "Please change the page of {name}",
+        "{name} का पेज कृपया बदलें",
+    ),
+    "setu_page_returned": (
+        "The page of {name} can't be public yet. The reason: {reason}\n\n"
+        "Change it and send it again: {url}",
+        "{name} का पेज अभी सार्वजनिक नहीं हो सकता। कारण: {reason}\n\nइसे बदलें और दोबारा भेजें: {url}",
+    ),
     # slice 025: never the student's name, age or phone
     "setu_reg_new_subject": ("New registration at {name}", "{name} में नया पंजीकरण"),
     "setu_reg_new": (

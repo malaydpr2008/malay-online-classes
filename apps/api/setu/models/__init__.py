@@ -13,6 +13,7 @@ from .institutes import (
     StepCode,
     in_order,
 )
+from .pages import PagePicture, PublicPage
 from .students import (
     Batch,
     Course,
@@ -34,8 +35,10 @@ __all__ = [
     "Institute",
     "Invite",
     "JoinCode",
+    "PagePicture",
     "Paper",
     "Person",
+    "PublicPage",
     "Record",
     "Registration",
     "Role",

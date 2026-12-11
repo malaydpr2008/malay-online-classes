@@ -253,6 +253,8 @@ SPECTACULAR_SETTINGS = {
         "StudentRelationEnum": "setu.models.StudentAccess.Relation",
         "StudentPaperKindEnum": "setu.models.StudentPaper.Kind",
         "StudentLogEnum": "setu.models.StudentLog.Action",
+        "PublicPageStateEnum": "setu.models.PublicPage.State",
+        "PagePictureKindEnum": "setu.models.PagePicture.Kind",
         "FormItemKindEnum": "setu.shapes.KINDS",
         "FormQuestionKindEnum": "setu.shapes.OWN_KINDS",
         "InstituteGateEnum": ["telegram", "code", "open"],

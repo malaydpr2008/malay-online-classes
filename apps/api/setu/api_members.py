@@ -14,7 +14,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import form, registrations, slips
+from . import form, pages, registrations, slips
 from .api import SetuView, _user
 from .api_students import checked, typed_in
 from .models import Course, Institute, Registration, StudentAccess
@@ -55,6 +55,7 @@ class OpenInstituteView(SetuView):
             "courses": Course.objects.of(institute).filter(in_form=True),
             "parts": form.described(institute),
             "agreement": {"en": form.AGREEMENT[0], "hi": form.AGREEMENT[1]},
+            "page": pages.public(institute),
         }
         return Response(OpenInstituteSerializer(body).data)
 

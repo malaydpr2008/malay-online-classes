@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import api, api_members, api_students
+from . import api, api_members, api_pages, api_students
 
 urlpatterns = [
     path("", api.OverviewView.as_view(), name="setu"),
@@ -25,6 +25,11 @@ urlpatterns = [
     # slice 025
     path("open/<slug:slug>/", api_members.OpenInstituteView.as_view(), name="setu-open"),
     path("open/<slug:slug>/registrations/", api_members.SendView.as_view(), name="setu-send"),
+    path(
+        "open/<slug:slug>/pictures/<int:pk>/",
+        api_pages.OpenPictureView.as_view(),
+        name="setu-open-picture",
+    ),
     path("my/registrations/", api_members.MyRegistrationsView.as_view(), name="setu-mine"),
     path("my/registrations/<int:pk>/", api_members.MyRegistrationView.as_view(), name="setu-my"),
     path("my/students/", api_members.MyStudentsView.as_view(), name="setu-my-students"),
@@ -40,6 +45,10 @@ urlpatterns = [
             ("batches/<int:pk>/photos/<int:paper>/", api_students.BatchPhotoView, "batch-photo"),
             ("form/", api_students.FormView, "form"),
             ("form.pdf", api_students.FormPdfView, "form-pdf"),
+            ("page/", api_pages.PageView, "page"),
+            ("page/send/", api_pages.PageSendView, "page-send"),
+            ("page/pictures/", api_pages.PageFilesView, "page-pictures"),
+            ("page/pictures/<int:pk>/", api_pages.PageFileView, "page-picture"),
             ("registrations/", api_students.RegistrationsView, "registrations"),
             ("registrations/<int:pk>/", api_students.RegistrationView, "registration"),
             ("registrations/<int:pk>/contact/", api_students.RegistrationContactView, "contact"),

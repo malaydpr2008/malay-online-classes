@@ -6,10 +6,19 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from accounts.models import User
+from accounts.models import User, e164_validator
+from accounts.phones import normalize
 
 from . import form
-from .models import Registration, Student, StudentAccess, StudentLog, StudentPaper
+from .models import (
+    PagePicture,
+    PublicPage,
+    Registration,
+    Student,
+    StudentAccess,
+    StudentLog,
+    StudentPaper,
+)
 
 KINDS = ["text", "long", "date", "phone", "choice", "yes_no"]
 OWN_KINDS = ["text", "choice", "yes_no"]
@@ -273,6 +282,71 @@ class OpenCourseSerializer(serializers.Serializer):
     subjects = serializers.ListField(child=serializers.CharField())
 
 
+class PageFileSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    width = serializers.IntegerField()
+    height = serializers.IntegerField()
+
+
+class PageFileFormSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=PagePicture.Kind.choices)
+    file = serializers.FileField()
+
+
+class PagePictureSerializer(PageFileSerializer):
+    text = serializers.CharField(help_text="What the picture shows")
+
+
+class PageTeacherSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80)
+    teaches = serializers.CharField(max_length=120, allow_blank=True, default="")
+
+
+class PagePictureRefSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    text = serializers.CharField(max_length=150)
+
+
+class PageContentSerializer(serializers.Serializer):
+    """What the institute writes. Plain text: no links, no prices, no way to pay (V4)."""
+
+    about = serializers.CharField(max_length=3000, allow_blank=True)
+    hours = serializers.CharField(max_length=200, allow_blank=True)
+    whatsapp = serializers.CharField(max_length=32, allow_blank=True)
+    teachers = PageTeacherSerializer(many=True, max_length=20)
+    teachers_agreed = serializers.BooleanField(help_text="Everybody named here agreed")
+    logo = serializers.IntegerField(allow_null=True)
+    pictures = PagePictureRefSerializer(many=True, max_length=8)
+
+    def validate_whatsapp(self, value: str) -> str:
+        if not value:
+            return ""
+        phone = normalize(value)
+        e164_validator(phone)
+        return phone
+
+
+class PublicPageSerializer(serializers.Serializer):
+    """The page as a visitor sees it."""
+
+    about = serializers.CharField()
+    hours = serializers.CharField()
+    whatsapp = serializers.CharField()
+    address = serializers.CharField()
+    phone = serializers.CharField()
+    teachers = PageTeacherSerializer(many=True)
+    logo = PageFileSerializer(allow_null=True)
+    pictures = PagePictureSerializer(many=True)
+
+
+class PageSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=PublicPage.State.choices)
+    reason = serializers.CharField()
+    public = serializers.BooleanField(help_text="An older or this version is public now")
+    content = PageContentSerializer()
+    shown = PublicPageSerializer(help_text="`content` as a visitor would see it")
+
+
 class OpenInstituteSerializer(serializers.Serializer):
     """What anybody reads before they register. No batches, seats or prices (V4, V5)."""
 
@@ -281,6 +355,7 @@ class OpenInstituteSerializer(serializers.Serializer):
     courses = OpenCourseSerializer(many=True)
     parts = FormPartSerializer(many=True)
     agreement = WordsSerializer()
+    page = PublicPageSerializer(allow_null=True, help_text="Null until the owner published one")
 
 
 class SendSerializer(FilledSerializer):

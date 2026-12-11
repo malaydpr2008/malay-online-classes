@@ -253,6 +253,9 @@ class Record(AppendOnlyModel):
         FORM_CHANGED = "form_changed", "Registration form changed"
         STUDENT_DELETED = "student_deleted", "Student deleted"
         STUDENTS_DOWNLOADED = "students_downloaded", "Student list downloaded"
+        PAGE_SENT = "page_sent", "Public page sent for the check"
+        PAGE_PUBLISHED = "page_published", "Public page published"
+        PAGE_RETURNED = "page_returned", "Public page sent back"
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
     action = models.CharField(max_length=20, choices=Action.choices)

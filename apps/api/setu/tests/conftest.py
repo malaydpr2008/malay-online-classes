@@ -15,7 +15,7 @@ from rest_framework.test import APIClient
 
 from accounts import roles
 from accounts.models import User
-from setu import courses, form, registrations, student_papers, students
+from setu import courses, form, pages, registrations, student_papers, students
 from setu.models import Institute, Person
 from telegram.models import TelegramAccount
 
@@ -155,4 +155,5 @@ def student_in(institute: Institute) -> dict[str, Any]:
         "parent": parent,
         "registration": waits,
         "photo": picture,
+        "page_picture": pages.add_picture(institute, "picture", photo((30, 20))),
     }
