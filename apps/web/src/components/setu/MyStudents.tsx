@@ -107,7 +107,7 @@ function StudentCard({ student }: { student: MyStudent }) {
       )}
       <p className="text-sm text-text">
         {t("phone")}{" "}
-        <a href={`tel:${student.phone}`} className="font-semibold underline">
+        <a href={`tel:${student.phone}`} className="inline-flex min-h-11 items-center font-semibold underline">
           {student.phone}
         </a>
       </p>

@@ -202,7 +202,10 @@ export function AnswerList({ parts, answers }: { parts: readonly FormPart[]; ans
                   <dt className="text-sm text-muted">{words(item.label)}</dt>
                   <dd className="break-words text-text">
                     {item.kind === "phone" ? (
-                      <a href={`tel:${shown(item)}`} className="font-semibold underline">
+                      <a
+                        href={`tel:${shown(item)}`}
+                        className="inline-flex min-h-11 items-center font-semibold underline"
+                      >
                         {shown(item)}
                       </a>
                     ) : (
