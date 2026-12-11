@@ -31,4 +31,4 @@ Built as slice 024 was: the code is written on the first PC, every check runs on
   logo and a type taken from the wrong place. Both repaired.
 - Screenshots of the editor, the public page in both languages and the owner's check were looked at.
 - The full run of PR #45 found that the open page wasn't explained to the lost content guard. The quick run includes this guard
-  now.
+  now. Quick run 48797596938 after these repairs: all jobs passed.
