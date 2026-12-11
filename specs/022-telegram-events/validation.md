@@ -11,7 +11,7 @@ test or Docker run there).
 | SC-002 nobody twice, nobody after `/stop` | `test_member_delivery.py` | ✅ |
 | SC-003 the numbers equal the answers | `test_answers.py` | ✅ |
 | SC-004 each reminder once, on time | `test_reminders.py` | ✅ |
-| SC-005 from the menu, by buttons | `e2e/workspace-telegram-events.spec.ts`, `e2e/workspace-telegram-messages.spec.ts`; the owner | ✅ E2E; the owner's try ⏳ |
+| SC-005 from the menu, by buttons | `e2e/workspace-telegram-events.spec.ts`, `e2e/workspace-telegram-messages.spec.ts`; the owner | ✅ E2E and the owner |
 | SC-006 earlier tests and budgets | CI | ✅ |
 
 ## CI
@@ -31,3 +31,6 @@ PR #41, `v2026.12.11`, live 2026-12-10 22:14:49 UTC. Watched from outside, every
 replaced pages waited: up to 4.3 s at 22:13:41 and up to 10.0 s at 22:14:49.
 
 ## Owner
+
+2026-12-11, on the live site with the real Telegram (`v2026.12.11`), by the steps of quickstart.md: the owner reports "all
+working".

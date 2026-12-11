@@ -35,4 +35,4 @@
 - [x] T021 Attention, quick action, dashboard query ceiling
 - [x] T022 Docs: CLAUDE.md, `docs/10` (§5, §6, §7, decisions O8), `docs/03`, `docs/04`, `docs/05`, `docs/09-ops.md`, roadmap
 - [x] T023 Look at the E2E screenshots; `full-ci` green; validation.md; merge; watch the deploy from outside
-- [ ] T024 The owner's try (quickstart)
+- [x] T024 The owner's try (quickstart)
