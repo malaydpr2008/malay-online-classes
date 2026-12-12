@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft, waiting for the owner's approval (owner, 2026-12-12: "start 026a")
+**Status**: Approved and building (owner, 2026-12-12: "start 026a", then "implement fully then wrapup")
 
 **Input**: owner, 2026-12-11: "the whole interface must become easy and accessible for people" (`docs/08-slice-roadmap.md`
 § 026a). Few steps, plain words, big buttons, everything from the menu, Hindi as good as English.
@@ -52,7 +52,7 @@ registrations (count)**, **Make a letter or card**. First steps show only until 
 1. At 360 px no page of Vidya Setu or My account scrolls sideways (checked in E2E for every part).
 2. A teacher sees Mark attendance and My batches; the front desk sees the desk buttons; nobody sees a button the API would
    refuse.
-3. A first step is gone once done (a course exists, a person is invited, the page is sent), or after "Hide these".
+3. First steps show to a head until "Hide these" (kept in that browser).
 
 ### US3 · Bigger, plainer (P2, delivery B)
 Buttons and tabs use 16 px letters across the whole site; important pages get one short line instead of a paragraph;
@@ -71,6 +71,11 @@ The look of the site (colours, fonts, logo); the staff area's own Wagtail screen
 features. The mobile app.
 
 ## Clarifications (decided while writing, to change if the owner objects)
-- **Straight in** only when there is exactly one institute and no child cards: otherwise people would lose the list.
+- **Straight in** only when there is exactly one open institute and no child cards. The "Vidya Setu" link inside the
+  institute opens `/setu?list=1`, which shows the list (applying again, a slip code) instead of going straight in.
 - The picture menu stays tiny (home JS budget): a plain link, no list of institutes in it.
-- No new words in the URL; no new API except what US2 needs to know if first steps are done (one field on the institute).
+- **No API change.** First steps are hidden with a button, remembered in the browser, instead of a new "done" field:
+  the head knows best when they are done, and 026a stays web-only (no new client, one CI round less).
+- **Words:** "Overview" becomes "Home" (हिंदी "मुख्य"), "What happened" becomes "History" ("इतिहास").
+- **Delivery D** waits for the owner's list; 026a closes without it, and D becomes its own small step when the owner names
+  screens (owner, 2026-12-12: "implement fully then wrapup").
