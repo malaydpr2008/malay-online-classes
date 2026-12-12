@@ -289,7 +289,7 @@ test("an institute from the application to its first colleague", async ({ page: 
 
     // ── the front desk accepts ──
     await ready(colleague, inside);
-    await expect(desk).toContainText("1 new registration");
+    await expect(desk.getByRole("link", { name: `${t.overview.work.registrations} 1 new` })).toBeVisible(); // 026a
     await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
     await accessible(colleague, "registrations");
     await desk.getByRole("link", { name: "Look at Meena Shah" }).click();

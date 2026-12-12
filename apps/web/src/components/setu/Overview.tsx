@@ -72,7 +72,7 @@ export function Overview() {
                     className: "min-h-14 w-full justify-between text-lg",
                   })}
                 >
-                  <span>{t(`work.${key}`)}</span>
+                  <span>{t(`work.${key}`)}</span>{" "}
                   {key === "registrations" && waiting ? (
                     <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm text-on-accent">
                       {t("newCount", { count: waiting })}
