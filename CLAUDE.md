@@ -484,6 +484,9 @@ over everything else.
   address) and nothing caches it but the server's own key, cleared on cancel. Letterhead and QR: `pdf/document.html`.
 - **Attendance (026, `attendance.py`):** a `ClassDay` with one `Mark` per student; every save appends a `ClassDayLog`.
   A teacher may change today and yesterday (`TEACHER_DAYS`); the head and front desk any past day, never one ahead.
+- **Easy to use (026a, owner):** every Vidya Setu page fits a 360 px phone without sideways scrolling (`setu.spec.ts`
+  `accessible()` checks it), daily work starts from the institute's home buttons, intros stay ≤ 120 letters
+  (`short-intros.test.ts`), `md` buttons are 16 px. Plain words, both languages changed together.
 - Staff menu Vidya Setu: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
   an institute".
 
