@@ -2,7 +2,8 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { LanguageToggle } from "./LanguageToggle";
 import type { NavItem } from "@/config/nav";
 import { NavLinks } from "./NavLinks";
@@ -12,6 +13,12 @@ import { ThemeToggle } from "./ThemeToggle";
 export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose: () => void; navItems: NavItem[] }) {
   const t = useTranslations();
   const ref = useRef<HTMLDialogElement>(null);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    // the session the shell script asked for once per page load (005 research R2): no new request
+    void (window as unknown as { mocSession?: Promise<unknown> }).mocSession?.then((user) => setSignedIn(!!user));
+  }, []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -49,6 +56,23 @@ export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose:
       </div>
       <nav aria-label={t("nav.primaryLabel")} className="overflow-y-auto px-3 py-3">
         <NavLinks items={navItems} variant="sheet" onNavigate={() => ref.current?.close()} />
+        {signedIn ? (
+          // 026a: Vidya Setu and My account one tap from the phone Menu
+          <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
+            {(["/setu", "/me"] as const).map((href) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  prefetch={false}
+                  onClick={() => ref.current?.close()}
+                  className="flex min-h-11 items-center rounded-md px-3 text-lg font-medium text-muted hover:bg-surface-2 hover:text-text"
+                >
+                  {t(href === "/setu" ? "common.vidyaSetu" : "common.myAccount")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <LanguageToggle className="border border-border" />

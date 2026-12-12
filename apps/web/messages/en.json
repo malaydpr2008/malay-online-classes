@@ -10,7 +10,8 @@
     "signOut": "Sign out",
     "accountMenu": "Account menu",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "vidyaSetu": "Vidya Setu"
   },
   "nav": {
     "primaryLabel": "Main",
@@ -216,7 +217,7 @@
       "lastMethod": "This is your only way to sign in. Set a password before disconnecting it.",
       "connect": "Connect {provider}",
       "twoFactorTitle": "Two-step verification",
-      "twoFactorIntro": "Add a second step when you sign in: a 6-digit code from an authenticator app such as Google Authenticator or Microsoft Authenticator.",
+      "twoFactorIntro": "A second step at sign-in: a 6-digit code from an app such as Google Authenticator.",
       "twoFactorOn": "Two-step verification is on.",
       "twoFactorOff": "Two-step verification is off.",
       "setUp": "Set up two-step verification",
@@ -320,7 +321,7 @@
       "title": "Telegram",
       "cardBody": "Get updates from us on Telegram, and verify your phone number in one tap. This is optional.",
       "cardOpen": "Open Telegram settings",
-      "intro": "Connect your Telegram to hear about new classes, lessons and announcements. This is optional: everything on the website works without it.",
+      "intro": "Connect Telegram to hear about new classes and lessons. You can skip it: the website works without it.",
       "loading": "Loading…",
       "loadFailed": "We couldn’t load this page. Reload it to try again.",
       "unavailable": "Telegram isn’t available for your account yet.",
@@ -1253,10 +1254,10 @@
       "yourRoles": "You are: {roles}",
       "nav": {
         "label": "Parts of the institute",
-        "overview": "Overview",
+        "overview": "Home",
         "people": "People",
         "details": "Details",
-        "records": "What happened",
+        "records": "History",
         "registrations": "Registrations",
         "students": "Students",
         "courses": "Courses",
@@ -1267,23 +1268,31 @@
       }
     },
     "overview": {
-      "title": "Overview",
+      "title": "Home",
       "firstTitle": "First steps",
       "invite": "Invite the people who work with you",
       "inviteBody": "Front desk, page manager and teachers.",
       "details": "Check your address and phone",
       "detailsBody": "They will be on your papers and your public page.",
-      "soonTitle": "Coming soon",
-      "soonBody": "Your events and programs. We tell you when they are here.",
       "go": "Go there",
       "course": "Add your courses and batches",
       "courseBody": "People choose a course when they register.",
       "send": "Send your registration link",
       "sendBody": "On WhatsApp, to students and parents.",
-      "newRegistrations": "{count, plural, one {# new registration} other {# new registrations}}",
-      "look": "Look at them",
       "page": "Make your public page",
-      "pageBody": "What you do, pictures and teachers. We look at it before it is public."
+      "pageBody": "What you do, pictures and teachers. We look at it before it is public.",
+      "workTitle": "Today's work",
+      "work": {
+        "attendance": "Mark attendance",
+        "receipt": "New receipt",
+        "student": "Add a student",
+        "registrations": "Registrations",
+        "papers": "Letters and cards",
+        "batches": "My batches",
+        "page": "Public page"
+      },
+      "newCount": "{count} new",
+      "hide": "Hide these"
     },
     "people": {
       "title": "People",
@@ -1435,7 +1444,7 @@
       "attendanceNamed": "Attendance of {name}",
       "cards": "Identity cards",
       "cardsNamed": "Identity cards for {name}",
-      "cardsIntro": "Makes a new card for every student of this batch, 10 on each A4 sheet with lines to cut. Each student's earlier card stops being valid.",
+      "cardsIntro": "A new card for each student, 10 on an A4 sheet. Each student's old card stops working.",
       "validUntil": "Valid until",
       "validUntilHint": "Leave empty for 31 March, the end of this year.",
       "language": "Language of the cards",
@@ -1689,7 +1698,7 @@
     },
     "documents": {
       "title": "Documents",
-      "intro": "Receipts and other papers of the institute. Each has a number and a QR code that anybody can scan to see that it is real. A paper is never changed: a wrong one is cancelled, and its number stays.",
+      "intro": "Receipts and papers. Each has a number and a QR code anybody can scan. A wrong paper is cancelled, not changed.",
       "firstSettings": "Before the first paper, write who signs them and choose the papers you use.",
       "askHead": "The head hasn't set up the papers yet. Please ask the head.",
       "settings": "Settings",

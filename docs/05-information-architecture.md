@@ -30,7 +30,8 @@
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
 /vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
-/setu                     My institutes and applications (slice 024); /setu/apply, /setu/apply/{slug},
+/setu                     My institutes and applications (slice 024); one open institute and no children opens it
+                          straight away unless ?list (026a); /setu/apply, /setu/apply/{slug},
                           /setu/invite/{token}; slice 025: /setu/my/{id} (correct a registration), /setu/join,
                           /setu/join/{code} (the slip)
 /setu/{slug}              Inside an institute: overview, /people, /details, /records; slice 025: /courses,

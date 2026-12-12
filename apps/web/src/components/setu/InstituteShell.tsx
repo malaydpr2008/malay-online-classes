@@ -100,15 +100,21 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
   const parts = PARTS.filter(({ key, roles }) => (!roles.length || has(roles)) && !(key === "batches" && isDesk));
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6" data-testid="setu-institute">
-      <p className="text-sm">
-        <Link href="/setu" prefetch={false} className="font-semibold text-text underline">
+      <p className="text-base">
+        <Link
+          href={{ pathname: "/setu", query: { list: "1" } }}
+          prefetch={false}
+          className="inline-flex min-h-11 items-center font-semibold text-text underline"
+        >
+          <span aria-hidden="true">←&nbsp;</span>
           {t("title")}
         </Link>
       </p>
       <h1 className="mt-1 text-3xl font-bold break-words text-text">{institute.name}</h1>
       <p className="mt-1 text-muted">{t("shell.yourRoles", { roles: roleNames(institute.roles) })}</p>
       {open ? (
-        <nav aria-label={t("shell.nav.label")} className="mt-6 flex gap-1 overflow-x-auto border-b border-border">
+        // 026a: the parts wrap onto more lines, so on a phone all of them are seen (no sideways strip)
+        <nav aria-label={t("shell.nav.label")} className="mt-6 flex flex-wrap gap-1 border-b border-border pb-2">
           {parts.map(({ path, key }) => {
             const href = `/setu/${slug}${path}`;
             const active = pathname === href || (path !== "" && pathname.startsWith(`${href}/`));
@@ -118,8 +124,8 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
                 href={href}
                 prefetch={false}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${
-                  active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
+                className={`inline-flex min-h-11 items-center rounded-md px-3 text-base font-semibold whitespace-nowrap ${
+                  active ? "bg-accent-soft text-text" : "text-muted hover:bg-surface-2 hover:text-text"
                 }`}
               >
                 {t(`shell.nav.${key}`)}
