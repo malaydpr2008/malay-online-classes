@@ -41,7 +41,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 023 | Automatic Telegram posts for new courses, lessons, articles and Answers | 021 | ✅ (`specs/023-automatic-posts/`) |
 | 024 | Vidya Setu opens: institutes apply, the owner approves, people and roles, separate records, codes by Telegram | 020 | ✅ (`specs/024-vidya-setu/`) |
 | 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | ✅ (`specs/025-vidya-setu-students/`) |
-| 026 | Institute documents (receipts, letters, identity cards, the check by QR) and attendance; no certificates | 025 | 🟨 (`specs/026-vidya-setu-documents/`; latest 2027-02-25) |
+| 026 | Institute documents (receipts, letters, identity cards, the check by QR) and attendance; no certificates | 025 | ✅ (`specs/026-vidya-setu-documents/`; merged 2026-12-11, PR #52; the owner's try with Shreeji owed) |
 | 026a | Easier to use: website, My account, Vidya Setu, staff area (owner, 2026-12-11) | 026, owner: which screens felt hard | ⬜ (before Shreeji starts on 2027-03-01) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
 | 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
