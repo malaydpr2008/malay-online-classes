@@ -20,6 +20,9 @@
   CMS catch-all: `generateStaticParams` leaves `/institute/{one}` to its own route).
 - API: Ruff, Ruff format, mypy (777 files), pytest for `setu`, `institute`, `cms/tests/test_models.py`, `workspace`,
   `telegram`, `core/tests/test_no_lost_content.py`.
+- The joining slip's reference pictures (`setu/tests/pictures/slip-{en,hi}.png`) were kept anew after a look: the
+  address on the slip is now `/institute/join`, and the letterhead line of slice 026 (street address) had not been
+  taken into the old pictures.
 - Not decisive here: `test_no_lost_content.py` cases that reach semantic search fail in this container because its
   pgvector is older than the project's (`hnsw.iterative_scan` unknown). Unrelated to this slice; CI decides.
 

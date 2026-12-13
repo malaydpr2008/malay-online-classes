@@ -21,7 +21,7 @@ def collisions() -> list[str]:
         if slug in RESERVED:
             found.append(f"reserved: the institute address “{slug}” is a reserved word")
         if slug in pages:
-            found.append(f"institute: the institute address “{slug}” is also a page under /institute")
+            found.append(f"institute: the institute address “{slug}” is also a page there")
     found += [
         f"page: the page “{slug}” under /institute uses a reserved word"
         for slug in sorted(pages - {"gallery"})

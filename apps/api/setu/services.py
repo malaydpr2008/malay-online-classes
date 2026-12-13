@@ -27,7 +27,7 @@ from .models import Institute, Invite, Person, Record, Role, in_order
 
 INVITE_TTL = timedelta(days=7)
 SLUG_MAX = 60
-# Words of the old /setu/… pages; `addresses.RESERVED` holds those of /institute/… (slice 026c)
+# Words of the service's old pages; `addresses.RESERVED` holds those of /institute/… (026c)
 TAKEN_SLUGS = frozenset({"apply", "invite", "new", "help", "join", "my", "open"})
 APPLICATION_FIELDS = ("kind", "name", "city", "address", "phone", "teaches")
 DETAIL_FIELDS = ("city", "address", "phone", "teaches")
@@ -65,7 +65,7 @@ def _locked(institute: Institute) -> Institute:
 
 
 def _address_for(name: str) -> str:
-    """Free among institutes, the old `/setu/…` words, and all of `/institute/…` (026c US4)."""
+    """Free among institutes, the old page words, and all of `/institute/…` (026c US4)."""
     taken = TAKEN_SLUGS | addresses.RESERVED | child_slugs()
 
     def is_free(slug: str) -> bool:

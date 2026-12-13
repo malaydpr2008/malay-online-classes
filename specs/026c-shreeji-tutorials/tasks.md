@@ -100,7 +100,7 @@ menus, staff menu, bot texts read the new name in en and hi.
   ("Shreeji Tutorials"), `accessible()` 360 px checks on every moved route; the 026a "≤ 3 taps to attendance" walk starts from the renamed
   menu item (SC-003); `e2e/helpers/routes.ts` ui-shots/axe routes
   updated to the new addresses
-- [ ] T026 [US5] `cd apps/api && uv run pytest setu/tests/test_apart.py setu/tests/test_source.py` (API paths unchanged:
+- [X] T026 [US5] `cd apps/api && uv run pytest setu/tests/test_apart.py setu/tests/test_source.py` (API paths unchanged:
   must pass untouched); fix only call sites, never the walls; `/check` tests of 026 pass untouched (FR-017)
 - [ ] T027 [US5] `just verify` (E2E at `--workers=2`); commit `test: 024–026a walks start from Shreeji Tutorials (026c US5)`
 
@@ -157,7 +157,7 @@ message in both languages; `setu_check_names` reports.
 - [X] T042 [US4] `apps/api/setu/management/commands/setu_check_names.py`; `apps/api/core/management/commands/setup_site.py`
   runs it as a step (failure reported like the other steps, never stops the deploy)
 - [X] T043 [P] [US4] Web: `setu.errors.name_reserved` — not needed: the API never answers it (contracts/api.md)
-- [ ] T044 [US4] `just verify --fast`; commit `feat: one set of names under /institute (026c US4)`
+- [X] T044 [US4] `just verify --fast`; commit `feat: one set of names under /institute (026c US4)`
 
 ## Phase 8: Polish & cross-cutting
 

@@ -8,6 +8,7 @@ from unittest import mock
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from wagtail.models import Page
 
 from cms.models import reserved_slug_error
 from cms.tests.factories import build_site
@@ -33,6 +34,14 @@ def brand_page() -> tuple[object, InstitutePage]:
     return home, page
 
 
+def child_named(brand: InstitutePage, slug: str) -> None:
+    """A page under the brand page with this slug. Only the gallery may be one today, and its slug
+    is fixed, so it is renamed in the database: a later child page type (026d) stands in."""
+    gallery = InstituteGalleryPage(title="Gallery", slug="gallery")
+    brand.add_child(instance=gallery)
+    Page.objects.filter(pk=gallery.pk).update(slug=slug)
+
+
 def test_a_new_institute_never_gets_a_reserved_word() -> None:
     assert services._address_for("Work") == "work-2"
     assert services._address_for("Gallery") == "gallery-2"
@@ -42,7 +51,7 @@ def test_a_new_institute_never_gets_a_reserved_word() -> None:
 
 def test_a_new_institute_never_gets_the_name_of_a_page_under_institute() -> None:
     _, brand = brand_page()
-    brand.add_child(instance=InstituteGalleryPage(title="Photos", slug="photos"))
+    child_named(brand, "photos")
     assert services._address_for("Photos") == "photos-2"
 
 
@@ -65,11 +74,11 @@ def test_the_old_top_level_words_stay_refused() -> None:
 def test_the_check_reports_each_kind() -> None:
     _, brand = brand_page()
     call_command("setu_check_names")  # clean: no error
-    brand.add_child(instance=InstituteGalleryPage(title="Photos", slug="photos"))
+    child_named(brand, "photos")
     Institute.objects.filter(pk=open_institute(name="A").pk).update(slug="work")
     Institute.objects.filter(pk=open_institute(name="B").pk).update(slug="photos")
     with pytest.raises(CommandError) as failed:
         call_command("setu_check_names")
     said = str(failed.value)
     assert "reserved: the institute address “work”" in said
-    assert "institute: the institute address “photos”" in said
+    assert "institute: the institute address “photos” is also a page" in said
