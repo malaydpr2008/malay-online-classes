@@ -43,7 +43,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | ✅ (`specs/025-vidya-setu-students/`) |
 | 026 | Institute documents (receipts, letters, identity cards, the check by QR) and attendance; no certificates | 025 | ✅ (`specs/026-vidya-setu-documents/`; merged 2026-12-11, PR #52; the owner's try with Shreeji owed) |
 | 026a | Easier to use: Vidya Setu in the menus, straight in, the day's work first, 16 px buttons, plainer words | 026 | ✅ (`specs/026a-easier-to-use/`; PR #54; the owner's Hindi reading and the screens they find hard owed) |
-| 026c | Vidya Setu becomes Shreeji Tutorials: one name everywhere, addresses under `/institute/…` with redirects, code keeps `setu` | 026a | ⬜ (ADR-0020; before 026b and 027) |
+| 026c | Vidya Setu becomes Shreeji Tutorials: one name everywhere, addresses under `/institute/…` with redirects, code keeps `setu` | 026a | 🟨 (`specs/026c-shreeji-tutorials/`; ADR-0020; before 026b and 027) |
 | 026d | Child institutes under the brand: pages designed from our blocks, sub-galleries under `/institute/gallery`, the owner's check | 026c | ⬜ (ADR-0021) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
 | 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
