@@ -9,9 +9,9 @@ import { RegisterPage } from "@/components/setu/RegisterPage";
 import type { Locale } from "@/i18n/routing";
 import { serverApi } from "@/lib/api";
 import { getPage } from "@/lib/cms";
+import { getCentre } from "@/lib/institute-centre";
 import { resolveRedirect } from "@/lib/courses";
 import { institutePaths } from "@/lib/setu-paths";
-import { centreSlug } from "@/lib/setu-redirect";
 import { getPathname } from "@/i18n/navigation";
 
 /**
@@ -52,7 +52,7 @@ export default async function Page({ params }: Props) {
   const path = `/institute/${slug}`;
   const page = await getPage(path, locale);
   if (page) return <CmsRoute page={page} path={path} locale={locale} />;
-  if ((await centreSlug()) === slug)
+  if ((await getCentre())?.slug === slug)
     permanentRedirect(getPathname({ href: institutePaths.public(slug, true), locale }));
   const institute = await read(slug);
   if (institute === "missing") {

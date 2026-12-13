@@ -20,10 +20,13 @@ any other in the same transaction; both are written to `Record` (`brand_centre_s
 Same as `manage.py setu_brand_centre <slug>` / `--clear`.
 
 ## Slug rules (changed)
-`setu.services` choosing a slug on apply, and `rename` when the owner renames, refuse:
-- a reserved name (contracts/addresses.md) — `Refused("name_reserved")` → 409 with `code: "name_reserved"`;
-- the slug of a child page of the Shreeji Tutorials page in either language — same code.
-The web shows the message of that code in both languages (`setu.errors.name_reserved`).
+`setu.services` choosing a slug on apply skips (adds `-2`, `-3`…, as before):
+- a reserved name (contracts/addresses.md) and the old `/setu/…` words;
+- the slug of a child page of the Shreeji Tutorials page in either language.
+Slugs are chosen by the service, never typed, and `rename` keeps the address, so no request is refused for a
+name: there is no `name_reserved` answer (implementation note, 2026-12-13). The other way round, a page under the
+Shreeji Tutorials page refuses a reserved word (except the gallery's own `gallery`) or an institute's address in
+its admin form (`cms.models.reserved_slug_error`).
 
 ## Commands
 - `manage.py setu_check_names` — prints each collision (`reserved`, `page`, `institute`) and exits 1 when there is one.

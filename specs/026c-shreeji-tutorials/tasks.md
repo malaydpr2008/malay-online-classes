@@ -54,7 +54,7 @@ menus, staff menu, bot texts read the new name in en and hi.
 - [X] T011 [P] [US1] `apps/api/setu/wagtail_hooks.py` (menu label "Shreeji Tutorials", keep `name="vidya-setu"` as the
   internal menu key and `workspace/menu.py` placement), `apps/api/setu/workspace_views.py` titles,
   `apps/api/setu/templates/setu/institute.html`, `institutes.html`: visible "Vidya Setu" → "Shreeji Tutorials"
-- [ ] T012 [US1] Run the guards green; `cd apps/api && uv run pytest setu telegram`; `pnpm --filter web test`; commit
+- [X] T012 [US1] Run the guards green; `cd apps/api && uv run pytest setu telegram`; `pnpm --filter web test`; commit
   `feat: Vidya Setu is now Shreeji Tutorials in every text (026c US1)`
 
 ## Phase 4: US3 · Old links keep working (P1)
@@ -88,15 +88,15 @@ menus, staff menu, bot texts read the new name in en and hi.
   migrations
 - [X] T022 [P] [US3] `apps/web/src/app/robots.ts`: PRIVATE adds `/institute/work`, `/institute/apply`, `/institute/invite`,
   `/institute/join`, `/institute/my` (keep `/setu`)
-- [ ] T023 [US3] `next build` (CI-like) passes with no route conflict; `/institute/gallery` still draws the gallery and
+- [X] T023 [US3] `next build` (CI-like) passes with no route conflict; `/institute/gallery` still draws the gallery and
   `/institute/gallery/anything` answers 404 (FR-013; assert both in `institute-door.spec.ts`, T036)
-- [ ] T024 [US3] Commit `feat: the institute service lives under /institute, old addresses redirect (026c US3)`
+- [X] T024 [US3] Commit `feat: the institute service lives under /institute, old addresses redirect (026c US3)`
 
 ## Phase 5: US5 · Nothing breaks inside (P1)
 
 **Goal**: 024–026a behaviour unchanged at new addresses. **Independent test**: their E2E and `test_apart.py` pass.
 
-- [ ] T025 [US5] `apps/web/e2e/setu.spec.ts` and helpers: addresses under `/institute`, entry from the renamed menu item
+- [X] T025 [US5] `apps/web/e2e/setu.spec.ts` and helpers: addresses under `/institute`, entry from the renamed menu item
   ("Shreeji Tutorials"), `accessible()` 360 px checks on every moved route; the 026a "≤ 3 taps to attendance" walk starts from the renamed
   menu item (SC-003); `e2e/helpers/routes.ts` ui-shots/axe routes
   updated to the new addresses
@@ -109,32 +109,32 @@ menus, staff menu, bot texts read the new name in en and hi.
 **Goal**: `/institute` shows Register · I have a joining slip · My Shreeji Tutorials; the centre's form at
 `/institute/register`. **Independent test**: E2E at 360 px, en/hi, signed out/in.
 
-- [ ] T028 [P] [US2] Test first: `apps/api/setu/tests/test_centre.py` — mark/clear via services and command; "At most one
+- [X] T028 [P] [US2] Test first: `apps/api/setu/tests/test_centre.py` — mark/clear via services and command; "At most one
   row has `true`" (second mark moves it, constraint holds under a race: IntegrityError path); `Record` rows
   `brand_centre_set`/`brand_centre_cleared`; `GET /api/v1/setu/centre/` 200 `{slug, name, registration_open}` and 404 for none,
   not approved, paused; cache cleared on mark/clear
-- [ ] T029 [US2] `apps/api/setu/models/institutes.py`: `brand_centre = models.BooleanField(default=False)` with
+- [X] T029 [US2] `apps/api/setu/models/institutes.py`: `brand_centre = models.BooleanField(default=False)` with
   `UniqueConstraint(fields=["brand_centre"], condition=Q(brand_centre=True), name="setu_one_brand_centre")`; `Record.Action`
   gains `brand_centre_set`, `brand_centre_cleared`; `just makemigrations` → `setu/migrations/0007_brand_centre.py`
-- [ ] T030 [US2] `apps/api/setu/services.py`: `mark_brand_centre(institute, owner)` (locked, clears any other in the same
+- [X] T030 [US2] `apps/api/setu/services.py`: `mark_brand_centre(institute, owner)` (locked, clears any other in the same
   transaction) and `clear_brand_centre(owner)`; `apps/api/setu/management/commands/setu_brand_centre.py` (`<slug>` |
   `--clear`, refuses in nothing else but missing slug)
-- [ ] T031 [US2] `GET /api/v1/setu/centre/` in `apps/api/setu/api_pages.py` + `setu/urls.py` (`setu-centre`), cached with the
+- [X] T031 [US2] `GET /api/v1/setu/centre/` in `apps/api/setu/api_pages.py` + `setu/urls.py` (`setu-centre`), cached with the
   025 public page's tag; register in `core/public_reads.py` `NOT_CONTENT`; `just gen-client`
-- [ ] T032 [US2] Staff switch "Shreeji Tutorials' own centre" on the institute's staff page in
+- [X] T032 [US2] Staff switch "Shreeji Tutorials' own centre" on the institute's staff page in
   `apps/api/setu/workspace_views.py` + template (`setu.run_setu`, POST, CSRF), labels en/hi in the heads' records page
   (`messages` `setu.records.*` for the two actions)
-- [ ] T033 [US2] `apps/web/src/app/[locale]/(site)/institute/register/page.tsx`: the centre's registration form (the 025 form
+- [X] T033 [US2] `apps/web/src/app/[locale]/(site)/institute/register/page.tsx`: the centre's registration form (the 025 form
   component of the public page, without the page body), `noindex`; 404 when `GET /setu/centre/` is 404 or
   `registration_open` is false
-- [ ] T034 [US2] `apps/web/src/components/institute/InstituteDoor.tsx` (server, kit `Card` + `buttonClasses`, `Link` with
+- [X] T034 [US2] `apps/web/src/components/institute/InstituteDoor.tsx` (server, kit `Card` + `buttonClasses`, `Link` with
   `prefetch={false}`): Register (only when the centre answers `registration_open`), "I have a joining slip"
   (`paths.join()`), "My Shreeji Tutorials" (`paths.work()`); messages namespace `institute.door` in en and hi (server-only,
   not added to `LocaleDocument` client namespaces); drawn by `CmsRoute` only for page type `institute`, after the first
   body block
-- [ ] T035 [US2] `apps/web/src/components/setu/SetuHome.tsx` (now `/institute/work`): empty state for a person with nothing
+- [X] T035 [US2] `apps/web/src/components/setu/SetuHome.tsx` (now `/institute/work`): empty state for a person with nothing
   points to Register (when open) and the slip page; titles read "My Shreeji Tutorials"
-- [ ] T036 [US2] E2E `apps/web/e2e/institute-door.spec.ts`: at 360 px in en and hi, signed out and signed in, each entry in ≤ 2
+- [X] T036 [US2] E2E `apps/web/e2e/institute-door.spec.ts`: at 360 px in en and hi, signed out and signed in, each entry in ≤ 2
   taps from `/institute`; Register hidden with no centre; five old URLs and an old slip QR (`/setu/join/{code}`) each land
   in one hop; axe on `/institute`, `/institute/register`, `/institute/work`
 - [ ] T037 [US2] `just verify`; commit `feat: the Shreeji Tutorials page is the door (026c US2)`
@@ -144,24 +144,24 @@ menus, staff menu, bot texts read the new name in en and hi.
 **Goal**: reserved words, institute slugs and page slugs never collide. **Independent test**: each kind refused with a
 message in both languages; `setu_check_names` reports.
 
-- [ ] T038 [P] [US4] Test first: `apps/api/setu/tests/test_names.py` — apply with name "Work"/"Gallery" gets a non-reserved
-  slug; rename to a reserved word or a child page slug → 409 `name_reserved`; `InstitutePage` child form refuses `work`
+- [X] T038 [P] [US4] Test first: `apps/api/setu/tests/test_names.py` — apply with name "Work"/"Gallery" gets a non-reserved
+  slug; (no `name_reserved` answer: slugs are chosen, rename keeps the address, see contracts/api.md); `InstitutePage` child form refuses `work`
   and an institute slug, accepts `gallery` only for `InstituteGalleryPage`; a top-level page with slug `setu`,
   `vidya-setu` or `institutes` is still refused (FR-014); `setu_check_names` exit 0 clean, exit 1 with
   each collision kind listed
-- [ ] T039 [US4] `apps/api/institute/paths.py`: `child_slugs()` (slugs of children of every `InstitutePage`, both locales)
-- [ ] T040 [US4] `apps/api/setu/services.py`: `_address_for` and `rename` use `addresses.RESERVED`, `TAKEN_SLUGS` (old
-  `/setu` words, kept) and `institute.paths.child_slugs()`; `Refused("name_reserved")`
-- [ ] T041 [US4] `apps/api/institute/models.py`: the form of pages under `InstitutePage` refuses `setu.addresses.name_taken()`
+- [X] T039 [US4] `apps/api/institute/paths.py`: `child_slugs()` (slugs of children of every `InstitutePage`, both locales)
+- [X] T040 [US4] `apps/api/setu/services.py`: `_address_for` uses `addresses.RESERVED`, `TAKEN_SLUGS` (old
+  `/setu` words, kept) and `institute.paths.child_slugs()` (no refusal needed, see contracts/api.md)
+- [X] T041 [US4] `apps/api/cms/models.py` `reserved_slug_error` (every page form uses it): pages under `InstitutePage` refuse `setu.addresses.name_taken()`
   (lazy import) except `gallery` for `InstituteGalleryPage`; message in the admin's language
-- [ ] T042 [US4] `apps/api/setu/management/commands/setu_check_names.py`; `apps/api/core/management/commands/setup_site.py`
+- [X] T042 [US4] `apps/api/setu/management/commands/setu_check_names.py`; `apps/api/core/management/commands/setup_site.py`
   runs it as a step (failure reported like the other steps, never stops the deploy)
-- [ ] T043 [P] [US4] Web: `setu.errors.name_reserved` in `messages/en.json` and `hi.json`
+- [X] T043 [P] [US4] Web: `setu.errors.name_reserved` — not needed: the API never answers it (contracts/api.md)
 - [ ] T044 [US4] `just verify --fast`; commit `feat: one set of names under /institute (026c US4)`
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T045 [P] Docs: `docs/05-information-architecture.md` (replace the five old rows with the new map), `docs/11-vidya-setu.md`
+- [X] T045 [P] Docs: `docs/05-information-architecture.md` (replace the five old rows with the new map), `docs/11-vidya-setu.md`
   part 10 addresses, `docs/04-roles-permissions.md` staff menu name, `docs/09-ops.md` (go-live mark, `setu_check_names`),
   `CLAUDE.md` setu section (addresses, `addresses.py`/`setu-paths.ts`, centre flag)
 - [ ] T046 [P] Coordination: a Log entry for home-cloud `docs/07-coordination.md` (by PR there): after deploy run

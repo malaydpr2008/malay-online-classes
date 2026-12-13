@@ -222,9 +222,12 @@ arrange both), and the lawyer's look at the list below.
 **Shape**
 - A new Django app `setu`, apart from `institute` (Shreeji's CMS pages). Other apps never import its models; it uses
   `accounts`, `telegram` and `core` through their public functions. That keeps a later move possible.
-- Addresses: `/vidya-setu` (what it is, apply), `/institutes`, `/institutes/{slug}` (public), `/setu/{slug}/…` (work
-  area, Next.js, replaces the planned `/staff`), `/me/institutes/{slug}` (portal, replaces `/portal`). `vidya-setu`,
-  `institutes` and `setu` join `RESERVED_SLUGS`. The owner's screens (approvals, totals, coins) are in `/cms-admin/`.
+- Addresses (slice 026c, ADR-0020): `/institute/for-institutes` (what it is, apply), `/institute/{slug}` (public; the
+  brand's own centre is `/institute` itself), `/institute/work/{slug}/…` (work area, Next.js, replaces the planned
+  `/staff`), `/institute/register` (the centre's form), `/me/institutes/{slug}` (portal, replaces `/portal`). The old
+  `/setu…`, `/vidya-setu` and `/institutes/…` answer one 308 and stay in `RESERVED_SLUGS`. `setu/addresses.py` (API) and
+  `lib/setu-paths.ts` (web) are the only writers of these addresses. The owner's screens (approvals, totals, coins,
+  the brand's own centre) are in `/cms-admin/`.
 - **Tenancy:** every row carries its `institute`. One scoped manager is the only way to query; composite foreign keys
   `(institute, id)` make a cross-institute reference impossible in PostgreSQL. No row level security (specs/024-vidya-setu/research.md R1);
   looked at again in 031. Another institute's

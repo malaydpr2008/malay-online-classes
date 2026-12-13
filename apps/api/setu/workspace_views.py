@@ -45,6 +45,8 @@ OWNERS_ACTIONS = [
     Record.Action.DECLINED,
     Record.Action.PAUSED,
     Record.Action.RESUMED,
+    Record.Action.BRAND_CENTRE_SET,
+    Record.Action.BRAND_CENTRE_CLEARED,
     Record.Action.RENAMED,
     Record.Action.HEAD_LINK,
     Record.Action.PAGE_SENT,
@@ -187,6 +189,12 @@ class InstitutePage(SetuPage):
             elif action == "send_back":
                 pages.send_back(institute, owner, self._page_version(), reason)
                 said = f"The page goes back to {institute.name}. They read your reason."
+            elif action == "centre_set":
+                services.mark_brand_centre(institute, owner)
+                said = f"{institute.name} is Shreeji Tutorials' own centre."
+            elif action == "centre_clear":
+                services.clear_brand_centre(owner)
+                said = "No institute is Shreeji Tutorials' own centre now."
             elif action == "head_link":
                 said = self._make_head_link(institute, owner)
             else:

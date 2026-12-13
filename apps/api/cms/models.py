@@ -50,11 +50,29 @@ RESERVED_SLUG_OWNERS = {
 def reserved_slug_error(slug: str, parent: Page | None, page: Page | None = None) -> str | None:
     """FR-013: top-level slugs (children of a HomePage) must not shadow app routes."""
     slug = slug.lower()
+    if parent is not None and parent.specific_class._meta.label == "institute.InstitutePage":
+        return _institute_child_error(slug, page)
     if parent is None or not isinstance(parent.specific, HomePage) or slug not in RESERVED_SLUGS:
         return None
     if page is not None and RESERVED_SLUG_OWNERS.get(slug) == page._meta.label:
         return None
     return f"“{slug}” is reserved for a section of the website. Choose another slug."
+
+
+def _institute_child_error(slug: str, page: Page | None) -> str | None:
+    """Pages under the Shreeji Tutorials page share `/institute/…` with the institute service (slice
+    026c US4): its words and its institutes' addresses are not free, except the gallery's own."""
+    from setu.addresses import name_taken
+
+    if (
+        slug == "gallery"
+        and page is not None
+        and page._meta.label == "institute.InstituteGalleryPage"
+    ):
+        return None
+    if not name_taken(slug):
+        return None
+    return f"“{slug}” is used by Shreeji Tutorials under /institute. Choose another slug."
 
 
 class CmsPageForm(SlugFromTitleMixin, WagtailAdminPageForm):

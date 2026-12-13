@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import unescape
 from typing import Any
 
 import pytest
@@ -89,6 +90,22 @@ def test_pausing_and_opening_again():
     act(client, institute, "resume")
     assert (institute.status, institute.reason) == ("approved", "")
     assert api(head).patch(inside(institute), {"city": "Goa"}, format="json").status_code == 200
+
+
+def test_the_owner_marks_shreeji_tutorials_own_centre():
+    client = owner()
+    first = open_institute((make(), ["head"]), name="Asha Classes")
+    second = open_institute((make("Asha"), ["head"]), name="Ravi Coaching")
+    assert "Make it Shreeji Tutorials' own centre" in unescape(page(client, f"{LIST}{first.pk}/"))
+    assert "Asha Classes is Shreeji Tutorials' own centre." in unescape(
+        act(client, first, "centre_set")
+    )
+    shown = unescape(act(client, second, "centre_set"))
+    first.refresh_from_db()
+    assert (first.brand_centre, second.brand_centre) == (False, True)
+    assert "It is not our own centre" in shown and "Marked as Shreeji Tutorials" in shown
+    act(client, second, "centre_clear")
+    assert not Institute.objects.filter(brand_centre=True).exists()
 
 
 def test_a_link_for_a_new_head_when_the_old_one_is_gone():

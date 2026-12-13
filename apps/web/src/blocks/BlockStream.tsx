@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { Fragment, type ComponentType, type ReactNode } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { PageBlock } from "@/lib/cms";
 import { firstFaqSchemaOnly } from "@/lib/jsonld";
@@ -16,11 +16,14 @@ export function BlockStream({
   locale,
   nested = false,
   preview = false,
+  afterFirst,
 }: {
   blocks: AnyBlock[];
   locale: Locale;
   nested?: boolean;
   preview?: boolean;
+  /** Server markup drawn after the first block (the Shreeji Tutorials door, slice 026c). */
+  afterFirst?: ReactNode;
 }) {
   const known = firstFaqSchemaOnly(blocks).filter((block) => {
     if (block.type in BLOCKS) return true;
@@ -33,7 +36,7 @@ export function BlockStream({
   return known.map((block, index) => {
     const Component = BLOCKS[block.type as BlockType] as ComponentType<BlockProps<BlockType>>;
     const frameClass = FRAME_CLASS[block.type as BlockType] as ((value: unknown) => string) | undefined;
-    return (
+    const frame = (
       <BlockFrame
         key={block.id}
         type={block.type}
@@ -43,6 +46,14 @@ export function BlockStream({
       >
         <Component value={block.value} id={block.id} index={index} locale={locale} nested={nested} preview={preview} />
       </BlockFrame>
+    );
+    return index === 0 && afterFirst ? (
+      <Fragment key={block.id}>
+        {frame}
+        {afterFirst}
+      </Fragment>
+    ) : (
+      frame
     );
   });
 }

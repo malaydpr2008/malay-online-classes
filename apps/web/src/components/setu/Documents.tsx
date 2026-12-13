@@ -66,7 +66,11 @@ export function Documents() {
         <Alert variant="info">
           {isHead ? t("firstSettings") : t("askHead")}{" "}
           {isHead ? (
-            <Link href={`/institute/work/${slug}/documents/settings`} prefetch={false} className="font-semibold underline">
+            <Link
+              href={`/institute/work/${slug}/documents/settings`}
+              prefetch={false}
+              className="font-semibold underline"
+            >
               {t("settings")}
             </Link>
           ) : null}

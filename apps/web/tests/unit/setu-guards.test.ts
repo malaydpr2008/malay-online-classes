@@ -24,7 +24,7 @@ describe("Vidya Setu stays on its routes", () => {
     expect(
       importers.filter(
         (path) =>
-          !/^src\/app\/\[locale\]\/\(site\)\/institute\/(work|apply|invite|join|my|for-institutes|\[slug\])\//.test(
+          !/^src\/app\/\[locale\]\/\(site\)\/institute\/(work|apply|invite|join|my|register|for-institutes|\[slug\])\//.test(
             path,
           ),
       ),

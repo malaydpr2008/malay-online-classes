@@ -122,6 +122,10 @@ decision, declined applications, expired links and codes). Papers are in Postgre
 PDFs need Pango in the API image (`apps/api/Dockerfile`); photos, papers and pictures of public pages are in PostgreSQL too
 (some 150 MB for 300 students; a private folder is decided in 031).
 No code arrives: Settings → Telegram shows whether the bot works; the person may have blocked the bot.
+Slice 026c: the service lives under `/institute/…` (old addresses redirect in the web proxy). Once after its deploy the
+owner marks Shreeji Tutorials' own centre (staff page of the institute, or `sudo hc-apps manage setu_brand_centre <slug>`);
+until then `/institute` shows no Register entry. `setup_site` ends with `setu_check_names`: a name used twice under
+`/institute` fails that step (an alert), changes nothing, and the new version stays.
 
 ## Production files (slice 014)
 | What | Where |

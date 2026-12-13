@@ -16,16 +16,18 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
+from cms import revalidate
 from core.slugs import free_slug, slug_from
+from institute.paths import child_slugs
 from telegram.access import reaches
 
-from . import notify, papers
+from . import addresses, notify, papers
 from .access import may_apply
 from .models import Institute, Invite, Person, Record, Role, in_order
 
 INVITE_TTL = timedelta(days=7)
 SLUG_MAX = 60
-# Names of our own pages under /institute/ (slice 026c: addresses.RESERVED)
+# Words of the old /setu/… pages; `addresses.RESERVED` holds those of /institute/… (slice 026c)
 TAKEN_SLUGS = frozenset({"apply", "invite", "new", "help", "join", "my", "open"})
 APPLICATION_FIELDS = ("kind", "name", "city", "address", "phone", "teaches")
 DETAIL_FIELDS = ("city", "address", "phone", "teaches")
@@ -63,8 +65,11 @@ def _locked(institute: Institute) -> Institute:
 
 
 def _address_for(name: str) -> str:
+    """Free among institutes, the old `/setu/…` words, and all of `/institute/…` (026c US4)."""
+    taken = TAKEN_SLUGS | addresses.RESERVED | child_slugs()
+
     def is_free(slug: str) -> bool:
-        return slug not in TAKEN_SLUGS and not Institute.objects.filter(slug=slug).exists()
+        return slug not in taken and not Institute.objects.filter(slug=slug).exists()
 
     return free_slug(slug_from(name, SLUG_MAX) or "institute", is_free, SLUG_MAX)
 
@@ -163,6 +168,8 @@ def pause(institute: Institute, owner: User, reason: str) -> Institute:
     institute.status, institute.reason = Status.PAUSED, reason
     institute.save()
     _note(institute, Action.PAUSED, owner, reason=reason)
+    if institute.brand_centre:
+        revalidate.schedule()  # the door on /institute shows Register only while it is open
     notify.state(institute, "setu_paused")
     return institute
 
@@ -175,6 +182,8 @@ def resume(institute: Institute, owner: User) -> Institute:
     institute.status, institute.reason = Status.APPROVED, ""
     institute.save()
     _note(institute, Action.RESUMED, owner)
+    if institute.brand_centre:
+        revalidate.schedule()  # the door on /institute shows Register only while it is open
     notify.state(institute, "setu_resumed")
     return institute
 
@@ -206,12 +215,14 @@ def mark_brand_centre(institute: Institute, owner: User | None) -> Institute:
     institute.brand_centre = True
     institute.save(update_fields=["brand_centre"])
     _note(institute, Action.BRAND_CENTRE_SET, owner)
+    revalidate.schedule()  # the door on /institute is a cached CMS page
     return institute
 
 
 @transaction.atomic
 def clear_brand_centre(owner: User | None) -> None:
     _clear_centre(owner)
+    revalidate.schedule()
 
 
 def _clear_centre(owner: User | None) -> None:

@@ -134,7 +134,7 @@ institute.
 - Anybody, signed in or not, may check a paper at `/check/{code}`: issuer, kind, number, date, valid or not; never a
   person (30 checks an hour from one address).
 - A head needs a connected Telegram and, once a week on each device, a code from the bot (or our own 2FA in this session).
-- Staff menu **Vidya Setu** (approve, decline, pause, rename, check a public page, a link for a new head, who may apply) needs `setu.run_setu`.
+- Staff menu **Shreeji Tutorials** (formerly Vidya Setu: approve, decline, pause, rename, check a public page, a link for a new head, who may apply, the brand's own centre) needs `setu.run_setu`.
   No role has it: only a Super Admin. They see states and totals, never who works in an institute.
 - Who may apply: our staff, until the Super Admin opens it to every member.
 

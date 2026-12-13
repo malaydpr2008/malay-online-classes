@@ -39,7 +39,11 @@ export function Registrations() {
           {t("registrations.share")}
         </Button>
         {isHead ? (
-          <Link href={`/institute/work/${slug}/form`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
+          <Link
+            href={`/institute/work/${slug}/form`}
+            prefetch={false}
+            className={buttonClasses({ variant: "outline" })}
+          >
             {t("formSettings.title")}
           </Link>
         ) : null}
@@ -124,7 +128,11 @@ function Row({ row, slug }: { row: RegistrationRow; slug: string }) {
         </p>
       </div>
       <Link
-        href={row.student ? `/institute/work/${slug}/students/${row.student}` : `/institute/work/${slug}/registrations/${row.id}`}
+        href={
+          row.student
+            ? `/institute/work/${slug}/students/${row.student}`
+            : `/institute/work/${slug}/registrations/${row.id}`
+        }
         prefetch={false}
         className={buttonClasses({ variant: "outline" })}
         aria-label={t("openNamed", { name: row.name })}

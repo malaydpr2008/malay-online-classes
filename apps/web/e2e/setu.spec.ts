@@ -258,6 +258,32 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(parent.getByTestId("setu-open")).toContainText("Maths, Science");
     await expect(parent.getByTestId("setu-open")).not.toContainText("10-A"); // visitors never see batches
     await accessible(parent, "the open page");
+
+    // ── 026c: the owner makes it Shreeji Tutorials' own centre; its form opens from the door on /institute ──
+    await openShreejiTutorials(owner);
+    await owner.getByTestId("setu-institutes").getByRole("link", { name: institute, exact: true }).click();
+    await owner
+      .getByTestId("setu-centre")
+      .getByRole("button", { name: "Make it Shreeji Tutorials' own centre" })
+      .click();
+    await expect(owner.getByTestId("setu-centre").getByRole("button")).toHaveText("It is not our own centre");
+    const doorRegister = parent
+      .locator("[data-institute-door]")
+      .getByRole("link", { name: en.institute.door.register });
+    await expect
+      .poll(async () => {
+        await ready(parent, "/institute"); // the mark expires the cached page (cms tag)
+        return doorRegister.count();
+      })
+      .toBe(1);
+    await doorRegister.click();
+    await expect(parent).toHaveURL(/\/institute\/register$/);
+    await expect(parent.getByTestId("setu-open")).toContainText("Maths, Science");
+    await accessible(parent, "the centre's form");
+    await expect.poll(async () => (await parent.request.get(register, { maxRedirects: 0 })).status()).toBe(308); // the centre's own page is /institute itself
+    await owner.getByTestId("setu-centre").getByRole("button", { name: "It is not our own centre" }).click();
+    await expect.poll(async () => (await parent.request.get(register, { maxRedirects: 0 })).status()).toBe(200);
+    await ready(parent, register);
     await expect(parent.getByRole("link", { name: t.register.signInButton })).toHaveAttribute(
       "href",
       `/auth/login?next=${encodeURIComponent(register)}`,

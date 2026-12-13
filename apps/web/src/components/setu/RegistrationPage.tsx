@@ -56,7 +56,11 @@ export function RegistrationPage({ id }: { id: number }) {
   }, [load]);
 
   const back = (
-    <Link href={`/institute/work/${slug}/registrations`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
+    <Link
+      href={`/institute/work/${slug}/registrations`}
+      prefetch={false}
+      className={buttonClasses({ variant: "outline" })}
+    >
       {t("registrations.back")}
     </Link>
   );

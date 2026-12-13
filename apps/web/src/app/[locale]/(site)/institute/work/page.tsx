@@ -4,6 +4,7 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { AuthMessages } from "@/components/auth/AuthMessages";
 import { SetuHome } from "@/components/setu/SetuHome";
 import type { Locale } from "@/i18n/routing";
+import { getCentre } from "@/lib/institute-centre";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -20,7 +21,7 @@ export default async function Page({ params }: Props) {
   return (
     <AuthMessages extra={["me", "setu"]}>
       <AccountShell>
-        <SetuHome />
+        <SetuHome registerOpen={Boolean((await getCentre())?.registration_open)} />
       </AccountShell>
     </AuthMessages>
   );

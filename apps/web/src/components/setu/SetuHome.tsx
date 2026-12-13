@@ -11,7 +11,7 @@ import { MyStudents } from "./MyStudents";
 import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
 
 /** `/institute/work`: the person's institutes and applications, and the way to open one (024 FR-001). */
-export function SetuHome() {
+export function SetuHome({ registerOpen = false }: { registerOpen?: boolean }) {
   const t = useTranslations("setu");
   const [found, setFound] = useState<Setu | "failed" | null>(null);
   const router = useRouter();
@@ -58,7 +58,14 @@ export function SetuHome() {
               ))}
             </ul>
           ) : registered ? null : (
-            <p className="text-text">{t("home.none")}</p>
+            <>
+              <p className="text-text">{t("home.none")}</p>
+              {registerOpen && (
+                <Link href="/institute/register" prefetch={false} className={buttonClasses({ size: "lg" })}>
+                  {t("home.register")}
+                </Link>
+              )}
+            </>
           )}
           {!found.may_apply ? (
             registered ? null : (

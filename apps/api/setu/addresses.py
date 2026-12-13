@@ -15,8 +15,7 @@ if TYPE_CHECKING:
 ROOT = "/institute"
 
 # Names directly under /institute/ that only the service may use (FR-011). `gallery` belongs to the
-# brand gallery
-# page; `events`, `news`, `centres` are kept for later slices.
+# brand gallery page; `events`, `news`, `centres` are kept for later slices.
 RESERVED = frozenset(
     {
         "gallery", "work", "apply", "invite", "join", "my", "for-institutes", "register",

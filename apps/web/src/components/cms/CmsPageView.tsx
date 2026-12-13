@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { BlockStream } from "@/blocks/BlockStream";
 import { FallbackNotice } from "@/components/courses/FallbackNotice";
@@ -10,7 +11,17 @@ import type { CmsPage } from "@/lib/cms";
  * a notice naming that language and `lang` on the content, so assistive tech and search engines
  * read it right (FR-023).
  */
-export function CmsPageView({ page, locale, preview = false }: { page: CmsPage; locale: Locale; preview?: boolean }) {
+export function CmsPageView({
+  page,
+  locale,
+  preview = false,
+  afterFirst,
+}: {
+  page: CmsPage;
+  locale: Locale;
+  preview?: boolean;
+  afterFirst?: ReactNode;
+}) {
   const t = useTranslations("cms");
   const format = useFormatter();
   const opensWithHero = page.body[0]?.type === "hero";
@@ -32,7 +43,7 @@ export function CmsPageView({ page, locale, preview = false }: { page: CmsPage; 
             )}
           </header>
         )}
-        <BlockStream blocks={page.body} locale={locale} preview={preview} />
+        <BlockStream blocks={page.body} locale={locale} preview={preview} afterFirst={afterFirst} />
       </div>
     </>
   );

@@ -1043,7 +1043,16 @@
     }
   },
   "institute": {
-    "fab": "WhatsApp Shreeji Tutorials"
+    "fab": "WhatsApp Shreeji Tutorials",
+    "door": {
+      "title": "Students and families",
+      "register": "Register",
+      "registerHint": "Fill in the form for yourself or your child.",
+      "slip": "I have a joining slip",
+      "slipHint": "Connect a student with the code on the slip.",
+      "mine": "My Shreeji Tutorials",
+      "mineHint": "Your students, registrations and institutes."
+    }
   },
   "blog": {
     "title": "Blog",
@@ -1107,7 +1116,7 @@
     }
   },
   "setu": {
-    "title": "Shreeji Tutorials",
+    "title": "My Shreeji Tutorials",
     "loading": "Loading…",
     "loadFailed": "We couldn’t load this page. Reload it to try again.",
     "failed": "That didn’t work. Please try again.",
@@ -1210,7 +1219,8 @@
       "apply": "Open an institute",
       "closed": "New institutes can apply later. If your institute is already here, its head can send you an invitation.",
       "slipBody": "Did your institute give you a slip with a code?",
-      "slip": "Use the slip"
+      "slip": "Use the slip",
+      "register": "Register with Shreeji Tutorials"
     },
     "apply": {
       "title": "Open an institute",
@@ -1344,6 +1354,8 @@
         "paused": "Institute paused: {reason}",
         "resumed": "Institute opened again",
         "renamed": "Name changed: {old} → {new}",
+        "brand_centre_set": "Made Shreeji Tutorials' own centre",
+        "brand_centre_cleared": "No longer Shreeji Tutorials' own centre",
         "head_link": "Link for a new head made",
         "invited": "Invitation made: {roles}",
         "invite_withdrawn": "Invitation taken back: {roles}",
