@@ -15,7 +15,7 @@ import { Loading, Part, RegistrationBadge, ShareLink, useDay } from "./parts";
 const FILTERS = [undefined, "waiting", "accepted", "declined"] as const;
 const UNDECIDED = ["new", "contact", "waiting"] as const;
 
-/** `/setu/{slug}/registrations` (025 US2): who wants to join, and the link that brings them. */
+/** `/institute/work/{slug}/registrations` (025 US2): who wants to join, and the link that brings them. */
 export function Registrations() {
   const t = useTranslations("setu");
   const { institute, isHead } = useInstitute();
@@ -39,7 +39,7 @@ export function Registrations() {
           {t("registrations.share")}
         </Button>
         {isHead ? (
-          <Link href={`/setu/${slug}/form`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
+          <Link href={`/institute/work/${slug}/form`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
             {t("formSettings.title")}
           </Link>
         ) : null}
@@ -95,7 +95,7 @@ export function Registrations() {
 function Share({ slug, name }: { slug: string; name: string }) {
   const t = useTranslations("setu.registrations");
   const prefix = useLocale() === "hi" ? "/hi" : "";
-  const url = `${window.location.origin}${prefix}/institutes/${slug}`; // rendered after a click only
+  const url = `${window.location.origin}${prefix}/institute/${slug}`; // rendered after a click only
   return (
     <section
       aria-label={t("share")}
@@ -124,7 +124,7 @@ function Row({ row, slug }: { row: RegistrationRow; slug: string }) {
         </p>
       </div>
       <Link
-        href={row.student ? `/setu/${slug}/students/${row.student}` : `/setu/${slug}/registrations/${row.id}`}
+        href={row.student ? `/institute/work/${slug}/students/${row.student}` : `/institute/work/${slug}/registrations/${row.id}`}
         prefetch={false}
         className={buttonClasses({ variant: "outline" })}
         aria-label={t("openNamed", { name: row.name })}

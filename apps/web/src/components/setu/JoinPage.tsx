@@ -13,7 +13,7 @@ import { Loading, Part, useProblem } from "./parts";
 /** As it goes into the address: people type spaces and the dash. */
 const plain = (typed: string) => typed.replace(/[^0-9a-z]/gi, "");
 
-/** `/setu/join` and, from the QR on the slip, `/setu/join/{code}` (025 US5): one code, one connection. */
+/** `/institute/join` and, from the QR on the slip, `/institute/join/{code}` (025 US5): one code, one connection. */
 export function JoinPage({ code = "" }: { code?: string }) {
   const t = useTranslations("setu");
   const { me } = useMe();
@@ -54,7 +54,7 @@ export function JoinPage({ code = "" }: { code?: string }) {
     if (relation !== "self" && relation !== "parent") return setError(t("join.whoMissing"));
     setPending(true);
     const answer = await joinStudent(plain(typed), relation);
-    if (answer.status === 204) return router.push("/setu");
+    if (answer.status === 204) return router.push("/institute/work");
     setPending(false);
     setError(problem(answer));
     if (answer.code === "slip_gone") setSlip(null);

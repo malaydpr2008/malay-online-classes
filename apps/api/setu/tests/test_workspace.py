@@ -59,7 +59,7 @@ def test_the_way_from_the_menu_to_approved():
     assert "Institutes that applied" not in page(client, "/cms-admin/")
     institute = apply(ravi)
     home = page(client, "/cms-admin/")
-    assert "Institutes that applied" in home and "Vidya Setu (1)" in home
+    assert "Institutes that applied" in home and "Shreeji Tutorials (1)" in home
     listed = page(client, LIST)
     assert f'href="{LIST}{institute.pk}/"' in listed and "Ravi Verma" in listed
     shown = page(client, f"{LIST}{institute.pk}/")
@@ -99,7 +99,7 @@ def test_a_link_for_a_new_head_when_the_old_one_is_gone():
     assert "Institutes without a head" in page(client, "/cms-admin/")
     assert "no head" in page(client, LIST)
     shown = act(client, institute, "head_link")
-    token = shown.partition("/setu/invite/")[2].partition('"')[0]
+    token = shown.partition("/institute/invite/")[2].partition('"')[0]
     assert token and token not in page(client, f"{LIST}{institute.pk}/")  # that one time only
     new = make("Asha")
     assert api(new).post(f"{HOME}invites/{token}/").json() == {"slug": institute.slug}

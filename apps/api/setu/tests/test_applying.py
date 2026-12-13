@@ -38,7 +38,7 @@ def test_an_application_waits_and_the_owner_is_alerted(django_capture_on_commit_
     said = fake.texts(chat_of(owner))[-1]
     assert "Ravi Coaching" in said and f"/cms-admin/setu/{institute.pk}/" in said
     assert [(m.to, m.subject) for m in mail.outbox] == [
-        ([owner.email], "New institute on Vidya Setu: Ravi Coaching")
+        ([owner.email], "New institute for Shreeji Tutorials: Ravi Coaching")
     ]
     body = api(ravi).get(HOME).json()
     assert body["may_apply"] is True and body["telegram"] is True
@@ -95,7 +95,7 @@ def test_the_same_name_gets_another_address_and_a_hindi_name_english_letters():
     assert send(make_staff()).json()["slug"] == "ravi-coaching-2"
     hindi = send(make_staff(), name="रवि कोचिंग").json()["slug"]
     assert hindi.isascii() and hindi
-    assert send(make_staff(), name="Apply").json()["slug"] == "apply-2"  # /setu/apply is ours
+    assert send(make_staff(), name="Apply").json()["slug"] == "apply-2"  # /institute/apply is ours
 
 
 @pytest.mark.parametrize("field", [*FORM, "paper"])
@@ -114,7 +114,7 @@ def test_the_owner_approves(django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         services.approve(Institute.objects.get(), owner)
     assert "मंज़ूरी" in fake.texts(chat_of(ravi))[-1]
-    assert "/hi/setu/ravi-coaching" in fake.texts(chat_of(ravi))[-1]
+    assert "/hi/institute/work/ravi-coaching" in fake.texts(chat_of(ravi))[-1]
     assert mail.outbox[-1].to == [ravi.email]
     body = api(ravi).get(HOME).json()["institutes"]
     assert [(row["status"], row["roles"]) for row in body] == [("approved", ["head"])]

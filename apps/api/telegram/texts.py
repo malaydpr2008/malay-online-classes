@@ -133,25 +133,28 @@ TEXTS: dict[str, tuple[str, str]] = {
     "auto_lesson": ("▶️ New lesson in {title}", "▶️ {title} में नया पाठ"),
     "auto_lessons": ("▶️ {number} new lessons in {title}", "▶️ {title} में {number} नए पाठ"),
     "auto_more": ("and {number} more", "और {number}"),
-    # Vidya Setu (slice 024); `…_subject` is the email's
+    # The institute service of Shreeji Tutorials, formerly Vidya Setu (slice 024; 026c);
+    # `…_subject` is the email's
     "setu_code": (
-        "{code} is your code for Vidya Setu. It works for 10 minutes.\n\n"
+        "{code} is your code for Shreeji Tutorials. It works for 10 minutes.\n\n"
         "Never give it to anybody, not even to us. If you didn't ask for it, change your password.",
-        "{code} विद्या सेतु के लिए आपका कोड है। यह 10 मिनट तक चलेगा।\n\n"
+        "{code} Shreeji Tutorials के लिए आपका कोड है। यह 10 मिनट तक चलेगा।\n\n"
         "यह कोड किसी को न बताएँ, हमें भी नहीं। अगर आपने यह नहीं माँगा, तो अपना पासवर्ड बदल लें।",
     ),
     "setu_applied_subject": (
-        "New institute on Vidya Setu: {name}",
-        "विद्या सेतु पर नया संस्थान: {name}",
+        "New institute for Shreeji Tutorials: {name}",
+        "Shreeji Tutorials के लिए नया संस्थान: {name}",
     ),
     "setu_applied": (
-        "{name} ({city}) wants to join Vidya Setu. Look at the application: {url}",
-        "{name} ({city}) विद्या सेतु से जुड़ना चाहता है। आवेदन देखें: {url}",
+        "{name} ({city}) wants to open an institute with Shreeji "
+        "Tutorials. Look at the application: {url}",
+        "{name} ({city}) Shreeji Tutorials के साथ संस्थान खोलना चाहता है। आवेदन देखें: {url}",
     ),
     "setu_approved_subject": ("{name} is approved", "{name} को मंज़ूरी मिल गई"),
     "setu_approved": (
-        "Welcome to Vidya Setu! {name} is approved and you are its head. Open it: {url}",
-        "विद्या सेतु में आपका स्वागत है! {name} को मंज़ूरी मिल गई है और आप इसके प्रमुख हैं। यहाँ खोलें: {url}",
+        "Welcome to Shreeji Tutorials! {name} is approved and you are its head. Open it: {url}",
+        "Shreeji Tutorials में आपका स्वागत है! {name} को मंज़ूरी मिल गई "
+        "है और आप इसके प्रमुख हैं। यहाँ खोलें: {url}",
     ),
     "setu_declined_subject": ("About your application: {name}", "आपके आवेदन के बारे में: {name}"),
     "setu_declined": (
@@ -161,15 +164,15 @@ TEXTS: dict[str, tuple[str, str]] = {
     ),
     "setu_paused_subject": ("{name} is paused", "{name} रोका गया है"),
     "setu_paused": (
-        "{name} is paused on Vidya Setu. The reason: {reason}\n\n"
+        "{name} is paused in Shreeji Tutorials. The reason: {reason}\n\n"
         "You can still read everything, but change nothing: {url}",
-        "विद्या सेतु पर {name} को रोका गया है। कारण: {reason}\n\n"
+        "Shreeji Tutorials में {name} को रोका गया है। कारण: {reason}\n\n"
         "आप सब कुछ पढ़ सकते हैं, पर बदल नहीं सकते: {url}",
     ),
     "setu_resumed_subject": ("{name} is open again", "{name} फिर से खुल गया है"),
     "setu_resumed": (
-        "{name} is open again on Vidya Setu. You can work as before: {url}",
-        "विद्या सेतु पर {name} फिर से खुल गया है। आप पहले की तरह काम कर सकते हैं: {url}",
+        "{name} is open again in Shreeji Tutorials. You can work as before: {url}",
+        "Shreeji Tutorials में {name} फिर से खुल गया है। आप पहले की तरह काम कर सकते हैं: {url}",
     ),
     "setu_joined": (
         "{person} accepted an invitation to {name}: {roles}.\n\nNot the right person? {url}",

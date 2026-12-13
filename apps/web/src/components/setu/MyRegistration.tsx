@@ -19,7 +19,7 @@ async function find(id: number): Promise<Found | null> {
   return institute ? { row, institute } : null;
 }
 
-/** `/setu/my/{id}`: the person who sent a registration corrects it until it is decided (025 US2). */
+/** `/institute/my/{id}`: the person who sent a registration corrects it until it is decided (025 US2). */
 export function MyRegistration({ id }: { id: number }) {
   const t = useTranslations("setu");
   const router = useRouter();
@@ -30,7 +30,7 @@ export function MyRegistration({ id }: { id: number }) {
   }, [id]);
 
   const back = (
-    <Link href="/setu" prefetch={false} className={buttonClasses({ variant: "outline", size: "lg" })}>
+    <Link href="/institute/work" prefetch={false} className={buttonClasses({ variant: "outline", size: "lg" })}>
       {t("cancel")}
     </Link>
   );
@@ -51,7 +51,7 @@ export function MyRegistration({ id }: { id: number }) {
             before={found.row}
             submit={t("details.save")}
             send={(body) => correctRegistration(id, body)}
-            onDone={() => router.push("/setu")}
+            onDone={() => router.push("/institute/work")}
           >
             {back}
           </RegisterForm>

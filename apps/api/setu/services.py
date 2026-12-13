@@ -25,7 +25,7 @@ from .models import Institute, Invite, Person, Record, Role, in_order
 
 INVITE_TTL = timedelta(days=7)
 SLUG_MAX = 60
-# Names of our own pages under /setu/
+# Names of our own pages under /institute/ (slice 026c: addresses.RESERVED)
 TAKEN_SLUGS = frozenset({"apply", "invite", "new", "help", "join", "my", "open"})
 APPLICATION_FIELDS = ("kind", "name", "city", "address", "phone", "teaches")
 DETAIL_FIELDS = ("city", "address", "phone", "teaches")
@@ -189,6 +189,41 @@ def rename(institute: Institute, owner: User, name: str) -> Institute:
     institute.save()
     _note(institute, Action.RENAMED, owner, old=old, new=institute.name)
     return institute
+
+
+# ── Shreeji Tutorials' own centre (slice 026c, ADR-0020) ─────────────────────────────────────
+
+
+@transaction.atomic
+def mark_brand_centre(institute: Institute, owner: User | None) -> Institute:
+    """The brand's own centre: its form opens from /institute. One at most; marking moves it."""
+    institute = _locked(institute)
+    if institute.status != Status.APPROVED:
+        raise Refused("not_open")
+    if institute.brand_centre:
+        return institute
+    _clear_centre(owner)
+    institute.brand_centre = True
+    institute.save(update_fields=["brand_centre"])
+    _note(institute, Action.BRAND_CENTRE_SET, owner)
+    return institute
+
+
+@transaction.atomic
+def clear_brand_centre(owner: User | None) -> None:
+    _clear_centre(owner)
+
+
+def _clear_centre(owner: User | None) -> None:
+    for marked in Institute.objects.select_for_update().filter(brand_centre=True):
+        marked.brand_centre = False
+        marked.save(update_fields=["brand_centre"])
+        _note(marked, Action.BRAND_CENTRE_CLEARED, owner)
+
+
+def brand_centre() -> Institute | None:
+    """The marked centre while it is open; nothing otherwise."""
+    return Institute.objects.filter(brand_centre=True, status=Status.APPROVED).first()
 
 
 # ── The heads look after their institute ─────────────────────────────────────────────────────

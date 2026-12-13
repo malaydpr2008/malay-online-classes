@@ -14,7 +14,7 @@ import { type Course, getCourses, getStudents, type StudentSearch, studentsFileA
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part } from "./parts";
 
-/** `/setu/{slug}/students` (025 US4): found by name, number or phone. */
+/** `/institute/work/{slug}/students` (025 US4): found by name, number or phone. */
 export function Students() {
   const t = useTranslations("setu.students");
   const common = useTranslations("setu");
@@ -54,7 +54,7 @@ export function Students() {
   return (
     <Part title={common("shell.nav.students")}>
       {mayDesk ? (
-        <Link href={`/setu/${slug}/students/new`} prefetch={false} className={buttonClasses({ size: "lg" })}>
+        <Link href={`/institute/work/${slug}/students/new`} prefetch={false} className={buttonClasses({ size: "lg" })}>
           {t("add")}
         </Link>
       ) : null}
@@ -114,7 +114,7 @@ export function Students() {
                     <TableRow key={row.id}>
                       <TableCell>
                         <Link
-                          href={`/setu/${slug}/students/${row.id}`}
+                          href={`/institute/work/${slug}/students/${row.id}`}
                           prefetch={false}
                           className="inline-flex min-h-6 items-center font-semibold underline"
                         >

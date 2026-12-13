@@ -1,5 +1,5 @@
 /**
- * Vidya Setu, the institute service (slice 024): typed calls to /api/v1/setu/ (browser only, own pages only).
+ * The institute service of Shreeji Tutorials, formerly Vidya Setu (slice 024): typed calls to /api/v1/setu/ (browser only, own pages only).
  * What a person may do comes from the API (`roles`, `gate`, `status`); nothing is decided here.
  */
 import { createApiClient, type Schemas } from "@moc/api-client";

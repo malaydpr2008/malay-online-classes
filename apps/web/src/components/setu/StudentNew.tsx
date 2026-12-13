@@ -14,7 +14,7 @@ import { SeatFields, useLists, useSeat } from "./SeatForm";
 
 type Lists = Exclude<ReturnType<typeof useLists>, "failed" | null>;
 
-/** `/setu/{slug}/students/new` (025 US3): the same form, filled in at the counter with the family. */
+/** `/institute/work/{slug}/students/new` (025 US3): the same form, filled in at the counter with the family. */
 export function StudentNew() {
   const t = useTranslations("setu");
   const { institute, mayDesk } = useInstitute();
@@ -36,7 +36,7 @@ export function StudentNew() {
       ) : (
         <>
           <Alert>{t("students.courseFirst")}</Alert>
-          <Link href={`/setu/${institute.slug}/courses`} prefetch={false} className={buttonClasses()}>
+          <Link href={`/institute/work/${institute.slug}/courses`} prefetch={false} className={buttonClasses()}>
             {t("courses.title")}
           </Link>
         </>
@@ -66,7 +66,7 @@ function NewForm({ slug, lists, form }: { slug: string; lists: Lists; form: Inst
       agreed: typed.get("agreed") === "on",
       language: locale === "hi" ? "hi" : "en",
     });
-    if (answer.data) return router.push(`/setu/${slug}/students/${answer.data.id}`);
+    if (answer.data) return router.push(`/institute/work/${slug}/students/${answer.data.id}`);
     setPending(false);
     setErrors(answer.fields ? fieldErrors(answer) : { form: problem(answer) });
   }
@@ -83,7 +83,7 @@ function NewForm({ slug, lists, form }: { slug: string; lists: Lists; form: Inst
           {t("students.addYes")}
         </Button>
         <Link
-          href={`/setu/${slug}/students`}
+          href={`/institute/work/${slug}/students`}
           prefetch={false}
           className={buttonClasses({ variant: "outline", size: "lg" })}
         >

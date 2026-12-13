@@ -1,4 +1,4 @@
-"""The Vidya Setu part of a member's data export (FR-017)."""
+"""The institute service part (formerly Vidya Setu) of a member's data export (FR-017)."""
 
 from __future__ import annotations
 

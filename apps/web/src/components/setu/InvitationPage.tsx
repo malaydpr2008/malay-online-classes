@@ -10,7 +10,7 @@ import { useRouter } from "@/i18n/navigation";
 import { acceptInvitation, getInvitation, type Invitation } from "@/lib/setu";
 import { Loading, Part, useProblem, useRoleNames } from "./parts";
 
-/** `/setu/invite/{token}`: who invites, as what, and Accept (024 US2). The account is chosen by signing in. */
+/** `/institute/invite/{token}`: who invites, as what, and Accept (024 US2). The account is chosen by signing in. */
 export function InvitationPage({ token }: { token: string }) {
   const t = useTranslations("setu");
   const { me } = useMe();
@@ -29,7 +29,7 @@ export function InvitationPage({ token }: { token: string }) {
     setPending(true);
     setError(undefined);
     const answer = await acceptInvitation(token);
-    if (answer.data) return router.push(`/setu/${answer.data.slug}`);
+    if (answer.data) return router.push(`/institute/work/${answer.data.slug}`);
     setPending(false);
     if (answer.status === 404) return setFound("gone");
     setError(problem(answer));

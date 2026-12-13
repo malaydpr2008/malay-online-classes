@@ -1,4 +1,4 @@
-// Slices 024 to 026 · Vidya Setu: an institute applies, the owner approves it, its head signs in with a code from
+// Slices 024 to 026 · Shreeji Tutorials (formerly Vidya Setu): an institute applies, the owner approves it, its head signs in with a code from
 // Telegram and brings people in with a link; a parent registers a child and sees the batch. The only spec that turns "Who may open an institute", so it is one test.
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
@@ -33,17 +33,17 @@ async function fitsPhone(page: Page, where: string) {
 }
 
 /** The owner's way to the page: the menu, never an address. */
-async function openVidyaSetu(page: Page) {
+async function openShreejiTutorials(page: Page) {
   await page.goto("/cms-admin/");
   await page
-    .getByRole("link", { name: /^Vidya Setu/ })
+    .getByRole("link", { name: /^Shreeji Tutorials/ })
     .first()
     .click();
   await expect(page.getByTestId("setu-who")).toBeVisible();
 }
 
 async function whoMayOpen(page: Page, who: "Only our own staff" | "Every member of the website") {
-  await openVidyaSetu(page);
+  await openShreejiTutorials(page);
   await page.getByTestId("setu-who").getByLabel(who).check();
   await page.getByTestId("setu-who").getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("setu-who").getByLabel(who)).toBeChecked();
@@ -67,15 +67,15 @@ function slipAddress(file: string): string {
       // "endstream", or a part that isn't packed
     }
   }
-  const found = /\/setu\/join\/[0-9A-Z]{4}-[0-9A-Z]{4}/.exec(parts.join("\n"));
+  const found = /\/institute\/join\/[0-9A-Z]{4}-[0-9A-Z]{4}/.exec(parts.join("\n"));
   expect(found, "the address on the slip").toBeTruthy();
   return found![0];
 }
 
-test("what Vidya Setu is, in both languages", async ({ page }) => {
+test("what Shreeji Tutorials is for institutes, in both languages", async ({ page }) => {
   for (const [path, words] of [
-    ["/vidya-setu", en.setuAbout],
-    ["/hi/vidya-setu", hi.setuAbout],
+    ["/institute/for-institutes", en.setuAbout],
+    ["/hi/institute/for-institutes", hi.setuAbout],
   ] as const) {
     await ready(page, path);
     await expect(page.getByRole("heading", { level: 1, name: words.title })).toBeVisible();
@@ -84,8 +84,8 @@ test("what Vidya Setu is, in both languages", async ({ page }) => {
 });
 
 test("a signed-out person is asked to sign in and keeps the invitation", async ({ page }) => {
-  await ready(page, "/setu/invite/not-a-real-link");
-  await expect(page).toHaveURL(/\/auth\/login\?next=%2Fsetu%2Finvite%2Fnot-a-real-link/);
+  await ready(page, "/institute/invite/not-a-real-link");
+  await expect(page).toHaveURL(/\/auth\/login\?next=%2Finstitute%2Finvite%2Fnot-a-real-link/);
 });
 
 test("an institute from the application to its first colleague", async ({ page: owner, browser }) => {
@@ -129,7 +129,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(head.getByTestId("setu-places")).toContainText(t.status.waiting);
 
     // ── the owner reads it and approves ──
-    await openVidyaSetu(owner);
+    await openShreejiTutorials(owner);
     await owner
       .getByTestId("setu-waiting")
       .getByRole("row", { name: institute })
@@ -146,8 +146,8 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect.poll(() => sentTo(chat).some((text) => text.includes(`${institute} is approved`))).toBe(true);
 
     // ── the head's code ──
-    await head.goto("/setu"); // one institute and nothing else: Vidya Setu opens it straight away (026a)
-    await expect(head).toHaveURL(/\/setu\/[a-z0-9-]+$/);
+    await head.goto("/institute/work"); // one institute and nothing else: Shreeji Tutorials opens it straight away (026a)
+    await expect(head).toHaveURL(/\/institute\/work\/[a-z0-9-]+$/);
     await head.getByRole("button", { name: t.gate.send, exact: true }).click();
     await expect.poll(() => codeIn(chat)).toBeTruthy();
     const code = codeIn(chat)!;
@@ -160,10 +160,10 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(head.getByRole("heading", { name: t.overview.title, exact: true })).toBeVisible();
     const inside = new URL(head.url()).pathname;
 
-    // ── 026a: from any page, the picture menu → Vidya Setu → straight in → the day's work ──
+    // ── 026a: from any page, the picture menu → Shreeji Tutorials → straight in → the day's work ──
     await ready(head, "/");
     await head.getByRole("button", { name: en.common.accountMenu }).click();
-    await head.locator("#account-menu").getByRole("link", { name: en.common.vidyaSetu }).click();
+    await head.locator("#account-menu").getByRole("link", { name: en.common.shreejiTutorials }).click();
     await expect(head).toHaveURL(new RegExp(`${inside}$`));
     await expect(head.getByRole("link", { name: t.overview.work.attendance })).toHaveAttribute(
       "href",
@@ -185,7 +185,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await head.getByRole("checkbox", { name: t.roles.front_desk }).check();
     await head.getByRole("button", { name: t.people.inviteMake }).click();
     const link = new URL(await head.getByLabel(t.people.link, { exact: true }).inputValue());
-    expect(link.pathname).toMatch(/^\/setu\/invite\/.{20,}/);
+    expect(link.pathname).toMatch(/^\/institute\/invite\/.{20,}/);
     await expect(head.getByTestId("setu-invites")).toContainText("Ravi");
     await accessible(head, "people");
 
@@ -251,7 +251,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
     await desk.getByRole("button", { name: t.registrations.share }).click();
     const register = new URL(await desk.getByLabel(t.people.link, { exact: true }).inputValue()).pathname;
-    expect(register).toMatch(/^\/institutes\//);
+    expect(register).toMatch(/^\/institute\/[a-z0-9-]+$/);
     const parent = await parentContext.newPage();
     await ready(parent, register);
     await expect(parent.getByRole("heading", { level: 1, name: institute })).toBeVisible();
@@ -326,7 +326,7 @@ test("an institute from the application to its first colleague", async ({ page: 
 
     const mother = await motherContext.newPage();
     await signUpAndVerify(mother, "setu-mother", "Rekha Shah");
-    await ready(mother, "/setu");
+    await ready(mother, "/institute/work");
     await mother.getByRole("link", { name: t.home.slip }).click();
     await mother.getByLabel(t.join.code).fill("ABCD 2345");
     await mother.getByRole("button", { name: t.join.next }).click();
@@ -472,7 +472,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect(child).toContainText(/present 0 of 1 class days/);
     await expect(child).toContainText("Absent on");
     await accessible(parent, "the child's page");
-    await ready(parent, "/hi/setu");
+    await ready(parent, "/hi/institute/work");
     await expect(parent.getByRole("heading", { name: hi.setu.mine.students })).toBeVisible();
     await accessible(parent, "the child's page in Hindi");
 
@@ -502,7 +502,7 @@ test("an institute from the application to its first colleague", async ({ page: 
     const visitor = await visitorContext.newPage();
     await ready(visitor, register);
     await expect(visitor.getByTestId("setu-open")).not.toContainText("since 1998");
-    await openVidyaSetu(owner);
+    await openShreejiTutorials(owner);
     await owner
       .getByTestId("setu-pages")
       .getByRole("row", { name: institute })

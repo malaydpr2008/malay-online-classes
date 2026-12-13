@@ -1176,6 +1176,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setu/centre/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Shreeji Tutorials' own centre while it is open (slice 026c, contracts/api.md); 404 otherwise. */
+        get: operations["setu_centre_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setu/code/": {
         parameters: {
             query?: never;
@@ -2931,6 +2948,13 @@ export interface components {
             paths: components["schemas"]["PathCard"][];
             subjects: components["schemas"]["SubjectRow"][];
         };
+        /** @description Shreeji Tutorials' own centre, for the door on /institute (slice 026c). */
+        Centre: {
+            name: string;
+            /** @description Its form takes registrations now */
+            registration_open: boolean;
+            slug: string;
+        };
         Chapter: {
             /**
              * @description The language of the version shown (slice 018d: the other one when this is missing)
@@ -4010,9 +4034,11 @@ export interface components {
          *     * `documents_set` - Document settings changed
          *     * `receipts_downloaded` - Receipt list downloaded
          *     * `attendance_downloaded` - Attendance downloaded
+         *     * `brand_centre_set` - Marked as Shreeji Tutorials' own centre
+         *     * `brand_centre_cleared` - No longer Shreeji Tutorials' own centre
          * @enum {string}
          */
-        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded" | "page_sent" | "page_published" | "page_returned" | "document_made" | "document_cancelled" | "documents_set" | "receipts_downloaded" | "attendance_downloaded";
+        InstituteRecordEnum: "applied" | "corrected" | "approved" | "declined" | "paused" | "resumed" | "renamed" | "head_link" | "invited" | "invite_withdrawn" | "joined" | "roles_changed" | "removed" | "left" | "details_changed" | "course_saved" | "course_deleted" | "batch_saved" | "batch_deleted" | "form_changed" | "student_deleted" | "students_downloaded" | "page_sent" | "page_published" | "page_returned" | "document_made" | "document_cancelled" | "documents_set" | "receipts_downloaded" | "attendance_downloaded" | "brand_centre_set" | "brand_centre_cleared";
         /**
          * @description * `head` - Head
          *     * `front_desk` - Front desk
@@ -8959,6 +8985,32 @@ export interface operations {
             };
             /** @description already_decided, already_waiting */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setu_centre_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Centre"];
+                };
+            };
+            /** @description No centre */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

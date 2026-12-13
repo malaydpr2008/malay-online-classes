@@ -2656,6 +2656,26 @@ paths:
           description: ''
         '409':
           description: already_decided, already_waiting
+  /api/v1/setu/centre/:
+    get:
+      operationId: setu_centre_retrieve
+      description: Shreeji Tutorials' own centre while it is open (slice 026c, contracts/api.md);
+        404 otherwise.
+      tags:
+      - setu
+      security:
+      - sessionCookie: []
+      - sessionToken: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Centre'
+          description: ''
+        '404':
+          description: No centre
   /api/v1/setu/code/:
     post:
       operationId: setu_code_create
@@ -6166,6 +6186,22 @@ components:
       - featured
       - paths
       - subjects
+    Centre:
+      type: object
+      description: Shreeji Tutorials' own centre, for the door on /institute (slice
+        026c).
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        registration_open:
+          type: boolean
+          description: Its form takes registrations now
+      required:
+      - name
+      - registration_open
+      - slug
     Chapter:
       type: object
       properties:
@@ -7907,6 +7943,8 @@ components:
       - documents_set
       - receipts_downloaded
       - attendance_downloaded
+      - brand_centre_set
+      - brand_centre_cleared
       type: string
       description: |-
         * `applied` - Applied
@@ -7939,6 +7977,8 @@ components:
         * `documents_set` - Document settings changed
         * `receipts_downloaded` - Receipt list downloaded
         * `attendance_downloaded` - Attendance downloaded
+        * `brand_centre_set` - Marked as Shreeji Tutorials' own centre
+        * `brand_centre_cleared` - No longer Shreeji Tutorials' own centre
     InstituteRoleEnum:
       enum:
       - head

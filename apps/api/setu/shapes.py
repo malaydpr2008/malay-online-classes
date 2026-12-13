@@ -361,6 +361,14 @@ class OpenInstituteSerializer(serializers.Serializer):
     page = PublicPageSerializer(allow_null=True, help_text="Null until the owner published one")
 
 
+class CentreSerializer(serializers.Serializer):
+    """Shreeji Tutorials' own centre, for the door on /institute (slice 026c)."""
+
+    slug = serializers.CharField()
+    name = serializers.CharField()
+    registration_open = serializers.BooleanField(help_text="Its form takes registrations now")
+
+
 class SendSerializer(FilledSerializer):
     for_self = serializers.BooleanField()
     language = serializers.ChoiceField(choices=LANGUAGES, default="hi")

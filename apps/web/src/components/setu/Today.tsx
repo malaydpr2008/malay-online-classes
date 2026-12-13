@@ -10,7 +10,7 @@ import { getToday, type Today as TodayAnswer } from "@/lib/setu";
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, useProblem } from "./parts";
 
-/** `/setu/{slug}/today`: the batches with class today, marked or not (026 US3, research R6). */
+/** `/institute/work/{slug}/today`: the batches with class today, marked or not (026 US3, research R6). */
 export function Today() {
   const t = useTranslations("setu.attendance");
   const problem = useProblem();
@@ -33,7 +33,7 @@ export function Today() {
           {found.rows.map(({ batch, students, marked, absent }) => (
             <li key={batch.id}>
               <Link
-                href={`/setu/${slug}/batches/${batch.id}`}
+                href={`/institute/work/${slug}/batches/${batch.id}`}
                 prefetch={false}
                 className={cardClasses({ className: "block min-h-11 space-y-1 p-5 hover:border-accent" })}
               >

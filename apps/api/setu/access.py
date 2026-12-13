@@ -1,4 +1,5 @@
-"""Who sees Vidya Setu, and who may open an institute (spec FR-001, FR-002)."""
+"""Who sees the institute service (formerly Vidya Setu), and who may open an institute (spec FR-001,
+FR-002)."""
 
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ def applications_of(user: User) -> list[Institute]:
 
 
 def shown_to(user: User) -> bool:
-    """Also who registered somewhere, and who sees a student: their page is in Vidya Setu."""
+    """Also who registered somewhere, and who sees a student: their page is in the institute
+    service."""
     return (
         needs_telegram(user)
         or bool(applications_of(user))

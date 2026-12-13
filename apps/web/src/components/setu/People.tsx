@@ -24,7 +24,7 @@ import {
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, RoleBoxes, ShareLink, useDay, useProblem, useRoleNames } from "./parts";
 
-/** `/setu/{slug}/people` (024 US2): who works here; the head invites, changes roles and removes. */
+/** `/institute/work/{slug}/people` (024 US2): who works here; the head invites, changes roles and removes. */
 export function People() {
   const t = useTranslations("setu");
   const problem = useProblem();
@@ -67,7 +67,7 @@ export function People() {
 
   async function leave(person: Person) {
     const answer = await removePerson(slug, person.id);
-    if (answer.status === 204) router.push("/setu");
+    if (answer.status === 204) router.push("/institute/work");
     else setError(problem(answer));
   }
 

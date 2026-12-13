@@ -17,14 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // not in search engines before applications open to everybody (slice 031)
   return pageMetadata({
     locale,
-    path: "/vidya-setu",
+    path: "/institute/for-institutes",
     title: t("title"),
     description: t("description"),
     noindex: true,
   });
 }
 
-/** What Vidya Setu is, for the people who run an institute (slice 024). */
+/** What the institute service (formerly Vidya Setu) is, for the people who run an institute (slice 024). */
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -35,7 +35,7 @@ export default async function Page({ params }: Props) {
         <p className="text-sm font-semibold text-muted">{t("eyebrow")}</p>
         <h1 className="text-4xl leading-tight font-bold text-balance text-text">{t("title")}</h1>
         <p className="text-lg text-text">{t("lead")}</p>
-        <Link href="/setu" prefetch={false} className={buttonClasses({ size: "lg" })}>
+        <Link href="/institute/work" prefetch={false} className={buttonClasses({ size: "lg" })}>
           {t("apply")}
         </Link>
         <p className="text-sm text-muted">{t("soon")}</p>

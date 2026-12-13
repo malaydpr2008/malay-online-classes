@@ -17,7 +17,7 @@ const TEXTS = ["name", "city", "address", "phone", "teaches"] as const;
 type Name = (typeof TEXTS)[number] | "kind" | "paper";
 type State = "loading" | "failed" | "closed" | "telegram" | "form" | "sent";
 
-/** `/setu/apply` and, with `slug`, the same application corrected (024 US1). */
+/** `/institute/apply` and, with `slug`, the same application corrected (024 US1). */
 export function ApplyForm({ slug }: { slug?: string }) {
   const t = useTranslations("setu");
   const problem = useProblem();
@@ -84,7 +84,7 @@ export function ApplyForm({ slug }: { slug?: string }) {
           {t("apply.sentTitle")}
         </h2>
         <p className="text-text">{t("apply.sentBody")}</p>
-        <Link href="/setu" prefetch={false} className={buttonClasses({ variant: "outline" })}>
+        <Link href="/institute/work" prefetch={false} className={buttonClasses({ variant: "outline" })}>
           {t("apply.back")}
         </Link>
       </div>

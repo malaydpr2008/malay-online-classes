@@ -27,7 +27,7 @@ from accounts.tasks import mask_address
 from telegram.access import reaches
 from telegram.texts import site_url
 
-from . import access, form, papers, services, step
+from . import access, addresses, form, papers, services, step
 from .models import Institute, Invite, Person, Record, Role
 
 RECORDS_SHOWN = 100
@@ -556,7 +556,7 @@ class InvitesView(InstituteView):
 
 
 def invite_url(token: str, language: str) -> str:
-    return site_url(f"/setu/invite/{token}", language)
+    return site_url(addresses.invite(token), language)
 
 
 class InviteDetailView(InstituteView):

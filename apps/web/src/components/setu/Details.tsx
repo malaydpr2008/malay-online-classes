@@ -13,7 +13,7 @@ import { Part, useProblem } from "./parts";
 const NAMES = ["city", "address", "phone", "teaches"] as const;
 type Name = (typeof NAMES)[number];
 
-/** `/setu/{slug}/details`: everybody reads them, the head corrects them; the name is ours to change (FR-011). */
+/** `/institute/work/{slug}/details`: everybody reads them, the head corrects them; the name is ours to change (FR-011). */
 export function Details() {
   const t = useTranslations("setu");
   const problem = useProblem();

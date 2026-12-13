@@ -23,7 +23,7 @@ from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 from sharing.render import FONTS
 
-from . import documents, form, student_papers
+from . import addresses, documents, form, student_papers
 from .download import phone
 from .models import Institute, IssuedDocument, Kind, PagePicture, Student
 from .pages import page_of
@@ -236,7 +236,7 @@ def registration_form(
 
 def slip(student: Student, code: str, until: datetime, language: str) -> bytes:
     """`code` as it is shown. The QR, and a tap on it, open the page with the code already typed."""
-    page = f"{settings.SITE_URL}{'/hi' if language == 'hi' else ''}/setu/join"
+    page = f"{settings.SITE_URL}{'/hi' if language == 'hi' else ''}{addresses.join()}"
     qr = io.BytesIO()
     segno.make(f"{page}/{code}", error="m").save(qr, kind="svg", border=2, omitsize=True)
     context = {

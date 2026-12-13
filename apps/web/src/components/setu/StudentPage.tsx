@@ -30,7 +30,7 @@ import { StudentPapers, StudentPrint } from "./StudentPapers";
 type Found = { student: Student; parts: FormPart[]; asked: FormPart[] };
 type Open = "change" | "seat" | "left" | "delete" | null;
 
-/** `/setu/{slug}/students/{id}` (025 US3, US4): one student's record for the office. */
+/** `/institute/work/{slug}/students/{id}` (025 US3, US4): one student's record for the office. */
 export function StudentPage({ id }: { id: number }) {
   const t = useTranslations("setu");
   const day = useDay();
@@ -54,7 +54,7 @@ export function StudentPage({ id }: { id: number }) {
   }, [load]);
 
   const back = (
-    <Link href={`/setu/${slug}/students`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
+    <Link href={`/institute/work/${slug}/students`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
       {t("students.back")}
     </Link>
   );
@@ -81,7 +81,7 @@ export function StudentPage({ id }: { id: number }) {
     event.preventDefault();
     const reason = String(new FormData(event.currentTarget).get("reason") ?? "").trim();
     const answer = await run(() => deleteStudent(slug, id, reason));
-    if (answer.status === 204) router.push(`/setu/${slug}/students`);
+    if (answer.status === 204) router.push(`/institute/work/${slug}/students`);
   }
 
   const button = (part: Exclude<Open, null>, label: string, variant: "outline" | "ghost" = "outline") => (

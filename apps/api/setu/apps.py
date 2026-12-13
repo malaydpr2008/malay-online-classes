@@ -4,7 +4,7 @@ from django.apps import AppConfig
 class SetuConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "setu"
-    verbose_name = "Vidya Setu"
+    verbose_name = "Shreeji Tutorials"
 
     def ready(self) -> None:
         from auditlog.registry import auditlog

@@ -11,21 +11,21 @@ Polish. Commit per story: `feat: … (026c USx)`; `just verify --fast` after eac
 
 ## Phase 1: Setup
 
-- [ ] T001 Read `bash scripts/slice-brief.sh 026c`, `contracts/addresses.md`, and grep the current call sites to confirm the
+- [X] T001 Read `bash scripts/slice-brief.sh 026c`, `contracts/addresses.md`, and grep the current call sites to confirm the
   inventory in plan.md (`grep -rn "/setu\|/institutes/\|vidya-setu" apps/api apps/web/src apps/web/e2e`); note any site
   not in plan.md in `specs/026c-shreeji-tutorials/research.md` § R3
 
 ## Phase 2: Foundational (blocks US2–US5)
 
-- [ ] T002 [P] Test first: `apps/api/setu/tests/test_addresses.py` — every helper of contracts/addresses.md § "Links the
+- [X] T002 [P] Test first: `apps/api/setu/tests/test_addresses.py` — every helper of contracts/addresses.md § "Links the
   system makes" with and without language (`site_url` adds `/hi`), `public(slug)` = `/institute` for the brand centre and
   `/institute/{slug}` otherwise, `RESERVED` equals the contract's list
-- [ ] T003 [P] Test first: `apps/web/tests/unit/setu-paths.test.ts` — the same pairs for `paths.ts`
-- [ ] T004 Create `apps/api/setu/addresses.py`: `work(slug, part="")`, `public(institute)`, `register()`, `join(code="")`,
+- [X] T003 [P] Test first: `apps/web/tests/unit/setu-paths.test.ts` — the same pairs for `setu-paths.ts`
+- [X] T004 Create `apps/api/setu/addresses.py`: `work(slug, part="")`, `public(institute)`, `register()`, `join(code="")`,
   `invite(token)`, `apply(slug="")`, `my(id)`, `for_institutes()`, `RESERVED = frozenset({"gallery","work","apply","invite",
   "join","my","for-institutes","register","events","news","centres"})`, `name_taken(slug)` (reserved word or an
   institute's slug); paths only, `telegram.texts.site_url` adds host and language
-- [ ] T005 [P] Create `apps/web/src/lib/setu/paths.ts` with the same helpers (path strings for `Link` from
+- [X] T005 [P] Create `apps/web/src/lib/setu-paths.ts` (named so because `src/lib/setu.ts` already exists) with the same helpers (path strings for `Link` from
   `@/i18n/navigation`, which adds the locale)
 
 ## Phase 3: US1 · One name everywhere (P1)
@@ -33,25 +33,25 @@ Polish. Commit per story: `feat: … (026c USx)`; `just verify --fast` after eac
 **Goal**: "Shreeji Tutorials" (Latin letters, both languages) wherever "Vidya Setu" was. **Independent test**: guards pass;
 menus, staff menu, bot texts read the new name in en and hi.
 
-- [ ] T006 [P] [US1] Test first: `apps/web/tests/unit/no-old-name.test.ts` — refuse the phrases `Vidya Setu` and
+- [X] T006 [P] [US1] Test first: `apps/web/tests/unit/no-old-name.test.ts` — refuse the phrases `Vidya Setu` and
   `विद्या सेतु` (exact, case-insensitive for Latin) in `messages/en.json` and `messages/hi.json`, and a plain-text
   search of every file under `src/` (comments that name the old name as history must say "formerly Vidya Setu" and are
   allowed only in that exact form); `विद्यार्थी` must pass
-- [ ] T007 [P] [US1] Test first: `apps/api/setu/tests/test_old_name.py` — same phrases refused in `telegram/texts.py` values,
+- [X] T007 [P] [US1] Test first: `apps/api/setu/tests/test_old_name.py` — same phrases refused in `telegram/texts.py` values,
   every file under `setu/templates/`, `accounts/templates/` emails that mention institutes, and the labels from
   `setu/wagtail_hooks.py` and `setu/workspace_views.py` (rendered menu label and page titles)
-- [ ] T008 [US1] `apps/web/messages/en.json` and `hi.json`: rename `common.vidyaSetu` → `common.shreejiTutorials`
+- [X] T008 [US1] `apps/web/messages/en.json` and `hi.json`: rename `common.vidyaSetu` → `common.shreejiTutorials`
   ("Shreeji Tutorials" in both files); rewrite the 11 other keys per FR-002 (`title`s, `cardOpen`, `already_sent`, `more`,
   `back`, `whatsappText` "{institute} invites you to work with it on Shreeji Tutorials…", the for-institutes page `title`,
   `description`, `eyebrow` "Shreeji Tutorials · for institutes", `soon`); Hindi sentences rewritten with the Latin name,
   intros ≤ 120 letters (`short-intros.test.ts`); run `just i18n-check`
-- [ ] T009 [US1] Update every user of `common.vidyaSetu` (`src/components/shell/MenuSheet.tsx`, `AccountMenu.tsx`, account
+- [X] T009 [US1] Update every user of `common.vidyaSetu` (`src/components/shell/MenuSheet.tsx`, `AccountMenu.tsx`, account
   card, setu components) to `common.shreejiTutorials`
-- [ ] T010 [P] [US1] `apps/api/telegram/texts.py`: code, new-institute (subject and body), welcome, paused texts in en and hi
+- [X] T010 [P] [US1] `apps/api/telegram/texts.py`: code, new-institute (subject and body), welcome, paused texts in en and hi
   ("{code} is your code for Shreeji Tutorials…", "New institute wants to join Shreeji Tutorials: {name}", "Welcome to
   Shreeji Tutorials! …", "{name} is paused in Shreeji Tutorials…"); if a consent text changes raise `CONSENT_VERSION`
   (expected: none changes)
-- [ ] T011 [P] [US1] `apps/api/setu/wagtail_hooks.py` (menu label "Shreeji Tutorials", keep `name="vidya-setu"` as the
+- [X] T011 [P] [US1] `apps/api/setu/wagtail_hooks.py` (menu label "Shreeji Tutorials", keep `name="vidya-setu"` as the
   internal menu key and `workspace/menu.py` placement), `apps/api/setu/workspace_views.py` titles,
   `apps/api/setu/templates/setu/institute.html`, `institutes.html`: visible "Vidya Setu" → "Shreeji Tutorials"
 - [ ] T012 [US1] Run the guards green; `cd apps/api && uv run pytest setu telegram`; `pnpm --filter web test`; commit
@@ -61,32 +61,32 @@ menus, staff menu, bot texts read the new name in en and hi.
 
 **Goal**: new addresses served, every old one 308 once. **Independent test**: redirect table test + `curl -sIL` per pattern.
 
-- [ ] T013 [P] [US3] Test first: `apps/web/tests/unit/setu-redirect.test.ts` — `setuTarget(pathname, centreSlug)` over every
+- [X] T013 [P] [US3] Test first: `apps/web/tests/unit/setu-redirect.test.ts` — `setuTarget(pathname, centreSlug)` over every
   row of contracts/addresses.md § Old addresses × {en, `/hi`} × {no query, query} × {trailing slash}; non-matching paths
   (`/setup`, `/setu-x`, `/institute/work`) return null
-- [ ] T014 [US3] Create `apps/web/src/lib/setu-redirect.ts`: pure `setuTarget()` plus `centreSlug()` (cached 60 s fetch of
+- [X] T014 [US3] Create `apps/web/src/lib/setu-redirect.ts`: pure `setuTarget()` plus `centreSlug()` (cached 60 s fetch of
   `GET /api/v1/setu/centre/`, last value or null on error, as `masterclass-redirect.ts`); fetch only for `/institutes/*`
-- [ ] T015 [US3] `apps/web/src/proxy.ts`: before i18n routing, `setuTarget` → `NextResponse.redirect(new URL(target +
+- [X] T015 [US3] `apps/web/src/proxy.ts`: before i18n routing, `setuTarget` → `NextResponse.redirect(new URL(target +
   search, request.url), 308)`
-- [ ] T016 [US3] Move routes with `git mv` (history kept): `app/[locale]/(site)/setu/[slug]/**` →
+- [X] T016 [US3] Move routes with `git mv` (history kept): `app/[locale]/(site)/setu/[slug]/**` →
   `institute/work/[slug]/**`; `setu/page.tsx` → `institute/work/page.tsx`; `setu/{apply,invite,join,my}/**` →
   `institute/{apply,invite,join,my}/**`; `vidya-setu/page.tsx` → `institute/for-institutes/page.tsx` (keep `noindex: true`)
-- [ ] T017 [US3] Extract the CMS page drawing of `app/[locale]/(site)/[[...slug]]/page.tsx` (metadata + view + JSON-LD +
+- [X] T017 [US3] Extract the CMS page drawing of `app/[locale]/(site)/[[...slug]]/page.tsx` (metadata + view + JSON-LD +
   WhatsApp + EditMark) into `src/components/cms/CmsRoute.tsx` (server) used by the catch-all; filter `/institute/*` out of the
   catch-all's `generateStaticParams` (research R2)
-- [ ] T018 [US3] Move `institutes/[slug]/page.tsx` → `institute/[slug]/page.tsx` resolving in order: centre slug →
+- [X] T018 [US3] Move `institutes/[slug]/page.tsx` → `institute/[slug]/page.tsx` resolving in order: centre slug →
   `permanentRedirect("/institute")`; CMS page at `/institute/{slug}` → `CmsRoute`; institute public page (as before,
   `noindex`); `resolveRedirect` → `notFound()`; `generateStaticParams` = CMS children of `/institute`
-- [ ] T019 [US3] Replace every hand-written service path in `apps/web/src/components/setu/*.tsx`, `shell/AccountMenu.tsx`,
-  `shell/MenuSheet.tsx` (menu now opens `paths.work()`) and route files with `paths.ts` helpers (keep `prefetch={false}` on
+- [X] T019 [US3] Replace every hand-written service path in `apps/web/src/components/setu/*.tsx`, `shell/AccountMenu.tsx`,
+  `shell/MenuSheet.tsx` (menu now opens `paths.work()`) and route files with the new addresses (`setu-paths.ts` helpers where a path is built; literal `/institute/…` strings in components, guarded by `setu-paths.test.ts`) (keep `prefetch={false}` on
   shell links)
-- [ ] T020 [US3] Replace server-built links with `setu/addresses.py`: `setu/api.py` invite link, `setu/notify.py` (all
+- [X] T020 [US3] Replace server-built links with `setu/addresses.py`: `setu/api.py` invite link, `setu/notify.py` (all
   eight), `setu/pdf.py` slip QR and printed address (`join()`), `setu/workspace_views.py` page address (`public()`); update
   the PDF pictures only if the printed address changed (`setu/tests/pictures/*-now.png` → keep as `<name>.png` after a look)
-- [ ] T021 [P] [US3] Source guard: `apps/web/tests/unit/setu-paths.test.ts` (extend) and `apps/api/setu/tests/test_addresses.py`
+- [X] T021 [P] [US3] Source guard: `apps/web/tests/unit/setu-paths.test.ts` (extend) and `apps/api/setu/tests/test_addresses.py`
   (extend) refuse `"/setu` and `/institutes/` literals in `apps/web/src` and `apps/api/setu` outside `setu-redirect.ts` and
   migrations
-- [ ] T022 [P] [US3] `apps/web/src/app/robots.ts`: PRIVATE adds `/institute/work`, `/institute/apply`, `/institute/invite`,
+- [X] T022 [P] [US3] `apps/web/src/app/robots.ts`: PRIVATE adds `/institute/work`, `/institute/apply`, `/institute/invite`,
   `/institute/join`, `/institute/my` (keep `/setu`)
 - [ ] T023 [US3] `next build` (CI-like) passes with no route conflict; `/institute/gallery` still draws the gallery and
   `/institute/gallery/anything` answers 404 (FR-013; assert both in `institute-door.spec.ts`, T036)
@@ -96,7 +96,7 @@ menus, staff menu, bot texts read the new name in en and hi.
 
 **Goal**: 024–026a behaviour unchanged at new addresses. **Independent test**: their E2E and `test_apart.py` pass.
 
-- [ ] T025 [US5] `apps/web/e2e/setu.spec.ts` and helpers: addresses via `paths.ts`, entry from the renamed menu item
+- [ ] T025 [US5] `apps/web/e2e/setu.spec.ts` and helpers: addresses under `/institute`, entry from the renamed menu item
   ("Shreeji Tutorials"), `accessible()` 360 px checks on every moved route; the 026a "≤ 3 taps to attendance" walk starts from the renamed
   menu item (SC-003); `e2e/helpers/routes.ts` ui-shots/axe routes
   updated to the new addresses
@@ -163,7 +163,7 @@ message in both languages; `setu_check_names` reports.
 
 - [ ] T045 [P] Docs: `docs/05-information-architecture.md` (replace the five old rows with the new map), `docs/11-vidya-setu.md`
   part 10 addresses, `docs/04-roles-permissions.md` staff menu name, `docs/09-ops.md` (go-live mark, `setu_check_names`),
-  `CLAUDE.md` setu section (addresses, `addresses.py`/`paths.ts`, centre flag)
+  `CLAUDE.md` setu section (addresses, `addresses.py`/`setu-paths.ts`, centre flag)
 - [ ] T046 [P] Coordination: a Log entry for home-cloud `docs/07-coordination.md` (by PR there): after deploy run
   `sudo hc-apps manage setu_brand_centre <Shreeji's slug>` once; `setup_site` gains a name check
 - [ ] T047 `specs/026c-shreeji-tutorials/validation.md` (format of `specs/005-learner-progress/validation.md`): guards, redirect

@@ -18,7 +18,7 @@ import { Loading, Part, useProblem } from "./parts";
 const KINDS = ["text", "yes_no", "choice"] as const;
 const MAX_QUESTIONS = 10;
 
-/** `/setu/{slug}/form` (025 FR-004): the head leaves out optional fields and adds questions of their own. */
+/** `/institute/work/{slug}/form` (025 FR-004): the head leaves out optional fields and adds questions of their own. */
 export function FormSettings() {
   const t = useTranslations("setu");
   const { institute, mayChange } = useInstitute();
@@ -38,7 +38,7 @@ export function FormSettings() {
         <Settings slug={institute.slug} form={form} mayChange={mayChange} />
       )}
       <Link
-        href={`/setu/${institute.slug}/registrations`}
+        href={`/institute/work/${institute.slug}/registrations`}
         prefetch={false}
         className={buttonClasses({ variant: "outline" })}
       >

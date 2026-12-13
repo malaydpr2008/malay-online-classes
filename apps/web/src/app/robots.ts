@@ -4,7 +4,11 @@ import { INDEXABLE, SITE_URL } from "@/lib/seo";
 /** Private areas: account, auth, previews, staff, admin and the API (each also under /hi). */
 const PRIVATE = [
   "/me",
-  "/setu",
+  "/institute/work",
+  "/institute/apply",
+  "/institute/invite",
+  "/institute/join",
+  "/institute/my",
   "/auth",
   "/cms-preview",
   "/staff",

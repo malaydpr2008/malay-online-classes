@@ -12,7 +12,7 @@ import { Part } from "./parts";
 const HIDDEN = "setu-first-steps-hidden:";
 
 /**
- * `/setu/{slug}`: the day's work as big buttons, by role (026a), then the first steps of a new institute until the head
+ * `/institute/work/{slug}`: the day's work as big buttons, by role (026a), then the first steps of a new institute until the head
  * hides them. The buttons only follow the roles the API gave; the API decides again on every page behind them.
  */
 export function Overview() {
@@ -27,7 +27,7 @@ export function Overview() {
     if (isDesk) void getRegistrations(slug).then(({ data }) => setWaiting(data?.counts.new ?? 0));
   }, [slug, isDesk]);
 
-  const base = `/setu/${slug}`;
+  const base = `/institute/work/${slug}`;
   const teaches = roles.includes("teacher");
   const work = [
     { key: "attendance", href: `${base}/today`, show: isDesk || teaches },

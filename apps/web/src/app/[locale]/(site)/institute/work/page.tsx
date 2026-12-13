@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Vidya Setu for the signed-in person (slice 024): their institutes, and the way to open one. */
+/** The institute service (formerly Vidya Setu) for the signed-in person (slice 024): their institutes, and the way to open one. */
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);

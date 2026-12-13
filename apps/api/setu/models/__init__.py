@@ -1,5 +1,5 @@
-"""Vidya Setu's tables. Rows with an `institute` are read only with `of(institute)` or a named way
-in (ADR-0019; `tests/test_source.py`)."""
+"""The institute service's tables (formerly Vidya Setu). Rows with an `institute` are read only with
+`of(institute)` or a named way in (ADR-0019; `tests/test_source.py`)."""
 
 from .documents import ClassDay, ClassDayLog, DocumentSettings, IssuedDocument, Kind, Mark
 from .institutes import (

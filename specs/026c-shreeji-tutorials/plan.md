@@ -70,9 +70,9 @@ apps/web/
 ├── src/app/[locale]/(site)/[[...slug]]/page.tsx   # no /institute/* static params; door strip for page type institute
 ├── src/components/institute/InstituteDoor.tsx     # NEW server component
 ├── src/components/cms/…                           # shared CMS page loader for institute/[slug]
-├── src/lib/setu/paths.ts                           # NEW: address helpers
+├── src/lib/setu-paths.ts                           # NEW: address helpers (`lib/setu.ts` exists, so not `lib/setu/`)
 ├── src/lib/setu-redirect.ts + src/proxy.ts         # NEW: old → new, 308, one hop
-├── src/components/setu/*.tsx, shell/AccountMenu.tsx, shell/MenuSheet.tsx  # links via paths.ts, label key
+├── src/components/setu/*.tsx, shell/AccountMenu.tsx, shell/MenuSheet.tsx  # links to /institute/…, label key
 ├── src/app/robots.ts                               # private paths
 ├── messages/en.json, hi.json                       # renamed texts, institute.door namespace, errors.name_reserved
 ├── tests/unit/no-old-name.test.ts, setu-redirect.test.ts, setu-paths.test.ts
@@ -84,7 +84,7 @@ docs/  05 (addresses), 11 (V-rows done), 08 (status), CLAUDE.md (setu section)
 
 ## Delivery order (stories → tasks)
 1. **US1 Name** (P1): texts, labels, guards. Small and independent; can ship first.
-2. **US3 + US5 Addresses** (P1): `addresses.py`/`paths.ts`, route move, proxy redirects, links, robots, E2E paths.
+2. **US3 + US5 Addresses** (P1): `addresses.py`/`setu-paths.ts`, route move, proxy redirects, links, robots, E2E paths.
 3. **US2 Door** (P1): centre flag, endpoint, `/institute/register`, the door strip.
 4. **US4 Namespace** (P2): reserved names, both forms, `setu_check_names` in `setup_site`.
 5. Docs and wrap-up (`/slice-wrapup`), with a coordination log entry for the go-live mark.
