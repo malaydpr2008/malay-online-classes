@@ -2659,8 +2659,8 @@ paths:
   /api/v1/setu/centre/:
     get:
       operationId: setu_centre_retrieve
-      description: Shreeji Tutorials' own centre while it is open (slice 026c, contracts/api.md);
-        404 otherwise.
+      description: Shreeji Tutorials' own centre while it is open (slice 026c); 404
+        otherwise.
       tags:
       - setu
       security:

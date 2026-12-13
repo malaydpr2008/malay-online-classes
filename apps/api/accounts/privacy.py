@@ -87,7 +87,10 @@ def telegram_export(user: User) -> dict[str, Any] | None:
 
 
 def institutes_export(user: User) -> dict[str, Any]:
-    """The institute service (formerly Vidya Setu): places and applications (024 FR-017); lazy, as learning_export."""
+    """The institute service (formerly Vidya Setu): places and applications (024 FR-017).
+
+    Imported lazily, as learning_export.
+    """
     from setu.privacy import export_section
 
     return export_section(user)

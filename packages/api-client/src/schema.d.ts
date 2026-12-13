@@ -1183,7 +1183,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Shreeji Tutorials' own centre while it is open (slice 026c, contracts/api.md); 404 otherwise. */
+        /** @description Shreeji Tutorials' own centre while it is open (slice 026c); 404 otherwise. */
         get: operations["setu_centre_retrieve"];
         put?: never;
         post?: never;
