@@ -53,6 +53,12 @@ Built in slices 016, 017 and 024 to 026a; renamed and moved under `/institute` b
 - R13 Events with passes and reminders; news, gallery, visitors, newsletter (028).
 - R14 Promotion: posters, home page and Telegram promotion, reach report counted without names (029).
 - R15 Student and parent page in full, notices, questions (030).
+- R20 **Brand and centres** (owner, 2026-12-13, ADR-0021): Shreeji Tutorials is the parent brand and a centre itself;
+  other institutes are child institutes under it. `/institute` is the brand page; `/institute/{slug}` a child's page.
+- R21 **Galleries:** `/institute/gallery` is the brand's gallery with Shreeji's own collections and a sub-gallery for each
+  child institute (`/institute/gallery/{slug}`), uploaded and managed by that institute (026d).
+- R22 **Child pages from our blocks:** a child institute designs its public page from an allowed list of our blocks and
+  layouts; the owner checks it before it goes public (026d).
 - R16 Ready for other institutes under the brand: download and leaving, guides, load test (031).
 - **Never:** payment details, accounts, dues or sums of an institute's money (V4); a child's data to anybody who
   doesn't need it; one institute's records to another (ADR-0019).
@@ -68,17 +74,19 @@ Built in slices 016, 017 and 024 to 026a; renamed and moved under `/institute` b
 Home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1 (median of 3); WCAG AA; English and Hindi together; business rules only in the
 backend; every public read through its public rule; CI green before merge (`CLAUDE.md`, constitution).
 
-## 5. Open questions (for slice 026c's `/speckit-clarify`)
-| # | Question | Leaning |
+## 5. Decisions and open questions (for slices 026c and 026d)
+| # | Question | Answer |
 |---|---|---|
-| Q1 | How does another institute appear under the brand: "Shreeji Tutorials · {name}", a partner, a centre? | Ask the owner |
-| Q2 | Addresses of another institute's public page and work area under `/institute/…` (Shreeji's own page is `/institute`) | `/institute/{slug}` with reserved sub-paths |
-| Q3 | Which sub-paths does the service reserve under `/institute` (e.g. `register`, `work`, `join`, `my`), and how are they kept apart from CMS children such as `gallery`? | Reserve a fixed list; page forms refuse it |
-| Q4 | Does "Find an institute" (029) stay, and under which name? | Keep, as "Institutes with Shreeji Tutorials" |
-| Q5 | Hindi spelling of the name in the interface | श्रीजी ट्यूटोरियल्स |
-| Q6 | Staff menu label for the owner's screens (formerly "Vidya Setu") | "Shreeji Tutorials" |
+| Q1 | How does another institute appear under the brand? | **Decided (owner, 2026-12-13):** Shreeji Tutorials is both the **brand** and a **centre**; every other institute is a **child institute** under the brand (ADR-0021) |
+| Q2 | Addresses of a child institute | **Decided:** public page `/institute/{slug}`, sub-gallery `/institute/gallery/{slug}` (ADR-0021) |
+| Q3 | Reserved sub-paths under `/institute` | **Decided in principle:** the brand gallery `gallery` plus the service's own sub-paths are reserved; the exact list is fixed in 026c's clarify |
+| Q4 | "Find an institute" (029) | **Decided (owner, as recommended):** kept, as "Institutes with Shreeji Tutorials" |
+| Q5 | Hindi spelling of the name | Open; default श्रीजी ट्यूटोरियल्स until the owner reads it |
+| Q6 | Staff menu label (formerly "Vidya Setu") | **Decided (owner, as recommended):** "Shreeji Tutorials" |
+| Q7 | How child institutes edit their pages and galleries (work area or `/cms-admin/`) | Leaning: in the work area, with our blocks checked by the same classes (ADR-0021); settled in 026d's plan |
 
 ## 6. Change log
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-13 | Q1–Q4, Q6 answered: brand and centre, child institutes, sub-galleries, pages from our blocks (R20–R22, slice 026d) | Owner; ADR-0021 |
 | 2026-12-13 | PRD created. Vidya Setu moves under Shreeji Tutorials and takes its name; code keeps `setu`; coins stay site-wide | Owner; ADR-0020 |
