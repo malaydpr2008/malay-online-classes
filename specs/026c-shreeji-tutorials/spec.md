@@ -160,8 +160,9 @@ of 024 to 026a) pass, started from the new menu entries and addresses.
 ### Edge Cases
 - A slip code typed by hand on `/setu/join` (old page open in a browser tab): the old page redirects first, so the
   code is entered on the new page; nothing is lost because nothing was sent.
-- An institute slug that equals a reserved word already exists in production: the go-live check reports it and the slice
-  doesn't serve the new addresses until the owner renames it (the rename keeps the record; old addresses still redirect).
+- An institute slug that equals a reserved word already exists in production: the deploy check reports it and alerts the
+  owner; meanwhile the reserved word wins, so that institute's public page is unreachable until the owner renames it (the
+  rename keeps the record; old addresses still redirect). FR-012.
 - An editor page under `/institute` whose slug equals an institute's slug already exists: reported the same way.
 - `/institute/{slug}` for an unknown slug, a paused institute or one without a public page: "not found", as before.
 - An old address with a trailing slash or upper-case letters: handled as the site handles them today, then redirected once
@@ -223,7 +224,8 @@ of 024 to 026a) pass, started from the new menu entries and addresses.
 
 **Unchanged (US5)**
 - **FR-015**: Internal names MUST stay: the code module, data, permission and API paths (ADR-0020 point 4). No stored
-  record changes, except where FR-012's check asks the owner to rename a colliding slug.
+  record changes, except the owner's centre mark (FR-018, one new field) and where FR-012's check asks the owner to rename
+  a colliding slug.
 - **FR-016**: Every rule of slices 024 to 026a MUST hold at the new addresses: institutes kept apart (another institute's
   person gets "not found" at every address), the head's Telegram and code, documents never changed, attendance limits,
   no payment details, children's data rules, 360 px without sideways scrolling, every step reachable from the menu.
@@ -264,4 +266,4 @@ of 024 to 026a) pass, started from the new menu entries and addresses.
 
 ## Dependencies
 - 026a (done). ADR-0019 (institutes apart) unchanged; ADR-0020 and ADR-0021 (this change).
-- The production deploy runs `setup_site`; the collision check of FR-012 runs there or before migrations (plan decides).
+- The production deploy runs `setup_site`; the collision check of FR-012 runs there (research R6).

@@ -34,8 +34,9 @@ Polish. Commit per story: `feat: … (026c USx)`; `just verify --fast` after eac
 menus, staff menu, bot texts read the new name in en and hi.
 
 - [ ] T006 [P] [US1] Test first: `apps/web/tests/unit/no-old-name.test.ts` — refuse the phrases `Vidya Setu` and
-  `विद्या सेतु` (exact, case-insensitive for Latin) in `messages/en.json` and `messages/hi.json` and in `src/**/*.tsx`
-  string literals; `विद्यार्थी` must pass
+  `विद्या सेतु` (exact, case-insensitive for Latin) in `messages/en.json` and `messages/hi.json`, and a plain-text
+  search of every file under `src/` (comments that name the old name as history must say "formerly Vidya Setu" and are
+  allowed only in that exact form); `विद्यार्थी` must pass
 - [ ] T007 [P] [US1] Test first: `apps/api/setu/tests/test_old_name.py` — same phrases refused in `telegram/texts.py` values,
   every file under `setu/templates/`, `accounts/templates/` emails that mention institutes, and the labels from
   `setu/wagtail_hooks.py` and `setu/workspace_views.py` (rendered menu label and page titles)
@@ -87,7 +88,8 @@ menus, staff menu, bot texts read the new name in en and hi.
   migrations
 - [ ] T022 [P] [US3] `apps/web/src/app/robots.ts`: PRIVATE adds `/institute/work`, `/institute/apply`, `/institute/invite`,
   `/institute/join`, `/institute/my` (keep `/setu`)
-- [ ] T023 [US3] `next build` (CI-like) passes with no route conflict; `/institute/gallery` still draws the gallery
+- [ ] T023 [US3] `next build` (CI-like) passes with no route conflict; `/institute/gallery` still draws the gallery and
+  `/institute/gallery/anything` answers 404 (FR-013; assert both in `institute-door.spec.ts`, T036)
 - [ ] T024 [US3] Commit `feat: the institute service lives under /institute, old addresses redirect (026c US3)`
 
 ## Phase 5: US5 · Nothing breaks inside (P1)
@@ -95,10 +97,11 @@ menus, staff menu, bot texts read the new name in en and hi.
 **Goal**: 024–026a behaviour unchanged at new addresses. **Independent test**: their E2E and `test_apart.py` pass.
 
 - [ ] T025 [US5] `apps/web/e2e/setu.spec.ts` and helpers: addresses via `paths.ts`, entry from the renamed menu item
-  ("Shreeji Tutorials"), `accessible()` 360 px checks on every moved route; `e2e/helpers/routes.ts` ui-shots/axe routes
+  ("Shreeji Tutorials"), `accessible()` 360 px checks on every moved route; the 026a "≤ 3 taps to attendance" walk starts from the renamed
+  menu item (SC-003); `e2e/helpers/routes.ts` ui-shots/axe routes
   updated to the new addresses
 - [ ] T026 [US5] `cd apps/api && uv run pytest setu/tests/test_apart.py setu/tests/test_source.py` (API paths unchanged:
-  must pass untouched); fix only call sites, never the walls
+  must pass untouched); fix only call sites, never the walls; `/check` tests of 026 pass untouched (FR-017)
 - [ ] T027 [US5] `just verify` (E2E at `--workers=2`); commit `test: 024–026a walks start from Shreeji Tutorials (026c US5)`
 
 ## Phase 6: US2 · The Shreeji Tutorials page is the door (P1)
@@ -143,7 +146,8 @@ message in both languages; `setu_check_names` reports.
 
 - [ ] T038 [P] [US4] Test first: `apps/api/setu/tests/test_names.py` — apply with name "Work"/"Gallery" gets a non-reserved
   slug; rename to a reserved word or a child page slug → 409 `name_reserved`; `InstitutePage` child form refuses `work`
-  and an institute slug, accepts `gallery` only for `InstituteGalleryPage`; `setu_check_names` exit 0 clean, exit 1 with
+  and an institute slug, accepts `gallery` only for `InstituteGalleryPage`; a top-level page with slug `setu`,
+  `vidya-setu` or `institutes` is still refused (FR-014); `setu_check_names` exit 0 clean, exit 1 with
   each collision kind listed
 - [ ] T039 [US4] `apps/api/institute/paths.py`: `child_slugs()` (slugs of children of every `InstitutePage`, both locales)
 - [ ] T040 [US4] `apps/api/setu/services.py`: `_address_for` and `rename` use `addresses.RESERVED`, `TAKEN_SLUGS` (old
