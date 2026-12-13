@@ -10,8 +10,9 @@ institute, **Shreeji Tutorials** in Dungarpur, from the same platform (`docs/07-
    Anyone can watch without an account. Signing in unlocks progress tracking, comments and likes.
 2. **Admin and staff:** full control over courses, pages, media and people from one admin. Roles
    let work be delegated as the workload grows.
-3. **Institute:** enquiries, admissions, batches, fees, attendance and results in one system,
-   instead of registers and spreadsheets.
+3. **Institute (Shreeji Tutorials):** registrations, students, batches, documents and attendance in one system,
+   instead of registers and spreadsheets, all under the Shreeji Tutorials name and its page `/institute`; other
+   institutes may join under the brand (owner, 2026-12-13; ADR-0020, `docs/12-prd.md`).
 4. **Growth:** content that is easy to share on WhatsApp and Facebook, with rich previews,
    good SEO and UPI donations.
 5. **Community (owner, 2026-12-08/09):** people register with a phone number and a profile, connect Telegram, and

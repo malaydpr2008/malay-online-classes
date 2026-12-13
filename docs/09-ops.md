@@ -116,7 +116,7 @@ not the ops alert bot.
   No draft 2 minutes after publishing: beat or the default `worker` is down, the kind is set to "Nothing", or the bot may
   post in no chat. What was published while it was down is found when it runs again (up to 7 days back).
 
-## Vidya Setu (slices 024, 025)
+## Shreeji Tutorials institute service, formerly Vidya Setu (slices 024, 025; app `setu`)
 Nothing to set up. It needs the Telegram bot (codes for heads) and one daily beat job, `setu.purge` (papers 90 days after the
 decision, declined applications, expired links and codes). Papers are in PostgreSQL, so the database backup covers them.
 PDFs need Pango in the API image (`apps/api/Dockerfile`); photos, papers and pictures of public pages are in PostgreSQL too

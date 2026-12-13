@@ -20,7 +20,8 @@ over everything else.
 | Routes, nav, visual language | `docs/05-information-architecture.md` |
 | CMS blocks | `docs/06-cms-blocks.md` |
 | Staff workspace (dashboard, menu, reports) | `docs/05-information-architecture.md` § Staff workspace, `docs/04-roles-permissions.md` |
-| Vidya Setu, the institute service (registration, documents, programs, coins) | `docs/11-vidya-setu.md` |
+| Product requirements (start here for a new idea) | `docs/12-prd.md` |
+| Shreeji Tutorials institute service, formerly Vidya Setu (registration, documents, attendance) | `docs/11-vidya-setu.md`, ADR-0020 |
 | Facts about Shreeji Tutorials | `docs/07-institute.md` |
 | Member profiles, Telegram bot and workspace | `docs/10-profile-and-telegram.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
@@ -461,6 +462,9 @@ over everything else.
 - Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
 
 ## Vidya Setu, the institute service (slices 024 to 026, `apps/api/setu/`, ADR-0019, docs/11)
+- **Renamed (owner, 2026-12-13, ADR-0020):** it is part of **Shreeji Tutorials** and carries its name; `/institute` is its
+  door and its addresses move under `/institute/…` in slice 026c (old ones redirect). Code keeps `setu`. Coins (027) are
+  site-wide. Never implement such changes directly: docs/PRD/ADR first, then the Spec Kit pipeline.
 - **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
   404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
   with an `institute` uses the tenant manager.

@@ -29,6 +29,8 @@
 /me/telegram              Connect Telegram (slice 020), your groups (slice 021)
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
+                          ↳ ADR-0020 (2026-12-13): the next five rows move under /institute/… in slice 026c, with
+                            permanent redirects from the old addresses, and the name becomes Shreeji Tutorials
 /vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
 /setu                     My institutes and applications (slice 024); one open institute and no children opens it
                           straight away unless ?list (026a); /setu/apply, /setu/apply/{slug},

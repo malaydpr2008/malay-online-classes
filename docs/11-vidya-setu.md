@@ -1,4 +1,10 @@
-# 11 · Vidya Setu (विद्या सेतु): the institute service
+# 11 · Shreeji Tutorials: the institute service (formerly Vidya Setu)
+
+> **Changed by the owner on 2026-12-13 (ADR-0020, `docs/12-prd.md`):** the service is no longer called Vidya Setu. It is
+> part of **Shreeji Tutorials** and carries its name; the Shreeji Tutorials page `/institute` is the door to all of it, and
+> its addresses move under `/institute/…` (slice 026c). Other institutes may still join under the brand. The code keeps the
+> app name `setu`. Programs and coins (part 7) belong to Malay Online Classes as a whole. Below, read "Vidya Setu" as
+> "the institute service of Shreeji Tutorials"; where this file and ADR-0020 disagree, ADR-0020 wins.
 
 > **Approved by the owner on 2026-12-11** ("you may start now and upgrade our plan"). It replaces the institute part of
 > `docs/07-institute.md` and slices 011–013. Parts 1 to 9 are written for the owner, part 10 for whoever builds it.
@@ -207,6 +213,9 @@ arrange both), and the lawyer's look at the list below.
 | V11 | After approval an institute works inside at once; its public page waits for the owner's check |
 | V12 | Telegram is mandatory for institutes: the head must have it connected; sign-in codes come through it |
 | V13 | The work turns around programs and coins. First version: scan a card → website → sign in or up → coins. Game profile, challenges, lobbies, tasks and the mobile game follow later |
+| V15 | **(2026-12-13, replaces V2's name and section)** The service is part of Shreeji Tutorials and carries its name; `/institute` is its door and its addresses live under `/institute/…`; old addresses redirect. Code names (`setu`) stay. ADR-0020 |
+| V16 | **(2026-12-13)** Other institutes may still join, under the Shreeji Tutorials brand (V1 holds; how they are named is open, `docs/12-prd.md` Q1) |
+| V17 | **(2026-12-13)** Programs, the coin book and coin cards belong to Malay Online Classes as a whole; institutes and our own events hand cards out |
 | V14 | Certificates get their own certification system later, for website courses and institutes alike (owner, 2026-12-12). Slice 026 makes none; its numbering and QR check are built for that system to reuse |
 
 **Shape**

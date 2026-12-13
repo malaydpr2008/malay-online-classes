@@ -1,6 +1,7 @@
 # 07 · Institute Management (offline courses)
 
-> **Since 2026-12-11 the plan is `docs/11-vidya-setu.md`** (the institute service Vidya Setu, slices 024–031). Still valid here:
+> **Since 2026-12-13 (ADR-0020)** the institute service built as Vidya Setu is part of Shreeji Tutorials and carries its
+> name; `/institute` is the door to all of it. **The plan is `docs/11-vidya-setu.md`** (slices 024–031). Still valid here:
 > the facts about Shreeji Tutorials. No longer built: fee plans, installments, payments, dues, exams and ranks, `/staff`
 > and `/portal`.
 

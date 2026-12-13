@@ -111,7 +111,7 @@ The staff workspace (`/cms-admin/`) shows each role only what it may use. Five p
   `telegram/0004`), and a bot token on the server. The same permission decides who may bring the bot into a group. Who
   else gets them is open (O9), e.g. a "Community manager" role later.
 
-## Vidya Setu (built, slices 024 to 026; `docs/11-vidya-setu.md`)
+## Shreeji Tutorials institute service, formerly Vidya Setu (built, slices 024 to 026; `docs/11-vidya-setu.md`, ADR-0020)
 Roles inside an institute are not our staff roles: they give nothing on `/cms-admin/`, and a staff role gives nothing in an
 institute.
 
