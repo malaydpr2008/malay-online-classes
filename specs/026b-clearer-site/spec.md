@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft, waiting for the owner's yes (nothing is built yet)
+**Status**: Approved (owner, 2026-12-13: "Start 026b"); plan and tasks ready, building waits for the owner's go ("stop just before implementation", same day)
 
 **Input**: owner, 2026-12-13: "Our site have very bad ux and accessbility. We need to research on it and improve it. We also
 include a scripture section and start with bhagwat geeta in it. Now out heafer starts flooding so we should start making
@@ -90,7 +90,8 @@ shows the same groups with headings.
    panel after the last one.
 3. **Given** a Hindi page at 1024 px, **Then** the whole header fits on one line without cutting any word.
 4. **Given** a phone, **When** the Menu opens, **Then** it shows the group headings and their links, then Settings.
-5. **Given** the CMS editor, **Then** they can add a group (name and up to 6 links) or a plain link, up to 5 top items.
+5. **Given** the CMS menu lists Courses, Answers, Blog, Shreeji Tutorials and Donate, **Then** the header shows Learn,
+   Read, Shreeji Tutorials and Donate.
 
 ### User Story 2 · No empty doors (Priority: P1)
 A section with nothing published does not look broken.
@@ -99,8 +100,8 @@ A section with nothing published does not look broken.
 1. **Given** no live course, **When** a visitor opens `/courses`, **Then** they read a short message that the first courses
    are coming, with links to what does exist (for example Shreeji Tutorials or the blog).
 2. **Given** live courses, **When** a visitor opens `/courses` with no filter, **Then** they see the courses straight away.
-3. **Given** a section with nothing published, **Then** its link stays out of the menus until something is published (the
-   page itself still opens).
+3. **Given** answers, paths or blog with nothing published, **Then** its link stays out of the menus until something is
+   published (the page itself still opens).
 
 ### User Story 3 · Readable for weak eyes (Priority: P1)
 **Acceptance Scenarios**:
@@ -131,15 +132,16 @@ A section with nothing published does not look broken.
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
-- **FR-001**: The header menu MUST support groups (a name and up to 6 links) and plain links, at most 5 top items, edited in
-  the CMS per language.
+- **FR-001**: The header MUST show the CMS links in groups: Learn (courses, learning paths, answers) and Read (scriptures,
+  blog), the rest as plain links in CMS order. Groups are fixed in code; the CMS keeps choosing the links and their labels
+  (no model change). A group with one link left shows as a plain link.
 - **FR-002**: Group panels MUST open by click, Enter or Space, close by Esc, click outside or choosing a link, and return
   focus to their button.
 - **FR-003**: The phone Menu MUST show the same groups with headings, then Settings (language, text size, theme).
 - **FR-004**: No site-wide second menu row; sections with pages of their own (Shreeji Tutorials, Scriptures) MUST show a
   section bar under the page title that wraps on phones.
-- **FR-005**: Sections with nothing published MUST stay out of the menus, and their pages MUST say what is coming and offer
-  links to what exists.
+- **FR-005**: Sections with nothing published (learning paths, answers, blog) MUST stay out of the menus; their pages MUST
+  say what is coming and offer links to what exists. Courses always stays (the site's core; its page explains itself).
 - **FR-006**: `/courses` with no filter MUST list the live courses.
 - **FR-007**: Tab bar labels at least 13 px; header, panels and footer text at least 16 px.
 - **FR-008**: A site-wide Text size setting (Normal, Large, Larger) MUST apply before first paint on every page.
