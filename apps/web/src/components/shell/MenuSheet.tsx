@@ -57,9 +57,9 @@ export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose:
       <nav aria-label={t("nav.primaryLabel")} className="overflow-y-auto px-3 py-3">
         <NavLinks items={navItems} variant="sheet" onNavigate={() => ref.current?.close()} />
         {signedIn ? (
-          // 026a: Vidya Setu and My account one tap from the phone Menu
+          // 026a: Shreeji Tutorials and My account one tap from the phone Menu
           <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
-            {(["/setu", "/me"] as const).map((href) => (
+            {(["/institute/work", "/me"] as const).map((href) => (
               <li key={href}>
                 <Link
                   href={href}
@@ -67,7 +67,7 @@ export function MenuSheet({ open, onClose, navItems }: { open: boolean; onClose:
                   onClick={() => ref.current?.close()}
                   className="flex min-h-11 items-center rounded-md px-3 text-lg font-medium text-muted hover:bg-surface-2 hover:text-text"
                 >
-                  {t(href === "/setu" ? "common.vidyaSetu" : "common.myAccount")}
+                  {t(href === "/institute/work" ? "common.shreejiTutorials" : "common.myAccount")}
                 </Link>
               </li>
             ))}

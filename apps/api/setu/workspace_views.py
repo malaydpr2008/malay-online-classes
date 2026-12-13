@@ -1,5 +1,6 @@
-"""Vidya Setu in the staff area (contracts/workspace.md): the owner decides about institutes, and
-sees states and totals. Never a list of an institute's people (FR-016).
+"""The institute service (formerly Vidya Setu) in the staff area (contracts/workspace.md): the owner
+decides about institutes, and sees states and totals. Never a list of an institute's people
+(FR-016).
 
 Every action is a POST that ends in a redirect with one message.
 """
@@ -18,7 +19,7 @@ from accounts.models import User
 from telegram.models import TelegramAccount
 from workspace.views import WorkspacePage
 
-from . import pages, services
+from . import addresses, pages, services
 from .api import invite_url
 from .models import (
     RUN_SETU,
@@ -44,6 +45,8 @@ OWNERS_ACTIONS = [
     Record.Action.DECLINED,
     Record.Action.PAUSED,
     Record.Action.RESUMED,
+    Record.Action.BRAND_CENTRE_SET,
+    Record.Action.BRAND_CENTRE_CLEARED,
     Record.Action.RENAMED,
     Record.Action.HEAD_LINK,
     Record.Action.PAGE_SENT,
@@ -85,7 +88,7 @@ class SetuPage(WorkspacePage):
 
 class InstitutesPage(SetuPage):
     template_name = "setu/institutes.html"
-    page_title = "Vidya Setu"
+    page_title = "Shreeji Tutorials"
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -130,7 +133,7 @@ class InstitutePage(SetuPage):
         return self.institute.name
 
     def crumbs(self) -> list[tuple[str, str]]:
-        return [("Vidya Setu", reverse("setu:institutes")), (self.institute.name, "")]
+        return [("Shreeji Tutorials", reverse("setu:institutes")), (self.institute.name, "")]
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -148,7 +151,7 @@ class InstitutePage(SetuPage):
             institute=institute,
             page=page,
             page_shown=pages.shown(institute, pages.content(page)),
-            page_address=f"{settings.SITE_URL}/institutes/{institute.slug}",
+            page_address=f"{settings.SITE_URL}{addresses.public(institute)}",
             applicant=applicant,
             telegram=telegram,
             paper=Paper.objects.of(institute).defer("content").first(),
@@ -186,6 +189,12 @@ class InstitutePage(SetuPage):
             elif action == "send_back":
                 pages.send_back(institute, owner, self._page_version(), reason)
                 said = f"The page goes back to {institute.name}. They read your reason."
+            elif action == "centre_set":
+                services.mark_brand_centre(institute, owner)
+                said = f"{institute.name} is Shreeji Tutorials' own centre."
+            elif action == "centre_clear":
+                services.clear_brand_centre(owner)
+                said = "No institute is Shreeji Tutorials' own centre now."
             elif action == "head_link":
                 said = self._make_head_link(institute, owner)
             else:

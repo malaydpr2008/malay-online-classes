@@ -24,7 +24,7 @@ import {
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, Said, useChange, useDay, useProblem } from "./parts";
 
-/** `/setu/{slug}/documents`: receipts, letters and cards made here (slice 026). No amounts, no totals (FR-005). */
+/** `/institute/work/{slug}/documents`: receipts, letters and cards made here (slice 026). No amounts, no totals (FR-005). */
 export function Documents() {
   const t = useTranslations("setu.documents");
   const problem = useProblem();
@@ -66,7 +66,11 @@ export function Documents() {
         <Alert variant="info">
           {isHead ? t("firstSettings") : t("askHead")}{" "}
           {isHead ? (
-            <Link href={`/setu/${slug}/documents/settings`} prefetch={false} className="font-semibold underline">
+            <Link
+              href={`/institute/work/${slug}/documents/settings`}
+              prefetch={false}
+              className="font-semibold underline"
+            >
               {t("settings")}
             </Link>
           ) : null}
@@ -75,7 +79,7 @@ export function Documents() {
       <div className="flex flex-wrap gap-3">
         {mayDesk && setup?.kinds.includes("receipt") && setup.signer_name ? (
           <Link
-            href={`/setu/${slug}/documents/new`}
+            href={`/institute/work/${slug}/documents/new`}
             prefetch={false}
             className={buttonClasses({ variant: "primary", size: "lg" })}
           >
@@ -84,7 +88,7 @@ export function Documents() {
         ) : null}
         {isHead ? (
           <Link
-            href={`/setu/${slug}/documents/settings`}
+            href={`/institute/work/${slug}/documents/settings`}
             prefetch={false}
             className={buttonClasses({ variant: "outline", size: "lg" })}
           >
@@ -135,7 +139,7 @@ export function Documents() {
             {found.rows.map((row) => (
               <li key={row.id}>
                 <Link
-                  href={`/setu/${slug}/documents/${row.id}`}
+                  href={`/institute/work/${slug}/documents/${row.id}`}
                   prefetch={false}
                   className={cardClasses({
                     className: "flex min-h-11 flex-wrap items-center justify-between gap-3 p-4 hover:border-accent",
@@ -196,7 +200,7 @@ export function StudentDocuments({ slug, student, mayDesk }: { slug: string; stu
           {rows.map((row) => (
             <li key={row.id}>
               <Link
-                href={`/setu/${slug}/documents/${row.id}`}
+                href={`/institute/work/${slug}/documents/${row.id}`}
                 prefetch={false}
                 className="inline-flex min-h-11 items-center gap-2 font-semibold text-text underline"
               >
@@ -212,7 +216,7 @@ export function StudentDocuments({ slug, student, mayDesk }: { slug: string; stu
       {mayDesk ? (
         <div className="flex flex-wrap gap-2">
           <Link
-            href={`/setu/${slug}/documents/new?student=${student}`}
+            href={`/institute/work/${slug}/documents/new?student=${student}`}
             prefetch={false}
             className={buttonClasses({ variant: "outline", size: "lg" })}
           >
@@ -257,7 +261,7 @@ function MakePaper({ slug, student, kind }: { slug: string; student: number; kin
     };
     const answer = await run(() => makePaper(slug, student, kind, body), t("madeNow"));
     setPending(false);
-    if (answer.data) router.push(`/setu/${slug}/documents/${answer.data.id}`);
+    if (answer.data) router.push(`/institute/work/${slug}/documents/${answer.data.id}`);
   }
 
   return (

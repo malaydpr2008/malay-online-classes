@@ -11,7 +11,7 @@
     "accountMenu": "Account menu",
     "terms": "Terms",
     "privacy": "Privacy",
-    "vidyaSetu": "Vidya Setu"
+    "shreejiTutorials": "Shreeji Tutorials"
   },
   "nav": {
     "primaryLabel": "Main",
@@ -366,9 +366,9 @@
       }
     },
     "setu": {
-      "title": "Vidya Setu",
+      "title": "Shreeji Tutorials",
       "cardBody": "Our free service for institutes: your people, students and events in one place.",
-      "cardOpen": "Open Vidya Setu"
+      "cardOpen": "Open Shreeji Tutorials"
     }
   },
   "cms": {
@@ -1043,7 +1043,16 @@
     }
   },
   "institute": {
-    "fab": "WhatsApp Shreeji Tutorials"
+    "fab": "WhatsApp Shreeji Tutorials",
+    "door": {
+      "title": "Students and families",
+      "register": "Register",
+      "registerHint": "Fill in the form for yourself or your child.",
+      "slip": "I have a joining slip",
+      "slipHint": "Connect a student with the code on the slip.",
+      "mine": "My Shreeji Tutorials",
+      "mineHint": "Your students, registrations and institutes."
+    }
   },
   "blog": {
     "title": "Blog",
@@ -1107,7 +1116,7 @@
     }
   },
   "setu": {
-    "title": "Vidya Setu",
+    "title": "My Shreeji Tutorials",
     "loading": "Loading…",
     "loadFailed": "We couldn’t load this page. Reload it to try again.",
     "failed": "That didn’t work. Please try again.",
@@ -1169,7 +1178,7 @@
       "person_gone": "This person no longer works here.",
       "registration_gone": "This registration isn’t here any more. The person may have taken it back.",
       "student_gone": "This student isn’t here any more.",
-      "already_sent": "You already sent a registration for this student. It is in your account under Vidya Setu.",
+      "already_sent": "You already sent a registration for this student. It is in your account under Shreeji Tutorials.",
       "too_many": "That is too many.",
       "not_open": "This institute doesn’t take registrations now.",
       "reason_missing": "Please write the reason.",
@@ -1199,7 +1208,7 @@
     },
     "home": {
       "intro": "Your institutes, and the way to open a new one.",
-      "more": "What is Vidya Setu?",
+      "more": "What is Shreeji Tutorials for institutes?",
       "open": "Open",
       "openNamed": "Open {name}",
       "correct": "Correct and send again",
@@ -1210,7 +1219,8 @@
       "apply": "Open an institute",
       "closed": "New institutes can apply later. If your institute is already here, its head can send you an invitation.",
       "slipBody": "Did your institute give you a slip with a code?",
-      "slip": "Use the slip"
+      "slip": "Use the slip",
+      "register": "Register with Shreeji Tutorials"
     },
     "apply": {
       "title": "Open an institute",
@@ -1225,7 +1235,7 @@
       "sendAgain": "Send it again",
       "sentTitle": "Thank you! Your application is with us.",
       "sentBody": "We will call you. When it is approved, you get a message on Telegram and by email.",
-      "back": "Back to Vidya Setu",
+      "back": "Back to Shreeji Tutorials",
       "closed": "New institutes can apply later."
     },
     "invite": {
@@ -1320,7 +1330,7 @@
       "copy": "Copy the link",
       "copied": "Copied",
       "whatsapp": "Send on WhatsApp",
-      "whatsappText": "{institute} invites you to Vidya Setu. Open this link and press Accept: {url}",
+      "whatsappText": "{institute} invites you to work with it on Shreeji Tutorials. Open this link and press Accept: {url}",
       "openInvites": "Open invitations",
       "until": "Works until {date}",
       "withdraw": "Take back",
@@ -1344,6 +1354,8 @@
         "paused": "Institute paused: {reason}",
         "resumed": "Institute opened again",
         "renamed": "Name changed: {old} → {new}",
+        "brand_centre_set": "Made Shreeji Tutorials' own centre",
+        "brand_centre_cleared": "No longer Shreeji Tutorials' own centre",
         "head_link": "Link for a new head made",
         "invited": "Invitation made: {roles}",
         "invite_withdrawn": "Invitation taken back: {roles}",
@@ -1831,9 +1843,9 @@
     }
   },
   "setuAbout": {
-    "title": "Vidya Setu: a free service for institutes",
-    "description": "Vidya Setu gives coaching institutes, schools and colleges a public page, registrations, events and documents, free of charge.",
-    "eyebrow": "Vidya Setu · Bridge of learning",
+    "title": "Shreeji Tutorials for institutes: a free service",
+    "description": "With Shreeji Tutorials, coaching institutes, schools and colleges get a public page, registrations, events and documents, free of charge.",
+    "eyebrow": "Shreeji Tutorials · for institutes",
     "lead": "Run your institute like a big one: reach more students, organise your work, print your papers. Free.",
     "apply": "Open an institute",
     "partsTitle": "What you get",
@@ -1847,7 +1859,7 @@
     "step1": "Sign in to our website and connect your Telegram.",
     "step2": "Tell us about your institute, with one paper that shows it is real.",
     "step3": "We call you and approve it. Then you can start.",
-    "soon": "We are building Vidya Setu step by step with our first institute. Applications of others open later.",
+    "soon": "We are building this step by step at Shreeji Tutorials' own centre. Other institutes can join later.",
     "safeTitle": "Your records stay yours",
     "safeBody": "No other institute can see them, and we see only totals. We take no money, and no payment goes through this website."
   },

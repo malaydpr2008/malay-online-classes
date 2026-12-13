@@ -38,7 +38,7 @@ const WEEK = [1, 2, 3, 4, 5, 6, 7];
 type Found = { courses: Course[]; batches: Batch[]; people: Person[] };
 type Run = <T>(change: () => Promise<Result<T>>, notice?: string) => Promise<Result<T>>;
 
-/** `/setu/{slug}/courses` (025 US1): courses with their batches; a teacher reads only their own batches. */
+/** `/institute/work/{slug}/courses` (025 US1): courses with their batches; a teacher reads only their own batches. */
 export function Courses() {
   const t = useTranslations("setu");
   const { institute, reload, isDesk, mayDesk } = useInstitute();
@@ -348,7 +348,7 @@ function BatchRow({
         <div className="flex flex-wrap gap-2">
           {batch.taken ? (
             <Link
-              href={`/setu/${slug}/batches/${batch.id}`}
+              href={`/institute/work/${slug}/batches/${batch.id}`}
               prefetch={false}
               aria-label={t("attendanceNamed", { name })}
               className={buttonClasses({ variant: "outline" })}

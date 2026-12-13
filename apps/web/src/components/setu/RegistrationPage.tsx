@@ -32,7 +32,7 @@ export async function getParts(slug: string): Promise<{ asked: FormPart[]; all: 
   return { asked, all: [...(data?.everything ?? []), ...asked.filter((part) => part.key === "own")] };
 }
 
-/** `/setu/{slug}/registrations/{id}` (025 US2): read it, call, then accept, put on the waiting list or decline. */
+/** `/institute/work/{slug}/registrations/{id}` (025 US2): read it, call, then accept, put on the waiting list or decline. */
 export function RegistrationPage({ id }: { id: number }) {
   const t = useTranslations("setu");
   const day = useDay();
@@ -56,7 +56,11 @@ export function RegistrationPage({ id }: { id: number }) {
   }, [load]);
 
   const back = (
-    <Link href={`/setu/${slug}/registrations`} prefetch={false} className={buttonClasses({ variant: "outline" })}>
+    <Link
+      href={`/institute/work/${slug}/registrations`}
+      prefetch={false}
+      className={buttonClasses({ variant: "outline" })}
+    >
       {t("registrations.back")}
     </Link>
   );
@@ -109,7 +113,7 @@ export function RegistrationPage({ id }: { id: number }) {
         <Alert variant="warning">{t("registrations.same", { numbers: row.same_child.join(", ") })}</Alert>
       ) : null}
       {row.student ? (
-        <Link href={`/setu/${slug}/students/${row.student}`} prefetch={false} className={buttonClasses()}>
+        <Link href={`/institute/work/${slug}/students/${row.student}`} prefetch={false} className={buttonClasses()}>
           {t("registrations.student")}
         </Link>
       ) : (
@@ -155,7 +159,7 @@ export function RegistrationPage({ id }: { id: number }) {
                 submit={t("registrations.acceptYes")}
                 onSeat={async (seat) => {
                   const answer = await acceptRegistration(slug, id, seat);
-                  if (answer.data) router.push(`/setu/${slug}/students/${answer.data.id}`);
+                  if (answer.data) router.push(`/institute/work/${slug}/students/${answer.data.id}`);
                   return answer;
                 }}
               >

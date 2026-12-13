@@ -6,7 +6,7 @@ import { cardClasses } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "./AccountShell";
 
-/** The way to Vidya Setu, for those who may open an institute or are in one (slice 024 FR-001). */
+/** The way to the institute service (formerly Vidya Setu), for those who may open an institute or are in one (slice 024 FR-001). */
 export function SetuCard() {
   const t = useTranslations("me.setu");
   const { me } = useMe();
@@ -21,7 +21,7 @@ export function SetuCard() {
         {t("title")}
       </h2>
       <p className="text-muted">{t("cardBody")}</p>
-      <Link href="/setu" prefetch={false} className={buttonClasses({ variant: "outline" })}>
+      <Link href="/institute/work" prefetch={false} className={buttonClasses({ variant: "outline" })}>
         {t("cardOpen")}
       </Link>
     </section>

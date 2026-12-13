@@ -17,7 +17,7 @@ function todayInIndia(): string {
 }
 
 /**
- * `/setu/{slug}/batches/{id}`: attendance of one batch (026 US3). Everybody starts as present, one tap marks a student
+ * `/institute/work/{slug}/batches/{id}`: attendance of one batch (026 US3). Everybody starts as present, one tap marks a student
  * absent, one Save keeps the day. When the network fails the taps stay, and Save can be pressed again.
  */
 export function BatchAttendance({ id }: { id: number }) {
@@ -174,7 +174,7 @@ export function BatchAttendance({ id }: { id: number }) {
         </div>
       </section>
       <Link
-        href={isDesk ? `/setu/${slug}/courses` : `/setu/${slug}/today`}
+        href={isDesk ? `/institute/work/${slug}/courses` : `/institute/work/${slug}/today`}
         prefetch={false}
         className={buttonClasses({ variant: "outline", size: "lg" })}
       >

@@ -9,7 +9,7 @@ import { Loading, Part, useDay, useProblem, useRoleNames } from "./parts";
 
 const FIELDS = ["city", "address", "phone", "teaches"] as const;
 
-/** `/setu/{slug}/records`: who did what, for the heads (FR-012). */
+/** `/institute/work/{slug}/records`: who did what, for the heads (FR-012). */
 export function Records() {
   const t = useTranslations("setu");
   const problem = useProblem();

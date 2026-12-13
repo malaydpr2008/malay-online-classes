@@ -1,7 +1,8 @@
-"""Vidya Setu, the institute service (specs/024-vidya-setu/data-model.md).
+"""The institute service of Shreeji Tutorials, formerly Vidya Setu (specs/024-vidya-setu/data-
+model.md).
 
-Rows that belong to one institute are read with `.objects.of(institute)`. The few other ways in are
-the named methods below; `tests/test_source.py` refuses anything else (research R1).
+Rows that belong to one institute are read with `.objects.of(institute)`. The few other ways in
+are the named methods below; `tests/test_source.py` refuses anything else (research R1).
 """
 
 from __future__ import annotations
@@ -44,11 +45,11 @@ class SetuSettings(BaseGenericSetting):
     )
 
     class Meta:
-        verbose_name = "Vidya Setu"
+        verbose_name = "Shreeji Tutorials settings"
         default_permissions = ()
 
     def __str__(self) -> str:
-        return "Vidya Setu settings"
+        return "Shreeji Tutorials settings"
 
 
 class Institute(TimeStampedModel):
@@ -80,6 +81,9 @@ class Institute(TimeStampedModel):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     decided_at = models.DateTimeField(null=True, blank=True)
+    # Shreeji Tutorials' own centre: its public page is the brand page /institute (slice 026c
+    # FR-018)
+    brand_centre = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["name", "pk"]
@@ -91,7 +95,12 @@ class Institute(TimeStampedModel):
                 fields=["applied_by"],
                 condition=Q(status="waiting"),
                 name="setu_one_waiting_application",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["brand_centre"],
+                condition=Q(brand_centre=True),
+                name="setu_one_brand_centre",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -262,6 +271,9 @@ class Record(AppendOnlyModel):
         DOCUMENTS_SET = "documents_set", "Document settings changed"
         RECEIPTS_DOWNLOADED = "receipts_downloaded", "Receipt list downloaded"
         ATTENDANCE_DOWNLOADED = "attendance_downloaded", "Attendance downloaded"
+        # slice 026c
+        BRAND_CENTRE_SET = "brand_centre_set", "Marked as Shreeji Tutorials' own centre"
+        BRAND_CENTRE_CLEARED = "brand_centre_cleared", "No longer Shreeji Tutorials' own centre"
 
     institute = models.ForeignKey(Institute, on_delete=models.CASCADE, related_name="+")
     action = models.CharField(max_length=30, choices=Action.choices)

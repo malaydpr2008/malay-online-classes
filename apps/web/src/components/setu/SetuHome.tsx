@@ -10,8 +10,8 @@ import { getSetu, type Place, type Setu } from "@/lib/setu";
 import { MyStudents } from "./MyStudents";
 import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
 
-/** `/setu`: the person's institutes and applications, and the way to open one (024 FR-001). */
-export function SetuHome() {
+/** `/institute/work`: the person's institutes and applications, and the way to open one (024 FR-001). */
+export function SetuHome({ registerOpen = false }: { registerOpen?: boolean }) {
   const t = useTranslations("setu");
   const [found, setFound] = useState<Setu | "failed" | null>(null);
   const router = useRouter();
@@ -23,13 +23,13 @@ export function SetuHome() {
   }, []);
 
   useEffect(() => {
-    // 026a: one institute and nothing else to show → straight in; the "Vidya Setu" link inside the institute
+    // 026a: one institute and nothing else to show → straight in; the "Shreeji Tutorials" link inside the institute
     // adds `?list` to come back to this list
     if (found === null || found === "failed" || registered !== false) return;
     const [only, ...more] = found.institutes;
     const inside = only?.status === "approved" || only?.status === "paused";
     if (!only || more.length || !inside || new URLSearchParams(window.location.search).has("list")) return;
-    router.replace(`/setu/${only.slug}`);
+    router.replace(`/institute/work/${only.slug}`);
   }, [found, registered, router]);
 
   return (
@@ -38,7 +38,7 @@ export function SetuHome() {
       intro={
         <>
           {t("home.intro")}{" "}
-          <Link href="/vidya-setu" prefetch={false} className="font-semibold text-text underline">
+          <Link href="/institute/for-institutes" prefetch={false} className="font-semibold text-text underline">
             {t("home.more")}
           </Link>
         </>
@@ -58,21 +58,28 @@ export function SetuHome() {
               ))}
             </ul>
           ) : registered ? null : (
-            <p className="text-text">{t("home.none")}</p>
+            <>
+              <p className="text-text">{t("home.none")}</p>
+              {registerOpen && (
+                <Link href="/institute/register" prefetch={false} className={buttonClasses({ size: "lg" })}>
+                  {t("home.register")}
+                </Link>
+              )}
+            </>
           )}
           {!found.may_apply ? (
             registered ? null : (
               <Alert>{t("home.closed")}</Alert>
             )
           ) : found.institutes.some((place) => place.status === "waiting") ? null : (
-            <Link href="/setu/apply" prefetch={false} className={buttonClasses({ size: "lg" })}>
+            <Link href="/institute/apply" prefetch={false} className={buttonClasses({ size: "lg" })}>
               {t("home.apply")}
             </Link>
           )}
           <p className="text-text">
             {t("home.slipBody")}{" "}
             <Link
-              href="/setu/join"
+              href="/institute/join"
               prefetch={false}
               className="inline-flex min-h-11 items-center font-semibold underline"
             >
@@ -102,7 +109,7 @@ function PlaceCard({ place }: { place: Place }) {
         {place.reason ? <p className="text-sm text-text">{t("reason", { reason: place.reason })}</p> : null}
       </div>
       <Link
-        href={inside ? `/setu/${place.slug}` : `/setu/apply/${place.slug}`}
+        href={inside ? `/institute/work/${place.slug}` : `/institute/apply/${place.slug}`}
         prefetch={false}
         className={buttonClasses({ variant: inside ? "primary" : "outline" })}
         aria-label={inside ? t("openNamed", { name: place.name }) : undefined}

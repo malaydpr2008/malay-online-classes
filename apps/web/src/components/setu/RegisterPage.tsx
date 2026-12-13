@@ -12,13 +12,18 @@ import { InstituteFace } from "./InstituteFace";
 import { Loading } from "./parts";
 import { RegisterForm } from "./RegisterForm";
 
-type Props = { slug: string; institute: OpenInstitute | "missing" | "failed" };
+type Props = {
+  slug: string;
+  institute: OpenInstitute | "missing" | "failed";
+  /** `/institute/register` (026c): the form of the brand's own centre, without its page body. */
+  formOnly?: boolean;
+};
 
 /**
- * `/institutes/{slug}`: the institute's public page with its registration form (025 US2, US5). Anybody reads it, also
+ * `/institute/{slug}`: the institute's public page with its registration form (025 US2, US5). Anybody reads it, also
  * without JavaScript; the form opens after signing in.
  */
-export function RegisterPage({ slug, institute }: Props) {
+export function RegisterPage({ slug, institute, formOnly = false }: Props) {
   const t = useTranslations("setu");
   const pathname = usePathname();
   const prefix = useLocale() === "hi" ? "/hi" : "";
@@ -67,7 +72,7 @@ export function RegisterPage({ slug, institute }: Props) {
       <InstituteFace
         name={institute.name}
         city={institute.city}
-        page={institute.page}
+        page={formOnly ? null : institute.page}
         picture={(id) => openPictureAddress(slug, id)}
       >
         {courses}
@@ -79,7 +84,7 @@ export function RegisterPage({ slug, institute }: Props) {
           </h2>
           <p className="text-text">{t("register.sentBody", { institute: institute.name })}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/setu" prefetch={false} className={buttonClasses()}>
+            <Link href="/institute/work" prefetch={false} className={buttonClasses()}>
               {t("register.see")}
             </Link>
             <Button variant="outline" onClick={() => setSent(false)}>

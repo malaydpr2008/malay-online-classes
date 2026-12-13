@@ -57,7 +57,9 @@ def test_every_tenant_model_is_watched():
 
 
 def test_other_apps_stay_out_of_the_models():
-    allowed = {"accounts/privacy.py", "accounts/serializers.py"}  # public functions, lazily
+    # public functions, lazily; cms/models.py asks `setu.addresses.name_taken` for pages under
+    # /institute (slice 026c US4)
+    allowed = {"accounts/privacy.py", "accounts/serializers.py", "cms/models.py"}
     for path in sources(APP.parent):
         name = path.relative_to(APP.parent).as_posix()
         text = path.read_text(encoding="utf-8")

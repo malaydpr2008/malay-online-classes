@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import unescape
 from typing import Any
 
 import pytest
@@ -59,7 +60,7 @@ def test_the_way_from_the_menu_to_approved():
     assert "Institutes that applied" not in page(client, "/cms-admin/")
     institute = apply(ravi)
     home = page(client, "/cms-admin/")
-    assert "Institutes that applied" in home and "Vidya Setu (1)" in home
+    assert "Institutes that applied" in home and "Shreeji Tutorials (1)" in home
     listed = page(client, LIST)
     assert f'href="{LIST}{institute.pk}/"' in listed and "Ravi Verma" in listed
     shown = page(client, f"{LIST}{institute.pk}/")
@@ -91,6 +92,22 @@ def test_pausing_and_opening_again():
     assert api(head).patch(inside(institute), {"city": "Goa"}, format="json").status_code == 200
 
 
+def test_the_owner_marks_shreeji_tutorials_own_centre():
+    client = owner()
+    first = open_institute((make(), ["head"]), name="Asha Classes")
+    second = open_institute((make("Asha"), ["head"]), name="Ravi Coaching")
+    assert "Make it Shreeji Tutorials' own centre" in unescape(page(client, f"{LIST}{first.pk}/"))
+    assert "Asha Classes is Shreeji Tutorials' own centre." in unescape(
+        act(client, first, "centre_set")
+    )
+    shown = unescape(act(client, second, "centre_set"))
+    first.refresh_from_db()
+    assert (first.brand_centre, second.brand_centre) == (False, True)
+    assert "It is not our own centre" in shown and "Marked as Shreeji Tutorials" in shown
+    act(client, second, "centre_clear")
+    assert not Institute.objects.filter(brand_centre=True).exists()
+
+
 def test_a_link_for_a_new_head_when_the_old_one_is_gone():
     client, head = owner(), make()
     institute = open_institute((head, ["head"]))
@@ -99,7 +116,7 @@ def test_a_link_for_a_new_head_when_the_old_one_is_gone():
     assert "Institutes without a head" in page(client, "/cms-admin/")
     assert "no head" in page(client, LIST)
     shown = act(client, institute, "head_link")
-    token = shown.partition("/setu/invite/")[2].partition('"')[0]
+    token = shown.partition("/institute/invite/")[2].partition('"')[0]
     assert token and token not in page(client, f"{LIST}{institute.pk}/")  # that one time only
     new = make("Asha")
     assert api(new).post(f"{HOME}invites/{token}/").json() == {"slug": institute.slug}

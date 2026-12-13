@@ -4,6 +4,7 @@ import { negotiateLocale } from "./i18n/negotiate";
 import { blogPageOneTarget } from "./lib/blog-redirect";
 import { pagesReady } from "./lib/pages-ready";
 import { masterclassTarget } from "./lib/masterclass-redirect";
+import { oldInstituteTarget } from "./lib/setu-redirect";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale, routing } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -45,6 +46,11 @@ export default async function proxy(request: NextRequest) {
     const target = await masterclassTarget(pathname);
     if (target) return NextResponse.redirect(new URL(target, request.url), 308);
   }
+
+  // the institute service's old addresses → /institute/… (slice 026c; see lib/setu-redirect.ts)
+  const instituteTarget = await oldInstituteTarget(pathname);
+  if (instituteTarget)
+    return NextResponse.redirect(new URL(instituteTarget + request.nextUrl.search, request.url), 308);
 
   const blogTarget = blogPageOneTarget(pathname);
   if (blogTarget) return NextResponse.redirect(new URL(blogTarget, request.url), 308);

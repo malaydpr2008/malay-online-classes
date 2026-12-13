@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/choice";
 import type { Place, RegistrationStatus, Result, Role } from "@/lib/setu";
 import { ROLES } from "@/lib/setu";
 
-// What the Vidya Setu pages share (slice 024).
+// What the pages of the institute service (formerly Vidya Setu) share (slice 024).
 
 const KNOWN = [
   "telegram_missing",

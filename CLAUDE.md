@@ -20,7 +20,8 @@ over everything else.
 | Routes, nav, visual language | `docs/05-information-architecture.md` |
 | CMS blocks | `docs/06-cms-blocks.md` |
 | Staff workspace (dashboard, menu, reports) | `docs/05-information-architecture.md` § Staff workspace, `docs/04-roles-permissions.md` |
-| Vidya Setu, the institute service (registration, documents, programs, coins) | `docs/11-vidya-setu.md` |
+| Product requirements (start here for a new idea) | `docs/12-prd.md` |
+| Shreeji Tutorials institute service, formerly Vidya Setu (registration, documents, attendance) | `docs/11-vidya-setu.md`, ADR-0020 |
 | Facts about Shreeji Tutorials | `docs/07-institute.md` |
 | Member profiles, Telegram bot and workspace | `docs/10-profile-and-telegram.md` |
 | What to build next | `docs/08-slice-roadmap.md` |
@@ -461,6 +462,19 @@ over everything else.
 - Dev, CI and tests have no beat: `manage.py telegram_fake look`, or `auto.notice()`.
 
 ## Vidya Setu, the institute service (slices 024 to 026, `apps/api/setu/`, ADR-0019, docs/11)
+- **Renamed (owner, 2026-12-13, ADR-0020; slice 026c):** it is part of **Shreeji Tutorials** and carries its name (Latin
+  letters on Hindi pages too; `no-old-name.test.ts`, `test_old_name.py`). Code keeps `setu`. Coins (027) are site-wide.
+  Shreeji is the brand and a centre; other institutes are child institutes with pages from our blocks and sub-galleries
+  under `/institute/gallery` (ADR-0021, slice 026d). Never implement such changes directly: docs/PRD/ADR first, then the
+  Spec Kit pipeline.
+- **Addresses (026c):** `/institute/work[/{slug}/…]`, `/institute/{apply,invite,join,my,register,for-institutes}`,
+  `/institute/{slug}` (a CMS child page such as the gallery wins; the brand's own centre 308s to `/institute`). Write them
+  only with `setu/addresses.py` (API) and `lib/setu-paths.ts` (web); old ones live only in `lib/setu-redirect.ts` (one
+  308 in the proxy; guards in both apps). `Institute.brand_centre` (one at most; staff page switch or
+  `setu_brand_centre <slug>|--clear`) feeds `GET /api/v1/setu/centre/` and the door on `/institute` (`InstituteDoor`,
+  after the first block; its read carries the `cms` tag and the mark revalidates). Names under `/institute` are one set:
+  `addresses.RESERVED`, institute slugs and CMS child pages (`cms.models.reserved_slug_error`); `setup_site` ends with
+  `setu_check_names`.
 - **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
   404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
   with an `institute` uses the tenant manager.
@@ -487,7 +501,7 @@ over everything else.
 - **Easy to use (026a, owner):** every Vidya Setu page fits a 360 px phone without sideways scrolling (`setu.spec.ts`
   `accessible()` checks it), daily work starts from the institute's home buttons, intros stay ≤ 120 letters
   (`short-intros.test.ts`), `md` buttons are 16 px. Plain words, both languages changed together.
-- Staff menu Vidya Setu: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
+- Staff menu Shreeji Tutorials: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
   an institute".
 
 ## Production and the server agent

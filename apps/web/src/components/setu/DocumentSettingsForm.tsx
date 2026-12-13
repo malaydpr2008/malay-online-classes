@@ -16,7 +16,7 @@ import {
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, Said, useChange, useFieldErrors } from "./parts";
 
-/** `/setu/{slug}/documents/settings`: who signs, and which papers the institute uses (026 FR-007). */
+/** `/institute/work/{slug}/documents/settings`: who signs, and which papers the institute uses (026 FR-007). */
 export function DocumentSettingsForm() {
   const t = useTranslations("setu.documents");
   const fieldErrors = useFieldErrors();
@@ -108,7 +108,7 @@ export function DocumentSettingsForm() {
             </Button>
           ) : null}
           <Link
-            href={`/setu/${slug}/documents`}
+            href={`/institute/work/${slug}/documents`}
             prefetch={false}
             className={buttonClasses({ variant: "outline", size: "lg" })}
           >

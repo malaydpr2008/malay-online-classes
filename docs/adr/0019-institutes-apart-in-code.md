@@ -1,6 +1,7 @@
 # ADR-0019 · Institutes are kept apart by one guarded entry, not by row-level security
 - **Status:** Accepted · 2026-12-11 (slice 024, `docs/11-vidya-setu.md`). Looked at again in slice 031, before institutes
-  other than our first join.
+  other than our first join. Still in force after ADR-0020 (2026-12-13): the service now carries the Shreeji Tutorials
+  name, and other institutes may still join under it.
 
 ## Context
 Vidya Setu keeps the records of many institutes in one database. No institute may ever see another's, whatever a page or

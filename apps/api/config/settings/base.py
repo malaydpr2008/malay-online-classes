@@ -81,7 +81,8 @@ INSTALLED_APPS = [
     "blog",  # slice 018: articles, categories, authors, the Writer role
     "profiles",  # slice 019: member profile questions and answers
     "telegram",  # slice 020: the Telegram bot, member connections and consent
-    "setu",  # slice 024: Vidya Setu, the institute service (docs/11-vidya-setu.md)
+    # slice 024: the institute service of Shreeji Tutorials, formerly Vidya Setu (docs/11)
+    "setu",
 ]
 if ENABLE_DUMMY_SOCIAL:  # test-only provider for E2E; rejected by the prod guard
     INSTALLED_APPS.append("allauth.socialaccount.providers.dummy")

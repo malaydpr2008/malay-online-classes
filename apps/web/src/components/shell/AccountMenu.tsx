@@ -68,8 +68,8 @@ export function AccountMenu({ classes }: { classes: AccountMenuClasses }) {
               {t("myAccount")}
             </Link>
             {/* 026a: an institute's people and families reach it in one tap, not through My account */}
-            <Link href="/setu" prefetch={false} className={classes.item}>
-              {t("vidyaSetu")}
+            <Link href="/institute/work" prefetch={false} className={classes.item}>
+              {t("shreejiTutorials")}
             </Link>
             <button type="button" onClick={signOut} className={classes.item}>
               {t("signOut")}

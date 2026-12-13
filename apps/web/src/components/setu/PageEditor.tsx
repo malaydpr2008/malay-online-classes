@@ -29,7 +29,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_PICTURES = 8;
 const MAX_TEACHERS = 20;
 
-/** `/setu/{slug}/page` (025 US5): written here, looked at by the owner, then public. */
+/** `/institute/work/{slug}/page` (025 US5): written here, looked at by the owner, then public. */
 export function PageEditor() {
   const t = useTranslations("setu");
   const { institute } = useInstitute();
@@ -119,7 +119,7 @@ function Editor({ first }: { first: InstitutePage }) {
   }
 
   const open = (
-    <Link href={`/institutes/${slug}`} prefetch={false} className="font-semibold underline">
+    <Link href={`/institute/${slug}`} prefetch={false} className="font-semibold underline">
       {t("page.see")}
     </Link>
   );

@@ -19,7 +19,7 @@ import { RegistrationBadge, Said, useDay, useDays, useProblem } from "./parts";
 
 type Found = { students: MyStudent[]; registrations: MyRegistration[] };
 
-/** On `/setu`: oneself and one's children, and what was sent and isn't decided (025 US2, FR-009). */
+/** On `/institute/work`: oneself and one's children, and what was sent and isn't decided (025 US2, FR-009). */
 export function MyStudents({ onFound }: { onFound: (some: boolean) => void }) {
   const t = useTranslations("setu");
   const problem = useProblem();
@@ -193,7 +193,7 @@ function RegistrationCard({ row, onTakeBack }: { row: MyRegistration; onTakeBack
         {waits ? (
           <div className="flex flex-wrap gap-2">
             <Link
-              href={`/setu/my/${row.id}`}
+              href={`/institute/my/${row.id}`}
               prefetch={false}
               className={buttonClasses({ variant: "outline" })}
               aria-label={t("correctNamed", { name: row.name })}

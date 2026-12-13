@@ -28,7 +28,7 @@ function today(): string {
 }
 
 /**
- * `/setu/{slug}/documents/new`: a receipt in one screen (026 US1). Choosing a student fills in who paid; the number, the
+ * `/institute/work/{slug}/documents/new`: a receipt in one screen (026 US1). Choosing a student fills in who paid; the number, the
  * amount in words and the PDF come from the API.
  */
 export function ReceiptForm({ student: first }: { student?: number }) {
@@ -95,7 +95,7 @@ export function ReceiptForm({ student: first }: { student?: number }) {
     );
     setPending(false);
     setErrors(fieldErrors(answer));
-    if (answer.data) router.push(`/setu/${slug}/documents/${answer.data.id}?made=1`);
+    if (answer.data) router.push(`/institute/work/${slug}/documents/${answer.data.id}?made=1`);
   }
 
   if (loading) return <Loading />;
@@ -222,7 +222,7 @@ export function ReceiptForm({ student: first }: { student?: number }) {
             {t("make")}
           </Button>
           <Link
-            href={`/setu/${slug}/documents`}
+            href={`/institute/work/${slug}/documents`}
             prefetch={false}
             className={buttonClasses({ variant: "outline", size: "lg" })}
           >

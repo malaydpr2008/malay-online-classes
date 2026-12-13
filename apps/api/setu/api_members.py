@@ -15,11 +15,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from . import attendance, documents, form, pages, registrations, slips
+from . import attendance, documents, form, pages, registrations, services, slips
 from .api import SetuView, _user
 from .api_students import checked, typed_in
 from .models import Course, Institute, Registration, StudentAccess
 from .shapes import (
+    CentreSerializer,
     JoinSerializer,
     MyRegistrationFormSerializer,
     MyRegistrationSerializer,
@@ -59,6 +60,24 @@ class OpenInstituteView(SetuView):
             "page": pages.public(institute),
         }
         return Response(OpenInstituteSerializer(body).data)
+
+
+class CentreView(SetuView):
+    """Shreeji Tutorials' own centre while it is open (slice 026c); 404 otherwise."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="setu_centre_retrieve",
+        tags=["setu"],
+        responses={200: CentreSerializer, 404: OpenApiResponse(description="No centre")},
+    )
+    def get(self, request: Request) -> Response:
+        institute = services.brand_centre()
+        if institute is None:
+            raise Http404
+        body = {"slug": institute.slug, "name": institute.name, "registration_open": True}
+        return Response(CentreSerializer(body).data)
 
 
 class SendView(SetuView):

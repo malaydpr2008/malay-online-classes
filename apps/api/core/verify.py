@@ -1,9 +1,9 @@
 """The public "real or not" check of printed papers (slice 026, research R3).
 
-`/check/{code}` belongs to no single app. Each app that prints papers registers one lookup at start;
-Vidya Setu's documents now, the certification system later. A lookup answers the five public facts
-of a code it knows, or None. Codes of all lookups use the same alphabet, so typed codes are read the
-same way.
+`/check/{code}` belongs to no single app. Each app that prints papers registers one lookup at
+start; the institute service's documents (formerly Vidya Setu) now, the certification system
+later. A lookup answers the five public facts of a code it knows, or None. Codes of all lookups
+use the same alphabet, so typed codes are read the same way.
 """
 
 from __future__ import annotations

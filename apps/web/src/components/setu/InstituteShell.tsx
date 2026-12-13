@@ -48,7 +48,7 @@ const PARTS = [
 ] as const satisfies readonly { path: string; key: string; roles: readonly Role[] }[];
 
 /**
- * The frame of `/setu/{slug}/…` (024): signed in, one of its people, Telegram and code for a head. Which of these is
+ * The frame of `/institute/work/{slug}/…` (024): signed in, one of its people, Telegram and code for a head. Which of these is
  * missing is the API's `gate`; until it is open the pages inside aren't rendered at all.
  */
 export function InstituteShell({ slug, children }: { slug: string; children: ReactNode }) {
@@ -83,7 +83,7 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
         ) : (
           <>
             <Alert variant="warning">{t(institute === "missing" ? "shell.missing" : "loadFailed")}</Alert>
-            <Link href="/setu" prefetch={false} className={buttonClasses({ variant: "outline" })}>
+            <Link href="/institute/work" prefetch={false} className={buttonClasses({ variant: "outline" })}>
               {t("apply.back")}
             </Link>
           </>
@@ -102,7 +102,7 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6" data-testid="setu-institute">
       <p className="text-base">
         <Link
-          href={{ pathname: "/setu", query: { list: "1" } }}
+          href={{ pathname: "/institute/work", query: { list: "1" } }}
           prefetch={false}
           className="inline-flex min-h-11 items-center font-semibold text-text underline"
         >
@@ -116,7 +116,7 @@ export function InstituteShell({ slug, children }: { slug: string; children: Rea
         // 026a: the parts wrap onto more lines, so on a phone all of them are seen (no sideways strip)
         <nav aria-label={t("shell.nav.label")} className="mt-6 flex flex-wrap gap-1 border-b border-border pb-2">
           {parts.map(({ path, key }) => {
-            const href = `/setu/${slug}${path}`;
+            const href = `/institute/work/${slug}${path}`;
             const active = pathname === href || (path !== "" && pathname.startsWith(`${href}/`));
             return (
               <Link

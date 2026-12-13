@@ -29,16 +29,23 @@
 /me/telegram              Connect Telegram (slice 020), your groups (slice 021)
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
-/vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
-/setu                     My institutes and applications (slice 024); one open institute and no children opens it
-                          straight away unless ?list (026a); /setu/apply, /setu/apply/{slug},
-                          /setu/invite/{token}; slice 025: /setu/my/{id} (correct a registration), /setu/join,
-                          /setu/join/{code} (the slip)
-/setu/{slug}              Inside an institute: overview, /people, /details, /records; slice 025: /courses,
-                          /registrations, /students, /form, /page; slice 026: /documents (+ /new, /settings,
-                          /{id}), /today, /batches/{id} (attendance)
+/institute                Shreeji Tutorials (CMS page); its door (slice 026c): Register (while the brand's own centre
+                          takes registrations), I have a joining slip, My Shreeji Tutorials
+/institute/register       The form of Shreeji Tutorials' own centre (026c; 404 while it has none or it is closed)
+/institute/for-institutes What Shreeji Tutorials offers institutes (slice 024; `noindex` until slice 031)
+/institute/work           My Shreeji Tutorials: my institutes, students and applications (024); one open institute and
+                          no children opens it straight away unless ?list (026a); /institute/apply,
+                          /institute/apply/{slug}, /institute/invite/{token}, /institute/my/{id} (correct a
+                          registration), /institute/join, /institute/join/{code} (the slip)
+/institute/work/{slug}    Inside an institute: overview, /people, /details, /records, /courses, /registrations,
+                          /students, /form, /page, /documents (+ /new, /settings, /{id}), /today, /batches/{id}
+/institute/{slug}         A CMS page under /institute (the gallery) first; else an institute's public page with its
+                          registration form (025; `noindex` until 031); the brand's own centre answers 308 → /institute
+                          ↳ Old addresses (/setu…, /vidya-setu, /institutes/{slug}) answer one 308 in the web proxy
+                            (`lib/setu-redirect.ts`, query kept). Names under /institute are one set: service words
+                            (`setu/addresses.py` RESERVED), institute addresses and CMS child pages never collide
+                            (`setu_check_names`). ADR-0021 (later): /institute/gallery/{slug} sub-galleries.
 /check, /check/{code}     Is this paper real? (slice 026; public, no names)
-/institutes/{slug}        Public page of an institute with its registration form (slice 025; `noindex` until 031)
 /portal                   Student portal (offline students)
 /staff                    Staff area (front desk, fees, attendance, reports)
 /cms-admin                Wagtail admin
@@ -269,7 +276,7 @@ comments on pages, scheduled publishing, article templates, the attention counts
 | Community | Comments to review, Suggested questions (each with its count) |
 | Telegram (slices 021 to 023) | Posts, Messages to members, Events, Saved texts, Automatic posts, Chats, Join requests (`docs/10-profile-and-telegram.md` §7) |
 | Donations | donation reports |
-| Vidya Setu (slice 024) | Institutes that applied, all institutes, who may open one (Super Admin only) |
+| Shreeji Tutorials (slice 024; formerly Vidya Setu) | Institutes that applied, all institutes, who may open one, the brand's own centre (Super Admin only) |
 | Reports | Course analytics, Shares, Learners, Audit, and Wagtail's page reports |
 | Settings | Site settings, Users and roles (opens `/admin/`), workflows, redirects, collections |
 

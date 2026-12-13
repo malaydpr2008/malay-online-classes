@@ -23,6 +23,7 @@ urlpatterns = [
     ),
     path("institutes/<slug:slug>/records/", api.RecordsView.as_view(), name="setu-records"),
     # slice 025
+    path("centre/", api_members.CentreView.as_view(), name="setu-centre"),
     path("open/<slug:slug>/", api_members.OpenInstituteView.as_view(), name="setu-open"),
     path("open/<slug:slug>/registrations/", api_members.SendView.as_view(), name="setu-send"),
     path(

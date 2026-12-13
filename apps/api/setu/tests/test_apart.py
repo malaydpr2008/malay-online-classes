@@ -15,7 +15,7 @@ from rest_framework.test import APIClient
 
 from setu import documents, services, urls
 from setu.api import InstituteView
-from setu.api_members import OpenInstituteView
+from setu.api_members import CentreView, OpenInstituteView
 from setu.api_pages import OpenPictureView
 from setu.models import Institute, Person
 
@@ -126,8 +126,8 @@ def test_visitors_are_asked_to_sign_in():
     there = world()["ours"]
     for pattern in urls.urlpatterns:
         rest = str(pattern.pattern)
-        if view_of(pattern) in (OpenInstituteView, OpenPictureView):
-            continue  # what anybody may read (`test_registering.py`, `test_pages.py`)
+        if view_of(pattern) in (OpenInstituteView, OpenPictureView, CentreView):
+            continue  # anybody may read these (test_registering, test_pages, test_centre)
         for part, value in [
             ("<slug:slug>", "x"),
             ("<str:token>", "x"),

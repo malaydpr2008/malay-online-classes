@@ -20,7 +20,7 @@ import {
 import { useInstitute } from "./InstituteShell";
 import { Loading, Part, Said, useChange, useDay } from "./parts";
 
-/** `/setu/{slug}/documents/{id}`: one paper, to download, send or cancel (026 US1, US2). */
+/** `/institute/work/{slug}/documents/{id}`: one paper, to download, send or cancel (026 US1, US2). */
 export function DocumentPage({ id, made }: { id: number; made: boolean }) {
   const t = useTranslations("setu.documents");
   const day = useDay();
@@ -44,7 +44,7 @@ export function DocumentPage({ id, made }: { id: number; made: boolean }) {
 
   const back = (
     <Link
-      href={`/setu/${slug}/documents`}
+      href={`/institute/work/${slug}/documents`}
       prefetch={false}
       className={buttonClasses({ variant: "outline", size: "lg" })}
     >

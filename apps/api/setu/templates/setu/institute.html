@@ -122,6 +122,18 @@
   <p class="workspace-calm">Declined. They can correct it and send it again; then it waits for you.</p>
   {% endif %}
 
+  {% if institute.status == "approved" %}
+  <form method="post" class="w-mt-4" data-testid="setu-centre">{% csrf_token %}
+    {% if institute.brand_centre %}
+    <p class="workspace-note">This is Shreeji Tutorials' own centre: its form opens from the Shreeji Tutorials page, and its page is that page.</p>
+    <button type="submit" name="action" value="centre_clear" class="button button-secondary">It is not our own centre</button>
+    {% else %}
+    <p class="workspace-note">Shreeji Tutorials' own centre takes registrations from the Shreeji Tutorials page. Only one institute can be it.</p>
+    <button type="submit" name="action" value="centre_set" class="button button-secondary">Make it Shreeji Tutorials' own centre</button>
+    {% endif %}
+  </form>
+  {% endif %}
+
   {% if institute.was_approved %}
   <details class="w-mt-4">
     <summary class="button button-secondary">Change the name</summary>

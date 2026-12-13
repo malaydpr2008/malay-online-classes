@@ -1,4 +1,5 @@
-"""Vidya Setu in the staff area: one menu item, its pages, and what waits for the owner."""
+"""The institute service (formerly Vidya Setu) in the staff area: one menu item, its pages, and what
+waits for the owner."""
 
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ class SetuMenuItem(PermissionMenuItem):
 @hooks.register("register_admin_menu_item")
 def setu_menu_item() -> MenuItem:
     return SetuMenuItem(
-        "Vidya Setu",
+        "Shreeji Tutorials",
         reverse("setu:institutes"),
         RUN_SETU,
         name="vidya-setu",

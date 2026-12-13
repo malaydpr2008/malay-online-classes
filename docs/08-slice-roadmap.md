@@ -43,6 +43,8 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | ✅ (`specs/025-vidya-setu-students/`) |
 | 026 | Institute documents (receipts, letters, identity cards, the check by QR) and attendance; no certificates | 025 | ✅ (`specs/026-vidya-setu-documents/`; merged 2026-12-11, PR #52; the owner's try with Shreeji owed) |
 | 026a | Easier to use: Vidya Setu in the menus, straight in, the day's work first, 16 px buttons, plainer words | 026 | ✅ (`specs/026a-easier-to-use/`; PR #54; the owner's Hindi reading and the screens they find hard owed) |
+| 026c | Vidya Setu becomes Shreeji Tutorials: one name everywhere, addresses under `/institute/…` with redirects, code keeps `setu` | 026a | 🟨 (`specs/026c-shreeji-tutorials/`; ADR-0020; before 026b and 027) |
+| 026d | Child institutes under the brand: pages designed from our blocks, sub-galleries under `/institute/gallery`, the owner's check | 026c | ⬜ (ADR-0021) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
 | 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
 | 029 | Promotion: posters, institute directory, home page and Telegram promotion, reach report | 028 | ⬜ (2027-05-20) |
@@ -321,8 +323,9 @@ members in < 5 min within limits (fake Bot API); RSVP counts match taps.
 Publishing a new course, article or Answer makes a Post for the chats chosen for that
 kind, as a draft or sent at once (owner's choice per kind). New lessons: one post a day per course (D15).
 
-### 024–031 · Vidya Setu (owner, 2026-12-11)
-**Read first:** `docs/11-vidya-setu.md` (plan, decisions V1–V13, part 10 for the shape of the code).
+### 024–031 · Vidya Setu, now Shreeji Tutorials (owner, 2026-12-11; renamed 2026-12-13)
+**Read first:** `docs/11-vidya-setu.md` (plan, decisions V1–V17, part 10 for the shape of the code), ADR-0020 and
+`docs/12-prd.md` §3.2. From slice 026c on, briefs and screens say Shreeji Tutorials, never Vidya Setu.
 
 ### 024 · Vidya Setu opens
 A member of our staff applies for an institute (Telegram connected), the owner approves or declines, the head invites people
@@ -347,6 +350,24 @@ Its own step right after 026 (owner, 2026-12-11): few steps, plain words, big bu
 as English. Built 2026-12-12 from a walk through the screens: Vidya Setu in the picture menu and phone Menu, one institute
 opens straight away, parts wrap instead of scrolling sideways, the institute's home shows the day's work, 16 px buttons and
 shorter words. The screens the owner names as hard become a small step of their own (026b), as does the staff area.
+
+### 026c · Vidya Setu becomes Shreeji Tutorials
+Owner, 2026-12-13 (ADR-0020): everything people see says **Shreeji Tutorials** (Latin letters in Hindi too) instead of Vidya Setu, in
+both languages: pages, menus, the staff menu, Telegram texts, emails and PDFs. The Shreeji Tutorials page `/institute` becomes
+the door to registration, the student and parent page and the work area; the service's addresses move under `/institute/…`
+and `/vidya-setu`, `/setu/…`, `/institutes/…` redirect permanently (old slips and QR codes keep working). Other institutes
+may still join under the brand. The code keeps `setu` (app, models, tables, permission, `/api/v1/setu/`). Clarify first:
+`docs/12-prd.md` Q1 to Q6. Comes before 026b, so that step works on the final names. **Acceptance:** no page, PDF, email or
+bot text says Vidya Setu (a test scans the messages); every old address redirects once to its new one; no CMS slug under
+`/institute` can take a reserved sub-path; existing E2E walks pass from the new menu entries.
+
+### 026d · Child institutes: their pages and galleries under the brand
+Owner, 2026-12-13 (ADR-0021): Shreeji Tutorials is the brand and a centre; other institutes are its child institutes. A child's
+page manager designs the public page `/institute/{slug}` from an allowed list of our blocks and layouts and uploads its own
+sub-gallery `/institute/gallery/{slug}`; the brand gallery lists the live sub-galleries beside Shreeji's own. Everything waits for
+the owner's check (a version, as in 025). Edited in the institute's work area, never in `/cms-admin/` (plan decides, ADR-0021).
+**Acceptance:** a child page and gallery pass the other-institute test; a block outside the allowed list is refused by the API;
+a photo showing students needs the guardian tick; nothing goes public before the owner's check; the page fits a 360 px phone.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

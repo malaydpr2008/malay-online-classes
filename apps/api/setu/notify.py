@@ -13,6 +13,7 @@ from accounts.models import User
 from accounts.tasks import send_email
 from telegram import messages, texts
 
+from . import addresses
 from .models import Institute, Person, Registration, Role, Student, StudentAccess
 
 ROLE_WORDS: dict[str, tuple[str, str]] = {
@@ -56,7 +57,11 @@ def decision(institute: Institute, key: str) -> None:
     user = institute.applied_by
     if user is None:
         return
-    page = f"/setu/{institute.slug}" if key == "setu_approved" else f"/setu/apply/{institute.slug}"
+    page = (
+        addresses.work(institute.slug)
+        if key == "setu_approved"
+        else addresses.apply(institute.slug)
+    )
     url = texts.site_url(page, user.preferred_language)
     _tell(user, key, name=institute.name, reason=institute.reason, url=url)
 
@@ -82,9 +87,9 @@ def page_checked(institute: Institute, key: str, reason: str = "") -> None:
     )
     for person in people.select_related("user"):
         language = person.user.preferred_language
-        page = f"/institutes/{institute.slug}"
+        page = addresses.public(institute)
         if key == "setu_page_returned":
-            page = f"/setu/{institute.slug}/page"
+            page = addresses.work(institute.slug, "page")
         url = texts.site_url(page, language)
         _tell(person.user, key, name=institute.name, reason=reason, url=url)
 
@@ -92,7 +97,7 @@ def page_checked(institute: Institute, key: str, reason: str = "") -> None:
 def state(institute: Institute, key: str) -> None:
     """To the heads: `setu_paused` or `setu_resumed`."""
     for head in heads(institute):
-        url = texts.site_url(f"/setu/{institute.slug}", head.preferred_language)
+        url = texts.site_url(addresses.work(institute.slug), head.preferred_language)
         _tell(head, key, name=institute.name, reason=institute.reason, url=url)
 
 
@@ -110,7 +115,7 @@ def joined(person: Person) -> None:
             person=f"{person.user.full_name} ({person.user.email})".strip(),
             name=institute.name,
             roles=role_words(person.roles, language),
-            url=texts.site_url(f"/setu/{institute.slug}/people", language),
+            url=texts.site_url(addresses.work(institute.slug, "people"), language),
         )
 
 
@@ -135,7 +140,9 @@ def registration(row: Registration) -> None:
     today = Registration.objects.of(institute).filter(created_at__gt=since).count()
     emails = {user.pk for user in heads(institute)[:EMAILS_TO]} if today <= EMAILS_A_DAY else set()
     for user in office(institute):
-        url = texts.site_url(f"/setu/{institute.slug}/registrations", user.preferred_language)
+        url = texts.site_url(
+            addresses.work(institute.slug, "registrations"), user.preferred_language
+        )
         _tell(user, "setu_reg_new", email=user.pk in emails, name=institute.name, url=url)
 
 
@@ -143,12 +150,12 @@ def registration_state(row: Registration, key: str, *, email: bool = False) -> N
     """To the person who sent it."""
     if row.sent_by is None:
         return
-    url = texts.site_url("/setu", row.sent_by.preferred_language)
+    url = texts.site_url(addresses.work(), row.sent_by.preferred_language)
     _tell(row.sent_by, key, email=email, name=row.institute.name, reason=row.reason or "-", url=url)
 
 
 def batch(student: Student) -> None:
     """To the student and the parents who are connected."""
     for access in StudentAccess.objects.of(student.institute).filter(student=student):
-        url = texts.site_url("/setu", access.user.preferred_language)
+        url = texts.site_url(addresses.work(), access.user.preferred_language)
         _tell(access.user, "setu_batch", email=False, name=student.institute.name, url=url)

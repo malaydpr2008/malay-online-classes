@@ -21,7 +21,14 @@ describe("Vidya Setu stays on its routes", () => {
   it("only its own pages import its components", () => {
     const importers = importersOf(/from "@\/components\/setu\//);
     expect(importers.length).toBeGreaterThan(0);
-    expect(importers.filter((path) => !/^src\/app\/\[locale\]\/\(site\)\/(setu|institutes)\//.test(path))).toEqual([]);
+    expect(
+      importers.filter(
+        (path) =>
+          !/^src\/app\/\[locale\]\/\(site\)\/institute\/(work|apply|invite|join|my|register|for-institutes|\[slug\])\//.test(
+            path,
+          ),
+      ),
+    ).toEqual([]);
   });
 
   it("only its components call its API", () => {
