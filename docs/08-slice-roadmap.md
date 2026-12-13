@@ -352,7 +352,7 @@ opens straight away, parts wrap instead of scrolling sideways, the institute's h
 shorter words. The screens the owner names as hard become a small step of their own (026b), as does the staff area.
 
 ### 026c · Vidya Setu becomes Shreeji Tutorials
-Owner, 2026-12-13 (ADR-0020): everything people see says **Shreeji Tutorials** (श्रीजी ट्यूटोरियल्स) instead of Vidya Setu, in
+Owner, 2026-12-13 (ADR-0020): everything people see says **Shreeji Tutorials** (Latin letters in Hindi too) instead of Vidya Setu, in
 both languages: pages, menus, the staff menu, Telegram texts, emails and PDFs. The Shreeji Tutorials page `/institute` becomes
 the door to registration, the student and parent page and the work area; the service's addresses move under `/institute/…`
 and `/vidya-setu`, `/setu/…`, `/institutes/…` redirect permanently (old slips and QR codes keep working). Other institutes

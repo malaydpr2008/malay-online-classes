@@ -12,7 +12,7 @@ The owner decided on 2026-12-13 that everything is done under Shreeji Tutorials:
 whole institute idea, and the name Vidya Setu goes away.
 
 ## Decision (owner, 2026-12-13)
-1. **One name.** People see **Shreeji Tutorials** (श्रीजी ट्यूटोरियल्स) wherever they saw Vidya Setu: pages, menus, the staff
+1. **One name.** People see **Shreeji Tutorials** (in Latin letters in both languages, owner 2026-12-13) wherever they saw Vidya Setu: pages, menus, the staff
    menu, Telegram texts, emails, PDFs, in both languages. "Vidya Setu" is no longer shown anywhere.
 2. **One home.** The Shreeji Tutorials page `/institute` is the entry to everything: registration, the student and parent
    page, the work area. The service's addresses move under `/institute/…`; the old `/vidya-setu`, `/setu/…` and

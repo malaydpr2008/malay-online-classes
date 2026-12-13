@@ -81,7 +81,7 @@ backend; every public read through its public rule; CI green before merge (`CLAU
 | Q2 | Addresses of a child institute | **Decided:** public page `/institute/{slug}`, sub-gallery `/institute/gallery/{slug}` (ADR-0021) |
 | Q3 | Reserved sub-paths under `/institute` | **Decided in principle:** the brand gallery `gallery` plus the service's own sub-paths are reserved; the exact list is fixed in 026c's clarify |
 | Q4 | "Find an institute" (029) | **Decided (owner, as recommended):** kept, as "Institutes with Shreeji Tutorials" |
-| Q5 | Hindi spelling of the name | Open; default श्रीजी ट्यूटोरियल्स until the owner reads it |
+| Q5 | Hindi spelling of the name | **Decided (owner, 2026-12-13):** none; "Shreeji Tutorials" stays in Latin letters on Hindi pages too |
 | Q6 | Staff menu label (formerly "Vidya Setu") | **Decided (owner, as recommended):** "Shreeji Tutorials" |
 | Q7 | How child institutes edit their pages and galleries (work area or `/cms-admin/`) | Leaning: in the work area, with our blocks checked by the same classes (ADR-0021); settled in 026d's plan |
 
