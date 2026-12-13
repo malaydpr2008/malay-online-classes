@@ -42,7 +42,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 024 | Vidya Setu opens: institutes apply, the owner approves, people and roles, separate records, codes by Telegram | 020 | ✅ (`specs/024-vidya-setu/`) |
 | 025 | Institute public page, courses, batches, registration with alerts, students, joining slips, parent accounts | 024 | ✅ (`specs/025-vidya-setu-students/`) |
 | 026 | Institute documents (receipts, letters, identity cards, the check by QR) and attendance; no certificates | 025 | ✅ (`specs/026-vidya-setu-documents/`; merged 2026-12-11, PR #52; the owner's try with Shreeji owed) |
-| 026a | Easier to use: website, My account, Vidya Setu, staff area (owner, 2026-12-11) | 026, owner: which screens felt hard | ⬜ (before Shreeji starts on 2027-03-01) |
+| 026a | Easier to use: Vidya Setu in the menus, straight in, the day's work first, 16 px buttons, plainer words | 026 | ✅ (`specs/026a-easier-to-use/`; PR #54; the owner's Hindi reading and the screens they find hard owed) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
 | 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
 | 029 | Promotion: posters, institute directory, home page and Telegram promotion, reach report | 028 | ⬜ (2027-05-20) |
@@ -344,7 +344,9 @@ compared as pictures.
 
 ### 026a · Easier to use
 Its own step right after 026 (owner, 2026-12-11): few steps, plain words, big buttons, everything from the menu, Hindi as good
-as English; website, My account, Vidya Setu and the staff area. Scope from the owner's answers, page by page.
+as English. Built 2026-12-12 from a walk through the screens: Vidya Setu in the picture menu and phone Menu, one institute
+opens straight away, parts wrap instead of scrolling sideways, the institute's home shows the day's work, 16 px buttons and
+shorter words. The screens the owner names as hard become a small step of their own (026b), as does the staff area.
 
 ### Later
 Umami analytics (anonymous page views; needs a server service, a CSP change and room in the home JS budget) ·

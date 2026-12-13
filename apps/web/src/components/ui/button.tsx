@@ -24,13 +24,18 @@ const variants = {
 
 const sizes = {
   sm: "min-h-9 px-3 py-1.5 text-sm",
-  md: "min-h-11 px-5 py-2 text-sm",
+  md: "min-h-11 px-5 py-2 text-base", // 026a: 16 px letters for older eyes on phones
   lg: "min-h-12 px-6 py-2.5 text-base",
   icon: "size-11 shrink-0 p-0",
 } as const;
 
 // a link-styled button keeps the tap height but no side padding
-const linkSizes = { sm: "min-h-9 text-sm", md: "min-h-11 text-sm", lg: "min-h-12 text-base", icon: "size-11" } as const;
+const linkSizes = {
+  sm: "min-h-9 text-sm",
+  md: "min-h-11 text-base",
+  lg: "min-h-12 text-base",
+  icon: "size-11",
+} as const;
 
 export type ButtonVariant = keyof typeof variants;
 export type ButtonSize = keyof typeof sizes;

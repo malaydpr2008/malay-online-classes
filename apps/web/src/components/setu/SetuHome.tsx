@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { buttonClasses } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { getSetu, type Place, type Setu } from "@/lib/setu";
 import { MyStudents } from "./MyStudents";
 import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
@@ -14,11 +14,23 @@ import { Loading, Part, StatusBadge, useRoleNames } from "./parts";
 export function SetuHome() {
   const t = useTranslations("setu");
   const [found, setFound] = useState<Setu | "failed" | null>(null);
-  const [registered, setRegistered] = useState(false); // a parent or student needs no words about opening institutes
+  const router = useRouter();
+  // a parent or student needs no words about opening institutes; null until their cards have answered
+  const [registered, setRegistered] = useState<boolean | null>(null);
 
   useEffect(() => {
     void getSetu().then(({ data }) => setFound(data ?? "failed"));
   }, []);
+
+  useEffect(() => {
+    // 026a: one institute and nothing else to show → straight in; the "Vidya Setu" link inside the institute
+    // adds `?list` to come back to this list
+    if (found === null || found === "failed" || registered !== false) return;
+    const [only, ...more] = found.institutes;
+    const inside = only?.status === "approved" || only?.status === "paused";
+    if (!only || more.length || !inside || new URLSearchParams(window.location.search).has("list")) return;
+    router.replace(`/setu/${only.slug}`);
+  }, [found, registered, router]);
 
   return (
     <Part

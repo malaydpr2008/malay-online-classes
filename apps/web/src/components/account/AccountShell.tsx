@@ -39,7 +39,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold text-text">{t("title")}</h1>
-      <nav aria-label={t("title")} className="mt-6 flex gap-1 overflow-x-auto border-b border-border">
+      {/* 026a: the parts wrap onto more lines, so on a phone all of them are seen (no sideways strip) */}
+      <nav aria-label={t("title")} className="mt-6 flex flex-wrap gap-1 border-b border-border pb-2">
         {SECTIONS.map(({ href, key }) => {
           const active = pathname === href;
           return (
@@ -47,8 +48,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${
-                active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
+              className={`inline-flex min-h-11 items-center rounded-md px-3 text-base font-semibold whitespace-nowrap ${
+                active ? "bg-accent-soft text-text" : "text-muted hover:bg-surface-2 hover:text-text"
               }`}
             >
               {t(`nav.${key}`)}

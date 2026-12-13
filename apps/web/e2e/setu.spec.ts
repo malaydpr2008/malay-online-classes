@@ -20,6 +20,16 @@ const t = en.setu;
 async function accessible(page: Page, where: string) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations, where).toEqual([]);
+  await fitsPhone(page, where);
+}
+
+/** 026a: on a 360 px phone nothing scrolls sideways (tables scroll inside their own box). */
+async function fitsPhone(page: Page, where: string) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 780 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(wide, `${where} at 360 px`).toBeLessThanOrEqual(0);
+  if (size) await page.setViewportSize(size);
 }
 
 /** The owner's way to the page: the menu, never an address. */
@@ -136,8 +146,8 @@ test("an institute from the application to its first colleague", async ({ page: 
     await expect.poll(() => sentTo(chat).some((text) => text.includes(`${institute} is approved`))).toBe(true);
 
     // ── the head's code ──
-    await ready(head, "/setu");
-    await head.getByRole("link", { name: `Open ${institute}` }).click();
+    await head.goto("/setu"); // one institute and nothing else: Vidya Setu opens it straight away (026a)
+    await expect(head).toHaveURL(/\/setu\/[a-z0-9-]+$/);
     await head.getByRole("button", { name: t.gate.send, exact: true }).click();
     await expect.poll(() => codeIn(chat)).toBeTruthy();
     const code = codeIn(chat)!;
@@ -147,8 +157,26 @@ test("an institute from the application to its first colleague", async ({ page: 
     await accessible(head, "the code");
     await head.getByLabel(t.gate.code).fill(code);
     await head.getByRole("button", { name: t.gate.check }).click();
-    await expect(head.getByRole("heading", { name: t.overview.title })).toBeVisible();
+    await expect(head.getByRole("heading", { name: t.overview.title, exact: true })).toBeVisible();
     const inside = new URL(head.url()).pathname;
+
+    // ── 026a: from any page, the picture menu → Vidya Setu → straight in → the day's work ──
+    await ready(head, "/");
+    await head.getByRole("button", { name: en.common.accountMenu }).click();
+    await head.locator("#account-menu").getByRole("link", { name: en.common.vidyaSetu }).click();
+    await expect(head).toHaveURL(new RegExp(`${inside}$`));
+    await expect(head.getByRole("link", { name: t.overview.work.attendance })).toHaveAttribute(
+      "href",
+      `${inside}/today`,
+    );
+    await expect(head.getByRole("link", { name: t.overview.work.receipt })).toBeVisible();
+    await head.getByRole("button", { name: t.overview.hide }).click();
+    await expect(head.getByRole("heading", { name: t.overview.firstTitle })).toHaveCount(0);
+    await accessible(head, "the institute's home");
+    await head.getByRole("link", { name: t.title, exact: true }).click(); // back to the list, not straight in again
+    await expect(head.getByRole("link", { name: `Open ${institute}` })).toBeVisible();
+    await head.getByRole("link", { name: `Open ${institute}` }).click();
+    await expect(head.getByRole("heading", { name: t.overview.title, exact: true })).toBeVisible();
 
     // ── a colleague comes in with a link ──
     const nav = head.getByRole("navigation", { name: t.shell.nav.label });
@@ -261,7 +289,7 @@ test("an institute from the application to its first colleague", async ({ page: 
 
     // ── the front desk accepts ──
     await ready(colleague, inside);
-    await expect(desk).toContainText("1 new registration");
+    await expect(desk.getByRole("link", { name: `${t.overview.work.registrations} 1 new` })).toBeVisible(); // 026a
     await deskNav.getByRole("link", { name: t.shell.nav.registrations }).click();
     await accessible(colleague, "registrations");
     await desk.getByRole("link", { name: "Look at Meena Shah" }).click();

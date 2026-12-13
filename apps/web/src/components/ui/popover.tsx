@@ -15,7 +15,7 @@ export function Popover({ id, className, ...props }: HTMLAttributes<HTMLDivEleme
 /** One row of a popover menu (a link or button styled as a 44 px row). */
 export function menuItemClasses(className = "") {
   return cn(
-    "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-sm font-medium text-text hover:bg-surface-2",
+    "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start text-base font-medium text-text hover:bg-surface-2",
     className,
   );
 }
