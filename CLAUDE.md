@@ -464,7 +464,9 @@ over everything else.
 ## Vidya Setu, the institute service (slices 024 to 026, `apps/api/setu/`, ADR-0019, docs/11)
 - **Renamed (owner, 2026-12-13, ADR-0020):** it is part of **Shreeji Tutorials** and carries its name; `/institute` is its
   door and its addresses move under `/institute/…` in slice 026c (old ones redirect). Code keeps `setu`. Coins (027) are
-  site-wide. Never implement such changes directly: docs/PRD/ADR first, then the Spec Kit pipeline.
+  site-wide. Shreeji is the brand and a centre; other institutes are child institutes with pages from our blocks and
+  sub-galleries under `/institute/gallery` (ADR-0021, slice 026d). Never implement such changes directly: docs/PRD/ADR
+  first, then the Spec Kit pipeline.
 - **Institutes are kept apart:** an address with an institute in it is an `InstituteView` (finds the person's place, else
   404); rows are read with `Model.objects.of(institute)`. `test_source.py` and `test_apart.py` enforce both; a new model
   with an `institute` uses the tenant manager.

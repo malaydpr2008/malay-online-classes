@@ -216,6 +216,7 @@ arrange both), and the lawyer's look at the list below.
 | V15 | **(2026-12-13, replaces V2's name and section)** The service is part of Shreeji Tutorials and carries its name; `/institute` is its door and its addresses live under `/institute/…`; old addresses redirect. Code names (`setu`) stay. ADR-0020 |
 | V16 | **(2026-12-13)** Other institutes may still join, under the Shreeji Tutorials brand (V1 holds; how they are named is open, `docs/12-prd.md` Q1) |
 | V17 | **(2026-12-13)** Programs, the coin book and coin cards belong to Malay Online Classes as a whole; institutes and our own events hand cards out |
+| V18 | **(2026-12-13)** Shreeji Tutorials is the brand and a centre; other institutes are child institutes. `/institute/gallery` is the brand gallery with a sub-gallery per child; children design their pages from our blocks, after the owner's check. ADR-0021 |
 | V14 | Certificates get their own certification system later, for website courses and institutes alike (owner, 2026-12-12). Slice 026 makes none; its numbering and QR check are built for that system to reuse |
 
 **Shape**

@@ -30,7 +30,9 @@
 /me/learning              My Learning
 /me/questions             My questions (suggestions and their status)
                           ↳ ADR-0020 (2026-12-13): the next five rows move under /institute/… in slice 026c, with
-                            permanent redirects from the old addresses, and the name becomes Shreeji Tutorials
+                            permanent redirects from the old addresses, and the name becomes Shreeji Tutorials.
+                            ADR-0021: /institute = brand page, /institute/{slug} = a child institute's page,
+                            /institute/gallery = brand gallery, /institute/gallery/{slug} = a child's sub-gallery
 /vidya-setu               What Vidya Setu is, for institutes (slice 024; `noindex` until slice 031)
 /setu                     My institutes and applications (slice 024); one open institute and no children opens it
                           straight away unless ?list (026a); /setu/apply, /setu/apply/{slug},

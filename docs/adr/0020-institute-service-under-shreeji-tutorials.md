@@ -18,8 +18,8 @@ whole institute idea, and the name Vidya Setu goes away.
    page, the work area. The service's addresses move under `/institute/…`; the old `/vidya-setu`, `/setu/…` and
    `/institutes/…` addresses answer with permanent redirects, so printed slips and QR codes keep working.
 3. **Others may still join.** The service stays able to hold several institutes under the Shreeji Tutorials brand
-   (decision V1 holds). Shreeji Tutorials itself is the home institute. How another institute is named and addressed
-   under the brand is decided in the slice's clarify step (PRD open questions Q1 to Q3).
+   (decision V1 holds). Shreeji Tutorials is both the brand and a centre; the others are child institutes
+   with pages at `/institute/{slug}` and sub-galleries under `/institute/gallery` (ADR-0021).
 4. **The code keeps its names.** The Django app `setu`, its models, tables, permission `setu.run_setu`, API paths
    `/api/v1/setu/…` and settings stay. Only what people see and the web addresses change. No data migration in production.
 5. **Coins stay with Malay Online Classes.** Programs, the coin book, coin cards and the later game profile (slice 027 and
