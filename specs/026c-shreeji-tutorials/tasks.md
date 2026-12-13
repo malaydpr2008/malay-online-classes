@@ -164,9 +164,9 @@ message in both languages; `setu_check_names` reports.
 - [X] T045 [P] Docs: `docs/05-information-architecture.md` (replace the five old rows with the new map), `docs/11-vidya-setu.md`
   part 10 addresses, `docs/04-roles-permissions.md` staff menu name, `docs/09-ops.md` (go-live mark, `setu_check_names`),
   `CLAUDE.md` setu section (addresses, `addresses.py`/`setu-paths.ts`, centre flag)
-- [ ] T046 [P] Coordination: a Log entry for home-cloud `docs/07-coordination.md` (by PR there): after deploy run
+- [X] T046 [P] Coordination: a Log entry for home-cloud `docs/07-coordination.md` (by PR there): after deploy run
   `sudo hc-apps manage setu_brand_centre <Shreeji's slug>` once; `setup_site` gains a name check
-- [ ] T047 `specs/026c-shreeji-tutorials/validation.md` (format of `specs/005-learner-progress/validation.md`): guards, redirect
+- [X] T047 `specs/026c-shreeji-tutorials/validation.md` (format of `specs/005-learner-progress/validation.md`): guards, redirect
   table, E2E, budgets; roadmap 026c → ✅ at merge
 - [ ] T048 `/ui-review /institute` and `/institute/work` (360 px, en/hi, light/dark), then `/slice-wrapup`
 

@@ -12,6 +12,21 @@
 | SC-006 names | 0 collisions; each attempt refused | `test_names.py`: new institutes skip reserved words and page names; a page under the brand page refuses service words and institute addresses (the gallery keeps `gallery`); the old top-level words stay refused; `setu_check_names` lists each kind and fails. `setup_site` runs it last | ✅ |
 | SC-007 budgets | Home unchanged | The door is server markup on `/institute` only; no client component or shell change (the menu label key only). Measured by CI's Lighthouse leg | CI |
 
+## CI
+
+PR #55 with `full-ci`, GitHub-hosted runners.
+
+| Commit | CI result |
+|---|---|
+| `8c3428d` | API failed: Ruff E501, two comment lines over 100. Contract failed: a description shortened after the client was generated. The rest were cancelled |
+| `054aca3` (lines wrapped, client regenerated) | **All green** ([run 49123510744](https://github.com/malaydpr2008/malay-online-classes/actions/runs/49123510744)): API, Web, Contract, E2E 3/3 and all 18 Lighthouse legs, `institute` included (SC-007) |
+
+SC-002, SC-003 and SC-005 are therefore ✅ on CI (`institute-door.spec.ts`, `setu.spec.ts`). `ui-a11y.spec.ts` (axe on
+every route, en/hi × light/dark) passed with the new routes. Merged 2026-12-13 as `2a76491`.
+
+**Owed:** the owner's look at `/institute` and `/institute/work` on a phone (T048: `just ui-shots` needs the CI stack,
+which this container lacks), and marking Shreeji Tutorials' own centre after deploy (`docs/09-ops.md`).
+
 **Test totals (this container):** web Vitest 903 pass; API: see § Local runs. E2E and Lighthouse run on CI (no Docker here).
 
 ## Local runs
