@@ -77,14 +77,14 @@ source finds it nowhere.
 
 ### User Story 2 · The Shreeji Tutorials page is the door (Priority: P1)
 A visitor or member who opens `/institute` finds, besides what editors put on the page, clear ways in: **Register for a
-course**, **I have a joining slip** (enter the code), **My student and parent page** (signed-in people connected to a
-student) and **Work area** (people of an institute). Each opens the matching page under `/institute/…`. The rest of the
+course**, **I have a joining slip** (enter the code), **My student, parent and staff place** ("My Shreeji Tutorials", which shows each person what the
+service holds for them: their institutes, applications and connected students). Each opens the matching page under `/institute/…`. The rest of the
 page (editors' blocks, gallery row, WhatsApp button) is unchanged.
 
 **Why this priority**: the owner said the Shreeji Tutorials page handles everything; without the door the new addresses
 are reachable only by link.
 
-**Independent Test**: from the home page, open Shreeji Tutorials in the menu, then reach each of the four places in at
+**Independent Test**: from the home page, open Shreeji Tutorials in the menu, then reach each of the three entries in at
 most two more taps on a 360 px phone, in both languages, signed out and signed in.
 
 **Acceptance Scenarios**:
@@ -92,8 +92,9 @@ most two more taps on a 360 px phone, in both languages, signed out and signed i
    registration form at `/institute/register` (signing in first where the form needs an account, as today).
 2. **Given** a parent with a slip, **When** they choose "I have a joining slip" on `/institute`, **Then** they reach
    `/institute/join` and can enter the code.
-3. **Given** a person who works in an institute, **When** they open `/institute`, **Then** "Work area" is shown and opens
-   `/institute/work`; people who work in no institute and have no student don't see it.
+3. **Given** any person on `/institute`, **When** they choose "My Shreeji Tutorials", **Then** `/institute/work` opens
+   (after sign-in): staff see their institute (straight in when there is one), parents and students their connected
+   students, others an empty state that points to Register and the slip.
 4. **Given** any of these entries, **When** the page is drawn, **Then** what is shown comes from what the API says about
    the person (roles, connected students); the website decides nothing itself.
 
@@ -199,17 +200,18 @@ of 024 to 026a) pass, started from the new menu entries and addresses.
   website's own links and menus.
 - **FR-008**: `/institute/for-institutes` MUST stay hidden from search engines as `/vidya-setu` was (until slice 031); the
   public pages of institutes keep their current search visibility; the sitemap lists new addresses only.
-- **FR-009**: The Shreeji Tutorials page `/institute` MUST show entries to: registration, joining with a slip code, the
-  student and parent page, and the work area. Which entries a person sees MUST follow what the API says about them; the
-  editors' own content on the page stays theirs.
+- **FR-009**: The Shreeji Tutorials page `/institute` MUST show entries to: registration (only while the centre takes
+  registrations, as the API says), joining with a slip code, and "My Shreeji Tutorials" (the place for staff, students
+  and parents, which shows each person what the API says about them). The editors' own content on the page stays theirs.
 - **FR-010**: The picture menu and phone Menu entry for the service MUST read "Shreeji Tutorials" and open
   `/institute/work` (with 026a's "straight in when there is one institute and nothing else" kept).
 - **FR-011**: Names directly under `/institute/` MUST be one namespace: the reserved words (`gallery`, `work`, `apply`,
   `invite`, `join`, `my`, `for-institutes`, and for later slices `events`, `news`, `centres`, `register`), institute slugs
   and slugs of pages under the Shreeji Tutorials page. Creating or renaming any of them MUST be refused when the name is
   taken by another kind, with a message in both languages.
-- **FR-012**: Before the new addresses go live, a check MUST report every existing collision between institute slugs,
-  page slugs under `/institute` and reserved words; the deploy MUST NOT serve the new addresses while one exists.
+- **FR-012**: A check MUST report every existing collision between institute slugs, page slugs under `/institute` and
+  reserved words, at every deploy, and alert the owner when one exists. While one exists, a reserved word wins over an
+  editor's page, which wins over an institute's page, so the door and the gallery never break (research R6).
 - **FR-018**: One institute of the service MUST be marked as the brand's own centre (Shreeji Tutorials), by the owner.
   Its public page is the brand page `/institute`: its registration form is served at `/institute/register`, and its
   `/institute/{slug}` redirects to `/institute`. Its service page content (about, hours, teachers, pictures) is not shown
@@ -245,7 +247,8 @@ of 024 to 026a) pass, started from the new menu entries and addresses.
 - **SC-004**: 0 addresses of another institute show anything to a person who isn't one of its people (the existing walk,
   over the new addresses).
 - **SC-005**: Every end-to-end walk of slices 024 to 026a passes, started from the new menu entries.
-- **SC-006**: 0 collisions under `/institute` at go-live; every attempt to create one is refused.
+- **SC-006**: 0 collisions under `/institute` at go-live (the deploy check reports none); every attempt to create one is
+  refused.
 - **SC-007**: The site's speed budgets stay met (home page script size, loading and layout stability), with no growth on
   the home page from this slice.
 
