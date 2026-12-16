@@ -5,7 +5,7 @@ best possible ui designs for every module."
 
 The first pass (PR #60) set the style and drew one or two screens per area. This file takes each module in turn: it lists
 every page the module has today, what the research says, what Sutra does there, and which mockup screens show it. Each
-module is reviewed by the owner before the next one is drawn in full. Docs and mockups only; nothing here is built.
+module is reported to the owner as soon as it is drawn, and his changes go into it before the build. Docs and mockups only; nothing here is built.
 
 Mockups: `mockups/index.html` (the published copy is the same file). Screen ids are given in brackets, so `#frame-search`
 opens that screen.
