@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malay Online Classes: Sutra UI mockups</title>
+<meta name="claude:search" content="A clickable mockup of a new compact, premium interface style called Sutra for an online learning site with Hindi and English pages, a partner tuition institute area and a content admin. Pick a screen, switch between phone and desktop, English and Hindi, light and dark, and sans or serif headings. Navy ink and saffron tiles on a 12-column bento grid, like a design system preview or UI kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ── viewer chrome (follows the app's own theme) ───────────────────────── */
+:root{color-scheme:light dark;--vbg:light-dark(#eceef3,#0a0f1c);--vbar:light-dark(#ffffff,#111a2e);--vink:light-dark(#0b1b3f,#eef1f7);--vmut:light-dark(#4a5672,#a8b3ca);--vline:light-dark(#d9dde6,#26334f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--vbg);color:var(--vink);font:15px/1.5 Inter,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit}
+.vbar{position:sticky;top:0;z-index:20;background:var(--vbar);border-bottom:1px solid var(--vline);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vbar b{font-size:14px;margin-right:4px;white-space:nowrap}
+.vbar select{height:40px;border:1px solid var(--vline);border-radius:10px;background:var(--vbar);color:var(--vink);padding:0 10px;max-width:260px;flex:1 1 200px}
+.seg{display:inline-flex;border:1px solid var(--vline);border-radius:10px;overflow:hidden}
+.seg button{height:38px;min-width:44px;padding:0 10px;border:0;background:transparent;color:var(--vmut);cursor:pointer;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--vink);color:var(--vbar)}
+.nav2{display:inline-flex;gap:4px}
+.nav2 button{height:40px;width:44px;border:1px solid var(--vline);border-radius:10px;background:var(--vbar);color:var(--vink);cursor:pointer}
+.vnote{max-width:1280px;margin:10px auto 0;padding:0 12px;color:var(--vmut);font-size:13.5px}
+.vnote strong{color:var(--vink)}
+#stage{padding:12px;display:flex;justify-content:center}
+#frame{background:#fff;box-shadow:0 10px 40px rgb(11 27 63/.18);overflow:hidden}
+#frame.ph{width:390px;max-width:100%;height:min(844px,calc(100dvh - 150px));min-height:560px;border-radius:28px;border:6px solid #0b1b3f;overflow-y:auto;overscroll-behavior:contain}
+#frame.dk{width:1280px;transform-origin:top left;border-radius:10px;flex:none}
+#deskwrap{overflow:hidden}
+@media(max-width:520px){#stage{padding:0}#frame.ph{border:0;border-radius:0;height:calc(100dvh - 104px);width:100%}}
+*:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ── Sutra tokens (the proposal) ───────────────────────────────────────── */
+#screen{--paper:#fafaf7;--surface:#ffffff;--surface2:#f2f3f6;--line:#e3e6ed;--line2:#c9d0dd;--ink:#0b1b3f;--muted:#4a5672;--brand:#0b1b3f;--brand2:#13254f;--on-brand:#ffffff;--on-brand-mut:#c3cde3;--saff:#f59e0b;--on-saff:#0b1b3f;--saff-soft:#fef3c7;--link:#1d3a8a;--ok:#047857;--ok-soft:#d1fae5;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;--info-soft:#dbeafe;
+--t-maths:#e0e7ff;--t-eng:#fce7f3;--t-art:#ffedd5;--t-comp:#dcfce7;--t-sci:#cffafe;--t-hin:#fef9c3;
+--font-body:Inter,"Noto Sans Devanagari",system-ui,sans-serif;--font-head:Inter,"Noto Sans Devanagari",system-ui,sans-serif;
+--gap:16px;--pad:16px;--row:48px;--ctl:40px;--r-tile:14px;--r-ctl:10px;
+container:scr/inline-size;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font-body);min-height:100%;position:relative}
+#screen.t-dark{--paper:#070e1f;--surface:#0e1830;--surface2:#15213d;--line:#26334f;--line2:#3a4a6c;--ink:#f3f5fa;--muted:#a8b3ca;--brand:#13254f;--brand2:#1a2e5e;--on-brand:#f3f5fa;--on-brand-mut:#c3cde3;--saff:#fbbf24;--on-saff:#0b1b3f;--saff-soft:#3a2c0b;--link:#a5b8f0;--ok:#34d399;--ok-soft:#0b2e26;--warn:#fbbf24;--warn-soft:#3a2c0b;--bad:#f87171;--bad-soft:#3d1518;--info-soft:#132a4d;
+--t-maths:#1e2550;--t-eng:#3a1630;--t-art:#3b2412;--t-comp:#0f3020;--t-sci:#0d3038;--t-hin:#33300d}
+#screen.serif{--font-head:Fraunces,"Noto Serif Devanagari",Georgia,serif}
+#screen[lang=hi]{font-size:18px;line-height:1.7}
+#screen [data-density=comfortable]{--gap:24px;--pad:24px;--row:56px}
+#screen [data-density=dense]{--gap:12px;--pad:12px;--row:40px;--ctl:36px}
+#screen h1,#screen h2,#screen h3,#screen h4{font-family:var(--font-head);margin:0;line-height:1.2;letter-spacing:-.01em;font-weight:700;text-wrap:balance}
+#screen[lang=hi] :is(h1,h2,h3,h4){line-height:1.45;letter-spacing:0}
+#screen.serif :is(h1,h2){font-weight:600}
+#screen p{margin:0}
+#screen a{color:var(--link);text-decoration:none}
+#screen a:hover{text-decoration:underline}
+#screen svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.h-d{font-size:30px}.h1{font-size:24px}.h2{font-size:19px}.h3{font-size:17px;font-weight:600!important}
+@container scr (min-width:960px){.h-d{font-size:44px}.h1{font-size:30px}.h2{font-size:21px}}
+.mut{color:var(--muted)}.sm{font-size:14px}.xs{font-size:13px}
+#screen[lang=hi] .xs{font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+@container scr (min-width:960px){.wrap{padding:0 24px}}
+.band{padding:16px 0}
+@container scr (min-width:960px){.band{padding:24px 0}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stack>*+*{margin-top:8px}
+/* the grid: 2 cols phone, 6 tablet, 12 desktop */
+.g{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.g>*{grid-column:span 2}.g>.s3,.g>.p1{grid-column:span 1}
+@container scr (min-width:640px){.g{grid-template-columns:repeat(6,minmax(0,1fr))}.g>.s3{grid-column:span 2}.g>:is(.s4,.s5,.s6){grid-column:span 3}.g>:is(.s7,.s8,.s9,.s12){grid-column:span 6}}
+@container scr (min-width:960px){.g{grid-template-columns:repeat(12,minmax(0,1fr))}.g>.s3{grid-column:span 3}.g>.s4{grid-column:span 4}.g>.s5{grid-column:span 5}.g>.s6{grid-column:span 6}.g>.s7{grid-column:span 7}.g>.s8{grid-column:span 8}.g>.s9{grid-column:span 9}.g>.s12{grid-column:span 12}.g>.r2{grid-row:span 2}}
+/* tiles: the one block shape */
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-tile);padding:var(--pad);display:flex;flex-direction:column;gap:8px;position:relative}
+.tile.ink{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.tile.ink .mut{color:var(--on-brand-mut)}
+.tile.saff{background:var(--saff-soft);border-color:transparent}
+.tile.sub{background:var(--surface2);border-color:transparent}
+.tile.flat{background:transparent;border-color:transparent;padding:0}
+.eyb{font-size:13px;font-weight:600;color:var(--muted)}
+.tile.ink .eyb{color:var(--saff)}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--line2);background:var(--surface);color:var(--ink)!important;font-weight:600;font-size:15px;text-decoration:none!important;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--saff);border-color:var(--saff);color:var(--on-saff)!important}
+.btn.ink{background:var(--brand);border-color:var(--brand);color:var(--on-brand)!important}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{height:32px;padding:0 10px;font-size:14px}
+.btn.block{width:100%}
+@container scr (max-width:639px){.btn{height:44px}.btn.sm{height:36px}}
+.chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:99px;background:var(--surface2);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.chip.on{background:var(--brand);color:var(--on-brand)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.line{background:transparent;border-color:var(--line2)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.inp{height:var(--ctl);border:1px solid var(--line2);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;font-weight:400;width:100%}
+@container scr (max-width:639px){.inp{height:44px}}
+.search{display:flex;align-items:center;gap:8px;height:var(--ctl);border:1px solid var(--line2);border-radius:99px;padding:0 12px;background:var(--surface);color:var(--muted);font-size:14px}
+.kbd{border:1px solid var(--line2);border-radius:6px;padding:0 5px;font-size:12px}
+.bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 2px;border-bottom:1px solid var(--line)}
+.tabs a{display:inline-flex;align-items:center;height:40px;padding:0 10px;color:var(--muted);font-weight:600;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);border-color:var(--saff)}
+.seg2{display:inline-flex;background:var(--surface2);border-radius:var(--r-ctl);padding:3px;gap:2px}
+.seg2 span{height:32px;display:inline-flex;align-items:center;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg2 span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(11 27 63/.12)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;min-height:var(--row);padding:6px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--surface2);color:var(--ink)}
+.ico.saff{background:var(--saff);color:var(--on-saff)}
+.cover{border-radius:10px;aspect-ratio:16/9;display:flex;align-items:flex-end;padding:10px;font-weight:700;font-family:var(--font-head);font-size:15px;line-height:1.25;color:#0b1b3f}
+#screen.t-dark .cover{color:#f3f5fa}
+.num{font-family:var(--font-head);font-size:26px;font-weight:700;line-height:1}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:0 8px;height:var(--row);border-bottom:1px solid var(--line)}
+@container scr (max-width:639px){.tbl thead{display:none}.tbl tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.tbl td{height:auto;border:0;padding:2px 0}.tbl td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:13px}.tbl td:first-child{font-weight:600}}
+/* site shell */
+.hd{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd .wrap{height:52px;display:flex;align-items:center;gap:12px}
+@container scr (min-width:960px){.hd .wrap{height:56px}}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important;text-decoration:none!important;font-size:15px;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--saff);display:grid;place-items:center;font-style:normal;font-family:var(--font-head);font-size:16px}
+#screen.t-dark .logo i{background:var(--saff);color:#0b1b3f}
+.mainnav{display:none;gap:2px}
+.mainnav a{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 10px;border-radius:8px;color:var(--ink);font-weight:500;font-size:16px}
+.mainnav a.on{background:var(--surface2)}
+.mainnav svg.i{width:16px;height:16px}
+.wide{display:none!important}
+@container scr (min-width:960px){.mainnav{display:flex}.wide{display:flex!important}.narrow{display:none!important}}
+.avatar{width:32px;height:32px;border-radius:99px;background:var(--saff-soft);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.mega{position:absolute;top:52px;left:24px;width:560px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgb(11 27 63/.16);padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mega a{display:flex;gap:10px;padding:8px;border-radius:10px;color:var(--ink)}
+.mega a:hover{background:var(--surface2);text-decoration:none}
+.tabbar{position:sticky;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);display:flex;height:60px;padding:4px 6px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted);border-radius:10px;line-height:1.2}
+.tabbar a.on{color:var(--ink)}.tabbar a.on svg{color:var(--saff)}
+@container scr (min-width:960px){.tabbar{display:none}}
+.ft{border-top:1px solid var(--line);margin-top:24px;padding:20px 0 24px;font-size:16px}.ft .sm,.mega .sm{font-size:16px}
+.ft .cols{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@container scr (min-width:960px){.ft .cols{grid-template-columns:2fr 1fr 1fr 1fr 2fr}}
+.ft h4{font-size:13px;color:var(--muted);font-family:var(--font-body)!important;margin-bottom:6px}
+.ft a{display:block;color:var(--ink);padding:2px 0}
+/* title bar for inner pages: one row instead of a hero */
+.tb{padding:14px 0 0}
+.crumb{font-size:13px;color:var(--muted)}
+.tb .between{margin-top:2px}
+/* app shells (institute work, admin) */
+.app{display:grid;grid-template-columns:1fr;min-height:100%}
+@container scr (min-width:960px){.app{grid-template-columns:232px minmax(0,1fr)}}
+.rail{display:none;border-right:1px solid var(--line);padding:12px;background:var(--surface)}
+@container scr (min-width:960px){.rail{display:block}}
+.rail a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;color:var(--ink);font-weight:500;font-size:14px}
+.rail a.on{background:var(--saff-soft)}
+.rail .grp{font-size:12px;font-weight:600;color:var(--muted);margin:12px 10px 4px}
+.wt{--paper:#f6f7fa;--surface:#ffffff}
+.wsb{background:#0b1b3f;color:#e6ebf5;border:0}
+.wsb a{color:#e6ebf5}.wsb a.on{background:#1d3a8a;color:#fff}.wsb .grp{color:#a9b6d3}
+#screen.t-dark .wsb{background:#050b18}
+.stickybar{position:sticky;top:0;z-index:4;background:var(--surface);border-bottom:1px solid var(--line)}
+.blk{border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;gap:10px;align-items:center;padding:8px 10px}
+.blk.sel{border-color:var(--saff);box-shadow:0 0 0 3px color-mix(in srgb,var(--saff) 35%,transparent)}
+.thumb{width:72px;height:46px;border-radius:8px;background:var(--surface2);flex:none;display:grid;gap:3px;padding:6px;grid-template-columns:repeat(4,1fr);align-content:start}
+.thumb i{display:block;height:6px;border-radius:2px;background:var(--line2)}
+.thumb i.a{background:var(--saff)}.thumb i.b{background:var(--brand)}
+.thumb i.w2{grid-column:span 2}.thumb i.w4{grid-column:span 4}.thumb i.w3{grid-column:span 3}.thumb i.t{height:14px}
+.pv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface2)}
+.ver{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif;font-size:21px;line-height:1.9;text-align:center}
+.dot{width:8px;height:8px;border-radius:99px;display:inline-block;background:var(--saff)}
+.measure{display:grid;gap:10px}
+.measure .m{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:14px}
+.measure .m div{height:28px;border-radius:6px;background:var(--line2);display:flex;align-items:center;padding:0 8px;font-weight:600;font-size:13px}
+.measure .m div.new{background:var(--saff);color:#0b1b3f}
+.sw{height:56px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:12px;font-weight:600}
+.ruler{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.ruler div{background:var(--saff);border-radius:3px}
+.mark{position:absolute;top:8px;right:8px;font-size:11px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="vbar" role="toolbar" aria-label="Mockup controls">
+  <b>Sutra UI · mockups</b>
+  <label class="sr" for="pick" style="position:absolute;left:-9999px">Screen</label>
+  <select id="pick"></select>
+  <span class="nav2"><button type="button" id="prev" aria-label="Previous screen">‹</button><button type="button" id="next" aria-label="Next screen">›</button></span>
+  <span class="seg" role="group" aria-label="Device"><button type="button" data-dev="ph">Phone</button><button type="button" data-dev="dk">Desktop</button></span>
+  <span class="seg" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिं</button></span>
+  <span class="seg" role="group" aria-label="Theme"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></span>
+  <span class="seg" role="group" aria-label="Heading style"><button type="button" data-hf="sans">Sans</button><button type="button" data-hf="serif">Serif</button></span>
+</div>
+<p class="vnote" id="note"></p>
+<div id="stage"><div id="deskwrap"><div id="frame"><div id="screen"></div></div></div></div>
+<p class="vnote" style="margin-bottom:24px">Courses, students, counts and receipts are sample data drawn to show the layout. Hindi switches the menus, titles and labels; long sample text stays English.</p>
+
+<script>
+{
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',open:'<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chev:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',play:'<path d="M8 5l11 7-11 7z"/>',check:'<path d="M5 12l4 4 10-10"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',users:'<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3"/><path d="M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/>',file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',plus:'<path d="M12 5v14M5 12h14"/>',lang:'<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8M13 21l4-9 4 9M14.5 18h5"/>',chat:'<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4.5A8 8 0 1 1 21 12z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',phone:'<path d="M7 2h10v20H7zM11 18h2"/>',monitor:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',drag:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M18 18h2M16 4v4M10 10v4M16 16v4"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/>',image:'<path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/>',layout:'<path d="M3 4h18v16H3zM3 10h18M10 10v10"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>'};
+const I=(n,s)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s?` style="width:${s}px;height:${s}px"`:''}>${P[n]||''}</svg>`;
+
+/* words that switch with the language */
+const W={en:{learn:'Learn',read:'Read',st:'Shreeji Tutorials',donate:'Donate',home:'Home',courses:'Courses',scrip:'Scriptures',myl:'My Learning',menu:'Menu',search:'Search courses, answers, verses',paths:'Learning paths',answers:'Answers',blog:'Blog',signin:'Sign in',
+heroEy:'Free for everyone · English and Hindi',hero:'Learn anything, in your language. Free.',heroSub:'Clear video and text courses. No fees, no sign-up to start.',browse:'Browse free courses',cont:'Continue learning',feat:'Popular courses',seeall:'See all',partner:'Our partner institute',fromBlog:'From the blog',gitaT:'Bhagavad Gita',gitaS:'One verse a day, in Sanskrit with Hindi and English meanings',support:'Support free learning',faq:'Questions',
+today:'Today',students:'Students',regs:'Registrations',docs:'Documents',people:'People',page:'Public page',details:'Details',history:'History',icourses:'Courses',
+cat:'Free courses',catSub:'Video and text courses in English and Hindi',all:'All',filters:'Filters',sort:'Newest first',lessons:'lessons',chapter:'Chapter',verse:'Verse',meaningHi:'Hindi meaning',meaningEn:'English meaning',prevV:'Previous verse',nextV:'Next verse',myTitle:'My Learning',welcome:'Welcome back, Malay',newBatches:'New batches from April 2027',whatsapp:'WhatsApp us',call:'Call',slip:'I have a joining slip',mine:'My Shreeji Tutorials',teachers:'Our teachers',programs:'Programs',visit:'Visit us'},
+hi:{learn:'सीखें',read:'पढ़ें',st:'Shreeji Tutorials',donate:'सहयोग करें',home:'होम',courses:'कोर्स',scrip:'धर्मग्रंथ',myl:'मेरी पढ़ाई',menu:'मेन्यू',search:'कोर्स, जवाब, श्लोक खोजें',paths:'सीखने के रास्ते',answers:'जवाब',blog:'ब्लॉग',signin:'साइन इन',
+heroEy:'सबके लिए मुफ़्त · हिंदी और अंग्रेज़ी',hero:'अपनी भाषा में कुछ भी सीखें। मुफ़्त।',heroSub:'साफ़ वीडियो और लिखित कोर्स। कोई फ़ीस नहीं, शुरू करने के लिए खाता ज़रूरी नहीं।',browse:'मुफ़्त कोर्स देखें',cont:'पढ़ाई जारी रखें',feat:'लोकप्रिय कोर्स',seeall:'सब देखें',partner:'हमारा साथी संस्थान',fromBlog:'ब्लॉग से',gitaT:'श्रीमद्भगवद्गीता',gitaS:'रोज़ एक श्लोक, संस्कृत में, हिंदी और अंग्रेज़ी अर्थ के साथ',support:'मुफ़्त पढ़ाई में सहयोग करें',faq:'सवाल',
+today:'आज',students:'विद्यार्थी',regs:'पंजीकरण',docs:'दस्तावेज़',people:'लोग',page:'सार्वजनिक पेज',details:'विवरण',history:'इतिहास',icourses:'कोर्स',
+cat:'मुफ़्त कोर्स',catSub:'हिंदी और अंग्रेज़ी में वीडियो और लिखित कोर्स',all:'सब',filters:'फ़िल्टर',sort:'नए पहले',lessons:'पाठ',chapter:'अध्याय',verse:'श्लोक',meaningHi:'हिंदी अर्थ',meaningEn:'अंग्रेज़ी अर्थ',prevV:'पिछला श्लोक',nextV:'अगला श्लोक',myTitle:'मेरी पढ़ाई',welcome:'फिर से स्वागत है, मलय',newBatches:'अप्रैल 2027 से नए बैच',whatsapp:'WhatsApp करें',call:'कॉल करें',slip:'मेरे पास जुड़ने की पर्ची है',mine:'मेरा Shreeji Tutorials',teachers:'हमारे शिक्षक',programs:'कार्यक्रम',visit:'हमसे मिलें'}};
+let S={i:0,dev:innerWidth<700?'ph':'dk',lang:'en',th:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',hf:'serif'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sutra-mock')||'{}'))}catch(e){}
+const t=k=>(W[S.lang]&&W[S.lang][k])||W.en[k]||k;
+
+const COURSES=[['Class 10 English grammar','English','t-eng',18,'Padmja Dixit',62],['Sketching for beginners','Art','t-art',12,'Malay Dixit',30],['Python from zero','Computers','t-comp',24,'Malay Dixit',0],['Fractions made easy','Maths','t-maths',9,'Guest teacher',0],['Hindi vyakaran basics','Hindi','t-hin',14,'Guest teacher',0],['Game design 101','Computers','t-comp',16,'Malay Dixit',0],['Colour theory','Art','t-art',8,'Malay Dixit',0],['Light and shadow','Science','t-sci',10,'Guest teacher',0]];
+const card=(c,i)=>`<a class="tile s3 p1" href="#" style="padding:8px;gap:6px;color:var(--ink)"><div class="cover" style="background:var(--${c[2]})">${c[0]}</div><div style="padding:0 4px 4px"><div class="h3" style="font-family:var(--font-head);font-weight:600;font-size:15px;line-height:1.3">${c[0]}</div><div class="xs mut">${c[1]} · ${c[3]} ${t('lessons')}${i%3==1?' · <span class="chip" style="height:20px;padding:0 6px;font-size:12px">हिंदी</span>':''}</div></div></a>`;
+
+const header=(on)=>`<header class="hd"><div class="wrap">
+<a class="logo" href="#"><i>M</i><span>Malay Online Classes</span></a>
+<nav class="mainnav" aria-label="Main"><a href="#" class="${on=='learn'?'on':''}">${t('learn')}${I('chev')}</a><a href="#" class="${on=='read'?'on':''}">${t('read')}${I('chev')}</a><a href="#" class="${on=='st'?'on':''}">${t('st')}${I('chev')}</a><a href="#">${t('donate')}</a></nav>
+<div style="margin-left:auto" class="row">
+<span class="search wide" style="width:260px">${I('search',16)}<span style="flex:1">${t('search')}</span><span class="kbd">/</span></span>
+<a class="btn ghost sm narrow" href="#" aria-label="Search" style="width:40px;padding:0">${I('search')}</a>
+<a class="btn ghost sm wide" href="#">${I('lang',16)}${S.lang=='hi'?'EN':'हिं'}</a>
+<span class="avatar" aria-label="Your menu">MD</span></div></div></header>`;
+const tabbar=(on)=>`<nav class="tabbar" aria-label="Quick navigation">${[['home','home'],['courses','book'],['scrip','open'],['myl','cap'],['menu','menu']].map(([k,ic])=>`<a href="#" class="${on==k?'on':''}">${I(ic,22)}<span>${t(k)}</span></a>`).join('')}</nav>`;
+const footer=()=>`<footer class="ft"><div class="wrap"><div class="cols">
+<div><a class="logo" href="#"><i>M</i><span>Malay Online Classes</span></a><p class="mut sm" style="margin-top:6px">Free courses in English and Hindi, plus classes at our partner institute in Dungarpur.</p></div>
+<div><h4>${t('learn')}</h4><a href="#">${t('courses')}</a><a href="#">${t('paths')}</a><a href="#">${t('answers')}</a></div>
+<div><h4>${t('read')}</h4><a href="#">${t('scrip')}</a><a href="#">${t('blog')}</a></div>
+<div><h4>About</h4><a href="#">About us</a><a href="#">Contact</a><a href="#">Terms</a><a href="#">Privacy</a></div>
+<div><h4>${t('st')}</h4><p class="sm">BM70, Brahmsthali, New Colony, Dungarpur · 10 am – 8 pm</p><div class="row" style="margin-top:6px"><a class="btn sm" href="#">${I('chat',16)}WhatsApp</a><a class="btn sm" href="#">${t('call')}</a></div></div>
+</div><div class="between xs mut" style="margin-top:16px"><span>© 2026 Malay Online Classes</span><span>English · हिन्दी · Text size · Theme</span></div></div></footer>`;
+const site=(on,tab,body)=>`${header(on)}<main>${body}</main>${footer()}${tabbar(tab)}`;
+const titlebar=(crumb,title,actions,tabs)=>`<div class="wrap tb"><div class="crumb">${crumb}</div><div class="between"><h1 class="h1">${title}</h1><div class="row">${actions||''}</div></div>${tabs?`<nav class="tabs" style="margin-top:8px">${tabs}</nav>`:''}</div>`;
+
+const SCREENS=[
+{g:'Plan',id:'style',name:'The Sutra style at a glance',note:'<strong>The style in one screen.</strong> One block shape (the tile), a 4 px spacing scale, three density levels and a 12-column grid that every page and every editor block uses.',r:()=>`<main class="wrap band" data-density="compact"><div class="g">
+<div class="tile ink s8"><span class="eyb">Sutra · सूत्र</span><h1 class="h-d">Say more in less space.</h1><p class="mut">A sutra is a short thread that holds a lot. Same navy and saffron, same fonts. What changes is how much each screen holds: tighter spacing, one tile shape, and a grid that lets blocks sit side by side.</p></div>
+<div class="tile s4"><span class="eyb">Density</span><div class="list sm"><div class="li"><b style="width:110px">Comfortable</b><span class="mut">lessons, articles, Gita, institute page · 56 px rows</span></div><div class="li"><b style="width:110px">Compact</b><span class="mut">home, lists, learner pages · 48 px rows</span></div><div class="li"><b style="width:110px">Dense</b><span class="mut">institute work, admin · 40 px rows</span></div></div></div>
+<div class="tile s6"><span class="eyb">Spacing scale (px)</span><div class="ruler">${[2,4,8,12,16,24,32,48,64].map(v=>`<div style="width:${Math.max(v/1.4,4)}px;height:${v}px" title="${v}"></div>`).join('')}</div><p class="sm mut">Gap between blocks: 16 phone, 24 desktop (today 40 to 112). Page sides: 16 / 24. Content up to 1280 px (today 1152).</p></div>
+<div class="tile s6"><span class="eyb">Type</span><div style="font-family:var(--font-head);font-size:34px;font-weight:700;line-height:1.1">Aa अ</div><p class="sm">Display 44 · Page title 30 · Section 21 · Tile title 17 · Body 17 (Hindi 18, line 1.7) · Menus, panels and footer 16 · Small 14 · Tab labels 13 minimum. The space comes from spacing and layout, not smaller reading text.</p><p class="xs mut">Headings: Inter, or Fraunces with Noto Serif Devanagari (switch above). Body: Inter and Noto Sans Devanagari.</p></div>
+<div class="tile s12"><span class="eyb">Colour, unchanged at the core</span><div class="g" style="--gap:8px">${[['Ink','#0b1b3f','#fff'],['Saffron','#f59e0b','#0b1b3f'],['Paper','#fafaf7','#0b1b3f'],['Surface 2','#f2f3f6','#0b1b3f'],['Success','#047857','#fff'],['Maths','#e0e7ff','#0b1b3f'],['English','#fce7f3','#0b1b3f'],['Art','#ffedd5','#0b1b3f'],['Computers','#dcfce7','#0b1b3f'],['Science','#cffafe','#0b1b3f'],['Hindi','#fef9c3','#0b1b3f'],['Danger','#b91c1c','#fff']].map(c=>`<div class="sw s3 p1" style="background:${c[1]};color:${c[2]};grid-column:span 1">${c[0]}</div>`).join('')}</div><p class="sm mut">New: six soft subject tints for course covers and tiles, so a grid of courses can be told apart at a glance.</p></div>
+<div class="tile s4"><span class="eyb">Tile anatomy</span><div class="tile sub" style="gap:6px"><span class="eyb">Eyebrow (optional)</span><div class="h3">Title</div><p class="sm mut">One or two lines of text.</p><div class="row"><span class="btn sm pri">Action</span><span class="btn sm ghost">Link</span></div></div><p class="xs mut">14 px corners, 1 px line, no heavy shadow. Tones: surface, soft, saffron, ink, subject tint.</p></div>
+<div class="tile s4"><span class="eyb">Controls</span><div class="row"><span class="btn pri">Primary</span><span class="btn">Outline</span><span class="btn ghost">Ghost</span></div><div class="row"><span class="chip on">All</span><span class="chip">English</span><span class="chip ok">Done</span><span class="chip warn">To decide</span></div><span class="seg2"><span class="on">Grid</span><span>List</span></span><p class="xs mut">40 px on desktop, 44 px on phones, 36 px in dense staff screens. Never below 24 px (WCAG 2.2).</p></div>
+<div class="tile s4"><span class="eyb">Block spans on the 12-column grid</span><div class="g" style="--gap:6px;grid-template-columns:repeat(12,1fr)">${[[12,'Full'],[8,'XL'],[4,'S'],[6,'L'],[6,'L'],[4,'M'],[4,'M'],[4,'M'],[3,'S'],[3,'S'],[3,'S'],[3,'S']].map(s=>`<div style="grid-column:span ${s[0]};height:22px;border-radius:5px;background:var(--saff-soft);font-size:11px;font-weight:600;display:grid;place-items:center">${s[1]}</div>`).join('')}</div><p class="xs mut">Editors pick a span; phones stack them, or pair two small ones.</p></div>
+</div></main>`},
+{g:'Plan',id:'before-after',name:'Before and after: home page height',note:'<strong>Measured, not guessed.</strong> Today\'s home at 1366 px wide is about 3,180 px tall for six sections. The same content in Sutra should fit in about 1,600 px (an estimate from the layout, to be measured once built), and the first screen shows five things instead of two.',r:()=>`<main class="wrap band" data-density="compact"><div class="g">
+<div class="tile s12"><h1 class="h1">Same content, less than half the scrolling</h1><p class="mut">Home page, desktop 1366 px wide. Today's figure is from a full-page screenshot of the live home page on 16 Dec 2026. The Sutra figure is an estimate from this mockup's layout with the same sections; the build measures it.</p>
+<div class="measure" style="margin-top:8px"><div class="m"><span>Today</span><div style="width:100%">≈ 3,180 px</div></div><div class="m"><span>Sutra</span><div class="new" style="width:50%">≈ 1,600 px (estimate)</div></div></div></div>
+<div class="tile s6"><span class="eyb">Where the space goes today</span><div class="list sm">${[['Hero','≈ 500 px for one sentence and two buttons'],['Stats band','≈ 200 px for four numbers'],['Gaps between blocks','56 to 112 px each, top and bottom'],['Blog row','one card in a four-card row, three empty slots'],['Content width','1152 px, narrow text column inside it']].map(r=>`<div class="li"><b style="width:150px">${r[0]}</b><span class="mut">${r[1]}</span></div>`).join('')}</div></div>
+<div class="tile s6"><span class="eyb">What Sutra does instead</span><div class="list sm">${[['Hero tile','headline beside a live tile (continue learning or Shreeji)'],['Stat strip','numbers in one line inside the hero'],['Gaps','16 to 24 px; a band only where the tone changes'],['Lists','fill the row; one item becomes a wide tile, not a lonely card'],['Inner pages','a one-row title bar instead of a hero']].map(r=>`<div class="li"><b style="width:150px">${r[0]}</b><span class="mut">${r[1]}</span></div>`).join('')}</div></div>
+</div></main>`},
+
+{g:'Public site',id:'home',name:'Home',note:'<strong>Home as a bento.</strong> The hero shrinks to one tile with the numbers inside it; Continue learning, the Gita verse, Shreeji Tutorials and donations sit beside it as tiles. Every tile is a CMS block the editor can resize.',r:()=>site('', 'home',`<div class="wrap band" data-density="compact"><div class="g">
+<section class="tile ink s8 r2" style="justify-content:space-between;gap:16px;padding:24px"><div class="stack"><span class="eyb">${t('heroEy')}</span><h1 class="h-d">${t('hero')}</h1><p class="mut">${t('heroSub')}</p></div><div class="row"><a class="btn pri" href="#">${t('browse')}${I('arrow',18)}</a><a class="btn ink" style="border-color:#3a4f80" href="#">${t('st')}</a></div><div class="row" style="gap:24px;border-top:1px solid #2c4275;padding-top:12px">${[['100%','free, every course'],['2','languages'],['0','ads or paywalls'],['24/7','learn any time']].map(s=>`<div><div class="num" style="font-size:22px">${s[0]}</div><div class="xs mut">${s[1]}</div></div>`).join('')}</div></section>
+<a class="tile s4" href="#" style="color:var(--ink)"><span class="eyb">${t('cont')}</span><div class="row" style="flex-wrap:nowrap"><div class="cover" style="background:var(--t-eng);width:96px;aspect-ratio:4/3;font-size:12px;padding:6px">Grammar</div><div><div class="h3">Class 10 English grammar</div><div class="xs mut">Lesson 7 of 18 · Tenses</div></div></div><div class="bar"><i style="width:38%"></i></div></a>
+<a class="tile saff s4" href="#" style="color:var(--ink)"><span class="eyb">${t('gitaT')} · 2.47</span><p class="ver" style="font-size:17px;text-align:left;line-height:1.8">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।</p><span class="sm">${S.lang=='hi'?'अर्थ पढ़ें':'Read the meaning'} ${I('arrow',16)}</span></a>
+<section class="s12 tile flat"><div class="between"><h2 class="h2">${t('feat')}</h2><div class="row"><span class="chip on">${t('all')}</span><span class="chip">English</span><span class="chip">Art</span><span class="chip wide">Computers</span><a class="sm" href="#">${t('seeall')}</a></div></div></section>
+${COURSES.slice(0,4).map(card).join('')}
+<section class="tile saff s8" style="flex-direction:row;flex-wrap:wrap;gap:16px;align-items:center"><div style="flex:1 1 260px" class="stack"><span class="eyb">${t('partner')}</span><h2 class="h2">Shreeji Tutorials, Dungarpur</h2><p class="sm">English, art, animation and game development, taught in person. ${t('newBatches')}.</p><div class="row"><a class="btn ink sm" href="#">See Shreeji Tutorials</a><a class="btn sm" href="#">${I('chat',16)}${t('whatsapp')}</a></div></div><div class="row" style="gap:20px">${[['25','years of teaching'],['1000+','students taught'],['100%','results so far']].map(s=>`<div><div class="num">${s[0]}</div><div class="xs">${s[1]}</div></div>`).join('')}</div></section>
+<section class="tile s4"><span class="eyb">${t('fromBlog')}</span><a href="#" class="row" style="flex-wrap:nowrap;color:var(--ink)"><div class="cover" style="width:88px;aspect-ratio:1;background:var(--t-art);padding:6px;font-size:11px">Religion</div><div><div class="h3">Intro</div><div class="xs mut">Malay Dixit · 6 Dec · 1 min</div></div></a><a class="sm" href="#">More articles</a></section>
+<section class="tile s8"><h2 class="h2">${t('faq')}</h2><div class="list sm">${['Are the courses really free?','Do I need an account to start?','Which languages are the courses in?'].map(q=>`<div class="li between" style="flex-wrap:nowrap">${q}${I('chev',18)}</div>`).join('')}</div></section>
+<section class="tile s4"><div class="row" style="flex-wrap:nowrap">${I('heart',22)}<div><div class="h3">${t('support')}</div><div class="xs mut">A small UPI gift keeps every course free.</div></div></div><a class="btn sm" href="#">Donate with UPI</a></section>
+</div></div>`)},
+
+{g:'Public site',id:'menu',name:'Menu groups (desktop drop-down, phone sheet)',note:'<strong>026b\'s groups, drawn in Sutra.</strong> Learn, Read, Shreeji Tutorials, Donate. On a computer a group opens a two-column panel with a line under each item; on a phone the Menu tab opens the same groups as a sheet, with settings at the bottom.',r:()=>`${header('learn')}<div class="wrap" style="position:relative;height:0"><div class="mega wide" style="position:absolute;top:4px;left:200px">${[['book','Courses','Free video and text courses'],['flag','Learning paths','Courses in a good order'],['chat','Answers','Short video answers to questions'],['search','Search everything','Courses, answers, verses, articles']].map(m=>`<a href="#"><span class="ico">${I(m[0])}</span><span><b class="sm">${m[1]}</b><br><span class="xs mut">${m[2]}</span></span></a>`).join('')}</div></div>
+<div class="wrap band" style="max-width:420px" data-density="compact"><div class="tile" style="border-radius:20px 20px 14px 14px"><div class="between"><b>${t('menu')}</b><span class="btn sm ghost">Close</span></div>
+${[[t('learn'),[t('courses'),t('paths'),t('answers')]],[t('read'),[t('scrip'),t('blog')]],[t('st'),['About Shreeji Tutorials','Register','Gallery',t('mine')]],['Support us',[t('donate')]]].map(g=>`<div><div class="eyb" style="margin:8px 0 2px">${g[0]}</div><div class="list">${g[1].map(x=>`<a class="li between" href="#" style="color:var(--ink);min-height:44px">${x}${I('right',18)}</a>`).join('')}</div></div>`).join('')}
+<div class="eyb" style="margin-top:8px">Settings</div><div class="row"><span class="seg2"><span class="${S.lang=='en'?'on':''}">English</span><span class="${S.lang=='hi'?'on':''}">हिन्दी</span></span><span class="seg2"><span>A</span><span class="on">A+</span><span>A++</span></span><span class="seg2"><span class="on">${I('sun',16)}</span><span>Dark</span></span></div></div>
+<p class="xs mut" style="margin-top:8px">Phone sheet: tall rows (44 px) for thumbs; the desktop panel is denser.</p></div>${tabbar('menu')}`},
+
+{g:'Public site',id:'catalog',name:'Courses catalog',note:'<strong>No more empty catalog.</strong> Courses show at once; filters are a row of chips (phone) or a slim rail (desktop). Grid or list view; list view fits 8 courses in a phone screen.',r:()=>site('learn','courses',`${titlebar(t('learn')+' › '+t('courses'),t('cat'),`<span class="seg2 wide"><span class="on">${I('grid',16)}</span><span>${I('list',16)}</span></span><span class="btn sm narrow">${I('sliders',16)}${t('filters')}</span>`)}
+<div class="wrap band" data-density="compact"><div class="row" style="margin-bottom:12px"><span class="chip on">${t('all')}</span>${['English','Art','Computers','Maths','Hindi','Science'].map(s=>`<span class="chip">${s}</span>`).join('')}<span class="chip line">Video</span><span class="chip line">Text</span><span class="mut xs" style="margin-left:auto">8 courses · ${t('sort')}</span></div>
+<div class="g">${COURSES.map(card).join('')}</div>
+<div class="tile sub" style="margin-top:16px;flex-direction:row;align-items:center;flex-wrap:wrap"><span class="ico">${I('flag')}</span><div style="flex:1"><b>Not sure where to start?</b> <span class="mut sm">A learning path puts courses in order.</span></div><a class="btn sm" href="#">${t('paths')}</a></div></div>`)},
+
+{g:'Public site',id:'course',name:'Course page',note:'<strong>Course page in one view.</strong> A short title bar, then the curriculum and a start tile side by side. Today the course header alone fills the first screen on a phone.',r:()=>site('learn','courses',`${titlebar(t('courses')+' › English','Class 10 English grammar',`<a class="btn sm" href="#">${I('share',16)}Share</a>`)}
+<div class="wrap band" data-density="compact"><div class="g">
+<div class="s8 stack"><div class="cover" style="background:var(--t-eng);aspect-ratio:21/9;font-size:22px;padding:16px">Class 10 English grammar</div><p>Tenses, voice, narration and the parts of speech, in short video lessons with notes you can read on a phone.</p><div class="row xs mut"><span class="chip">18 ${t('lessons')}</span><span class="chip">3 h 40 min</span><span class="chip">English · हिंदी</span><span>Padmja Dixit</span></div>
+<div class="tile" style="margin-top:8px"><div class="between"><h2 class="h2">Curriculum</h2><span class="xs mut">4 chapters</span></div>
+${[['Parts of speech',5,5],['Tenses',6,2],['Active and passive voice',4,0],['Direct and indirect speech',3,0]].map((c,ci)=>`<details ${ci==1?'open':''} style="border-top:1px solid var(--line);padding:6px 0"><summary class="between" style="min-height:40px;cursor:pointer;list-style:none"><b class="sm">${ci+1}. ${c[0]}</b><span class="xs mut">${c[2]}/${c[1]} done</span></summary>${ci==1?`<div class="list sm">${['Simple present','Present continuous','Present perfect','Simple past','Past continuous','Future forms'].map((l,li)=>`<a href="#" class="li" style="color:var(--ink);min-height:40px">${li<2?`<span style="color:var(--ok)">${I('check',18)}</span>`:I('play',16)}<span style="flex:1">${l}</span><span class="xs mut">${6+li} min</span></a>`).join('')}</div>`:''}</details>`).join('')}</div></div>
+<aside class="s4 stack"><div class="tile ink"><span class="eyb">${t('cont')}</span><div class="h3">Lesson 7 · Present perfect</div><div class="bar" style="background:#2c4275"><i style="width:38%;background:var(--saff)"></i></div><a class="btn pri block" href="#">${I('play',16)}Continue</a></div>
+<div class="tile"><div class="h3">Teacher</div><div class="row" style="flex-wrap:nowrap"><span class="avatar">PD</span><div class="sm">Padmja Dixit<br><span class="xs mut">English · 25 years</span></div></div></div>
+<div class="tile sub"><div class="h3">Ask a question</div><p class="xs mut">Answered as short videos in Answers.</p><a class="btn sm" href="#">Ask</a></div></aside></div></div>`)},
+
+{g:'Public site',id:'lesson',name:'Lesson player',note:'<strong>Reading density for lessons.</strong> Video first, a slim outline rail on desktop (a sheet on phones), notes in a 68-character column, controls in one bar.',r:()=>`${header('learn')}<main data-density="comfortable"><div class="wrap band"><div class="g">
+<aside class="tile s3 wide" style="flex-direction:column;align-self:start"><b class="sm">Tenses</b><div class="list xs">${['Simple present','Present continuous','Present perfect','Simple past','Past continuous','Future forms'].map((l,li)=>`<a href="#" class="li" style="min-height:36px;color:var(--ink);${li==2?'font-weight:700':''}">${li<2?`<span style="color:var(--ok)">${I('check',16)}</span>`:`<span class="dot" style="background:${li==2?'var(--saff)':'var(--line2)'}"></span>`}${l}</a>`).join('')}</div></aside>
+<div class="s9 stack"><div class="cover" style="aspect-ratio:16/9;background:#000;color:#fff;justify-content:center;align-items:center;font-size:16px">${I('play',40)}</div>
+<div class="between"><div><div class="crumb">Class 10 English grammar · Lesson 7 of 18</div><h1 class="h1">Present perfect</h1></div><div class="row"><span class="btn sm">${I('type',16)}A+</span><span class="btn sm">${I('heart',16)}Like</span><span class="btn sm narrow">Lessons</span><a class="btn sm pri" href="#">Next${I('arrow',16)}</a></div></div>
+<div style="max-width:68ch" class="stack"><h2 class="h2">When we use it</h2><p>We use the present perfect for an action that happened at an unknown time before now, or that started in the past and is still true.</p><div class="tile saff"><b class="sm">Exam tip</b><p class="sm">Words like <i>already</i>, <i>yet</i>, <i>ever</i> and <i>since</i> usually point to the present perfect.</p></div></div></div></div></div></main>${tabbar('courses')}`},
+
+{g:'Public site',id:'scriptures',name:'Scriptures: Bhagavad Gita verse',note:'<strong>026e in Sutra.</strong> Comfortable density, a section bar for chapters, the verse large in Devanagari, both meanings in tiles side by side on desktop and stacked on a phone. Meanings shown here are sample drafts.',r:()=>site('read','scrip',`${titlebar(t('read')+' › '+t('scrip')+' › '+t('gitaT'),`${t('chapter')} 2 · ${t('verse')} 47`,`<a class="btn sm" href="#">${I('share',16)}Share</a>`,['1','2','3','4','5','6','…','18'].map(c=>`<a href="#" class="${c=='2'?'on':''}">${c=='…'?c:t('chapter')+' '+c}</a>`).join(''))}
+<div class="wrap band" data-density="comfortable"><div class="g">
+<div class="tile saff s12" style="padding:24px 16px"><p class="ver">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।<br>मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥ २.४७॥</p><p class="xs mut" style="text-align:center">karmaṇy-evādhikāras te mā phaleṣhu kadāchana</p></div>
+<div class="tile s6" lang="hi"><span class="eyb">${t('meaningHi')}</span><p>तुम्हारा अधिकार केवल कर्म करने में है, उसके फल में कभी नहीं। फल को कर्म का कारण मत बनाओ, और कर्म न करने से भी मोह मत रखो।</p></div>
+<div class="tile s6"><span class="eyb">${t('meaningEn')}</span><p>Your right is to the work alone, never to its fruits. Do not let the fruit be your reason for acting, and do not hold on to doing nothing.</p></div>
+<div class="s12 between"><a class="btn" href="#">‹ ${t('prevV')}</a><span class="xs mut">47 / 72</span><a class="btn pri" href="#">${t('nextV')} ›</a></div>
+</div></div>`)},
+
+{g:'Public site',id:'answers',name:'Answers',note:'<strong>Answers as a compact list.</strong> Each answer is one row with its length and subject; the top row is a search, not a hero.',r:()=>site('learn','courses',`${titlebar(t('learn')+' › '+t('answers'),t('answers'),`<a class="btn sm pri" href="#">${I('plus',16)}Ask a question</a>`)}
+<div class="wrap band" data-density="compact"><div class="g"><div class="s8 tile"><span class="search">${I('search',16)}Search answers</span><div class="list" style="margin-top:4px">${[['What is the difference between since and for?','English','2:10'],['How do I hold a pencil for shading?','Art','3:05'],['Why does Python need indentation?','Computers','1:48'],['How do I add fractions with different denominators?','Maths','2:40'],['How many verses are in the Bhagavad Gita?','Scriptures','1:12']].map(a=>`<a href="#" class="li" style="color:var(--ink)"><span class="ico saff">${I('play',16)}</span><span style="flex:1"><b class="sm">${a[0]}</b><br><span class="xs mut">${a[1]} · ${a[2]}</span></span>${I('right',18)}</a>`).join('')}</div></div>
+<aside class="s4 stack"><div class="tile sub"><b class="sm">Subjects</b><div class="row">${['English','Art','Computers','Maths','Scriptures'].map(s=>`<span class="chip">${s}</span>`).join('')}</div></div><div class="tile"><b class="sm">My questions</b><p class="xs mut">2 waiting for an answer</p></div></aside></div></div>`)},
+
+{g:'Public site',id:'blog',name:'Blog',note:'<strong>Blog that fills its row.</strong> The featured article takes 8 columns beside a list of the latest; category chips show a count with a word ("Religion · 1 article").',r:()=>site('read','scrip',`${titlebar(t('read')+' › '+t('blog'),t('blog'),'',['All','Religion · 1','Study tips · 0','News · 0'].map((c,i)=>`<a href="#" class="${i?'':'on'}">${c}</a>`).join(''))}
+<div class="wrap band" data-density="compact"><div class="g"><a class="tile s8" href="#" style="color:var(--ink);padding:8px"><div class="cover" style="aspect-ratio:21/9;background:var(--t-art);font-size:24px;padding:16px">Intro</div><div style="padding:4px 8px 8px"><span class="eyb">Religion</span><h2 class="h2">Intro</h2><p class="sm mut">Waheguru</p><p class="xs mut">Malay Dixit · 6 Dec 2026 · 1 min read</p></div></a>
+<div class="tile s4"><b class="sm">Latest</b><div class="list">${['Intro'].map(a=>`<a class="li" href="#" style="color:var(--ink)"><span class="sm" style="flex:1">${a}</span><span class="xs mut">6 Dec</span></a>`).join('')}</div><p class="xs mut">With one article, the list stays short; it grows to 12 a page.</p></div></div></div>`)},
+
+{g:'Public site',id:'donate',name:'Donate',note:'<strong>Donate in one screen.</strong> The UPI card, the goal and the supporters sit side by side instead of three tall sections.',r:()=>site('','home',`${titlebar('Support us',t('support'))}
+<div class="wrap band" data-density="compact"><div class="g"><div class="tile ink s5 r2"><span class="eyb">Pay with any UPI app</span><div style="width:140px;height:140px;background:#fff;border-radius:12px;display:grid;place-items:center;color:#0b1b3f">${I('qr',96)}</div><div class="row">${['₹51','₹101','₹501','Other'].map(a=>`<span class="chip" style="background:#13254f;color:#fff">${a}</span>`).join('')}</div><a class="btn pri block" href="#">Open UPI app</a><p class="xs mut">On a computer, scan the code with your phone.</p></div>
+<div class="tile s7"><span class="eyb">This year's goal</span><div class="between"><b>Record 50 free lessons</b><span class="sm mut">sample</span></div><div class="bar" style="height:10px"><i style="width:40%;background:var(--saff)"></i></div><p class="xs mut">Goal and amount are set by the admin.</p></div>
+<div class="tile s7"><span class="eyb">Supporters who chose to be shown</span><div class="row">${['A friend from Udaipur','R. Sharma','Anonymous','A parent'].map(n=>`<span class="chip">${n}</span>`).join('')}</div><a class="sm" href="#">I donated, tell you</a></div></div></div>`)},
+
+{g:'Public site',id:'signin',name:'Sign in',note:'<strong>Sign in without a tall empty page.</strong> One centred card on phones; on a computer a second tile says what an account adds.',r:()=>site('','myl',`<div class="wrap band" data-density="compact"><div class="g" style="max-width:880px;margin:16px auto"><div class="tile s6 stack" style="padding:24px"><h1 class="h1">${t('signin')}</h1><label class="field">Email<input class="inp" type="email" value="you@example.com"></label><label class="field">Password<input class="inp" type="password" value="password"></label><a class="btn pri block" href="#">${t('signin')}</a><a class="btn block" href="#">Continue with Google</a><p class="xs mut">New here? <a href="#">Create an account</a> · <a href="#">Forgot password</a></p></div>
+<div class="tile sub s6"><span class="eyb">With an account</span><div class="list sm">${['Keep your place in every course','Ask questions for the Answers videos','Join Shreeji Tutorials batches and see your papers'].map(x=>`<div class="li">${I('check',18)}${x}</div>`).join('')}</div></div></div></div>`)},
+
+{g:'Learner',id:'mylearning',name:'My Learning',note:'<strong>A dashboard, not a long page.</strong> Continue tile, a weekly streak, courses in progress as rows with bars, saved items. Everything a returning learner needs above the fold.',r:()=>site('','myl',`${titlebar(t('myl'),t('welcome'),`<a class="btn sm" href="#">Settings</a>`)}
+<div class="wrap band" data-density="compact"><div class="g"><a class="tile ink s8" href="#" style="color:var(--on-brand)"><span class="eyb">${t('cont')}</span><div class="row" style="flex-wrap:nowrap"><div class="cover" style="width:120px;background:var(--t-eng)">Grammar</div><div><div class="h2">Present perfect</div><div class="sm mut">Class 10 English grammar · lesson 7 of 18</div></div></div><span class="btn pri sm" style="align-self:start">${I('play',16)}Continue</span></a>
+<div class="tile s4"><span class="eyb">This week</span><div class="row" style="justify-content:space-between">${['M','T','W','T','F','S','S'].map((d,i)=>`<div style="text-align:center"><div style="width:28px;height:28px;border-radius:99px;background:${i<3?'var(--ok)':'var(--surface2)'};color:#fff;display:grid;place-items:center">${i<3?I('check',14):''}</div><div class="xs mut">${d}</div></div>`).join('')}</div><p class="sm">3 days, 1 h 10 min</p></div>
+<div class="tile s8"><div class="between"><h2 class="h2">In progress</h2><span class="seg2"><span class="on">In progress</span><span>Finished</span></span></div><div class="list">${[['Class 10 English grammar',38],['Sketching for beginners',72],['Python from zero',8]].map(c=>`<a class="li" href="#" style="color:var(--ink)"><span style="flex:1"><b class="sm">${c[0]}</b><div class="bar" style="margin-top:4px"><i style="width:${c[1]}%"></i></div></span><span class="xs mut" style="width:40px;text-align:right">${c[1]}%</span></a>`).join('')}</div></div>
+<div class="tile s4"><h2 class="h2">Saved</h2><div class="list sm"><div class="li">${I('open',18)}Gita 2.47</div><div class="li">${I('play',18)}Since or for?</div></div></div></div></div>`)},
+
+{g:'Shreeji Tutorials',id:'institute',name:'Shreeji Tutorials page',note:'<strong>The institute page tells its story in two screens, not six.</strong> Hero, numbers and the students-and-families door sit together; programs become a compact grid; Visit us is one tile.',r:()=>site('st','home',`${titlebar(t('st'),'Shreeji Tutorials',`<a class="btn sm pri" href="#">${I('chat',16)}${t('whatsapp')}</a><a class="btn sm" href="#">${t('call')}</a>`,['About','Programs','Gallery','Register',t('mine')].map((c,i)=>`<a href="#" class="${i?'':'on'}">${c}</a>`).join(''))}
+<div class="wrap band" data-density="comfortable"><div class="g">
+<section class="tile saff s8"><span class="eyb">${t('partner')} · Dungarpur, Rajasthan</span><h2 class="h1">English, art, animation and game development, taught in person.</h2><p class="sm"><b>${t('newBatches')}.</b> Ask us on WhatsApp for timings and fees.</p><div class="row" style="gap:28px;margin-top:4px">${[['25','years of teaching'],['1000+','students taught'],['100%','results so far']].map(s=>`<div><div class="num">${s[0]}</div><div class="xs">${s[1]}</div></div>`).join('')}</div></section>
+<section class="tile s4"><span class="eyb">Students and families</span><a class="btn block" href="#">${t('slip')}</a><a class="btn block" href="#">${t('mine')}</a><p class="xs mut">Register from the Register tab while batches are open.</p></section>
+<section class="s12 tile flat"><h2 class="h2">${t('teachers')}</h2></section>
+${[['PD','Padmja Dixit','English · Class 9 to 12 and college'],['MD','Malay Dixit','Art, animation and game development']].map(p=>`<div class="tile s6" style="flex-direction:row;align-items:center"><span class="avatar" style="width:48px;height:48px">${p[0]}</span><div><div class="h3">${p[1]}</div><div class="xs mut">${p[2]}</div></div></div>`).join('')}
+<section class="s12 tile flat"><h2 class="h2">${t('programs')}</h2></section>
+${[['School English','English','t-eng','Class 9 to 12'],['College English','English','t-eng','College students'],['Sketching and colour','Art','t-art','All ages'],['Basic animation','Animation','t-art','From class 6'],['Game development','Games','t-comp','Idea to playable game']].map(p=>`<div class="tile s4" style="gap:4px"><div class="row" style="flex-wrap:nowrap"><span class="ico" style="background:var(--${p[2]})">${I(p[1]=='English'?'book':p[1]=='Games'?'grid':'image')}</span><div><div class="h3">${p[0]}</div><div class="xs mut">${p[1]} · ${p[3]}</div></div></div><a class="sm" href="#">Ask on WhatsApp</a></div>`).join('')}
+<section class="tile ink s12" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:1 1 260px"><span class="eyb">${t('visit')}</span><div class="h3">BM70, Brahmsthali, New Colony, Dungarpur</div><div class="sm mut">10 am – 8 pm</div></div><div class="row"><a class="btn pri sm" href="#">${t('whatsapp')}</a><a class="btn ink sm" style="border-color:#3a4f80" href="#">${t('call')}</a><a class="btn ink sm" style="border-color:#3a4f80" href="#">Get directions</a></div></section>
+</div></div>`)},
+
+{g:'Shreeji Tutorials',id:'work-today',name:'My Shreeji Tutorials: Today',note:'<strong>The work area becomes an app.</strong> A side rail on computers, a wrapping section bar on phones, dense rows. Today puts attendance, registrations to decide and receipts in one screen.',r:()=>workShell('today',`<div class="g"><div class="tile s8"><div class="between"><h2 class="h2">Attendance today</h2><span class="xs mut">Tue 16 Dec</span></div><div class="list">${[['School English · Batch A','4:00 pm',18,'Marked · 2 absent','ok'],['Sketching · Evening','5:30 pm',12,'Not marked yet','warn'],['Game development','7:00 pm',9,'Not marked yet','warn']].map(b=>`<a class="li" href="#" style="color:var(--ink)"><span class="ico">${I('users',18)}</span><span style="flex:1"><b class="sm">${b[0]}</b><br><span class="xs mut">${b[1]} · ${b[2]} students</span></span><span class="chip ${b[4]}">${b[3]}</span></a>`).join('')}</div></div>
+<div class="tile saff s4"><span class="eyb">${t('regs')}</span><div class="num">3</div><p class="sm">to decide, oldest from 12 Dec</p><a class="btn ink sm" href="#">Look at them</a></div>
+<div class="tile s4"><span class="eyb">Quick work</span><div class="g" style="--gap:8px"><a class="btn s3 p1" href="#">${I('file',16)}Receipt</a><a class="btn s3 p1" href="#">${I('plus',16)}Student</a><a class="btn s3 p1" href="#">${I('qr',16)}Check</a><a class="btn s3 p1" href="#">${I('chat',16)}Link</a></div></div>
+<div class="tile s4"><span class="eyb">Receipts this month</span><div class="num">₹ 24,500</div><p class="xs mut">11 receipts · sample</p></div>
+<div class="tile s4"><span class="eyb">First steps</span><div class="bar"><i style="width:80%"></i></div><p class="sm">4 of 5 done · Make your public page</p></div></div>`)},
+
+{g:'Shreeji Tutorials',id:'work-students',name:'My Shreeji Tutorials: Students',note:'<strong>Dense tables for daily work.</strong> 40 px rows, search and filters in one toolbar; on a phone each row becomes a two-line card with labels.',r:()=>workShell('students',`<div class="tile"><div class="row"><span class="search" style="flex:1 1 220px;border-radius:var(--r-ctl)">${I('search',16)}Name, number or phone</span><span class="btn sm">All courses ${I('chev',16)}</span><span class="seg2"><span class="on">Here now</span><span>Left</span></span><a class="btn sm pri" href="#">${I('plus',16)}Add a student</a></div>
+<table class="tbl" style="margin-top:6px"><thead><tr><th>Name</th><th>Number</th><th>Course and batch</th><th>Phone</th><th></th></tr></thead><tbody>${[['Aarav Joshi','ST-0142','School English · A','98•• ••12 34'],['Diya Patel','ST-0143','Sketching · Evening','97•• ••45 10'],['Kabir Meena','ST-0144','Game development','99•• ••88 01'],['Ishita Rao','ST-0145','College English','94•• ••20 77'],['Vihaan Sharma','ST-0146','School English · A','90•• ••61 52'],['Anaya Verma','ST-0147','Basic animation','88•• ••09 33']].map(r=>`<tr><td>${r[0]}</td><td data-l="Number">${r[1]}</td><td data-l="Batch">${r[2]}</td><td data-l="Phone">${r[3]}</td><td><a class="sm" href="#">Open</a></td></tr>`).join('')}</tbody></table>
+<div class="between xs mut" style="margin-top:6px"><span>148 students · sample names</span><span class="row"><span class="btn sm">Back</span>Page 1 of 25<span class="btn sm">Next</span></span></div></div>`)},
+
+{g:'Shreeji Tutorials',id:'work-docs',name:'My Shreeji Tutorials: Documents',note:'<strong>Papers as a ledger.</strong> Kind chips, a number column and the QR check one tap away. Settings sit in the title bar, not in a separate page.',r:()=>workShell('docs',`<div class="g"><div class="tile s9"><div class="row"><span class="chip on">All papers</span><span class="chip">Receipts</span><span class="chip">Admission letters</span><span class="chip">Identity cards</span><span class="search" style="margin-left:auto;border-radius:var(--r-ctl);flex:0 1 220px">${I('search',16)}Name or number</span></div>
+<table class="tbl" style="margin-top:6px"><thead><tr><th>Number</th><th>Kind</th><th>For</th><th>Date</th><th>Amount</th><th></th></tr></thead><tbody>${[['R-2026-0118','Receipt','Aarav Joshi','15 Dec','₹ 2,500',''],['A-2026-0031','Admission letter','Diya Patel','14 Dec','',''],['R-2026-0117','Receipt','Kabir Meena','12 Dec','₹ 3,000',''],['C-2026-0012','Identity card','Ishita Rao','11 Dec','',''],['R-2026-0116','Receipt','Vihaan Sharma','10 Dec','₹ 2,500','Cancelled']].map(r=>`<tr><td>${r[0]}</td><td data-l="Kind">${r[1]}</td><td data-l="For">${r[2]}</td><td data-l="Date">${r[3]}</td><td data-l="Amount">${r[4]}${r[5]?` <span class="chip bad">${r[5]}</span>`:''}</td><td>${I('qr',18)}</td></tr>`).join('')}</tbody></table></div>
+<div class="tile sub s3"><b class="sm">New paper</b>${['Receipt','Admission letter','"Studies here" letter','Identity card'].map(k=>`<a class="btn sm block" href="#" style="justify-content:flex-start">${I('plus',16)}${k}</a>`).join('')}<p class="xs mut">A wrong paper is cancelled, never changed.</p></div></div>`)},
+
+{g:'Admin',id:'admin-dash',name:'Admin: dashboard',note:'<strong>The admin keeps Wagtail, wears Sutra.</strong> Same navy rail, compact rows, the dashboard panels as a bento: quick actions, what needs you, how the site is doing.',r:()=>adminShell('Dashboard',`<div class="g" data-density="dense">
+<div class="tile s12"><div class="row"><b class="sm" style="margin-right:6px">Quick actions</b>${['New article (English)','New article (Hindi)','New page','New course','Upload video','Add YouTube video'].map(a=>`<a class="btn sm" href="#">${I('plus',14)}${a}</a>`).join('')}</div></div>
+${[['Comments to review',4,'warn'],['Suggested questions',2,'warn'],['Hindi to update',3,'warn'],['Institutes that applied',1,'warn']].map(c=>`<a class="tile s3 p1" href="#" style="color:var(--ink)"><span class="eyb">${c[0]}</span><div class="num">${c[1]}</div><span class="chip ${c[2]}" style="align-self:start">Waiting</span></a>`).join('')}
+<div class="tile s8"><div class="between"><b>How the site is doing</b><span class="seg2"><span class="on">7 days</span><span>30</span><span>90</span></span></div><div class="g" style="--gap:8px">${[['New learners','42','+12%'],['Active learners','188','+4%'],['Lessons finished','611','+9%']].map(k=>`<div class="tile sub s4 p1" style="gap:2px"><span class="xs mut">${k[0]}</span><span class="num">${k[1]}</span><span class="xs" style="color:var(--ok)">${k[2]}</span></div>`).join('')}</div><p class="xs mut">Sample numbers.</p></div>
+<div class="tile s4"><b>Hindi to update</b><div class="list sm">${['Home','About us','Donate'].map(p=>`<div class="li between">${p}<a class="xs" href="#">Edit Hindi</a></div>`).join('')}</div></div>
+<div class="tile s12"><b>Recent edits</b><table class="tbl"><thead><tr><th>Title</th><th>Type</th><th>Language</th><th>Edited</th><th>Status</th></tr></thead><tbody>${[['Intro','Article','English','6 Dec','Live'],['Home','Home page','Hindi','13 Dec','Draft'],['Shreeji Tutorials','Institute page','English','13 Dec','Live']].map(r=>`<tr><td>${r[0]}</td><td data-l="Type">${r[1]}</td><td data-l="Language">${r[2]}</td><td data-l="Edited">${r[3]}</td><td><span class="chip ${r[4]=='Live'?'ok':'warn'}">${r[4]}</span></td></tr>`).join('')}</tbody></table></div></div>`)},
+
+{g:'Admin',id:'admin-editor',name:'Admin: page editor with live preview',note:'<strong>Blocks you can read at a glance.</strong> Each block in the body is a slim card: a small picture of its layout, its name, a one-line summary and its Look settings (span, tone, spacing) as chips. Look settings are folded by default (Wagtail 7.1+ collapsed settings). The live preview sits beside it with phone, tablet, desktop, language and theme switches.',r:()=>adminShell('Editing · Home',`<div class="g" data-density="dense">
+<div class="s7 stack"><div class="tile"><label class="field">Title<input class="inp" value="Home"></label><div class="row xs mut"><span class="chip ok">Live</span><span>Draft saved 12:41 · autosave on</span><span class="chip line">English</span><a href="#">Hindi version</a></div></div>
+<div class="between"><b class="sm">Body · 9 blocks</b><span class="row"><span class="btn sm">Collapse all</span><span class="btn sm pri">${I('plus',14)}Add block</span></span></div>
+${[['Hero','split tile','Learn anything, in your language. Free.','XL · Ink · S','a b w3 t','b w2 t'],['Continue learning','','Shown to signed-in learners','S · Surface','w4 a w3'],['Gita verse','new','Bhagavad Gita 2.47 · daily','S · Saffron','a w4 w3'],['Course carousel','grid','Popular · 4 cards','Full · none · S','w4 b b b b'],['Shreeji band','tile','Partner institute · numbers','XL · Saffron','a w4 w2 w2'],['Article list','','Latest · 1','S · Surface','w4 w3'],['FAQ','','3 questions','XL · Surface','w4 w4 w4'],['UPI donation','compact','Support free learning','S · Surface','a w3'],['Button row','','2 buttons','Full','a a']].map((b,i)=>`<div class="blk ${i==4?'sel':''}"><span class="mut">${I('drag',16)}</span><span class="thumb">${b[4].split(' ').map(c=>`<i class="${c}"></i>`).join('')}</span><span style="flex:1"><b class="sm">${b[0]}</b>${b[1]?` <span class="xs mut">· ${b[1]}</span>`:''}<br><span class="xs mut">${b[2]}</span></span><span class="chip line wide">${b[3]}</span>${I('chev',18)}</div>${i==4?`<div class="tile" style="margin:-4px 0 4px 26px;border-color:var(--saff)"><div class="g" style="--gap:8px"><label class="field s6">Eyebrow<input class="inp" value="Our partner institute"></label><label class="field s6">Title<input class="inp" value="Shreeji Tutorials, Dungarpur"></label></div><details open><summary class="sm" style="font-weight:600;cursor:pointer">Look</summary><div class="row" style="margin-top:6px"><span class="xs mut">Span</span><span class="seg2"><span>S</span><span>M</span><span>L</span><span class="on">XL</span><span>Full</span></span><span class="xs mut">Tone</span><span class="seg2"><span>Surface</span><span class="on">Saffron</span><span>Ink</span></span><span class="xs mut">Space</span><span class="seg2"><span>0</span><span class="on">S</span><span>M</span><span>L</span></span></div></details></div>`:''}`).join('')}</div>
+<div class="s5"><div class="pv" style="position:sticky;top:8px"><div class="between" style="padding:6px 8px;background:var(--surface);border-bottom:1px solid var(--line)"><span class="seg2"><span class="on">${I('phone',16)}</span><span>Tablet</span><span>${I('monitor',16)}</span></span><span class="seg2"><span class="on">EN</span><span>हिं</span></span><span class="seg2"><span class="on">${I('sun',16)}</span><span>Dark</span></span></div>
+<div style="padding:12px;display:flex;justify-content:center"><div style="width:240px;background:var(--paper);border-radius:16px;border:1px solid var(--line);padding:8px;display:grid;gap:6px;font-size:9px">
+<div style="background:var(--brand);border-radius:8px;padding:8px;color:#fff"><div style="font-weight:700;font-size:13px;line-height:1.2">Learn anything, in your language. Free.</div><div style="margin-top:6px;background:var(--saff);color:#0b1b3f;border-radius:5px;padding:3px 6px;display:inline-block;font-weight:700">Browse free courses</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div style="border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--surface)">Continue · Grammar</div><div style="border-radius:8px;padding:6px;background:var(--saff-soft)">गीता 2.47</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['t-eng','t-art','t-comp','t-maths'].map(c=>`<div style="height:34px;border-radius:6px;background:var(--${c})"></div>`).join('')}</div>
+<div style="background:var(--saff-soft);border-radius:8px;padding:6px;outline:2px solid var(--saff)"><b>Shreeji Tutorials, Dungarpur</b><br>25 · 1000+ · 100%</div></div></div></div></div></div>`)},
+
+{g:'Admin',id:'admin-picker',name:'Admin: block picker',note:'<strong>Appealing blocks to choose from.</strong> The picker groups blocks by job, shows a drawing of each in the Sutra look and says in one line what it is for. Search finds blocks by purpose ("donate", "verse").',r:()=>adminShell('Editing · Home › Add block',`<div data-density="dense"><div class="tile" style="max-width:980px;margin:0 auto"><div class="between"><b>Add a block</b><span class="search" style="flex:0 1 320px;border-radius:var(--r-ctl)">${I('search',16)}Find a block: "donate", "verse", "photos"</span></div>
+${[['Layout',[['Bento grid','Tiles side by side; each picks S, M, L, XL or Full','b w2 t a t w2 t w2'],['Section','1 to 4 columns of blocks','w2 t w2 t'],['Button row','1 to 3 buttons','a a w2'],['Saved block','A block you reuse on many pages','w4 a w3']]],['Text and media',[['Hero','Top of a page; split tile or centred','b w3 t a'],['Heading + intro','Starts a section','w3 w2'],['Rich text','Paragraphs, lists, links','w4 w4 w3'],['Image + text','Picture beside words','t w2 w2 w2'],['Gallery','Photos in a grid','t t t t'],['Video','Library or YouTube','b w4 t']]],['Learning',[['Course carousel','Courses by subject, tag or hand-picked','b b b b'],['Continue learning','Only for signed-in learners','a w3'],['Gita verse','A verse with its meanings','a w4 w3'],['Q&A highlights','Latest answers','w4 w4']]],['Institute and support',[['Shreeji band','Partner institute with numbers','a w4 w2 w2'],['Program cards','Courses taught in person','w2 t w2 t'],['UPI donation','QR and UPI buttons','b w2 t'],['Goal progress','A goal with a bar','w4 a w2']]]].map(gr=>`<div class="eyb" style="margin:12px 0 6px">${gr[0]}</div><div class="g" style="--gap:8px">${gr[1].map(b=>`<a href="#" class="tile s3 p1" style="color:var(--ink);gap:6px;padding:10px"><span class="thumb" style="width:100%;height:64px">${b[2].split(' ').map(c=>`<i class="${c}"></i>`).join('')}</span><b class="sm">${b[0]}</b><span class="xs mut">${b[1]}</span></a>`).join('')}</div>`).join('')}
+</div></div>`)},
+
+{g:'Admin',id:'admin-list',name:'Admin: page list',note:'<strong>Listings at 40 px a row.</strong> Language, status and type as chips; filters in one bar; the page tree reads like a table, not a stack of cards.',r:()=>adminShell('Pages',`<div class="tile" data-density="dense"><div class="row"><span class="search" style="flex:1 1 240px;border-radius:var(--r-ctl)">${I('search',16)}Search pages</span><span class="btn sm">Type ${I('chev',14)}</span><span class="btn sm">Language ${I('chev',14)}</span><span class="btn sm">Status ${I('chev',14)}</span><a class="btn sm pri" href="#">${I('plus',14)}Add child page</a></div>
+<table class="tbl" style="margin-top:6px"><thead><tr><th>Title</th><th>Type</th><th>Languages</th><th>Updated</th><th>Status</th></tr></thead><tbody>${[['Home','Home page','EN · हिं','13 Dec','Live'],['Courses','Catalog','EN · हिं','10 Dec','Live'],['Answers','Answers list','EN · हिं','8 Dec','Live'],['Blog','Blog','EN','6 Dec','Live'],['Shreeji Tutorials','Institute page','EN · हिं','13 Dec','Live'],['Gallery','Institute gallery','EN','—','Draft'],['Donate','Donate page','EN · हिं','4 Dec','Live'],['About us','Standard page','EN','2 Dec','Live']].map(r=>`<tr><td><a href="#">${r[0]}</a></td><td data-l="Type">${r[1]}</td><td data-l="Languages">${r[2]}</td><td data-l="Updated">${r[3]}</td><td><span class="chip ${r[4]=='Live'?'ok':'warn'}">${r[4]}</span></td></tr>`).join('')}</tbody></table></div>`)},
+
+{g:'Admin',id:'preview',name:'Admin preview (/cms-preview)',note:'<strong>The preview moves with the site.</strong> /cms-preview draws pages with the same components, so it gets Sutra for free. New: one slim bar with the device, language and theme, so an editor can check a Hindi phone view without leaving the editor.',r:()=>`<div class="stickybar"><div class="wrap between" style="min-height:44px"><span class="row sm"><span class="chip warn">Draft preview</span><span class="mut wide">Not public. Likes, discussion and sharing are off.</span></span><span class="row"><span class="seg2"><span class="on">${I('phone',16)}</span><span>${I('monitor',16)}</span></span><span class="seg2"><span class="${S.lang=='en'?'on':''}">EN</span><span class="${S.lang=='hi'?'on':''}">हिं</span></span><a class="btn sm" href="#">Back to editor</a></span></div></div>${SCREENS.find(s=>s.id=='home').r()}`}
+];
+
+function workShell(on,body){const nav=[['today','cal'],['students','users'],['regs','file'],['docs','file'],['icourses','book'],['people','users'],['page','eye'],['details','sliders'],['history','list']];
+return `${header('st')}<div class="app" data-density="dense"><aside class="rail"><div class="tile sub" style="padding:8px;margin-bottom:8px"><span class="xs mut">Institute</span><b class="sm">Shreeji Tutorials, Dungarpur ${I('chev',14)}</b></div>${nav.map(n=>`<a href="#" class="${on==n[0]?'on':''}">${I(n[1],18)}${t(n[0])}</a>`).join('')}</aside>
+<main>${titlebar(t('mine'),t(on),on=='docs'?`<a class="btn sm" href="#">Settings</a><a class="btn sm" href="#">Receipts for Excel</a>`:'',`<span class="narrow" style="display:contents">${nav.map(n=>`<a href="#" class="${on==n[0]?'on':''}">${t(n[0])}</a>`).join('')}</span>`)}<div class="wrap band">${body}</div></main></div>${tabbar('menu')}`}
+function adminShell(title,body){const nav=[['Dashboard','home'],['Pages','layout'],['Content','image'],['Courses','book'],['Community','chat'],['Telegram','share'],['Donations','heart'],['Shreeji Tutorials','users'],['Reports','list'],['Settings','sliders']];
+return `<div class="app wt" style="min-height:760px"><aside class="rail wsb"><div class="row" style="padding:4px 6px 12px"><span class="logo" style="color:#fff!important"><i style="background:var(--saff);color:#0b1b3f">M</i><span class="sm">Workspace</span></span></div>${nav.map(n=>`<a href="#" class="${title.startsWith(n[0])||(n[0]=='Pages'&&title.startsWith('Editing'))?'on':''}">${I(n[1],18)}${n[0]}</a>`).join('')}</aside>
+<main style="min-width:0"><div class="stickybar"><div class="between" style="min-height:52px;padding:0 16px"><span class="row"><span class="btn sm ghost narrow">${I('menu',18)}</span><b>${title}</b></span><span class="row">${title.startsWith('Editing')?`<span class="btn sm">${I('eye',14)}Preview</span><span class="btn sm">Save draft</span><span class="btn sm ink">Publish</span>`:`<span class="search wide" style="width:220px">${I('search',14)}Search</span>`}<span class="avatar">MD</span></span></div></div><div style="padding:16px">${body}</div></main></div>`}
+
+/* ── viewer logic ─────────────────────────────────────────────── */
+const pick=document.getElementById('pick'),frame=document.getElementById('frame'),scr=document.getElementById('screen'),wrapD=document.getElementById('deskwrap'),note=document.getElementById('note');
+let og='';SCREENS.forEach((s,i)=>{if(s.g!==og){og=s.g;const o=document.createElement('optgroup');o.label=s.g;pick.appendChild(o)}const op=document.createElement('option');op.value=i;op.textContent=s.name;pick.lastChild.appendChild(op)});
+const h=location.hash.slice(1);const hi=SCREENS.findIndex(s=>s.id===h);if(hi>=0)S.i=hi;
+function fit(){if(S.dev!=='dk'){frame.style.transform='';wrapD.style.height='';wrapD.style.width='';return}const avail=document.getElementById('stage').clientWidth-24;const s=Math.min(1,avail/1280);frame.style.transform=`scale(${s})`;wrapD.style.width=1280*s+'px';wrapD.style.height=frame.offsetHeight*s+'px'}
+function draw(){S.i=(S.i+SCREENS.length)%SCREENS.length;const s=SCREENS[S.i];pick.value=S.i;frame.className=S.dev;scr.className=(S.th==='dark'?'t-dark ':'')+(S.hf==='serif'?'serif':'');scr.lang=S.lang;scr.innerHTML=s.r();note.innerHTML=s.note;
+document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===S.dev));document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===S.th));document.querySelectorAll('[data-hf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hf===S.hf));
+if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);frame.scrollTop=0;try{localStorage.setItem('sutra-mock',JSON.stringify({dev:S.dev,lang:S.lang,th:S.th,hf:S.hf}))}catch(e){}requestAnimationFrame(fit)}
+pick.addEventListener('change',()=>{S.i=+pick.value;draw()});
+document.getElementById('prev').addEventListener('click',()=>{S.i--;draw()});document.getElementById('next').addEventListener('click',()=>{S.i++;draw()});
+document.querySelectorAll('[data-dev]').forEach(b=>b.addEventListener('click',()=>{S.dev=b.dataset.dev;draw()}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;draw()}));
+document.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{S.th=b.dataset.th;draw()}));
+document.querySelectorAll('[data-hf]').forEach(b=>b.addEventListener('click',()=>{S.hf=b.dataset.hf;draw()}));
+scr.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')==='#')e.preventDefault()});
+addEventListener('hashchange',()=>{const k=SCREENS.findIndex(s=>s.id===location.hash.slice(1));if(k>=0&&k!==S.i){S.i=k;draw()}});
+addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;if(e.key==='ArrowRight'){S.i++;draw()}if(e.key==='ArrowLeft'){S.i--;draw()}});
+const ro=new ResizeObserver(fit);ro.observe(document.getElementById('stage'));ro.observe(frame);
+document.fonts&&document.fonts.ready.then(fit);
+draw();
+}
+</script>
+</body>
+</html>
