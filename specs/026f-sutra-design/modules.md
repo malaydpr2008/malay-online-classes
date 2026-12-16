@@ -25,7 +25,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ✅ drawn |
 | 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ✅ drawn |
 | 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ✅ drawn |
-| 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ⬜ |
+| 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ✅ drawn |
 | 11 | Donate and certificate check | `donate/`, `donate/tell-us`, `check/`, `check/[code]` | ⬜ |
 
 ## 1. Site frame
@@ -527,3 +527,56 @@ drawn.
 - Tables use `.tbl`, which turns into labelled cards on phones.
 - Every count, name and number in the mockups is sample data in the app's real formats (student 2026-0142, receipt
   2026-27/0119, a 10-character check code).
+
+## 10. Admin lists and dashboard
+
+Screens (group **Admin**): **dashboard**, **page list**, **comments to review**, **suggested questions**, **videos**,
+**YouTube sync**, **Telegram posts**, **donations**, **course analytics** and **site settings**. The first two replace
+the first pass's admin screens.
+
+Pages today: the Wagtail admin ("Workspace") with the menu grouped by job in `workspace/menu.py` (Dashboard, Pages,
+Content, Courses, Blog, Community, Telegram, Shreeji Tutorials, Donations, Reports, Settings, Help), dashboard panels
+in `workspace/panels.py` (quick actions, Getting started, Needs your attention, How the site is doing, plus Wagtail's
+review, recent edits and locked pages panels), and snippet lists for videos, comments, suggested questions, Telegram,
+donations and more. The rail in the mockups now follows that order and includes Blog.
+
+### What the research says (R17 in research.md)
+
+- Tables (Carbon): pick rows with boxes, one bar of bulk actions over the table, a … menu per row, search and filters
+  in one toolbar, 40 px rows.
+- Dashboards (NN/g): one view read at a glance; amounts as bars or plain figures, colour only as a repeat.
+
+### What Sutra does
+
+1. **The dashboard is one screen.** The seven New buttons sit in one slim row. Needs your attention lists only items
+   with something waiting, each with a count square. Getting started shows "5 of 7 done" as a bar and lists only the
+   steps left, with Show the done steps. How the site is doing keeps its three numbers and the 7/30/90 days switch;
+   the most active courses sit beside it. Wagtail's review and recent edits panels follow as two short lists.
+2. **One list pattern for every snippet.** Filter chips with counts in place of the Show select, a search bar, a
+   40 px table that turns into short wrapped rows on a phone, and the page's main buttons in the title bar.
+3. **Bulk actions in one bar.** On Comments to review (Approve, Hide) and Donations (Mark verified, Approve for wall,
+   Remove from wall), ticking rows shows a saffron bar over the table with the count, the actions and Cancel.
+4. **The page tree as a table.** A path line, child counts on each page that has pages under it, languages and status
+   as chips, and one … menu per row.
+5. **Work beside the list.** Suggested questions opens the decision beside the list; YouTube sync opens the picked
+   playlist's videos and recent syncs under the list; course analytics opens the picked course's funnel as bars.
+6. **Videos and Telegram posts keep their columns.** Videos show processing progress in the row. Telegram posts keep
+   the next-step button (Send or schedule, Change or stop, Try again, Open) in each row.
+7. **Settings in four tiles.** Contact, Social, Donations (UPI) and Likes and comments, two across on a computer, with
+   their hints and one Save bar.
+
+### Not in the app today (proposals)
+
+- Counts on the rail groups (Community, Telegram, Shreeji Tutorials); today the count is inside the submenu label.
+- Filter chips with counts in place of the Show select.
+- Getting started listing only the steps left, with a done bar.
+- The decision beside the suggested-questions list, the playlist under the YouTube sync list, and the course funnel
+  beside the analytics table (each is its own page today).
+- Child counts and a … menu per row in the page list.
+
+### For the build
+
+- These are Wagtail templates and CSS on the existing views; no view logic changes except the counts on the rail
+  groups, which reuse `attention.count`.
+- New small parts: the count square, the bulk bar, a compact phone table (`.tbl.cmp`), and a selected-row tint.
+- Help stays at the end of the rail as in Wagtail; it is not drawn.

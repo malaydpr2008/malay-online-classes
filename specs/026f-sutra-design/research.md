@@ -258,3 +258,19 @@ Read on 2026-12-16 for [modules.md §9](modules.md#9-shreeji-tutorials-work-area
 - **GOV.UK Design System, task list** (https://design-system.service.gov.uk/components/task-list): a list of steps,
   each with its status, to show what is left to do. Taken: the Home screen's First steps as numbered rows; done
   marks are left for later because the app does not record them today.
+
+## R17. Admin lists and dashboard (module 10)
+
+Read on 2026-12-16 for [modules.md §10](modules.md#10-admin-lists-and-dashboard).
+
+- **Carbon Design System, data table usage** (https://carbondesignsystem.com/components/data-table/usage/): checkboxes
+  for picking rows; once a row is picked, a batch action bar appears at the top of the table with the actions for all
+  of them, and Cancel or clearing the boxes ends it; row actions go behind one … menu per row (three or more) or stay
+  as inline buttons (fewer); up to five toolbar actions; search open on the left under the title; rows of 24, 32,
+  40 (default), 48 or 64 px, with the header row the same height. Taken: the bulk bar on Comments to review and
+  Donations, one … menu per page row, search and filters in one bar, 40 px rows.
+- **Nielsen Norman Group, dashboards and preattentive attributes** (https://www.nngroup.com/articles/dashboards-preattentive/):
+  a dashboard is one view to read at a glance with little interaction; show amounts by length and position (bars),
+  not by colour; avoid gauges and pies; group by nearness and borders. Taken: the dashboard is one screen, the
+  numbers are plain figures, completion rates and the course funnel are bars, and colour only repeats what the words
+  say (chips).
