@@ -352,6 +352,17 @@ details.tocm{border:1px solid var(--line);border-radius:10px;padding:8px 12px}de
 @container scr (max-width:639px){.tbl.cmp tr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}.tbl.cmp td:first-child{flex-basis:100%}}
 .w10act{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
 .w10tag{font-size:12px;font-weight:600;color:var(--muted)}
+.w11id{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface2);border-radius:10px;padding:8px 10px 8px 14px}
+.w11id code{font-weight:600;font-size:15px;flex:1;min-width:0;word-break:break-all}
+.w11wall{display:grid;grid-template-columns:1fr;gap:0 16px}
+.w11w{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.w11w b svg{color:var(--saff)}
+@container scr (min-width:960px){.w11wall{grid-template-columns:repeat(3,1fr)}}
+.w11pap{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;max-width:320px}
+.w11pap>i{display:block;height:6px;border-radius:3px;background:var(--surface2)}
+.w11code{font-size:11px;color:var(--muted);border:2px solid var(--saff);border-radius:6px;padding:3px 6px}
+.w11code b{color:var(--ink);font-size:13px;letter-spacing:.06em}
+.w11ok{display:flex;align-items:center;gap:8px;background:var(--ok);color:#fff;font:600 20px/1.2 var(--font-head);padding:16px 18px;margin-bottom:14px}
 .pv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface2)}
 .ver{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif;font-size:21px;line-height:1.9;text-align:center}
 .dot{width:8px;height:8px;border-radius:99px;display:inline-block;background:var(--saff)}
@@ -429,6 +440,8 @@ const cb=on=>`<i class="cb${on?' on':''}">${on?I('check',12):''}</i>`;
 const a10tb=(search,filters,act)=>`<div class="row w10tb"><span class="search" style="flex:1 1 220px;border-radius:var(--r-ctl)">${I('search',16)}${search}</span>${(filters||[]).map(f=>`<span class="btn sm">${f} ${I('chev',14)}</span>`).join('')}${act||''}</div>`;
 const a10fl=(arr,on=0)=>`<div class="w9fl">${arr.map((c,i)=>`<span class="chip ${i==on?'on':'line'}">${c[0]}${c[1]!=null?` <b>${c[1]}</b>`:''}</span>`).join('')}</div>`;
 const a10bulk=(n,acts)=>`<div class="w10bulk"><span class="row"><b class="sm">${n} selected</b>${acts.map(a=>`<a class="btn sm${a[1]?' '+a[1]:''}" href="#">${a[0]}</a>`).join('')}</span><a class="xs" href="#">Cancel</a></div>`;
+const w11qr=(s)=>`<span style="width:${s}px;height:${s}px;background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;color:#0b1b3f;flex:none">${I('qr',Math.round(s*.72))}</span>`
+;
 const w9chk=(on,label,hint)=>`<label class="chkl"><i class="${on?'on':''}">${on?I('check',14):''}</i><span>${label}${hint?`<br><span class="xs mut" style="font-weight:400">${hint}</span>`:''}</span></label>`;
 const w9sel=(label,val)=>`<label class="field">${label}<span class="inp" style="display:flex;align-items:center;justify-content:space-between;gap:8px;height:auto;min-height:var(--ctl);padding:6px 10px;line-height:1.35"><span>${val}</span>${I('chev',16)}</span></label>`;
 const STNAV=(on)=>['About','Programs','Gallery','Register',t('mine')].map((c,i)=>`<a href="#" class="${i==on?'on':''}">${c}</a>`).join('');
@@ -666,10 +679,52 @@ ${[['1. Parts of speech','5/5',0],['2. Tenses','2/6',1],['3. Active and passive'
 <div class="row" style="gap:6px"><a class="btn sm" href="#">${I('heart',16)} 18</a><a class="btn sm" href="#">${I('share',16)} Share</a></div></aside>
 <div class="tile s12"><b class="sm">Read next</b><div class="list">${BART.slice(1).map(x=>arow(x,0,0,1)).join('')}</div></div>
 </div></div>`)},
-{g:'Public site',id:'donate',name:'Donate',note:'<strong>Donate in one screen.</strong> The UPI card, the goal and the supporters sit side by side instead of three tall sections.',r:()=>site('','home',`${titlebar('Support us',t('support'))}
-<div class="wrap band" data-density="compact"><div class="g"><div class="tile ink s5 r2"><span class="eyb">Pay with any UPI app</span><div style="width:140px;height:140px;background:#fff;border-radius:12px;display:grid;place-items:center;color:#0b1b3f">${I('qr',96)}</div><div class="row">${['₹51','₹101','₹501','Other'].map(a=>`<span class="chip" style="background:#13254f;color:#fff">${a}</span>`).join('')}</div><a class="btn pri block" href="#">Open UPI app</a><p class="xs mut">On a computer, scan the code with your phone.</p></div>
-<div class="tile s7"><span class="eyb">This year's goal</span><div class="between"><b>Record 50 free lessons</b><span class="sm mut">sample</span></div><div class="bar" style="height:10px"><i style="width:40%;background:var(--saff)"></i></div><p class="xs mut">Goal and amount are set by the admin.</p></div>
-<div class="tile s7"><span class="eyb">Supporters who chose to be shown</span><div class="row">${['A friend from Udaipur','R. Sharma','Anonymous','A parent'].map(n=>`<span class="chip">${n}</span>`).join('')}</div><a class="sm" href="#">I donated, tell you</a></div></div></div>`)},
+{g:'Public site',id:'donate',name:'Donate',note:'<strong>Donate in one screen.</strong> On a computer the pay card and its QR code sit side by side: suggested amounts as chips, the UPI ID on one line with Copy, and “I donated, tell us” under it. The goals follow as two tiles with a bar and the amounts written out, and the supporters wall as short rows of name, message and month, three across. On a phone the QR folds behind “Show QR code”, one “Pay with UPI app” button opens the app chooser (on an iPhone, one button per app), and the hint for a phone without a UPI app sits under it. The amount never shows on the wall.',r:()=>site('','home',`${titlebar('Home','Support free learning')}
+<div class="wrap band" data-density="compact"><div class="g">
+<div class="tile s8 stack" style="align-self:start"><p class="mut" style="margin:0">Every course here is free. A small UPI donation keeps it that way.</p>
+<div><b class="sm">Suggested amounts</b><div class="row" style="margin-top:6px">${['₹101','₹251','₹501','₹1,001'].map((a,i)=>`<span class="chip line${i==1?' on':''}" style="height:36px;padding:0 14px;font-weight:600">${a}</span>`).join('')}</div></div>
+<a class="btn pri block narrow" href="#">${I('phone',18)}Pay with UPI app</a>
+<div class="w11id"><span class="xs mut">UPI ID</span><code>malayclasses@okaxis</code><a class="btn sm" href="#">Copy</a></div>
+<p class="xs mut narrow" style="margin:0">No UPI app on this phone? Scan the QR from another phone or copy the UPI ID.</p>
+<a class="btn sm narrow" href="#" style="align-self:start">${I('qr',16)}Show QR code</a>
+<a class="sm" href="#" style="font-weight:600">I donated, tell us ›</a></div>
+<div class="tile s4 stack wide" style="align-self:start;align-items:center;flex-direction:column">${w11qr(150)}<span class="xs mut">Scan with any UPI app</span></div>
+${[['Record 50 free Gita lessons','₹12,500 of ₹50,000',25,0],['New camera for the studio','₹40,000 of ₹40,000',100,1]].map(([g,r,p,done])=>`<div class="tile s6 stack"><b>${g}</b><div class="bar" style="height:10px"><i style="width:${p}%;background:${done?'var(--ok)':'var(--saff)'}"></i></div><div class="between"><b class="sm">${r}</b><span class="xs mut">${p}%</span></div>${done?`<span class="chip ok" style="align-self:start">${I('check',12)}Goal reached</span>`:''}</div>`).join('')}
+<div class="tile s12 stack"><span class="eyb">Our supporters</span><div class="w11wall">${[['R. Sharma','For the Gita lessons. Thank you!','November 2026'],['A parent from Udaipur','My daughter learns here every day.','November 2026'],['Anita','','October 2026'],['Vikram J.','Keep these classes free.','October 2026'],['A teacher','Wonderful work.','September 2026'],['S. Patel','','September 2026']].map(([n,m,mo])=>`<div class="w11w"><b class="sm">${I('heart',14)} ${n}</b>${m?`<span class="sm">${m}</span>`:''}<span class="xs mut">${mo}</span></div>`).join('')}</div></div>
+</div></div>`)},
+
+{g:'Public site',id:'donate-tellus',name:'Donate: tell us',note:'<strong>A short optional form with its promises beside it.</strong> Amount, name and message, then one tick for the supporters wall with its note under it. The side tile says the three things people worry about: no email or phone is asked, the amount never shows, and the wall waits for review. After Send, the form gives way to a thank-you panel with the way back to the donate page (bottom right here). On a phone the side tile moves under the form.',r:()=>site('','home',`${titlebar('Donate','Tell us about your donation')}
+<div class="wrap band" data-density="compact"><div class="g">
+<div class="tile s7 stack" style="align-self:start"><p class="sm mut" style="margin:0">Optional. Every field can stay empty.</p>
+<div class="kv"><label class="field">Amount (₹)<input class="inp" inputmode="decimal" value="251"></label><label class="field">Name<input class="inp" value="R. Sharma"></label></div>
+<label class="field">Message<textarea class="inp" rows="3" style="height:auto;padding:8px 12px">For the Gita lessons. Thank you!</textarea></label>
+${w9chk(1,'Show my name and message on the supporters wall','We show it after we review it. We never show the amount.')}
+<a class="btn pri" href="#" style="align-self:start">Send</a></div>
+<div class="s5 stack" style="gap:var(--gap);align-self:start">
+<div class="tile sub stack"><span class="eyb">What we keep</span><div class="list sm">${['We never ask for your email or phone.','We never show the amount.','Your name shows on the wall only after we review it.'].map(x=>`<div class="li">${I('check',18)}${x}</div>`).join('')}</div></div>
+<div class="tile saff stack"><span class="eyb" style="color:inherit">After Send</span><b>Thank you for supporting free learning!</b><a class="sm" href="#">Back to the donate page ›</a></div></div>
+</div></div>`)},
+
+{g:'Public site',id:'check',guest:1,name:'Is this paper real?',note:'<strong>One field, and a picture of where the code is.</strong> The check code goes in one wide field in large spaced capitals, with its example under it and one Check button. Beside it, a small drawing of a paper shows the QR code and the check code at its foot, so nobody hunts for it. Scanning the QR opens the answer straight away. On a phone the drawing sits under the field.',r:()=>site('','home',`${titlebar('Home','Is this paper real?')}
+<div class="wrap band" data-density="compact"><div class="g authg">
+<div class="tile s6 stack" style="padding:24px"><p class="sm mut" style="margin:0">Papers of institutes on this website carry a QR code and a check code. Scan the QR code, or type the check code here.</p>
+<label class="field">Check code<input class="inp otp" autocapitalize="characters" value="ABCDE-23456" style="letter-spacing:.12em"><span class="xs mut" style="font-weight:400">Ten letters and numbers, for example ABCDE-23456</span></label>
+<a class="btn pri" href="#" style="align-self:start">Check</a></div>
+<div class="tile sub s6 stack" style="align-self:start"><span class="eyb">Where to find it</span><div class="w11pap"><div class="between"><b class="xs">Shreeji Tutorials, Udaipur</b><span class="xs mut">Receipt</span></div><i></i><i style="width:70%"></i><i style="width:85%"></i><div class="between" style="align-items:end;margin-top:6px"><span class="w11code">Check code<br><b>ABCDE-23456</b></span>${w11qr(54)}</div></div><p class="xs mut" style="margin:0">We show no names, only the facts printed on the paper.</p></div>
+</div></div>`)},
+
+{g:'Public site',id:'check-result',guest:1,name:'Paper check: the answer',note:'<strong>The answer in one tile, the facts to compare beside it.</strong> A coloured band says Real and valid, or Real, but cancelled on a date, or Real, but its time has run out, in words as well as colour. Under it the four printed facts in two columns: issued by, kind, number and date, then “Compare the number and the date with the paper you hold.” Under the answer, a smaller field checks another code. The right column shows the other answers the same page can give, including no paper with this code and too many checks in an hour.',r:()=>site('','home',`${titlebar('Is this paper real?','ABCDE-23456')}
+<div class="wrap band" data-density="compact"><div class="g">
+<div class="tile s7 stack" style="align-self:start;padding:0;overflow:hidden"><div class="w11ok">${I('check',22)}Real and valid</div>
+<div style="padding:0 18px 18px" class="stack"><div class="kv">${[['Issued by','Shreeji Tutorials, Udaipur'],['Kind','Receipt'],['Number','R-2026-0412'],['Date','3 November 2026']].map(([k,v])=>`<div><div class="xs mut">${k}</div><b>${v}</b></div>`).join('')}</div>
+<p class="sm mut" style="margin:0">Compare the number and the date with the paper you hold. We show no names here.</p>
+<div class="row" style="flex-wrap:nowrap"><input class="inp" placeholder="Check another code" style="flex:1;min-width:0"><a class="btn" href="#">Check</a></div></div></div>
+<div class="s5 stack" style="gap:var(--gap);align-self:start"><span class="eyb">Other answers this page can give</span>
+<div class="tile stack" style="border-color:var(--warn)"><b style="color:var(--warn)">Real, but cancelled on 20 November 2026</b><span class="xs mut">Same four facts follow.</span></div>
+<div class="tile stack" style="border-color:var(--warn)"><b style="color:var(--warn)">Real, but its time has run out</b><span class="xs mut">For cards and letters past their end date.</span></div>
+<div class="tile stack"><span class="chip warn" style="align-self:start">No paper has this code</span><span class="sm">Check that it was typed correctly.</span></div>
+<div class="tile stack"><span class="chip line" style="align-self:start">Too many checks</span><span class="sm">Too many checks from here in one hour. Please try again later.</span></div></div>
+</div></div>`)},
 
 {g:'Your account',id:'signin',guest:1,name:'Sign in',note:'<strong>One short form, with the reason to sign in beside it.</strong> Email, password with a Show button, and Forgot password? on the password line where people look for it. Google sits under a quiet “or” line; the real page shows one button for each sign-in method the server turns on. On a computer the second tile says what a free account adds; on a phone it moves under the form. The fields carry autocomplete so password managers fill them.',r:()=>site('','myl',`<div class="wrap band" data-density="compact"><div class="g authg">
 <div class="tile s6 stack" style="padding:24px"><h1 class="h1" style="margin:0">Welcome back</h1><p class="sm mut" style="margin:0">Sign in to keep your place in every course.</p>
