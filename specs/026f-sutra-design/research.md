@@ -192,3 +192,21 @@ Read on 2026-12-16 for [modules.md §5](modules.md#5-answers).
   all, counts beside options, chips or a sheet on phones. Taken: applied chips, Clear all, subject counts.
 - **Google, video structured data** (https://developers.google.com/search/docs/appearance/structured-data/video):
   chapters marked up as Clip can appear as key moments in Search. Taken: Clip JSON-LD from the chapters.
+
+## R13. Scriptures and Blog (module 6)
+
+Read on 2026-12-16 for [modules.md §6](modules.md#6-read-scriptures-and-blog).
+
+- **NN/g, table of contents** (https://nngroup.com/articles/table-of-contents): near the top; sticky only in a side
+  rail; on phones in the body or folded; highlight the current section as the reader scrolls. Taken: sticky On this page
+  on computers, folded box on phones, current section marked.
+- **Baymard, line length** (https://baymard.com/blog/line-length-readability): 50 to 75 characters a line; longer lines
+  make it hard to find the next line, shorter ones break the rhythm. Taken: article text at about 68 characters.
+- **Sefaria, bilingual layout**
+  (https://help.sefaria.org/hc/en-us/articles/18612240702620-How-to-Select-Your-Bilingual-Text-Layout): source only,
+  translation only, or both, side by side or stacked, from one text menu. Taken: both meanings always shown, the
+  reader's language first; Roman letters as a switch.
+- **Quran.com, reading settings**
+  (https://quran.com/explore/build-your-personalized-quran-experience): views for the original, translation, and word by
+  word; transliteration on or off; separate sizes for the original and the translation; reciter choice. Taken: Roman
+  letters switch and text size on the verse page; word by word and audio left for later steps of 026e.

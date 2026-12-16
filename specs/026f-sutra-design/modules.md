@@ -21,7 +21,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 3 | Courses and learning | `courses/`, `courses/[course]`, lesson player, `subjects/[subject]`, `paths/`, `paths/[path]`, `masterclass/[course]` | ✅ drawn |
 | 4 | Editing pages: page editor, block Look settings, block picker, saved blocks, preview | Wagtail page editor, `cms/blocks`, `/cms-preview`, `/cms-preview/saved-block` | ✅ drawn |
 | 5 | Answers | `answers/`, `answers/[question]`, `answers/ask` | ✅ drawn |
-| 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ⬜ |
+| 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ✅ drawn |
 | 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ⬜ |
 | 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ⬜ |
 | 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ⬜ |
@@ -277,3 +277,66 @@ the website's `/cms-preview` and `/cms-preview/saved-block` routes.
   `RadioSelect` widget with pictures.
 - Preview: `/cms-preview` reads `device`, `lang`, `audience` and `outline` from the URL; Outline blocks adds a label to
   each block wrapper in preview mode only. The saved-block preview renders the block twice, at phone and computer widths.
+
+## 6. Read: Scriptures and Blog
+
+Screens (group **Public site**): **Scriptures**, **Gita: the book and its chapters**, **Gita: a chapter**, **Gita: one
+verse**, **Blog** and **Blog article**. They replace the first pass's single verse screen and its one-row blog.
+
+Pages today: the Scriptures section is planned in slice 026e and not built (`/scriptures`, `/scriptures/bhagavad-gita`,
+a page per chapter and per verse, with a section bar The Gita · Chapters · About this text). The blog is live (slice
+018): `blog/` (`BlogListView`: intro, a featured article, category and tag chips, 12 cards a page with 16:9 covers,
+numbered pages), the category, tag and author lists (the same view, filtered), and `blog/[article]` (`ArticleView`:
+reading progress, header with text size, cover, a folded table of contents on phones and a side one on large screens,
+body, tags, author boxes, like, share, comments, related articles), plus RSS feeds per language.
+
+### What the research says (R13 in research.md)
+
+- NN/g on tables of contents: put one near the top of long pages; in a side rail it can stay in view, in the main body
+  it should not; on phones it moves into the body or folds; highlight the section the reader is in.
+- Body text reads best at about 50 to 75 characters a line (Baymard); longer lines lose the reader at each line start.
+- Scripture readers that work well give the reader control of what shows: Sefaria offers source only, translation only,
+  or both (side by side or stacked); Quran.com lets readers turn transliteration on or off, change the size of the
+  original and the translation separately, and pick a view (original, translation, word by word).
+
+### What Sutra does
+
+1. **Scriptures: one door per book.** The Gita takes the wide ink tile with its size, Continue where you left off and
+   Start at chapter 1; the verse of the day sits beside it in saffron. Other texts get a quiet "more will come" tile,
+   with no names promised.
+2. **The Gita page shows all 18 chapters in one screen.** Compact cells (three across on computers, one on phones) with
+   the number, Sanskrit name, plain name and verse count. Signed-in readers see a thin bar of how much of each chapter
+   they have read; the chapter they are in is outlined, and Continue leads in saffron.
+3. **A chapter is a list of verses.** Each row: verse number, first line in Sanskrit, one-line meaning; the last-read
+   verse is marked. Beside it: Go to verse, a short summary, Roman letters on or off (remembered for the section) and the
+   next and previous chapter. On phones Go to verse comes first.
+4. **A verse page leads with the verse.** The Sanskrit is large in a saffron tile with Roman letters under it, and four
+   small tools: Roman letters, smaller and larger text, copy. The meaning in the reading language comes first and larger;
+   the other language follows in the same tile, smaller, so both are always there. Beside it: where you are in the
+   chapter, Read the chapter, and what the shared card will show. Previous and next follow the meanings.
+5. **The blog front page fills its rows.** The featured article takes eight columns with a 5:2 picture; three latest
+   sit beside it as small rows. Earlier articles are rows (picture, category, title, a summary line on computers,
+   author, date, reading time) with numbered pages. Categories with counts are the section bar; tags and the feed link
+   sit in the side column. Category, tag and author lists use the same rows.
+6. **Articles read comfortably.** A thin saffron line under the header shows progress. The text keeps about 68
+   characters a line. On computers, On this page stays in view on the right and marks the current section, with like and
+   share under it; on phones it is a folded box under the title, and like and share sit beside the tags. After the text:
+   tags, the author, comments and three related articles as rows.
+
+### Changes from the first pass
+
+- The single verse screen becomes four: Scriptures, the Gita, a chapter and a verse.
+- Meanings: the reading language leads and the other follows smaller, instead of two equal tiles.
+- The blog gains an article screen; the front page gains rows for earlier articles, and categories move to the section
+  bar.
+
+### For the build
+
+- Scriptures (026e): build in Sutra from the start. Chapter cells and verse rows are new small components; reading
+  progress per chapter comes from the same "last read" store as Continue (per verse, signed-in only).
+- Roman letters on or off and the text size are reader settings kept on the device, like the site's text size.
+- The verse page keeps a place for recitation audio (026e), drawn later when recordings exist.
+- Blog: `ArticleCard` gains a row variant for lists; the featured card keeps a cover at 5:2. Category counts come from
+  the blog endpoint (to add if missing).
+- Article: limit the body to `max-width: 68ch`; keep the existing `ReadingProgress`, table of contents and
+  `TocHighlighter`, moving the desktop one into a sticky side tile and like and share under it.
