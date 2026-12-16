@@ -23,7 +23,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 5 | Answers | `answers/`, `answers/[question]`, `answers/ask` | ✅ drawn |
 | 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ✅ drawn |
 | 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ✅ drawn |
-| 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ⬜ |
+| 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ✅ drawn |
 | 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ⬜ |
 | 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ⬜ |
 | 11 | Donate and certificate check | `donate/`, `donate/tell-us`, `check/`, `check/[code]` | ⬜ |
@@ -404,3 +404,63 @@ Sign-in & security, Privacy, My learning, My questions; Telegram and the phone w
 - `AccountShell` gains the Sutra title bar with the section bar; the active section scrolls into view on phones.
 - Status chips for questions map to the existing statuses (new, accepted, answered, declined, withdrawn) and reasons.
 
+
+## 8. Shreeji Tutorials, public
+
+Screens (group **Shreeji Tutorials**): **Shreeji Tutorials page**, **Another institute's page**, **Register**,
+**Joining slip and invitation**, **My Shreeji Tutorials**, **For institutes** and **Open an institute**. The first
+replaces the first pass's institute screen.
+
+Pages today: `institute/[slug]` (the centre's CMS page, or `InstituteFace` for other institutes: logo, name, city,
+Register, Call and WhatsApp, then Teachers, Pictures and Contact), `institute/register` (the registration form for
+Shreeji's own centre), `institute/apply` and `apply/[slug]` (open an institute, inside `AccountShell`), `join` and
+`join/[code]` (the joining slip), `invite/[token]` (staff invitation), `for-institutes`, `institute/my/[id]` (one
+registration), and the family side of `/institute/work` (`MyStudents`, places, apply, slip).
+
+### What the research says (R15 in research.md)
+
+- Local business pages (BrightLocal, 2014, a hint only): people look first for what is offered, prices, the phone
+  number, the place and the hours.
+- Forms (GOV.UK Design System): one question per page to start, say why each question is asked, one-sentence hints,
+  and after a one-time action a clear message instead of the form again.
+
+### What Sutra does
+
+1. **The centre's page answers "can I join?" in the first screen.** The saffron story tile (what is taught, new
+   batches, three numbers) sits beside the Students and families door: Register, I have a joining slip and My Shreeji
+   Tutorials as three rows with one-line hints. WhatsApp and Call stay in the title bar.
+2. **Programs as one tile of cells.** Five programs become compact cells with a subject colour and icon (three columns
+   on a computer, one on a phone) instead of five tiles. Teachers are two short tiles; pictures are a sideways strip
+   with See all; Visit us is one ink tile with WhatsApp, Call and Directions.
+3. **Every institute gets the same compact page.** Logo, name and town with Register, Call and WhatsApp; about and
+   subject chips in the wide tile, Contact (address, phone, office hours) beside it; teachers as cells; pictures as a
+   strip; a Register tile at the end that opens the form in place.
+4. **Register is one form with what happens next beside it.** "Who is the student?" first as two buttons, the
+   student's details in two columns, the course as selectable cards, and Send the registration. The side tile says
+   who reads it, the three next steps and that it can be corrected or taken back; after sending it becomes the green
+   thank-you with See it in my account and Register another student.
+5. **Slip and invitation in short tiles.** The slip is two steps: the code, then who you are (parent or the student)
+   with Connect and Another code. The invitation names the institute, town and roles with one Accept button; both
+   say which account connects. Used or expired invitations say so and point to the head of the institute.
+6. **My Shreeji Tutorials: one tile per student.** Institute and number, course and batch, this month's attendance as
+   a bar with absent days, and papers from the institute. Registrations I sent sit beside it with status chips (New,
+   In contact, Waiting list, Accepted, Not accepted) and Correct or Take back while they wait. Your institutes and Use
+   the slip are two small tiles at the end.
+7. **For institutes in one screen.** An ink tile with the offer and Open an institute, a saffron tile for "Your records
+   stay yours", three equal tiles for Reach, Organisation, and Documents and attendance, and How you join as three
+   numbered cells. The "other institutes can join later" line stays.
+8. **Open an institute: one check, then one form.** Telegram first (a green line once connected), the kind as three
+   buttons, details in two columns, the paper as a drop box that says who sees it and when it is deleted. The side
+   tile shows what happens after sending and the status chip; later the page shows the status instead of the form.
+
+### Changes from the first pass
+
+- The institute screen becomes seven screens. Programs move from five separate tiles into one tile of cells, and the
+  door gains hints for each way in.
+- Program sample details on the centre's page say only the subject; the real class ranges come from the CMS.
+
+### For the build
+
+- New small parts: a logo square, a picture strip (`hscroll` of 4:3 pictures), a radio row, and a dashed upload box.
+- `InstituteFace` and the centre's CMS page share the same tile layout so every institute's page looks alike.
+- Registration and application sent states reuse the green box from the account pages (`.okp`).

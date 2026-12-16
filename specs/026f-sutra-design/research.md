@@ -227,3 +227,17 @@ Read on 2026-12-16 for [modules.md §7](modules.md#7-sign-in-and-your-account).
   headings, lean text that points to the feature, pictures and promotions kept out of the way. Taken: the account
   side cards (More about you, Telegram, Shreeji Tutorials) as short, alike cards.
 
+
+## R15. Shreeji Tutorials, public (module 8)
+
+- **BrightLocal, what local consumers want from local business websites** (2014 survey of 811 people in the US and
+  Canada, https://www.brightlocal.com/research/what-local-consumers-want-most-from-local-business-websites/): the top
+  wants are what the business offers, prices, phone number, location and opening hours ("Product, Price, Place, Phone
+  number"). Old and not about India, so a hint only. Taken: the institute page shows programs, Call and WhatsApp, and
+  the address with hours in the first two screens; fees stay a WhatsApp question, as today.
+- **GOV.UK Design System, question pages** (https://design-system.service.gov.uk/patterns/question-pages): start with
+  one question per page, say why each question is asked, keep hint text to one short sentence, and after a one-time
+  action such as sending an application show a sensible message instead of letting people send it again. Taken: the
+  slip asks one thing per step; Register and Open an institute stay one short form each (few fields, people fill them
+  once), with "Who is the student?" and "What is it?" asked first and one-line hints; after sending, the form becomes a
+  thank-you box, and the application page shows its status instead of the form.
