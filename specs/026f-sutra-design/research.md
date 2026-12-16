@@ -168,3 +168,27 @@ Read on 2026-12-16 for [modules.md §4](modules.md#4-editing-pages).
 - **TYPO3 side-by-side preview** (https://news.typo3.com/article/content-preview-the-journey-of-a-side-by-side-budget-idea):
   editors want the page beside the form and a way from the preview back to the right record. Taken: the preview panel
   beside the editor and Outline blocks; a click-to-edit link is left for later.
+
+## R12. Answers (module 5)
+
+Read on 2026-12-16 for [modules.md §5](modules.md#5-answers).
+
+- **Stack Overflow, A/B testing the new question form**
+  (https://stackoverflow.blog/2019/11/12/research-update-a-b-testing-the-new-question-form/): one form with guidance in
+  place raised the share of people who went from Ask to a posted question by 3%; quality dipped at first and caught up.
+  Taken: one form with tips beside it, not a wizard.
+- **Stack Overflow, the Ask Wizard**
+  (https://stackoverflow.blog/2022/10/27/introducing-the-ask-wizard-your-guide-to-crafting-high-quality-questions):
+  step-by-step guidance starting with the title, to avoid duplicates; better completion and fewer deleted questions.
+  Taken: the question box first, similar answers shown inline before sending.
+- **NN/g, instructional video guidelines** (https://www.nngroup.com/articles/instructional-video-guidelines/): short
+  videos with chapters and captions, video at the top, text that matches the video, length shown near the title or
+  picture. Taken: chapters, the length on pictures and beside the title, the written answer as the text version.
+- **GOV.UK accessibility blog, video transcripts**
+  (https://accessibility.blog.gov.uk/2025/03/13/text-digitised-and-videotape-video-transcripts-help-everyone-not-just-people-with-access-needs/):
+  transcripts help everyone check relevance, read without sound and copy text; put them below the video and check
+  automatic ones. Taken: a Transcript fold, left for later until captions exist.
+- **Baymard, filter UI** (https://baymard.com/blog/ecommerce-filter-ui): applied filters as removable chips with Clear
+  all, counts beside options, chips or a sheet on phones. Taken: applied chips, Clear all, subject counts.
+- **Google, video structured data** (https://developers.google.com/search/docs/appearance/structured-data/video):
+  chapters marked up as Clip can appear as key moments in Search. Taken: Clip JSON-LD from the chapters.
