@@ -110,3 +110,18 @@ Read on 2026-12-16 for [modules.md §1](modules.md#1-site-frame).
   technique C43, https://www.w3.org/WAI/WCAG22/Techniques/css/C43): a sticky header must not hide the focused item;
   `scroll-padding` keeps it in view.
   Taken: `scroll-padding-top: 72px`.
+
+## R9. Home page (module 2)
+
+Read on 2026-12-16 for [modules.md §2](modules.md#2-home).
+
+- **Home page principles** (NN/g, https://nngroup.com/articles/homepage-design-principles/): say who you are and what you
+  do; show examples of real content above the fold; prompt clear next actions; keep it simple and avoid needless motion.
+  Taken: the ink tile says it in one line, with subjects, the verse and courses in the first screen.
+- **Carousels** (Baymard, https://baymard.com/blog/homepage-carousel): most users see only the first slide, auto-rotation
+  hurts, and on phones it should never run by itself; static sections serve better.
+  Taken: no carousels anywhere on home; fixed rows of three or four with "See all".
+- **Online learning sites** (Baymard, https://baymard.com/industries/online-learning-ux): an overview of where learners
+  struggle, used as background only.
+  Taken: the signed-in home starts from the learner's next lesson.
+

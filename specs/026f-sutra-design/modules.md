@@ -17,7 +17,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | # | Module | Pages today (routes under `apps/web/src/app/[locale]/(site)/`, admin in `apps/api`) | Status |
 | --- | --- | --- | --- |
 | 1 | Site frame: header, menu, search, your menu, footer, phone tab bar | `SiteShell`, `Header`, `MenuSheet`, `AccountMenu`, `MobileTabBar`, `Footer`, `EditMark`, `search/` dialog and page | ✅ drawn (this file, §1) |
-| 2 | Home | `[[...slug]]` home page and its blocks | ⬜ |
+| 2 | Home | `[[...slug]]` home page and its blocks | ✅ drawn |
 | 3 | Courses and learning | `courses/`, `courses/[course]`, lesson player, `subjects/[subject]`, `paths/`, `paths/[path]`, `masterclass/[course]` | ⬜ |
 | 4 | Editing pages: page editor, block Look settings, block picker, saved blocks, preview | Wagtail page editor, `cms/blocks`, `/cms-preview`, `/cms-preview/saved-block` | ⬜ |
 | 5 | Answers | `answers/`, `answers/[question]`, `answers/ask` | ⬜ |
@@ -96,3 +96,52 @@ tab bar on every other screen are the same ones.
 (ADR-0015). Search keeps `SearchDialog` and its API; the new parts are the empty state, the kind chips and highlighting.
 Settings are one `SettingsControls` component used in three places. No new JavaScript on first load beyond the panel's
 open state; the home JS budget (153,600 B) still applies.
+
+## 2. Home
+
+Screens: **Home, first visit** and **Home, signed in** (Public site).
+
+### What the research says (R9 in research.md)
+
+- A home page has to say who you are and what the site does in a glance, and show real examples of the content near the
+  top, not only a slogan.
+- Rotating carousels hide most of what they hold: few people look past the first slide, and slides that move by themselves
+  are a problem on phones. Fixed rows of a few items do the same job and stay visible.
+- A returning person wants to carry on where they stopped. The page should start from their own next step.
+
+### What Sutra does
+
+1. **Two homes from one page.** The same home page holds both sets of blocks. Each block's Look settings get a new
+   **Show to** choice: Everyone, Signed-out visitors, Signed-in learners. The editor sees both sets, marked.
+2. **First visit.** One ink tile (8 columns, two rows) holds the eyebrow, the promise, two buttons and the four numbers
+   (courses, languages, answers, no fees). Beside it: **Pick a subject**, six coloured subject tiles with counts, and the
+   **verse of the day**. Together they fill the first screen on a computer with things to click, not one big picture.
+3. **No sliders.** Popular courses are one fixed row of four cards with "See all 42". Learning paths (three, with course
+   counts) sit beside the three newest answers with their lengths.
+4. **Below that, two pairs.** Shreeji Tutorials (saffron, with its two numbers and WhatsApp) beside the blog; questions
+   beside Donate. The header shows **Sign in** instead of your initials.
+5. **Signed in, no hero.** A greeting line with the streak, then **Continue learning**: the lesson's picture, title, place
+   in the course, progress, Resume, Outline and what comes next. Beside it, **This week** (minutes a day) and **New for
+   you** (for example, an answer to their own question).
+6. **Then their own things.** In progress (three courses with bars, linking to My Learning) beside the verse; **Picked for
+   you**, four cards from the subjects they study; then Shreeji Tutorials, the blog and Donate as three small tiles.
+7. **Phones.** Same order in one column; the four numbers go two by two; the lesson picture sits above its text.
+   The home page on a phone reaches the first courses after about two screens instead of four.
+
+### Changes from the first pass
+
+- The first pass had one home with a hero for everyone. It is now two sets of blocks on one page.
+- Subjects and the verse move up beside the hero; learning paths and answers move up from further down.
+- The signed-in home is new: Continue, This week, New for you, In progress and Picked for you.
+
+### For the build
+
+- `CommonOptionsBlock` gets `audience` (`all`, `guests`, `learners`) next to `visible_on`. The web app renders the
+  page per request from the session cookie, so nothing jumps after load; the signed-out version stays cacheable.
+- New blocks: `subject_picker`, `verse_of_day` (reads 026e when it exists, a fixed verse until then), `resume_lesson`,
+  `week_activity`, `for_you` (newest answer to their question or a new lesson in their course), `in_progress`. Picked for
+  you reuses `course_listing` with a "from my subjects" source.
+- `continue_learning` already exists; `resume_lesson` replaces it on home and keeps its data call.
+- The home JS budget (153,600 B) and LCP 2.0 s still hold: the hero has no picture, and the lesson picture is lazy below
+  640 px.
+
