@@ -126,7 +126,6 @@ Screens: **Home, first visit** and **Home, signed in** (Public site).
 6. **Then their own things.** In progress (three courses with bars, linking to My Learning) beside the verse; **Picked for
    you**, four cards from the subjects they study; then Shreeji Tutorials, the blog and Donate as three small tiles.
 7. **Phones.** Same order in one column; the four numbers go two by two; the lesson picture sits above its text.
-   The home page on a phone reaches the first courses after about two screens instead of four.
 
 ### Changes from the first pass
 
