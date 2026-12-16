@@ -196,3 +196,84 @@ Screens: **Courses catalog**, **Catalog filters (tray)**, **Learning path**, **C
   paths list (`paths/`) uses the path step rows as cards; a masterclass course uses the course page as it is.
 - The phone Resume bar and the lesson bar use `position: sticky`, not fixed, so they never cover the footer.
 
+
+## 4. Editing pages
+
+Screens (group **Editing pages**): **New page: start from a layout**, **Page editor**, **Look settings of a block**,
+**Block picker**, **Saved blocks**, **Saved block: editing**, **Preview (/cms-preview)** and **Preview of a saved
+block**. They replace the first pass's editor, picker and preview screens.
+
+Pages today: the Wagtail page editor (Wagtail 8.1) with the starting layouts in `cms/starters.py` (Empty, About,
+Contact, Subject landing, Campaign); the blocks in `cms/blocks/` with their shared options (`CommonOptionsBlock`: theme,
+spacing, width, anchor, visible on); saved blocks (`SavedBlock` snippet with drafts, review, locking and translations);
+the website's `/cms-preview` and `/cms-preview/saved-block` routes.
+
+### What the research says (R11 in research.md)
+
+- Wagtail 6.4 shows a preview and a description of each block in the block picker, and lets editors drag blocks to
+  reorder them. Wagtail 7.3 adds autosave, a settings group inside a block that starts hidden, and custom content checks
+  that give live feedback in the Checks panel. The Checks panel already runs accessibility checks (empty headings,
+  heading order, link text, alt text patterns) and shows word count, reading time and a readability score.
+- The WordPress block editor rules: controls show only on the selected block; frequent actions stay in reach; advanced
+  settings go out of the way, but nothing a block needs to work hides there; the block library is grouped and searchable.
+- Editors value seeing the page beside the form, and being able to move from the preview back to the right place in the
+  editor (TYPO3's side-by-side preview work; WordPress's Webflow benchmark).
+- Wagtail's reference index counts where snippets are used, which makes "used on N pages" possible for saved blocks.
+
+### What Sutra does
+
+1. **Keep Wagtail's own frame and dress it.** Content, Promote and Settings tabs; the side-panel buttons (Status,
+   Preview, Checks, Comments) at the top right; the save bar at the bottom with the autosave time, Save draft and
+   Publish. This corrects the first pass, which put Publish in the top bar: moving it would mean copying Wagtail
+   templates, which the plan rules out.
+2. **Block cards you can read at a glance.** Each closed block is one 56 px card: drag handle, layout picture, name,
+   one-line summary, a Visitors or Learners chip when the block is not for everyone, and its Look (for example
+   "XL · Saffron"). An "add here" line shows between cards. The open block shows its words first; Look is folded into one
+   line that repeats its choices.
+3. **Look settings: six choices, the same in every block, each with a one-line hint.** Size (S, M, L, XL, Full), Tone
+   (Plain, Soft, Saffron, Ink), Space (0, S, M, L), Emphasis (Normal, Raised), Show to (Everyone, Visitors, Learners)
+   and Show on (All, Computers, Phones), plus a link name for in-page links. Show to is the audience option from
+   module 2.
+4. **Checks that know Sutra.** Besides Wagtail's own accessibility checks, the Checks panel warns when two saffron or two
+   ink tiles share one screen height, and when the Hindi version is older than the English one, and names the blocks
+   and what to change. The panel button shows the count.
+5. **Block picker with a preview.** Search across purpose words ("donate", "verse"); the matches first, then blocks
+   already on the page, then the groups (Layout, Text and media, Learning, Institute and support). The selected block
+   shows a large drawing in the Sutra look, a description, which sizes suit it and where it is good for, and one Add
+   button. On a phone the list fills the screen.
+6. **Saved blocks show where they are used.** The list shows a drawing, the purpose, "Used on N pages" (a link to the
+   pages), languages and state. The edit screen opens with "Publishing changes 4 pages" and names them, and its main
+   button reads Submit for review when the review workflow is on. Its preview shows the block alone.
+7. **New pages start from a layout.** The five starting layouts become picture cards that list their blocks and count
+   them, beside the title and language.
+8. **Preview is the real site with a slim bar.** Phone, tablet or computer; English or Hindi; Visitor or Learner (so
+   the two homes can be checked); Outline blocks, which labels every tile with its block name and Look; Back to editor.
+   The saved-block preview shows the block as a phone and a computer show it, side by side.
+
+### Changes from the first pass
+
+- Publish moves back to Wagtail's save bar; the side-panel buttons appear at the top right with the Checks count.
+- Block cards gain the audience chip and the "add here" line; Look gets its own screen with hints and Show to.
+- The block picker becomes a list with a preview pane instead of a grid of cards.
+- New screens: new page from a layout, saved blocks list and editing, saved-block preview.
+- The preview bar gains Visitor or Learner and Outline blocks.
+- The admin side menu's link colour is fixed in the mockups (it was unreadable on navy).
+
+### For the build
+
+- Block cards: CSS on Wagtail's block header plus `label_format` summaries; the layout picture comes from the block's
+  preview image (`just block-shots`), and the audience and Look chips from the settings group's summary.
+- Look: the `LookBlock` from the plan, grouped with Wagtail 7.3's `form_layout` settings group so it starts hidden. It
+  gains `audience` (all, visitors, learners) next to `visible_on`. The website hides a block whose audience does not
+  match, after sign-in is known, so the page stays cacheable.
+- Checks: custom content checks (Wagtail 7.3) for the tone rule and the Hindi date; both read the page body and the
+  translation's last-edited time.
+- Picker: Wagtail 6.4 block previews with a `description` on every block. Because the site is headless, the preview
+  template shows the block's Sutra drawing from `block-previews/`; `preview_value` fills the text. Purpose words go in
+  each block's search keywords.
+- Saved blocks: the usage count and list come from Wagtail's reference index (the build checks that saved-block chooser
+  placements are counted). The "Publishing changes N pages" note is a panel on the edit form.
+- New page: the existing starter choice on the create form, drawn as cards with a small template change or a
+  `RadioSelect` widget with pictures.
+- Preview: `/cms-preview` reads `device`, `lang`, `audience` and `outline` from the URL; Outline blocks adds a label to
+  each block wrapper in preview mode only. The saved-block preview renders the block twice, at phone and computer widths.

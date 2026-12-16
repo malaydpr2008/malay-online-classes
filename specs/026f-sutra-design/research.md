@@ -142,3 +142,29 @@ Read on 2026-12-16 for [modules.md §3](modules.md#3-courses-and-learning).
   captions button, a transcript where there is one, and caption styles people can change.
   Taken: CC in the player bar and a Transcript tab.
 
+
+## R11. Editing pages (module 4)
+
+Read on 2026-12-16 for [modules.md §4](modules.md#4-editing-pages).
+
+- **Wagtail 6.4** (https://docs.wagtail.org/en/latest/releases/6.4.html): previews for StreamField blocks, shown in the
+  block picker with a description; drag-and-drop reordering in StreamField and InlinePanel.
+  Taken: the picker's preview pane and descriptions; drag handles on block cards.
+- **Wagtail 7.3** (https://docs.wagtail.org/en/latest/releases/7.3.html): autosave for pages and snippets; settings and
+  custom layouts for StructBlock (`form_layout`, `BlockGroup`, a settings group hidden at first); custom content checks.
+  Taken: the autosave time in the save bar, Look as a hidden settings group, Sutra checks.
+- **Content checks** (https://guide.wagtail.org/en-7.3.x/reference/content-checks/): the Checks side panel shows word
+  count, reading time and readability, and runs accessibility rules (labels, empty headings, heading order, alt text
+  patterns, meta description). Taken: the Checks panel as the place for Sutra's own rules.
+- **Reference index** (https://docs.wagtail.org/en/latest/advanced_topics/reference_index.html): Wagtail counts where
+  images, documents and snippets are used, including inside StreamField; best effort. Taken: "Used on N pages" for saved
+  blocks, with a build check.
+- **WordPress block editor interface** (https://developer.wordpress.org/block-editor/explanations/user-interface/):
+  controls only on the selected block, good defaults, frequent actions in the toolbar, advanced settings in the sidebar
+  but nothing essential there, a grouped and searchable inserter. Taken: words first, Look folded, a searchable picker.
+- **Benchmarking Webflow** (WordPress design, https://make.wordpress.org/design/2018/11/30/benchmarking-webflow/): a
+  preview that is quick to enter and leave, with a size switcher. Taken: the preview bar's device switch and Back to
+  editor.
+- **TYPO3 side-by-side preview** (https://news.typo3.com/article/content-preview-the-journey-of-a-side-by-side-budget-idea):
+  editors want the page beside the form and a way from the preview back to the right record. Taken: the preview panel
+  beside the editor and Outline blocks; a click-to-edit link is left for later.
