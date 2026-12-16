@@ -210,3 +210,20 @@ Read on 2026-12-16 for [modules.md §6](modules.md#6-read-scriptures-and-blog).
   (https://quran.com/explore/build-your-personalized-quran-experience): views for the original, translation, and word by
   word; transliteration on or off; separate sizes for the original and the translation; reciter choice. Taken: Roman
   letters switch and text size on the verse page; word by word and audio left for later steps of 026e.
+
+## R14. Sign-in and your account (module 7)
+
+Read on 2026-12-16 for [modules.md §7](modules.md#7-sign-in-and-your-account).
+
+- **web.dev, sign-in form best practices** (https://web.dev/articles/sign-in-form-best-practices): labels above fields,
+  `autocomplete` values (`username`, `current-password`, `new-password`), a Show password button, fields and button
+  near the top on phones, separate sign-in and sign-up forms, buttons named for what they do. Taken: all of these on
+  Sign in and Create account.
+- **GOV.UK Design System, confirm a phone number**
+  (https://design-system.service.gov.uk/patterns/confirm-a-phone-number): one code field with `inputmode="numeric"` and
+  `autocomplete="one-time-code"`, a heading that says where the code went, a "not received" link, clear errors.
+  Taken: one shared code field for verify, two-step and reset, with the way out under the button.
+- **Baymard, account dashboard cards** (https://baymard.com/blog/cards-dashboard-layout): uniform cards, prominent
+  headings, lean text that points to the feature, pictures and promotions kept out of the way. Taken: the account
+  side cards (More about you, Telegram, Shreeji Tutorials) as short, alike cards.
+

@@ -22,7 +22,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 4 | Editing pages: page editor, block Look settings, block picker, saved blocks, preview | Wagtail page editor, `cms/blocks`, `/cms-preview`, `/cms-preview/saved-block` | ✅ drawn |
 | 5 | Answers | `answers/`, `answers/[question]`, `answers/ask` | ✅ drawn |
 | 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ✅ drawn |
-| 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ⬜ |
+| 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ✅ drawn |
 | 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ⬜ |
 | 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ⬜ |
 | 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ⬜ |
@@ -340,3 +340,67 @@ body, tags, author boxes, like, share, comments, related articles), plus RSS fee
   the blog endpoint (to add if missing).
 - Article: limit the body to `max-width: 68ch`; keep the existing `ReadingProgress`, table of contents and
   `TocHighlighter`, moving the desktop one into a sticky side tile and like and share under it.
+
+## 7. Sign-in and your account
+
+Screens (group **Your account**): **Sign in**, **Create account**, **Codes and checks**, **My account: profile**,
+**My account: sign-in & security**, **My account: privacy**, **My account: Telegram**, **My learning** and **My
+questions**. They replace the first pass's Sign in and My Learning screens.
+
+Pages today: `auth/login` (email and password, a two-step code step, "Continue with" buttons for the sign-in methods the
+server turns on), `auth/signup` (full name, email, password of at least 10 characters, a terms tick box),
+`auth/verify` (6-digit email code with a resend countdown and "Wrong email? Start again"), `auth/reset` (email, then
+code and new password), `auth/error` and `auth/callback`. Under `me/`, `AccountShell` gives five sections: Profile,
+Sign-in & security, Privacy, My learning, My questions; Telegram and the phone welcome are reached from cards.
+
+### What the research says (R14 in research.md)
+
+- Sign-in forms (web.dev): labels above fields, the right autocomplete values so password managers fill them, a Show
+  password button, the fields and the button near the top so a phone keyboard does not cover them, and buttons that
+  say what they do ("Sign in", "Create account").
+- Code entry (GOV.UK Design System): one field with the number keyboard and one-time-code autofill, a plain heading
+  that says where the code went, and a link for when it has not arrived.
+- Account pages (Baymard): uniform cards with clear headings and little text; show the way to a feature, not its
+  details; keep pictures and promotions out of the way.
+
+### What Sutra does
+
+1. **One short form with its reason beside it.** Sign in and Create account are a form tile and a quiet tile (what a
+   free account adds, or what happens next). Forgot password? sits on the password line; Google sits under an "or"
+   line, one button per sign-in method the server turns on. The password rule shows under the field before anyone
+   types.
+2. **Every code step looks the same.** One wide field with large spaced digits, a single button, and the way out under
+   it: a resend countdown, Start again, or a recovery code. The phone welcome after the first sign-in has Save and
+   Later as equal buttons.
+3. **One account page with a section bar.** Profile, Sign-in & security, Privacy, My learning and My questions share
+   one title bar; on phones the bar scrolls sideways. Each section is a main tile of eight columns with small cards in
+   the side column.
+4. **Profile in one tile.** Photo with its rule, then fields in two columns: name, email (shown, locked), phone with a
+   Verified chip, preferred language. Side cards: More about you, Telegram, Shreeji Tutorials.
+5. **Two-step setup in three numbered steps.** Scan the code or type the key, then enter the code; an Off or On chip
+   shows the state. On phones the QR code is hidden and a button opens the authenticator app. Password and the ways to
+   sign in are two short side tiles.
+6. **Privacy: three plain tiles.** What you agreed to (dated list), Download my data (steps shown in place, with a
+   green Ready box), and Delete my account alone at the bottom with a red edge and the 30-day rule.
+7. **Telegram as three steps.** One tick to agree to updates, Open Telegram, the steps that follow and a waiting line;
+   the QR code tile shows on computers only.
+8. **My learning: Continue, then tabs.** The next lesson in the ink tile, the path in progress beside it, then In
+   progress, Completed, Saved and Paths as tabs with counts over one list.
+9. **My questions: status chips.** Each question shows Sent, Planned, Answered, Not answered or Withdrawn as a coloured
+   chip, with the video link, the reason or our note on the same row, and Withdraw while it is still Sent. Filter chips
+   with counts; a side tile explains the steps and holds "Show my name if answered".
+
+### Changes from the first pass
+
+- Sign in and My Learning become nine screens; account pages share one section bar.
+- My Learning loses the weekly streak tile, which the site does not track; the path in progress takes its place.
+- The section bar (`.tabs`) now scrolls sideways on phones on every screen, as the notes already said, instead of
+  wrapping onto two lines.
+
+### For the build
+
+- `AuthCard` keeps its job; the second tile is a new small part shown beside it on computers and below it on phones.
+- A shared code field (number keyboard, `autocomplete="one-time-code"`) serves verify, two-step and reset.
+- `AccountShell` gains the Sutra title bar with the section bar; the active section scrolls into view on phones.
+- Status chips for questions map to the existing statuses (new, accepted, answered, declined, withdrawn) and reasons.
+
