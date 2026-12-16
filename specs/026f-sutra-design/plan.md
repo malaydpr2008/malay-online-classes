@@ -101,10 +101,13 @@ New or reshaped, all server-renderable unless noted:
   purpose words; `just block-shots` regenerates `block-previews/*.jpg` in Sutra.
 
 ## 4. Screens (each drawn in the mockup)
+
+Each module is being refined page by page in [modules.md](modules.md); that file wins where the two differ.
+
 | Area | Screen | Main change |
 | --- | --- | --- |
 | Public | Home | bento: split hero with stat strip, Continue learning, verse, courses, Shreeji tile, blog, FAQ, donate |
-| Public | Menu | 026b groups as drop-down panels (computer) and a sheet with Settings (phone) |
+| Site frame | Header and Learn panel, Search, Your menu, Phone menu sheet, Footer | 026b groups as panels with a next-step tile; grouped search with empty state; your menu with settings and staff links; footer with real switches ([modules.md §1](modules.md#1-site-frame)) |
 | Public | Courses catalog | chips filter row, grid or list view, no empty first screen |
 | Public | Course | title bar; curriculum beside a Continue tile and teacher tile |
 | Public | Lesson | video first, outline rail (sheet on phone), prose 68ch, one control bar |
