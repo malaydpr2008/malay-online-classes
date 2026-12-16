@@ -191,6 +191,8 @@ Screens: **Courses catalog**, **Catalog filters (tray)**, **Learning path**, **C
 - Course and path pages use the existing course detail and path APIs; `what_you_learn` (a short list) and per-lesson
   `has_notes` are new fields on the course and lesson models.
 - The player keeps the current video embed; captions come from the video's own track, and the Transcript tab reads a
-  new optional `transcript` field on the lesson. Done, next lesson calls the existing progress endpoint.
+  new optional `transcript` field on the lesson. Done, next lesson uses the existing progress API in `apps/api/learning`.
+- A subject page (`subjects/[subject]`) is the catalog with that subject already ticked and a one-line intro; the
+  paths list (`paths/`) uses the path step rows as cards; a masterclass course uses the course page as it is.
 - The phone Resume bar and the lesson bar use `position: sticky`, not fixed, so they never cover the footer.
 
