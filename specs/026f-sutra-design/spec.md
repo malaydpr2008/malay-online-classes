@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft, waiting for the owner's yes and answers to the open questions below (docs and mockups only; nothing is
-built)
+**Status**: Approved and merged into main on 2026-12-16 (PR #60; docs and mockups only, nothing is built). Being refined
+module by module, page by page, in [modules.md](modules.md); building waits for the owner's go.
 
 **Input**: owner, 2026-12-16: "I want you to design a eye catching premium ui style for malay online classes. right now
 things looks like taking a lot of space unnecessarily. we want to develop full ui plan for current website areas including
@@ -30,10 +30,11 @@ and saffron stay).
 1. **Headings**: answered by the owner, 2026-12-16: **serif headings** (Fraunces with Noto Serif Devanagari), loaded with
    `display: optional` so they never shift the page; body text stays Inter and Noto Sans Devanagari.
 2. **026b and 026f together**: 026b rebuilds the header and Menu; 026f restyles them again. Proposal: build 026b's menu
-   groups, text size and fixes **in the Sutra look** as the first part of 026f, so the header is rebuilt once.
+   groups, text size and fixes **in the Sutra look** as the first part of 026f, so the header is rebuilt once. The owner
+   merged the plan with this proposal in it (2026-12-16); it stands unless he changes it.
 3. **Order with 027** (programs, coin book; due 2027-03-31): proposal: 026f phase 1 (tokens, shell, blocks, home, catalog)
    before 027, so 027's new screens are born in Sutra; phases 2 and 3 (learner and institute screens, admin) can run beside
-   027.
+   027. Merged with the plan on 2026-12-16; stands unless the owner changes it.
 
 ## The problem, measured (live site, 16 Dec 2026)
 

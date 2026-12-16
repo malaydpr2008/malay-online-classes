@@ -47,7 +47,7 @@ Status: ⬜ not started · ⏸ deferred · 🟨 spec · 🟦 in progress · ✅ 
 | 026b | A clearer site: menu in groups (Learn, Read, Shreeji Tutorials, Donate), no site-wide subheader, no empty doors, bigger text, site-wide text size | 026c | 🟨 spec (`specs/026b-clearer-site/`; approved, plan and tasks ready; building waits for the owner's go) |
 | 026d | Child institutes under the brand: pages designed from our blocks, sub-galleries under `/institute/gallery`, the owner's check | 026c | ⬜ (ADR-0021) |
 | 026e | Scriptures, starting with the Bhagavad Gita: chapters and verses, Sanskrit with Hindi and English meanings, search, share | 026b | 🟨 spec draft (`specs/026e-scriptures/`; waits for the owner's yes and answers) |
-| 026f | Sutra: one compact premium look for every page and the admin (tokens, tiles on a 12-column bento grid, three densities, title bars, block Look settings, admin and preview restyled) | 026b | 🟨 spec draft with clickable mockups (`specs/026f-sutra-design/`; waits for the owner's yes and answers) |
+| 026f | Sutra: one compact premium look for every page and the admin (tokens, tiles on a 12-column bento grid, three densities, title bars, block Look settings, admin and preview restyled) | 026b | 🟨 spec (`specs/026f-sutra-design/`; approved and merged 2026-12-16, PR #60; owner chose serif headings; module-by-module refinement in `modules.md`; building waits for the owner's go) |
 | 027 | Programs, coin book, coin cards: scan → sign in or up → coins | 024 | ⬜ (2027-03-31) |
 | 028 | Institute events with passes and reminders; news, gallery, visitors, newsletter | 025, 027 | ⬜ (2027-04-25) |
 | 029 | Promotion: posters, institute directory, home page and Telegram promotion, reach report | 028 | ⬜ (2027-05-20) |

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No open questions remain (headings answered: serif; still pending: 026b with 026f, order with 027)
+- [x] No open questions remain (headings: serif, owner 2026-12-16; 026b inside 026f and phase 1 before 027 merged with the plan, stand unless the owner changes them)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)

@@ -86,3 +86,27 @@ visit, outside the JS budget. Decision for the owner (spec, question 1).
 | A new UI library (Mantine, Chakra) | Already rejected for the budget (ADR-0015, 2026-12-02) |
 | A free-form page builder (drag anywhere) | Owner chose design freedom inside the system (018a); harder to keep Hindi, phone and contrast right |
 | Separate look for the admin | The owner asked for one style "universally adapted by every feature and page"; the preview must match the site |
+
+## R8. Site frame: header, menus, search, footer (module 1)
+
+Read on 2026-12-16 for [modules.md §1](modules.md#1-site-frame).
+
+- **Mega menus** (NN/g, https://www.nngroup.com/articles/mega-menus-work-well/): a large two-dimensional panel with all
+  options visible; group by the user's model; each option once; short labels with the key word first; open on click, or
+  on hover after about 0.5 s and keep it open on a diagonal move; keep search out of the menu; strong border or shadow;
+  top-level items should also lead to a plain page listing the options.
+  Taken: two-column panel with hints, disclosure buttons, hover delay, "Everything in Learn" link, search in the header.
+- **Mobile navigation** (NN/g, https://www.nngroup.com/articles/mobile-navigation-patterns/): tab bars suit four or five
+  places with labelled icons; a menu holds more but is less seen; labelling it "Menu" helps; judge the header's total
+  clutter.
+  Taken: five labelled tabs, the last one "Menu"; header on phones keeps only logo, search and you.
+- **Search suggestions** (NN/g, https://www.nngroup.com/articles/site-search-suggestions/): style typed and suggested text
+  differently; every suggestion must have good results; show scope as its own element; keep phone suggestions plain.
+  Taken: bold typed words, kind chips as the scope, plain rows on phones.
+- **Footers** (NN/g, https://nngroup.com/articles/footers): utility links on every site; doormat navigation for long
+  pages; group and order the links; don't hide the footer in an accordion on phones.
+  Taken: four short columns plus the address, two columns on phones, nothing folded.
+- **Focus under sticky headers** (W3C, https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html and
+  technique C43, https://www.w3.org/WAI/WCAG22/Techniques/css/C43): a sticky header must not hide the focused item;
+  `scroll-padding` keeps it in view.
+  Taken: `scroll-padding-top: 72px`.
