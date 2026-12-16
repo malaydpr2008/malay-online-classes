@@ -274,3 +274,17 @@ Read on 2026-12-16 for [modules.md §10](modules.md#10-admin-lists-and-dashboard
   not by colour; avoid gauges and pies; group by nearness and borders. Taken: the dashboard is one screen, the
   numbers are plain figures, completion rates and the course funnel are bars, and colour only repeats what the words
   say (chips).
+
+## R18. Donate and paper check (module 11)
+
+Read on 2026-12-16 for [modules.md §11](modules.md#11-donate-and-certificate-check).
+
+- **GOV.UK Design System, confirmation pages** (https://design-system.service.gov.uk/patterns/confirmation-pages):
+  the outcome goes in a coloured panel at the top with its reference; no links or buttons inside the panel; what
+  happens next and onward links go under it; a bookmarked result page should still answer. Taken: the paper check
+  answer is a coloured band with the outcome in words, the printed facts and "compare with the paper you hold" under it,
+  and a field to check another code below that; `/check/{code}` stays a page anyone can reopen from the QR.
+- **Slice 009 research, R3 to R7 and R10** (`specs/009-donations-goals-about/research.md`): one `upi://` link on
+  Android, one button per app on an iPhone, the QR drawn dark on white and folded on phones, Copy for the UPI ID,
+  suggested amounts from Site settings, and a supporters wall that never shows an amount. Taken as they are: Sutra
+  changes only the layout around them.

@@ -26,7 +26,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ✅ drawn |
 | 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ✅ drawn |
 | 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ✅ drawn |
-| 11 | Donate and certificate check | `donate/`, `donate/tell-us`, `check/`, `check/[code]` | ⬜ |
+| 11 | Donate and certificate check | `donate/`, `donate/tell-us`, `check/`, `check/[code]` | ✅ drawn |
 
 ## 1. Site frame
 
@@ -580,3 +580,52 @@ donations and more. The rail in the mockups now follows that order and includes 
   groups, which reuse `attention.count`.
 - New small parts: the count square, the bulk bar, a compact phone table (`.tbl.cmp`), and a selected-row tint.
 - Help stays at the end of the rail as in Wagtail; it is not drawn.
+
+## 11. Donate and certificate check
+
+Screens (group **Public site**): **donate** [`#donate`], **donate: tell us** [`#donate-tellus`], **is this paper real?**
+[`#check`] and **paper check: the answer** [`#check-result`]. The first replaces the first pass's donate screen, which
+drew a goal and supporters in made-up shapes.
+
+Pages today: `donate/` renders the Donate page from the CMS (its body is ordinary blocks: the UPI donation card #24,
+goal progress #25 and the supporters wall #35); `donate/tell-us` is the optional "I donated" form; `check/` and
+`check/[code]` use `CheckPaper`, which answers with the issuer, kind, number and date and never a name.
+
+### What the research says (R18 in research.md)
+
+- Confirmation and result pages (GOV.UK): the outcome in a coloured panel with no controls inside it, the details and
+  next steps under it.
+- UPI (slice 009): the pay link, per-app buttons on an iPhone, the QR, Copy and the wall rules stay as built.
+
+### What Sutra does
+
+1. **Donate in one screen on a computer.** The UPI card takes eight columns and its QR the other four, open, instead of
+   one tall card. The goals follow two across with the amounts written out and the percent at the end of the bar; a
+   reached goal turns green and says Goal reached. The supporters wall is rows of name, message and month, three across,
+   in place of one card per supporter.
+2. **On a phone the pay button comes first.** Suggested amounts, then Pay with UPI app (per-app buttons on an iPhone),
+   then the UPI ID with Copy, the hint for a phone without a UPI app, Show QR code, and I donated, tell us.
+3. **Tell us with its promises beside it.** The form keeps its three optional fields and the wall tick with its note; a
+   side tile says no email or phone is asked, the amount never shows and the wall waits for review. After Send the
+   thank-you panel replaces the form.
+4. **The paper check shows where the code is.** One wide field in spaced capitals with its example, one Check button,
+   and a small drawing of a paper with the QR and the check code marked.
+5. **The answer as a band.** Real and valid in green with a tick; the four facts two across under it; the compare line;
+   then a field to check another code.
+
+### Not in the app today (proposals)
+
+- The QR open beside the card on a computer (today it opens on wide screens only where the browser supports styling
+  `details`; Sutra draws it always open there).
+- The supporters wall as rows three across instead of cards.
+- The side tile on Tell us and the drawing of where the code is on `/check`.
+- Cancelled and expired answers in amber rather than red, since the paper is real; "no paper has this code" stays a
+  warning.
+- A "check another code" field under the answer (today the field sits under the answer as the full form).
+
+### For the build
+
+- Layout only: `UpiDonation`, `GoalProgress`, `SupportersWall`, `TellUsForm` and `CheckPaper` keep their data and
+  rules; the changes are class names, the grid spans and the new band style for the answer.
+- New small parts: the UPI ID row (`.w11id`), the wall rows (`.w11wall`) and the answer band (`.w11ok` with an amber
+  variant).
