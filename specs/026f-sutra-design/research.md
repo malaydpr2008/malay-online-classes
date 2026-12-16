@@ -1,0 +1,88 @@
+# Research: Sutra design (Slice 026f)
+
+Date: 2026-12-16. Sources were read on that day; quotes are paraphrased unless marked.
+
+## R1. Where the space goes today (measured)
+
+Live site, remote browser, 1366 px and 500 px wide, and the code on `main` (83be30b).
+
+| Area | Today | Source |
+| --- | --- | --- |
+| Home height at 1366 px | about 3,180 px for hero, numbers, one article, Shreeji band, donate strip, 3 questions | full-page screenshot |
+| Hero | about 500 px; headline up to 60 px (`--text-5xl`) | screenshot, `tokens.css` |
+| Numbers band | about 200 px for 4 numbers | screenshot |
+| Space between blocks | BlockFrame `md` = `py-10 md:py-14` (40/56 px each side, default); `lg` 56/80; `xl` 80/112 | `blocks/BlockFrame.tsx`, `cms/blocks/common.py` |
+| Content width | `max-w-6xl` (1152 px) default, `max-w-3xl` narrow | `BlockFrame.tsx` |
+| Header and tab bar | 64 px each; tab labels 11 px | `SiteHeader`, 026b spec |
+| Coming soon pages | `py-20 md:py-28` | `ComingSoon` |
+| Visual language | "generous whitespace", 16 px card radius, soft shadows, 8 px grid | `docs/05-information-architecture.md` |
+
+Finding: the space problem is spacing and layout (one full-width band per block, tall heroes), not text size. Text should
+not shrink (026b already asks for bigger text).
+
+## R2. Spacing systems
+
+- **IBM Carbon spacing** (https://carbondesignsystem.com/elements/spacing/overview/): a fixed scale 2, 4, 8, 12, 16, 24,
+  32, 40, 48, 64, 80, 96, 160 px; space is used to group and to let the eye rest; move one or two steps down the scale at
+  small breakpoints rather than scaling everything.
+  Taken: the 4 px-based scale and the "step down on phones" rule.
+- **Atlassian spacing** (https://atlassian.design/foundations/spacing): tokens named by size, a small set used for
+  "inside a component" and a larger set for "between components".
+  Taken: two token groups, `--pad` (inside a tile) and `--gap` (between tiles).
+- **Material density** (https://m3.material.io/blog/material-density-web; the page needs JavaScript, only its summary was
+  read): default, comfortable and compact densities that change component height, not text.
+  Taken: three named density levels that change row height, padding and gap, never body text.
+
+## R3. Bento layouts
+
+Bento grids (modular tiles of different sizes on one grid, from Apple product pages and dashboard UIs) are among the most
+cited web trends of 2025 and 2026:
+https://mockuuups.studio/blog/post/best-bento-grid-design-examples/,
+https://www.designrush.com/trends/web-design-trends,
+https://studiomeyer.io/en/blog/bento-grid-layouts.md,
+https://www.netguru.com/blog/top-web-design-trends.
+Common advice across them: one tile shape with consistent corners and gaps; vary tile size, not style; let the most
+important tile be the largest; collapse to one or two columns on phones.
+Taken: tiles with spans S/M/L/XL/Full on a 12-column grid, 2 columns on phones (two S tiles may pair).
+
+Risk noted: bento pages can look busy. Rules in `plan.md`: one ink tile and at most one saffron tile per screen height;
+subject tints only on course covers and icons.
+
+## R4. Wagtail admin: what can change safely
+
+- **Wagtail 7.1** (https://docs.wagtail.org/en/stable/releases/7.1.html): collapsible StructBlock (a settings struct can be
+  `collapsed=True`), block types always shown on collapsed StreamField blocks, better `label_format` summaries, `form_attrs`
+  on all blocks, callable `preview_value`, the preview panel can load a cross-domain headless frontend, live preview keeps
+  its scroll position, image listings in grid or list.
+- **Wagtail 7.3** (https://docs.wagtail.org/en/latest/releases/7.3.html): settings and custom block layouts for StructBlock
+  (a settings group hidden by default), autosave, custom content checks.
+- **Accessibility features** (https://guide.wagtail.org/en-7.1.x/concepts/accessibility-features): keyboard shortcuts,
+  pinned rich-text toolbar, sidebar, minimap and side panel remembered in the browser. There is no built-in admin density
+  setting, so density comes from our `workspace.css` on Wagtail's CSS variables.
+
+Taken: Look settings as one collapsed settings group in every block; summaries through `label_format`; preview panel
+default open; density by CSS only (no copied core templates).
+
+## R5. Devanagari
+
+W3C Devanagari layout requirements (https://www.w3.org/TR/deva-lreq/) explain why Devanagari needs room above and below
+(matras, conjuncts) but give no numbers. The site already uses line-height 1.75 for Hindi body and 1.4 for headings
+(`globals.css`). Sutra keeps body 1.7 and headings 1.45 for Hindi, and Hindi body one step larger (18 px) than English
+(17 px), because matras at small sizes are hard to read (026b).
+
+## R6. Premium feel without weight
+
+Premium in the references comes from restraint: fewer colours per screen, consistent corners, hairline borders instead of
+shadows, real hierarchy in type, and generous inner padding in a few hero tiles only. A serif display face is a common
+signal (editorial sites, learning brands). Fraunces (variable, Google Fonts) and Noto Serif Devanagari pair in weight and
+x-height; both load with `display: optional` so they never cause layout shift. Cost: about 40 KB of font files on first
+visit, outside the JS budget. Decision for the owner (spec, question 1).
+
+## R7. Alternatives considered
+
+| Option | Why not |
+| --- | --- |
+| Only shrink paddings in BlockFrame | Fixes height but keeps one-block-per-row pages and lonely cards; no help for the admin |
+| A new UI library (Mantine, Chakra) | Already rejected for the budget (ADR-0015, 2026-12-02) |
+| A free-form page builder (drag anywhere) | Owner chose design freedom inside the system (018a); harder to keep Hindi, phone and contrast right |
+| Separate look for the admin | The owner asked for one style "universally adapted by every feature and page"; the preview must match the site |
