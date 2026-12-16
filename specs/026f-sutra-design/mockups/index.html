@@ -271,6 +271,7 @@ container:scr/inline-size;background:var(--paper);color:var(--ink);font:17px/1.6
 @container scr (max-width:639px){.chaps{flex-direction:row;display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.chaps .li{border:1px solid var(--line);border-radius:99px;padding:0 10px;white-space:nowrap;flex:none}.chaps .li span{width:auto!important}.vth{width:80px}}
 .acol{display:contents}@container scr (min-width:960px){.acol{display:flex;flex-direction:column;gap:var(--gap);align-self:start}}@container scr (max-width:959px){.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.acol>*{grid-column:1/-1}}
 .sa{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif}
+.tgl.on{background:var(--ok)}.tgl.on::after{left:21px}
 .chgrid{display:grid;grid-template-columns:1fr;gap:6px}
 @container scr (min-width:640px){.chgrid{grid-template-columns:1fr 1fr}}
 @container scr (min-width:960px){.chgrid{grid-template-columns:1fr 1fr 1fr}}
@@ -550,7 +551,7 @@ ${[['1. Parts of speech','5/5',0],['2. Tenses','2/6',1],['3. Active and passive'
 <div class="tile s8 o2"><div class="between"><b class="sm">72 verses</b><span class="xs mut">The path of knowing</span></div><div class="list">${GV.map(vrow).join('')}</div><span class="xs mut">…66 more rows</span></div>
 <aside class="s4 stack o1" style="gap:12px;align-self:start"><div class="tile"><label class="field">Go to verse<span class="row" style="flex-wrap:nowrap"><input class="inp" value="" placeholder="1 to 72" inputmode="numeric" aria-label="Verse number" style="flex:1"><a class="btn ink" href="#">Go</a></span></label></div>
 <div class="tile sub"><b class="sm">In this chapter</b><p class="xs" style="margin:0">Arjuna will not fight. Krishna answers: the self is never born and never dies, so do your duty without grief, and act without clinging to results.</p></div>
-<div class="tile"><div class="between"><span class="sm">Roman letters</span><span class="tgl on" aria-label="Roman letters on"><i></i></span></div><div class="between"><a class="btn sm" href="#">‹ Chapter 1</a><a class="btn sm" href="#">Chapter 3 ›</a></div></div></aside>
+<div class="tile"><div class="between"><span class="sm">Roman letters</span><span class="tgl on" aria-label="Roman letters on"></span></div><div class="between"><a class="btn sm" href="#">‹ Chapter 1</a><a class="btn sm" href="#">Chapter 3 ›</a></div></div></aside>
 </div></div>`)},
 {g:'Public site',id:'scriptures',name:'Gita: one verse',note:'<strong>The verse first, large, with nothing in the way.</strong> The Sanskrit fills a saffron tile with Roman letters under it, and four small tools: Roman letters on or off, text size, copy and share. The meaning in the reading language comes first and larger; the other language sits under it, smaller, never a second click away. Beside it: where you are in the chapter, Read the chapter, and how the shared card will look on WhatsApp. Previous and next stay at the bottom, and on a phone they stick to the bottom edge above the tab bar. Meanings are sample drafts.',r:()=>site('read','scrip',`${titlebar(t('read')+' › '+t('scrip')+' › '+t('gitaT')+' › '+t('chapter')+' 2',`${t('chapter')} 2 · ${t('verse')} 47`,`<a class="btn sm" href="#">${I('share',16)}Share</a>`)}
 <div class="wrap band" data-density="comfortable"><div class="g">
