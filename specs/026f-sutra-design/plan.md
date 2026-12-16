@@ -58,8 +58,8 @@ program cards.
 | nav, panels, footer | 16 | 16 | 026b FR-007 |
 | small | 14 | 14 | Hindi 15 |
 | label (tab bar, chips) | 13 | 13 | minimum anywhere |
-Headings: Inter + Noto Sans Devanagari, or (owner's choice) Fraunces + Noto Serif Devanagari, `display: optional`, not
-preloaded on routes that do not show a display heading. Hindi headings line-height 1.45, no negative letter spacing.
+Headings: Fraunces + Noto Serif Devanagari (owner, 2026-12-16), `display: optional`, not preloaded on routes that do
+not show a display heading; body: Inter + Noto Sans Devanagari. Hindi headings line-height 1.45, no negative letter spacing.
 The 026b Text size setting (Normal, Large, Larger) scales the root size; every value above is in rem.
 
 ### Density

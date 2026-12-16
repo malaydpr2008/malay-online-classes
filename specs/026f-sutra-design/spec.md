@@ -27,9 +27,8 @@ itself (026b), which this slice draws in the new look; changes to colours that t
 and saffron stay).
 
 ## Open questions for the owner
-1. **Headings**: serif headings (Fraunces with Noto Serif Devanagari; warmer, more "premium", about 40 KB more fonts, loaded
-   so they never shift the page) or Inter and Noto Sans everywhere (lighter, plainer). Switch "Sans / Serif" in the mockup
-   to compare. Proposal: serif headings.
+1. **Headings**: answered by the owner, 2026-12-16: **serif headings** (Fraunces with Noto Serif Devanagari), loaded with
+   `display: optional` so they never shift the page; body text stays Inter and Noto Sans Devanagari.
 2. **026b and 026f together**: 026b rebuilds the header and Menu; 026f restyles them again. Proposal: build 026b's menu
    groups, text size and fixes **in the Sutra look** as the first part of 026f, so the header is rebuilt once.
 3. **Order with 027** (programs, coin book; due 2027-03-31): proposal: 026f phase 1 (tokens, shell, blocks, home, catalog)
