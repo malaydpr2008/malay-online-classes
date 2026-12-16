@@ -241,3 +241,20 @@ Read on 2026-12-16 for [modules.md §7](modules.md#7-sign-in-and-your-account).
   slip asks one thing per step; Register and Open an institute stay one short form each (few fields, people fill them
   once), with "Who is the student?" and "What is it?" asked first and one-line hints; after sending, the form becomes a
   thank-you box, and the application page shows its status instead of the form.
+
+
+## R16. Shreeji Tutorials work area (module 9)
+
+Read on 2026-12-16 for [modules.md §9](modules.md#9-shreeji-tutorials-work-area).
+
+- **Nielsen Norman Group, mobile tables** (https://www.nngroup.com/articles/mobile-tables/): design the table for the
+  computer first, then cut the weakest columns for the phone; keep what is left readable instead of shrinking it; do
+  not ask people to turn the phone; keep the header and the first column in view; show that more columns exist; let
+  people pick columns or open a row for more. Taken: the Students, Registrations and Documents tables keep four or
+  five columns on a computer and turn into labelled cards on a phone, with the name first and Look at it on each card.
+- **GOV.UK Design System, summary list** (https://design-system.service.gov.uk/components/summary-list/): key facts as
+  label and value rows, with a Change link on a row where it can be changed; not for data that is really a table.
+  Taken: one student and one registration show their facts as a label and value list, with the actions beside it.
+- **GOV.UK Design System, task list** (https://design-system.service.gov.uk/components/task-list): a list of steps,
+  each with its status, to show what is left to do. Taken: the Home screen's First steps as numbered rows; done
+  marks are left for later because the app does not record them today.

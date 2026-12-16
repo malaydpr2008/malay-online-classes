@@ -24,7 +24,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ✅ drawn |
 | 7 | Sign-in and your account | `auth/*` (login, signup, verify, reset, error), `me/` (learning, questions, privacy, security, Telegram, welcome) | ✅ drawn |
 | 8 | Shreeji Tutorials, public | `institute/[slug]`, register, apply, join, invite, for-institutes, `institute/my/[id]` | ✅ drawn |
-| 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ⬜ |
+| 9 | Shreeji Tutorials work area | `institute/work/[slug]/*`: today, students, registrations, batches, documents, records, courses, people, page, form, details | ✅ drawn |
 | 10 | Admin lists and dashboard | Wagtail dashboard, page list, snippets: course setup, videos, YouTube sync, comments, suggested questions, Telegram, donations, reports, settings | ⬜ |
 | 11 | Donate and certificate check | `donate/`, `donate/tell-us`, `check/`, `check/[code]` | ⬜ |
 
@@ -464,3 +464,66 @@ registration), and the family side of `/institute/work` (`MyStudents`, places, a
 - New small parts: a logo square, a picture strip (`hscroll` of 4:3 pictures), a radio row, and a dashed upload box.
 - `InstituteFace` and the centre's CMS page share the same tile layout so every institute's page looks alike.
 - Registration and application sent states reuse the green box from the account pages (`.okp`).
+
+## 9. Shreeji Tutorials work area
+
+Screens (group **Shreeji Tutorials**): **Home**, **Today**, **Attendance of a batch**, **Registrations**, **One
+registration**, **Students**, **One student**, **Documents**, **New receipt**, **Courses and batches**, **People** and
+**Public page**, each titled "My Shreeji Tutorials: …". They replace the first pass's work screens.
+
+Pages today: `institute/work/[slug]/*` inside `InstituteShell` (Home, Today, Registrations, Students, Documents,
+Courses, Public page, People, Details, History; teachers see My batches in place of Courses), with "You are: {roles}"
+at the top. Details, the registration form settings and History use the same form and list patterns and are not
+drawn.
+
+### What the research says (R16 in research.md)
+
+- Tables on phones (NN/g): plan for the computer, cut weak columns, keep the rest readable, show there is more.
+- Key facts (GOV.UK summary list): label and value rows with Change beside them; real tables stay tables.
+- Steps (GOV.UK task list): numbered steps with their state show what is left.
+
+### What Sutra does
+
+1. **One frame for all work pages.** The side rail starts with the institute card (name, town, "You are: Head, Front
+   desk"), then the pages in today's order, with a small saffron count on Registrations. On a phone the rail becomes
+   tabs under the title, and each page's main button sits in the title bar.
+2. **Home is today's work.** Six buttons by role (Today, Registrations with its count, Students, Documents, Courses,
+   Public page) in one tile, a line on what teachers and page managers see, and First steps beside it as five
+   numbered rows that the head can hide.
+3. **Attendance in one screen.** Today lists the batches, not yet marked first, with Marked or Not marked. A batch's
+   attendance is a grid of student cells, all present to start; a tap marks absent. A sticky bar says "2 absent of
+   18", who saved last and when, and holds Save attendance. Day arrows move between days, and the month sheet tile
+   gives PDF and Excel.
+4. **Registrations as a short table.** Filter chips with counts (To decide first), then Name, Course, Sent and
+   Status, with "Nobody has looked at it" as a chip. The share tile beside it holds the link, WhatsApp, Copy and the
+   printed form. One registration shows the answers as a list, the parent's agreement, a warning when the student may
+   already be there, and an ink "Your decision" tile with the batch and the four answers.
+5. **Students and one student.** The list is a toolbar, a total, a table and a pager, with Download for Excel and Add
+   a student. One student opens with photo, facts and actions, To print beside it, then tiles for documents, photo
+   and papers, who sees this student, and who looked and who changed.
+6. **Documents and a new receipt.** Search, kind and month above a table of name, kind, number and date, with
+   Cancelled as a chip and a Kinds of paper tile. A new receipt is one form (student, amount, paid by, reference,
+   date, language); the result tile shows the number, the check code, who made it, Download PDF, Send, and Cancel this
+   paper.
+7. **Courses with their batches.** Each course is a tile with its batches as rows: Full or Closed chips, a seat bar,
+   Attendance and Students, and New batch at the end.
+8. **People and the public page.** People is a list with role chips, Change roles and Remove, open invitations with
+   Take back, and Leave this institute; Invite sits beside it with roles as checkboxes and a ready link. The public
+   page is a form (about, hours, WhatsApp, logo, a picture strip with captions, teachers, the agreement box left empty)
+   with the page's state and See the public page beside it.
+
+### Not in the app today (proposals)
+
+- The count of new registrations in the rail and on the Home button.
+- The share tile always beside Registrations (today the link is a switch).
+- Day arrows on a batch's attendance, and batches not yet marked listed first on Today.
+- The Kinds of paper tile on Documents.
+- Paid by as a segmented choice on the receipt form.
+
+### For the build
+
+- New small parts: the rail count, the attendance cell grid with its sticky save bar, batch rows with a seat bar, and
+  a scrolling chip filter.
+- Tables use `.tbl`, which turns into labelled cards on phones.
+- Every count, name and number in the mockups is sample data in the app's real formats (student 2026-0142, receipt
+  2026-27/0119, a 10-character check code).
