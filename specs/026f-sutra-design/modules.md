@@ -18,7 +18,7 @@ The order puts first what every page shares, then what most visitors use, then s
 | --- | --- | --- | --- |
 | 1 | Site frame: header, menu, search, your menu, footer, phone tab bar | `SiteShell`, `Header`, `MenuSheet`, `AccountMenu`, `MobileTabBar`, `Footer`, `EditMark`, `search/` dialog and page | ✅ drawn (this file, §1) |
 | 2 | Home | `[[...slug]]` home page and its blocks | ✅ drawn |
-| 3 | Courses and learning | `courses/`, `courses/[course]`, lesson player, `subjects/[subject]`, `paths/`, `paths/[path]`, `masterclass/[course]` | ⬜ |
+| 3 | Courses and learning | `courses/`, `courses/[course]`, lesson player, `subjects/[subject]`, `paths/`, `paths/[path]`, `masterclass/[course]` | ✅ drawn |
 | 4 | Editing pages: page editor, block Look settings, block picker, saved blocks, preview | Wagtail page editor, `cms/blocks`, `/cms-preview`, `/cms-preview/saved-block` | ⬜ |
 | 5 | Answers | `answers/`, `answers/[question]`, `answers/ask` | ⬜ |
 | 6 | Read: Scriptures and Blog | 026e Gita pages (planned), `blog/` with article, category, tag and author lists | ⬜ |
@@ -143,4 +143,54 @@ Screens: **Home, first visit** and **Home, signed in** (Public site).
 - `continue_learning` already exists; `resume_lesson` replaces it on home and keeps its data call.
 - The home JS budget (153,600 B) and LCP 2.0 s still hold: the hero has no picture, and the lesson picture is lazy below
   640 px.
+
+## 3. Courses and learning
+
+Screens: **Courses catalog**, **Catalog filters (tray)**, **Learning path**, **Course page** and **Lesson player**
+(Public site). My Learning moves to module 7 with the rest of your account.
+
+### What the research says (R10 in research.md)
+
+- Filters on a phone work best as a tray over the list, not a separate page, so people see what their choices do. The
+  count of results stays in view, the button is labelled in words, and the list updates as they tick.
+- Every list with filters needs an "applied filters" row: what is on, a quick way to remove each one, and why the list is
+  this short. On phones it scrolls sideways.
+- Course sites work when every course is built the same way, with clear headings and link text that makes sense alone,
+  and when it is clear what to do next.
+- A media player should offer captions with a visible button and a transcript, and let people restyle captions.
+
+### What Sutra does
+
+1. **Catalog.** A slim filter rail (Subject, Language, Format, Length), each choice with its count. Above the cards, the
+   applied filters as chips with a cross, then Clear all and the result count. Cards gain length and, for a signed-in
+   learner, a progress bar. A grid or list switch stays in the title bar.
+2. **Filters on a phone.** One "Filters · 2" button opens a tray from the right; the cards stay faintly visible behind it.
+   Show 16 courses and Clear all stay at the bottom of the tray, above the tab bar.
+3. **Learning path (new page).** An ink summary tile (courses, lessons, total time, progress, Resume) beside the steps:
+   numbered circles joined by a line, the current step in saffron with its progress, later steps marked Later.
+4. **Course page.** Facts become one row of chips under the title (lessons, length, languages, captions, learners).
+   Left: What you will learn (four ticks) and the chapters, each with a progress ring, count and time; lessons show
+   their length and whether they have notes. Right, and staying in view: Continue with progress and time left, the
+   teacher, and Ask a question. On a phone a slim bar above the tab bar holds Resume.
+5. **Lesson player.** The player draws its own bar: play, time, track, speed, captions, full screen. Under the title,
+   tabs for Notes, Transcript and Questions; text stays in a 68-character column. The outline rail shows each chapter's
+   count and the current lesson highlighted; on a phone it is a Lessons button that opens a sheet. A bar at the bottom
+   says what is next and has one button, Done, next lesson.
+
+### Changes from the first pass
+
+- The catalog's chip row becomes a counted filter rail plus applied-filter chips; the phone gets a proper tray.
+- Learning path gets its own page.
+- The course page gains the facts row, What you will learn, progress rings, notes markers and the phone Resume bar.
+- The lesson player gains a drawn control bar, the Notes, Transcript and Questions tabs, and the Done, next lesson bar.
+
+### For the build
+
+- Filters come from the course list API as facets with counts; the page reads and writes them in the URL so a filtered
+  list can be shared and the back button works. The tray is a shadcn `Sheet` from the right.
+- Course and path pages use the existing course detail and path APIs; `what_you_learn` (a short list) and per-lesson
+  `has_notes` are new fields on the course and lesson models.
+- The player keeps the current video embed; captions come from the video's own track, and the Transcript tab reads a
+  new optional `transcript` field on the lesson. Done, next lesson calls the existing progress endpoint.
+- The phone Resume bar and the lesson bar use `position: sticky`, not fixed, so they never cover the footer.
 

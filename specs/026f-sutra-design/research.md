@@ -125,3 +125,20 @@ Read on 2026-12-16 for [modules.md §2](modules.md#2-home).
   struggle, used as background only.
   Taken: the signed-in home starts from the learner's next lesson.
 
+## R10. Courses and learning (module 3)
+
+Read on 2026-12-16 for [modules.md §3](modules.md#3-courses-and-learning).
+
+- **Filters on phones** (NN/g, https://www.nngroup.com/articles/mobile-faceted-search/): a tray over the results, not a
+  separate screen; keep the result count pinned; label the button "Filter" in words; update results as choices change.
+  Taken: the right-hand tray with a counted Show button.
+- **Applied filters** (Baymard, https://baymard.com/blog/how-to-design-applied-filters): show what is applied above the
+  list on every device, with a quick remove for each; on phones a sideways-scrolling row.
+  Taken: chips with a cross and Clear all above the cards.
+- **Course websites** (University of Minnesota, https://open.lib.umn.edu/guidelinesforonlineteaching/chapter/user-experience-for-course-websites/):
+  the same layout for every recurring page, clear headings, link text that makes sense alone, and clear next steps.
+  Taken: one course page pattern, chapter rings, and one Done, next lesson button.
+- **Playing accessible media** (W3C WAI, https://w3c.github.io/wai-media-intro/accessible-media/playing): a visible
+  captions button, a transcript where there is one, and caption styles people can change.
+  Taken: CC in the player bar and a Transcript tab.
+
