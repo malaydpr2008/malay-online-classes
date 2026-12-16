@@ -60,8 +60,8 @@ container:scr/inline-size;background:var(--paper);color:var(--ink);font:17px/1.6
 #screen[lang=hi] .xs{font-size:14px}
 .wrap{max-width:1280px;margin:0 auto;padding:0 16px}
 @container scr (min-width:960px){.wrap{padding:0 24px}}
-.band{padding:16px 0}
-@container scr (min-width:960px){.band{padding:24px 0}}
+.band{padding-top:16px;padding-bottom:16px}
+@container scr (min-width:960px){.band{padding-top:24px;padding-bottom:24px}}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .stack>*+*{margin-top:8px}
@@ -168,9 +168,9 @@ container:scr/inline-size;background:var(--paper);color:var(--ink);font:17px/1.6
 .ft .fbrand,.ft .fst{grid-column:1/-1}
 @container scr (min-width:960px){.ft .fbrand,.ft .fst{grid-column:auto}}
 .ft h4{font-size:13px;color:var(--muted);font-family:var(--font-body)!important;margin-bottom:6px}
-.ft a{display:block;color:var(--ink);padding:2px 0}
+.ft a{display:block;color:var(--ink);padding:2px 0}.ft a.btn{display:inline-flex;padding:0 10px}.ft a.btn.sq{padding:0}.ft a.logo{display:flex}
 /* title bar for inner pages: one row instead of a hero */
-.tb{padding:14px 0 0}
+.tb{padding-top:14px}
 .crumb{font-size:13px;color:var(--muted)}
 .tb .between{margin-top:2px}
 /* app shells (institute work, admin) */
@@ -226,11 +226,11 @@ const P={moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',search:'<circ
 const I=(n,s)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s?` style="width:${s}px;height:${s}px"`:''}>${P[n]||''}</svg>`;
 
 /* words that switch with the language */
-const W={en:{account:'My account',signout:'Sign out',settings:'Settings',textsize:'Text size',theme:'Light or dark',staff:'For staff',work:'Shreeji Tutorials work',admin:'Admin',editpage:'Edit this page',recent:'Recent searches',popular:'Popular',everything:'Everything',lessonsG:'Lessons',articles:'Articles',verses:'Verses',myq:'My questions',profile:'Profile',security:'Sign-in and security',privacy:'Privacy',allLearn:'Everything in Learn',about:'About us',contact:'Contact',terms:'Terms',privacyP:'Privacy policy',learn:'Learn',read:'Read',st:'Shreeji Tutorials',donate:'Donate',home:'Home',courses:'Courses',scrip:'Scriptures',myl:'My Learning',menu:'Menu',search:'Search courses, answers, verses',paths:'Learning paths',answers:'Answers',blog:'Blog',signin:'Sign in',
+const W={en:{aboutH:'About',account:'My account',signout:'Sign out',settings:'Settings',textsize:'Text size',theme:'Light or dark',staff:'For staff',work:'Shreeji Tutorials work',admin:'Admin',editpage:'Edit this page',recent:'Recent searches',popular:'Popular',everything:'Everything',lessonsG:'Lessons',articles:'Articles',verses:'Verses',myq:'My questions',profile:'Profile',security:'Sign-in and security',privacy:'Privacy',allLearn:'Everything in Learn',about:'About us',contact:'Contact',terms:'Terms',privacyP:'Privacy policy',learn:'Learn',read:'Read',st:'Shreeji Tutorials',donate:'Donate',home:'Home',courses:'Courses',scrip:'Scriptures',myl:'My Learning',menu:'Menu',search:'Search courses, answers, verses',paths:'Learning paths',answers:'Answers',blog:'Blog',signin:'Sign in',
 heroEy:'Free for everyone · English and Hindi',hero:'Learn anything, in your language. Free.',heroSub:'Clear video and text courses. No fees, no sign-up to start.',browse:'Browse free courses',cont:'Continue learning',feat:'Popular courses',seeall:'See all',partner:'Our partner institute',fromBlog:'From the blog',gitaT:'Bhagavad Gita',gitaS:'One verse a day, in Sanskrit with Hindi and English meanings',support:'Support free learning',faq:'Questions',
 today:'Today',students:'Students',regs:'Registrations',docs:'Documents',people:'People',page:'Public page',details:'Details',history:'History',icourses:'Courses',
 cat:'Free courses',catSub:'Video and text courses in English and Hindi',all:'All',filters:'Filters',sort:'Newest first',lessons:'lessons',chapter:'Chapter',verse:'Verse',meaningHi:'Hindi meaning',meaningEn:'English meaning',prevV:'Previous verse',nextV:'Next verse',myTitle:'My Learning',welcome:'Welcome back, Malay',newBatches:'New batches from April 2027',whatsapp:'WhatsApp us',call:'Call',slip:'I have a joining slip',mine:'My Shreeji Tutorials',teachers:'Our teachers',programs:'Programs',visit:'Visit us'},
-hi:{account:'मेरा खाता',signout:'साइन आउट',settings:'सेटिंग्स',textsize:'अक्षरों का आकार',theme:'हल्का या गहरा',staff:'स्टाफ़ के लिए',work:'Shreeji Tutorials का काम',admin:'एडमिन',editpage:'यह पेज बदलें',recent:'हाल की खोजें',popular:'लोकप्रिय',everything:'सब कुछ',lessonsG:'पाठ',articles:'लेख',verses:'श्लोक',myq:'मेरे सवाल',profile:'प्रोफ़ाइल',security:'साइन इन और सुरक्षा',privacy:'प्राइवेसी',allLearn:'सीखें में सब कुछ',about:'हमारे बारे में',contact:'संपर्क',terms:'नियम',privacyP:'प्राइवेसी नीति',learn:'सीखें',read:'पढ़ें',st:'Shreeji Tutorials',donate:'सहयोग करें',home:'होम',courses:'कोर्स',scrip:'धर्मग्रंथ',myl:'मेरी पढ़ाई',menu:'मेन्यू',search:'कोर्स, जवाब, श्लोक खोजें',paths:'सीखने के रास्ते',answers:'जवाब',blog:'ब्लॉग',signin:'साइन इन',
+hi:{aboutH:'जानकारी',account:'मेरा खाता',signout:'साइन आउट',settings:'सेटिंग्स',textsize:'अक्षरों का आकार',theme:'हल्का या गहरा',staff:'स्टाफ़ के लिए',work:'Shreeji Tutorials का काम',admin:'एडमिन',editpage:'यह पेज बदलें',recent:'हाल की खोजें',popular:'लोकप्रिय',everything:'सब कुछ',lessonsG:'पाठ',articles:'लेख',verses:'श्लोक',myq:'मेरे सवाल',profile:'प्रोफ़ाइल',security:'साइन इन और सुरक्षा',privacy:'प्राइवेसी',allLearn:'सीखें में सब कुछ',about:'हमारे बारे में',contact:'संपर्क',terms:'नियम',privacyP:'प्राइवेसी नीति',learn:'सीखें',read:'पढ़ें',st:'Shreeji Tutorials',donate:'सहयोग करें',home:'होम',courses:'कोर्स',scrip:'धर्मग्रंथ',myl:'मेरी पढ़ाई',menu:'मेन्यू',search:'कोर्स, जवाब, श्लोक खोजें',paths:'सीखने के रास्ते',answers:'जवाब',blog:'ब्लॉग',signin:'साइन इन',
 heroEy:'सबके लिए मुफ़्त · हिंदी और अंग्रेज़ी',hero:'अपनी भाषा में कुछ भी सीखें। मुफ़्त।',heroSub:'साफ़ वीडियो और लिखित कोर्स। कोई फ़ीस नहीं, शुरू करने के लिए खाता ज़रूरी नहीं।',browse:'मुफ़्त कोर्स देखें',cont:'पढ़ाई जारी रखें',feat:'लोकप्रिय कोर्स',seeall:'सब देखें',partner:'हमारा साथी संस्थान',fromBlog:'ब्लॉग से',gitaT:'श्रीमद्भगवद्गीता',gitaS:'रोज़ एक श्लोक, संस्कृत में, हिंदी और अंग्रेज़ी अर्थ के साथ',support:'मुफ़्त पढ़ाई में सहयोग करें',faq:'सवाल',
 today:'आज',students:'विद्यार्थी',regs:'पंजीकरण',docs:'दस्तावेज़',people:'लोग',page:'सार्वजनिक पेज',details:'विवरण',history:'इतिहास',icourses:'कोर्स',
 cat:'मुफ़्त कोर्स',catSub:'हिंदी और अंग्रेज़ी में वीडियो और लिखित कोर्स',all:'सब',filters:'फ़िल्टर',sort:'नए पहले',lessons:'पाठ',chapter:'अध्याय',verse:'श्लोक',meaningHi:'हिंदी अर्थ',meaningEn:'अंग्रेज़ी अर्थ',prevV:'पिछला श्लोक',nextV:'अगला श्लोक',myTitle:'मेरी पढ़ाई',welcome:'फिर से स्वागत है, मलय',newBatches:'अप्रैल 2027 से नए बैच',whatsapp:'WhatsApp करें',call:'कॉल करें',slip:'मेरे पास जुड़ने की पर्ची है',mine:'मेरा Shreeji Tutorials',teachers:'हमारे शिक्षक',programs:'कार्यक्रम',visit:'हमसे मिलें'}};
@@ -251,10 +251,10 @@ const header=(on)=>`<header class="hd"><div class="wrap">
 <span class="avatar" aria-label="Your menu">MD</span></div></div></header>`;
 const tabbar=(on)=>`<nav class="tabbar" aria-label="Quick navigation">${[['home','home'],['courses','book'],['scrip','open'],['myl','cap'],['menu','menu']].map(([k,ic])=>`<a href="#" class="${on==k?'on':''}">${I(ic,22)}<span>${t(k)}</span></a>`).join('')}</nav>`;
 const footer=()=>`<footer class="ft"><div class="wrap"><div class="cols">
-<div class="fbrand"><a class="logo" href="#"><i>M</i><span>Malay Online Classes</span></a><p class="mut sm" style="margin-top:6px">Free courses in English and Hindi, plus classes at our partner institute in Dungarpur.</p><div class="row" style="margin-top:8px">${[['chat','WhatsApp'],['play','YouTube'],['users','Facebook']].map(s=>`<a class="btn sm ghost sq" href="#" aria-label="${s[1]}">${I(s[0],18)}</a>`).join('')}</div></div>
+<div class="fbrand"><a class="logo" href="#"><i>M</i><span>Malay Online Classes</span></a><p class="mut sm" style="margin-top:6px">Free courses in English and Hindi, plus classes at our partner institute in Dungarpur.</p><div class="row" style="margin-top:8px">${[['chat','WhatsApp'],['play','YouTube'],['users','Facebook']].map(s=>`<a class="btn sm sq" href="#" aria-label="${s[1]}">${I(s[0],18)}</a>`).join('')}</div></div>
 <div><h4>${t('learn')}</h4><a href="#">${t('courses')}</a><a href="#">${t('paths')}</a><a href="#">${t('answers')}</a></div>
 <div><h4>${t('read')}</h4><a href="#">${t('scrip')}</a><a href="#">${t('blog')}</a><a href="#">${t('donate')}</a></div>
-<div><h4>${t('about')}</h4><a href="#">${t('about')}</a><a href="#">${t('contact')}</a><a href="#">${t('terms')}</a><a href="#">${t('privacyP')}</a></div>
+<div><h4>${t('aboutH')}</h4><a href="#">${t('about')}</a><a href="#">${t('contact')}</a><a href="#">${t('terms')}</a><a href="#">${t('privacyP')}</a></div>
 <div class="fst"><h4>${t('st')}</h4><p class="sm">BM70, Brahmsthali, New Colony, Dungarpur · 10 am – 8 pm</p><div class="row" style="margin-top:6px"><a class="btn sm" href="#">${I('chat',16)}WhatsApp</a><a class="btn sm" href="#">${I('phone',16)}${t('call')}</a></div></div>
 </div><div class="between fbot"><span class="xs mut">© 2026 Malay Online Classes</span><div class="row"><span class="seg2" aria-label="Language"><span class="${S.lang=='en'?'on':''}">EN</span><span class="${S.lang=='hi'?'on':''}">हिं</span></span><span class="seg2" aria-label="${t('textsize')}"><span class="on">A</span><span style="font-size:16px">A</span><span style="font-size:19px">A</span></span><span class="seg2" aria-label="${t('theme')}"><span class="on">${I('sun',16)}</span><span>${I('moon',16)}</span></span></div></div></div></footer>`;
 const site=(on,tab,body)=>`${header(on)}<main>${body}</main>${footer()}${tabbar(tab)}`;
