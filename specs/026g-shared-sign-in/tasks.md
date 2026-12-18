@@ -48,10 +48,10 @@ Paths are from the repo root. `api/` = `apps/api/`, `web/` = `apps/web/`.
 
 - [X] T021 [US2] Set `ACCOUNT_LOGIN_BY_CODE_ENABLED = True`, `ACCOUNT_LOGIN_BY_CODE_TIMEOUT = 15 * 60`, `ACCOUNT_LOGIN_BY_CODE_MAX_ATTEMPTS = 5`, `ACCOUNT_SIGNUP_FIELDS = ["email*", "password1"]` in `api/config/settings/base.py`; make `SignupForm` and the headless sign-up accept no password in `api/accounts/forms.py`
 - [X] T022 [US2] Tests in `api/accounts/tests/test_login_by_code.py`: code sign-in for a verified account; the same answer and no email for an unknown address (enumeration); 5 wrong tries end the code; 15-minute expiry; sign-up without a password → verification code → signed in with an unusable password; existing password sign-in unchanged; update `test_signup_login.py` only where the password was required
-- [ ] T023 [US2] Main site web: "Email me a code" on `/auth/login` and the optional password on `/auth/signup` in `web/src/components/auth/forms.tsx`; the code step inside `LoginForm` ("If an account uses this email, a code is on its way. New here? Create your account"); messages `auth.login.code*` in `web/messages/en.json` and `hi.json`; update `web/e2e/auth-email.spec.ts` only where the password was required (FR-015)
+- [X] T023 [US2] Main site web: "Email me a code" on `/auth/login` and the optional password on `/auth/signup` in `web/src/components/auth/forms.tsx`; the code step inside `LoginForm` ("If an account uses this email, a code is on its way. New here? Create your account"); messages `auth.login.code*` in `web/messages/en.json` and `hi.json`; update `web/e2e/auth-email.spec.ts` only where the password was required (FR-015)
 - [X] T024 [US2] Plain screen: `web/src/components/auth/SiteFlowCard.tsx` used by `/auth/{login,signup,verify,callback}` (language switch, no header/footer/tab bar via one `data-plain-screen` CSS rule; "Sign in to **{site}**" with your Malay Online Classes account; Google; email with password or code; reads `client_id` from `next`, which must start with `/identity/o/authorize`, otherwise the normal card) using the kit and the forms from T023; messages `auth.site.*` in both languages
 - [X] T025 [US2] Record the site on new accounts: `on_signed_up` in `api/accounts/signals.py` sets `ConsentRecord.via_site` from `request.session.pop("oidc_site", "")`; test in `api/accounts/tests/test_oidc_consent.py`
-- [ ] T026 [US2] E2E `web/e2e/shared-sign-in.spec.ts`: from `/accounts/test-site/` (en and `ui_locales=hi`) sign up by name + email + code (Mailpit) → back on the test site with the claims; an existing member signs in by code; a wrong code shows the usual message; Back on the plain screen leaves nothing half made. Add the plain `/auth/login?next=<authorize URL>` to `web/e2e/helpers/routes.ts` (axe sweep)
+- [X] T026 [US2] E2E `web/e2e/shared-sign-in.spec.ts`: from `/accounts/test-site/` (en and `ui_locales=hi`) sign up by name + email + code (Mailpit) → back on the test site with the claims; an existing member signs in by code; a wrong code shows the usual message; Back on the plain screen leaves nothing half made. Add the plain `/auth/login?next=<authorize URL>` to `web/e2e/helpers/routes.ts` (axe sweep)
 
 ## Phase 5: User Story 1 - One click on another site's Google button (P1)
 
@@ -61,7 +61,7 @@ Paths are from the repo root. `api/` = `apps/api/`, `web/` = `apps/web/`.
 - [X] T027 [US1] Hand-off page `web/src/app/[locale]/(site)/auth/site/google/page.tsx`: shows only "Opening Google…" (both languages) and at once starts the headless provider POST with `callback_url=/auth/callback?next=<authorize URL>`, reusing the start code from `web/src/components/auth/social.tsx`; a `<noscript>` button for no-JS
 - [X] T028 [US1] Test in `api/accounts/tests/test_oidc_flow.py`: `provider=google` signed out → redirect to `/auth/site/google?next=…` (Hindi with `ui_locales=hi`), and the authorize URL in `next` no longer has `provider`; signed in → code at once (SC-002); a bad request with `provider=google` → error page, never the hand-off
 - [X] T029 [US1] Check the web callback in `web/src/components/auth/social.tsx` passes `next` (an `/identity/o/authorize…` path) through `safeNext` and navigates with `window.location.assign`; add a unit test in `web/tests/unit/` that `safeNext` keeps such a path with its query
-- [ ] T030 [US1] E2E in `web/e2e/shared-sign-in.spec.ts`: `?provider=dummy` hand-off reaches the provider page and returns signed in (dummy provider, as `auth-social.spec.ts`); a member already signed in on the main site returns with no input in under 3 s; a staff member with TOTP is asked for the code before returning (FR-007); the same address signed in by the dummy provider and by email code gives the test site the same `sub` (SC-003), and the provider's verified email joins the existing account instead of making a second one (US1-3)
+- [X] T030 [US1] E2E in `web/e2e/shared-sign-in.spec.ts`: `?provider=dummy` hand-off reaches the provider page and returns signed in (dummy provider, as `auth-social.spec.ts`); a member already signed in on the main site returns with no input in under 3 s; a staff member with TOTP is asked for the code before returning (FR-007); the same address signed in by the dummy provider and by email code gives the test site the same `sub` (SC-003), and the provider's verified email joins the existing account instead of making a second one (US1-3)
 
 ## Phase 6: User Story 4 - Blocking, deleting and signing out reach every site (P2)
 
@@ -70,16 +70,16 @@ Paths are from the repo root. `api/` = `apps/api/`, `web/` = `apps/web/`.
 
 - [X] T031 [US4] Tests in `api/accounts/tests/test_oidc_accounts.py`: blocked (`is_active=False`) → no code (signed-in session dropped; userinfo with an older token refused); deletion grace → sign-in through the plain screen cancels the deletion and sends the existing email; unverified address → can't finish; claims of an unverified primary omit `email`
 - [X] T032 [US4] Make T031 pass in `api/accounts/oidc/views.py` (the inactive check) with no change to `AccountAdapter.pre_login`
-- [ ] T033 [US4] E2E in `web/e2e/shared-sign-in.spec.ts`: "Sign out" on the test site → the main site's page asks "also sign out of Malay Online Classes?" (en and hi) → both answers return to the test site; "yes" also ends the main-site session
+- [X] T033 [US4] E2E in `web/e2e/shared-sign-in.spec.ts`: "Sign out" on the test site → the main site's page asks "also sign out of Malay Online Classes?" (en and hi) → both answers return to the test site; "yes" also ends the main-site session
 
 ## Phase 7: Polish and cross-cutting
 
 - [X] T034 [P] Terms and privacy line (Q3, FR-014): add the approved sentence (en) and its Hindi version to `api/cms/seed_content.py` `LEGAL`, raise `LEGAL_VERSION` to `1.1` with `"1.0"` in `LEGAL_REPLACED` (published by the next deploy's `setup_site`); update `api/cms/tests/test_seed.py`
 - [X] T035 [P] Docs: `docs/04-roles-permissions.md` (allowed sites, what they receive), `docs/09-ops.md` (keys, `oidc_site`, rotation), and a short "Shared sign-in (slice 026g)" section in `CLAUDE.md`; roadmap row 026g in `docs/08-slice-roadmap.md`
 - [X] T036 [P] home-cloud request (server, by PR to `docs/07-coordination.md`): put `OIDC_PRIVATE_KEYS` in the website's `secrets.env` and template, register `community` with `oidc_site add … --secret-stdin`, and give the same secret to the community site; Contract: the provider addresses and the new variable
-- [ ] T037 Run `just verify`, then `just e2e-ci`; record the measurements (SC-002 time, the claims sample, the refusal tests, the JS budget unchanged) in `specs/026g-shared-sign-in/validation.md`
-- [ ] T038 Run the quickstart (`quickstart.md`, dev part) in the dev VM and note the results in `validation.md`
-- [ ] T039 Note in `validation.md` that SC-001 (owner's phone: Chrome and WhatsApp's in-app browser) is checked when the community site's spec 007 is live, and carry it as an open item there
+- [X] T037 Run `just verify`, then `just e2e-ci`; record the measurements (SC-002 time, the claims sample, the refusal tests, the JS budget unchanged) in `specs/026g-shared-sign-in/validation.md`
+- [X] T038 Run the quickstart (`quickstart.md`, dev part) in the dev VM and note the results in `validation.md`
+- [X] T039 Note in `validation.md` that SC-001 (owner's phone: Chrome and WhatsApp's in-app browser) is checked when the community site's spec 007 is live, and carry it as an open item there
 
 ## Dependencies and order
 

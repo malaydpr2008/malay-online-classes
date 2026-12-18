@@ -34,6 +34,23 @@ Date: 2026-12-18. Branch `026g-shared-sign-in`, PR #63. Server request: home-clo
 | SC-004 strangers refused | `test_oidc_sites.py` (unknown site, unregistered and look-alike addresses, http in production); dev probes above; E2E unknown site → 400 |
 | SC-005 blocked accounts; old suite unchanged | `test_oidc_accounts.py` (inactive → `access_denied`, no code); existing auth tests and E2E changed only where the password was required (it is now optional) |
 
-## CI
+## CI (PR #63, `full-ci`)
 
-(filled in when the PR's run finishes)
+- Lighthouse: every leg passed (home JS budget, CLS and LCP unchanged by the slice).
+- API: 3,182 tests pass on GitHub's runner. The one first failure was the URL-walk guard: `auth-site` is now in
+  `NOT_CONTENT` (a site's name, not content).
+- E2E, fixed on the way:
+  - `cms-pages.spec.ts` expected legal version 1.0; the slice raises it to 1.1.
+  - In CI the browser opens `127.0.0.1:18080` while `SITE_URL` is `localhost:8080`. The fake site now registers and
+    uses the address the browser used.
+  - The fake site now forgets its own sign-in before asking the provider, as a real site does. Before, "stay
+    signed in" still showed the member there.
+  - The wrong-code step waits for the first code email: emails leave through a queue, so a late first email was
+    read as the second code.
+- Final run: see the PR's checks (merged only when green).
+
+## Before merging
+
+Production refuses to start without `OIDC_PRIVATE_KEYS`. home-cloud R34 (PR #63 there, merged) makes
+`infra/apps/apply.sh` create the key. It must run on the server (`sudo infra/apps/apply.sh`, then
+`sudo hc-apps env`) **before** this PR merges, or the next deploy fails its health check and rolls back.
