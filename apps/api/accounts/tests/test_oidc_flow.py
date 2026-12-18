@@ -16,6 +16,7 @@ from .oidc_helpers import (
     make_site,
     member,
     query_of,
+    refresh,
     userinfo,
 )
 
@@ -53,6 +54,24 @@ def test_signed_in_member_gets_a_code_and_tokens_at_once(client: Client, setting
     info = userinfo(Client(), body["access_token"])
     assert info.status_code == 200
     assert info.json()["sub"] == str(user.pk)
+
+
+def test_a_site_can_check_the_member_is_still_allowed_in(client: Client):
+    """Community spec 007: the refresh grant works while the account is active, and is
+    refused once it is blocked; the refresh token changes each time."""
+    make_site()
+    user = member()
+    client.force_login(user)
+    first = exchange(Client(), code_for(client)).json()["refresh_token"]
+    again = refresh(Client(), first)
+    assert again.status_code == 200, again.content
+    second = again.json()["refresh_token"]
+    assert second != first
+    user.is_active = False
+    user.save(update_fields=["is_active"])
+    blocked = refresh(Client(), second)
+    assert blocked.status_code in (400, 401)
+    assert blocked.json()["error"] == "invalid_grant"
 
 
 def test_a_code_works_once(client: Client):

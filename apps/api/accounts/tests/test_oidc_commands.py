@@ -58,6 +58,7 @@ def test_add_is_idempotent_and_keeps_the_secret_hashed():
     assert site.skip_consent is True
     assert site.get_redirect_uris() == [URL]
     assert sorted(site.get_scopes()) == ["email", "openid", "profile"]
+    assert sorted(site.get_grant_types()) == ["authorization_code", "refresh_token"]
 
 
 def test_outside_sites_ask_for_consent():
