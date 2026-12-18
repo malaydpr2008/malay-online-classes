@@ -31,6 +31,11 @@ def _base() -> str:
     return str(settings.SITE_URL).rstrip("/")
 
 
+def _origin(request: HttpRequest) -> str:
+    """The address the browser used; in CI it is not SITE_URL (127.0.0.1:18080 vs localhost)."""
+    return request.build_absolute_uri("/").rstrip("/")
+
+
 def _internal() -> str:
     """The API itself, for the server-to-server calls a real site makes over the internet."""
     return str(getattr(settings, "OIDC_TEST_SITE_INTERNAL", "http://127.0.0.1:8000")).rstrip("/")
@@ -40,7 +45,7 @@ def _secret() -> str:
     return str(getattr(settings, "OIDC_TEST_SITE_SECRET", "") or "dev-only-test-site-secret")
 
 
-def ensure_client() -> Client:
+def ensure_client(origin: str = "") -> Client:
     client, _ = Client.objects.get_or_create(id=CLIENT_ID, defaults={"name": "Dev site"})
     client.name = "Dev site"
     client.type = Client.Type.CONFIDENTIAL
@@ -48,8 +53,9 @@ def ensure_client() -> Client:
     client.set_scopes(SCOPES)
     client.set_grant_types([Client.GrantType.AUTHORIZATION_CODE])
     client.set_response_types(["code"])
-    client.set_redirect_uris([f"{_base()}/accounts/test-site/callback/"])
-    client.set_post_logout_redirect_uris([f"{_base()}/accounts/test-site/"])
+    origins = sorted({_base(), origin or _base()})
+    client.set_redirect_uris([f"{o}/accounts/test-site/callback/" for o in origins])
+    client.set_post_logout_redirect_uris([f"{o}/accounts/test-site/" for o in origins])
     if not client.check_secret(_secret()):
         client.set_secret(_secret())
     client.save()
@@ -74,7 +80,7 @@ def _page(body: str) -> HttpResponse:
 @require_GET
 def index(request: HttpRequest) -> HttpResponse:
     _enabled()
-    ensure_client()
+    ensure_client(_origin(request))
     state = request.session.get(SESSION, {})
     claims: dict[str, Any] = state.get("claims") or {}
     lang = request.GET.get("ui_locales", "")
@@ -92,7 +98,7 @@ def index(request: HttpRequest) -> HttpResponse:
             {
                 "client_id": CLIENT_ID,
                 "id_token_hint": state.get("id_token", ""),
-                "post_logout_redirect_uri": f"{_base()}/accounts/test-site/",
+                "post_logout_redirect_uri": f"{_origin(request)}/accounts/test-site/",
                 "ui_locales": lang,
             }
         )
@@ -114,12 +120,12 @@ def index(request: HttpRequest) -> HttpResponse:
 @require_GET
 def start(request: HttpRequest) -> HttpResponse:
     _enabled()
-    ensure_client()
+    ensure_client(_origin(request))
     state, nonce = secrets.token_urlsafe(16), secrets.token_urlsafe(16)
     request.session[SESSION] = {"state": state, "nonce": nonce}
     query = {
         "client_id": CLIENT_ID,
-        "redirect_uri": f"{_base()}/accounts/test-site/callback/",
+        "redirect_uri": f"{_origin(request)}/accounts/test-site/callback/",
         "response_type": "code",
         "scope": " ".join(SCOPES),
         "state": state,
@@ -146,7 +152,7 @@ def callback(request: HttpRequest) -> HttpResponse:
         data={
             "grant_type": "authorization_code",
             "code": request.GET.get("code", ""),
-            "redirect_uri": f"{_base()}/accounts/test-site/callback/",
+            "redirect_uri": f"{_origin(request)}/accounts/test-site/callback/",
         },
         auth=(CLIENT_ID, _secret()),
         headers=host,
