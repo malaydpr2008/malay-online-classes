@@ -94,15 +94,9 @@ def index(request: HttpRequest) -> HttpResponse:
         f"<a id='check' href='start/?{urlencode({'ui_locales': lang, 'prompt': 'none'})}'>Check</a>"
     )
     if claims:
-        logout = urlencode(
-            {
-                "client_id": CLIENT_ID,
-                "id_token_hint": state.get("id_token", ""),
-                "post_logout_redirect_uri": f"{_origin(request)}/accounts/test-site/",
-                "ui_locales": lang,
-            }
+        links.append(
+            f"<a id='sign-out' href='sign-out/?{urlencode({'ui_locales': lang})}'>Sign out</a>"
         )
-        links.append(f"<a id='sign-out' href='/identity/o/logout?{logout}'>Sign out</a>")
     rows = "".join(
         f"<dt>{html.escape(k)}</dt><dd data-claim='{html.escape(k)}'>{html.escape(str(v))}</dd>"
         for k, v in sorted(claims.items())
@@ -135,6 +129,21 @@ def start(request: HttpRequest) -> HttpResponse:
         if request.GET.get(extra):
             query[extra] = request.GET[extra]
     return HttpResponseRedirect(f"/identity/o/authorize?{urlencode(query)}")
+
+
+@login_not_required
+@require_GET
+def sign_out(request: HttpRequest) -> HttpResponse:
+    """As a real site does: forget its own sign-in, then ask the provider (which offers "stay")."""
+    _enabled()
+    state = request.session.pop(SESSION, None) or {}
+    query = {
+        "client_id": CLIENT_ID,
+        "id_token_hint": state.get("id_token", ""),
+        "post_logout_redirect_uri": f"{_origin(request)}/accounts/test-site/",
+        "ui_locales": request.GET.get("ui_locales", ""),
+    }
+    return HttpResponseRedirect(f"/identity/o/logout?{urlencode(query)}")
 
 
 @login_not_required

@@ -40,6 +40,7 @@ urlpatterns = [
     path("accounts/test-site/", testsite.index, name="oidc-test-site"),
     path("accounts/test-site/start/", testsite.start, name="oidc-test-site-start"),
     path("accounts/test-site/callback/", testsite.callback, name="oidc-test-site-callback"),
+    path("accounts/test-site/sign-out/", testsite.sign_out, name="oidc-test-site-sign-out"),
     path("accounts/", include("allauth.urls")),
     # The shared sign-in (slice 026g): /.well-known/{openid-configuration,jwks.json} and
     # /identity/o/...; our authorize view (checks first, then the plain screen) wins over allauth's.
