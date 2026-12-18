@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Accepted by the owner 2026-12-18 (questions answered in *Clarifications*); next: plan and tasks.
+**Status**: Accepted by the owner 2026-12-18 (questions answered in *Clarifications*); plan, tasks and analyze done 2026-12-18; implementation waits for the owner's go.
 
 **Input**: owner, 2026-12-18: "can we have common user signin. i am planning to have one common member signin for all
 my malayonlineclassess", and on the community page: "is it not possible to click signup at community page which open
@@ -44,20 +44,30 @@ sites; signing in apps outside the owner's own sites; a separate sign-in program
 - Q3: Wording → A: **as recommended**: "Malay Online Classes account"; terms line "One account works on all Malay
   Online Classes sites. Each site receives only your name, email and photo." plus its Hindi version.
 
+### Session 2026-12-18 (owner, `/speckit-clarify`)
+
+- Q4: The email code with no password is one switch for the whole site: main site too, or only for members coming
+  from other sites? → A: **Everywhere.** The main site's own Sign in and Sign up pages also offer "email me a code";
+  sign-up needs only name, email and the terms tick, a password is optional; existing passwords keep working; same
+  limits (15 minutes, 5 tries). This is the one planned change to the main site's own sign-in (FR-015).
+- Decided without a question (no owner choice; recorded so the plan follows it): the email screen for another site is
+  the main site's existing sign-in page, opened with a line naming the requesting site and without the site's menus
+  (FR-005); a new account made through another site records its consent with the requesting site's name.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One click on another site's Google button signs the member in (Priority: P1)
 
 A member on another site (first: `community.malayonlineclasses.in`) taps **Continue with Google**. Google's account
-chooser opens, they pick their account, and they are back on the page they started from, signed in. No page of the
-main site is shown on the way. If they are already signed in on the main site, they come straight back signed in,
+chooser opens, they pick their account, and they are back on the page they started from, signed in. No main-site screen to read or fill in is
+shown on the way (at most a moment of "Opening Google…"). If they are already signed in on the main site, they come straight back signed in,
 with no Google screen at all.
 
 **Why this priority**: this is what the owner asked for: one-click Google on the other site, one shared account.
 
 **Independent Test**: with a test site registered as an allowed site, start its "Continue with Google" with a new
 Google account: the main site gets one new account, the test site gets the same account number on every later
-sign-in, and the browser never shows a main-site page.
+sign-in, and the browser shows no main-site screen to read or fill in.
 
 **Acceptance Scenarios**:
 
@@ -143,6 +153,10 @@ session ends at its next check (spec 007 of the community site sets that check).
 - A member blocks third-party cookies or uses in-app browsers (WhatsApp, Instagram): the flow uses whole-page
   redirects only, never hidden frames, so it still works.
 - Two sign-ins at once in two tabs: each completes or fails on its own; a used one-time code can't be used again.
+- A member changes their email on the main site: other sites keep the same account number and receive the new
+  email at the next sign-in.
+- A member's Google account has a different email from their existing code or password account: Google makes a
+  second account, as on the main site today (this slice changes nothing about it).
 
 ## Requirements *(mandatory)*
 
@@ -155,11 +169,15 @@ session ends at its next check (spec 007 of the community site sets that check).
   `https://community.malayonlineclasses.in` (and its local development address).
 - **FR-003**: The owner's own sites MUST skip the "allow this site?" screen; any other site MUST show it.
 - **FR-004**: A request that names Google (an agreed hint from the requesting site) MUST send a member who is not
-  signed in straight to Google, without showing a main-site page, and back to the requesting site after Google.
-- **FR-005**: Without that hint, a member who is not signed in MUST see a plain bilingual sign-in screen naming both
-  the main site and the requesting site, with Google and email.
-- **FR-006**: Email sign-in from another site MUST offer the 6-digit code with no password (Q1), and a password for members who have one, with the same
-  limits, messages and enumeration protection as the main site's own sign-in.
+  signed in straight on to Google, with no main-site screen to read or fill in (at most a moment of "Opening
+  Google…": the same Google start as the main site's own button, so staff 2FA and account joining keep working;
+  research R3), and back to the requesting site after Google.
+- **FR-005**: Without that hint, a member who is not signed in MUST see the main site's sign-in page in a plain form
+  (no site menus) naming both the main site and the requesting site, with Google and email, in the requesting
+  site's language.
+- **FR-006**: Email sign-in MUST offer the 6-digit code with no password (Q1), on the main site and from other sites
+  (Q4), and a password for members who have one, with the same limits, messages and enumeration protection as the
+  main site's sign-in today. Sign-up MUST need only name, email and the terms tick; a password is optional.
 - **FR-007**: Staff accounts MUST pass 2FA before any site receives their identity.
 - **FR-008**: Each site MUST receive only: the account's permanent number (never reused, never the email), the email
   and whether it is verified, the name, the photo address, and the preferred language. Nothing about courses,
@@ -173,8 +191,8 @@ session ends at its next check (spec 007 of the community site sets that check).
 - **FR-013**: Every sign-in through another site MUST be logged (which site, which account, success or refusal),
   never with codes, tokens or secrets.
 - **FR-014**: The terms and privacy pages MUST carry the approved line (Q3) in English and Hindi.
-- **FR-015**: Nothing about the main site's own sign-in, sessions, 2FA, deletion or Google setup may change for its
-  own members.
+- **FR-015**: Apart from the email code and the optional password (Q4), nothing about the main site's own sign-in,
+  sessions, 2FA, deletion or Google setup may change for its own members.
 
 ### Key Entities
 
@@ -185,13 +203,14 @@ session ends at its next check (spec 007 of the community site sets that check).
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: From an allowed site, a member signed in nowhere completes Google sign-in with one choice in Google's
-  chooser and no main-site page shown (checked on an Android phone in Chrome and in WhatsApp's in-app browser).
+  chooser and no main-site screen to read or fill in (checked on an Android phone in Chrome and in WhatsApp's in-app browser).
 - **SC-002**: A member already signed in on the main site is signed in on an allowed site in under 3 seconds with no
   input.
 - **SC-003**: The same person gets the same account number on every site and every sign-in, by Google or email.
 - **SC-004**: Unregistered sites and return addresses are refused in 100% of the tests; a site's answer holds only the
   FR-008 facts.
-- **SC-005**: A blocked account can't sign in on any site; the main site's existing test suite passes unchanged.
+- **SC-005**: A blocked account can't sign in on any site; the main site's existing test suite passes, changed only
+  where sign-up no longer requires a password (Q4).
 
 ## Assumptions
 
