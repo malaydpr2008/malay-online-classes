@@ -79,7 +79,12 @@ export async function signOut() {
   return call(api().DELETE("/_allauth/{client}/v1/auth/session", CLIENT));
 }
 
-export async function signUp(input: { email: string; password: string; full_name: string; accept_terms: boolean }) {
+export async function signUp(input: {
+  email: string;
+  password?: string; // optional since slice 026g (Q4): sign in by an emailed code instead
+  full_name: string;
+  accept_terms: boolean;
+}) {
   await getConfig();
   // full_name / accept_terms are our extra sign-up fields (accounts/forms.py), not in allauth's spec
   return call(api().POST("/_allauth/{client}/v1/auth/signup", { ...CLIENT, body: input as S["Signup"] }));
@@ -98,6 +103,17 @@ export async function resendVerification() {
 export async function signIn(email: string, password: string) {
   await getConfig();
   return call(api().POST("/_allauth/{client}/v1/auth/login", { ...CLIENT, body: { email, password } }));
+}
+
+/** Sign in by an emailed code (slice 026g): same answer whether or not the email has an account. */
+export async function requestLoginCode(email: string) {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/auth/code/request", { ...CLIENT, body: { email } }));
+}
+
+export async function confirmLoginCode(code: string) {
+  await getConfig();
+  return call(api().POST("/_allauth/{client}/v1/auth/code/confirm", { ...CLIENT, body: { code } }));
 }
 
 export async function authenticate2fa(code: string) {

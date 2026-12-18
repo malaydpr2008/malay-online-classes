@@ -49,6 +49,10 @@ class AccountAdapter(DefaultAccountAdapter):
     def generate_password_reset_code(self) -> str:
         return _six_digit_code()
 
+    def generate_login_code(self) -> str:
+        # The same 6 digits as the other codes (slice 026g, Q4)
+        return _six_digit_code()
+
     def render_mail(
         self,
         template_prefix: str,

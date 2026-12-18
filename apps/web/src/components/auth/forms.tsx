@@ -8,9 +8,11 @@ import { Link, useRouter } from "@/i18n/navigation";
 import {
   type AuthResult,
   authenticate2fa,
+  confirmLoginCode,
   errorKey,
   isRateLimited,
   reauthenticate2fa,
+  requestLoginCode,
   requestPasswordReset,
   resendVerification,
   resetPassword,
@@ -86,7 +88,8 @@ export function SignupForm() {
     const email = String(form.get("email") ?? "").trim();
     const result = await signUp({
       email,
-      password: String(form.get("password") ?? ""),
+      // optional (slice 026g, Q4): without one the member signs in by an emailed code
+      password: String(form.get("password") ?? "") || undefined,
       full_name: String(form.get("full_name") ?? "").trim(),
       accept_terms: true,
     });
@@ -124,7 +127,6 @@ export function SignupForm() {
         label={t("signup.password")}
         name="password"
         autoComplete="new-password"
-        required
         minLength={10}
         hint={t("signup.passwordHint")}
         error={fields.password}
@@ -222,7 +224,7 @@ export function VerifyForm() {
             {t("verify.resend")}
           </button>
         )}
-        <Link href="/auth/signup" className="min-h-11 text-muted underline">
+        <Link href={{ pathname: "/auth/signup", query: { next } }} className="min-h-11 text-muted underline">
           {t("verify.wrongEmail")}
         </Link>
       </div>
@@ -238,12 +240,16 @@ export function LoginForm() {
   const next = useNext();
   const mapErrors = useErrorMapper();
   // ?reauth=mfa: already signed in, but the admin needs a 2FA code in this session
-  const reauthMfa = useSearchParams().get("reauth") === "mfa";
+  const search = useSearchParams();
+  const reauthMfa = search.get("reauth") === "mfa";
+  // ?step=mfa: a provider sign-in (Google) is waiting for this staff member's 2FA code (slice 026g)
+  const pendingMfa = search.get("step") === "mfa";
   const [pending, setPending] = useState(false);
-  const [step, setStep] = useState<"password" | "mfa">(reauthMfa ? "mfa" : "password");
+  const [step, setStep] = useState<"password" | "code" | "mfa">(reauthMfa || pendingMfa ? "mfa" : "password");
   const [summary, setSummary] = useState<string[]>([]);
   const [email, setEmail] = useState("");
   const codeRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   // move focus to the code field when the 2FA step appears (screen readers announce it)
   useEffect(() => {
@@ -270,6 +276,44 @@ export function LoginForm() {
     setSummary(mapErrors(result).summary);
   }
 
+  // Sign in by an emailed code (slice 026g, Q4): the same next step whether or not the email has an
+  // account (no enumeration); a staff member still passes 2FA after the code.
+  async function onEmailCode() {
+    const address = (emailRef.current?.value ?? "").trim();
+    if (!address || !emailRef.current?.checkValidity()) {
+      emailRef.current?.focus();
+      return setSummary([t("login.emailNeeded")]);
+    }
+    setEmail(address);
+    setPending(true);
+    const result = await requestLoginCode(address);
+    setPending(false);
+    if (isRateLimited(result)) return setSummary([t("errors.rate_limited")]);
+    if (result.status === 0) return setSummary([t("errors.network")]);
+    setSummary([]);
+    setStep("code");
+  }
+
+  async function onLoginCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
+    if (!/^[A-Za-z0-9-]{4,12}$/.test(code)) return setSummary([t("errors.codeFormat")]);
+    setPending(true);
+    const result = await confirmLoginCode(code);
+    setPending(false);
+    if (result.status === 200 && result.user) return finish(result, next);
+    if (result.pendingFlow === "mfa_authenticate") {
+      setSummary([]);
+      return setStep("mfa");
+    }
+    if (result.status === 409 || (result.status === 401 && !result.pendingFlow)) {
+      // the code is used up or the attempt ended: start again from the email
+      setSummary([t("errors.generic")]);
+      return setStep("password");
+    }
+    setSummary(mapErrors(result).summary);
+  }
+
   async function onCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
@@ -282,6 +326,38 @@ export function LoginForm() {
       return setStep("password");
     }
     setSummary(mapErrors(result).summary);
+  }
+
+  if (step === "code") {
+    return (
+      <form onSubmit={onLoginCode} className="space-y-5" aria-labelledby="code-title">
+        <h2 id="code-title" className="text-lg font-semibold text-text">
+          {t("login.codeTitle")}
+        </h2>
+        <p className="text-muted">{t("login.codeBody", { email })}</p>
+        <ErrorSummary errors={summary} />
+        <CodeField label={t("login.code")} name="code" required />
+        <Submit pending={pending}>{t("login.codeSubmit")}</Submit>
+        <div className="flex flex-col items-center gap-2 text-sm">
+          <p className="text-muted">
+            {t("login.codeNew")}{" "}
+            <Link href={{ pathname: "/auth/signup", query: { next } }} className="font-semibold text-text underline">
+              {t("login.codeSignUp")}
+            </Link>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSummary([]);
+              setStep("password");
+            }}
+            className="min-h-11 text-muted underline"
+          >
+            {t("login.codeOtherEmail")}
+          </button>
+        </div>
+      </form>
+    );
   }
 
   if (step === "mfa") {
@@ -315,6 +391,7 @@ export function LoginForm() {
         autoComplete="email"
         required
         defaultValue={email}
+        ref={emailRef}
       />
       <PasswordField label={t("login.password")} name="password" autoComplete="current-password" required />
       <div className="flex justify-end">
@@ -326,6 +403,17 @@ export function LoginForm() {
         </Link>
       </div>
       <Submit pending={pending}>{t("login.submit")}</Submit>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full"
+        disabled={pending}
+        aria-disabled={pending}
+        onClick={onEmailCode}
+      >
+        {t("login.emailCode")}
+      </Button>
       <p className="text-center text-sm text-muted">
         {t("login.noAccount")}{" "}
         <Link href={{ pathname: "/auth/signup", query: { next } }} className="font-semibold text-text underline">

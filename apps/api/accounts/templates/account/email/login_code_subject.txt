@@ -1,0 +1,1 @@
+{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}साइन-इन कोड: {{ code }}{% else %}Your sign-in code: {{ code }}{% endif %}

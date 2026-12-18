@@ -1,0 +1,9 @@
+{% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}साइन इन करने के लिए यह कोड लिखें:
+
+    {{ code }}
+
+यह कोड 15 मिनट तक मान्य है। अगर आपने साइन इन नहीं माँगा था, तो इस ईमेल को अनदेखा करें — कोड के बिना कोई आपके खाते में नहीं जा सकता।{% else %}Enter this code to sign in:
+
+    {{ code }}
+
+The code is valid for 15 minutes. If you did not ask to sign in, ignore this email — no one can get into your account without the code.{% endif %}{% endblock content %}

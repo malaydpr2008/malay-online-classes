@@ -306,8 +306,9 @@ HOME: dict[str, dict[str, Any]] = {
 # The final texts (the lawyer's check and the Owner's yes: 2026-12-11). A changed text gets a new
 # version here and in LEGAL_TERMS_VERSION / LEGAL_PRIVACY_VERSION, and the old one in
 # LEGAL_REPLACED: the next deploy then publishes it (`seed_cms`, `seed_legal`).
-LEGAL_VERSION = "1.0"
-LEGAL_REPLACED = ("0.1",)
+# 1.1 (slice 026g, owner's Q3 2026-12-18): the shared-account line in both texts.
+LEGAL_VERSION = "1.1"
+LEGAL_REPLACED = ("0.1", "1.0")
 CONTACT_EMAIL = "support@malayonlineclasses.in"
 _MAIL = f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
 
@@ -318,6 +319,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "Malay Online Classes provides free courses for learning. You may watch and read them "
             "for personal, non-commercial study.",
             "When you create an account, keep your password safe and don't share your account.",
+            "One account works on all Malay Online Classes sites. Each site receives only your "
+            "name, email and photo.",
             "Be respectful in comments. We may remove content or accounts that break these rules "
             "or the law.",
             "Course content belongs to Malay Online Classes and its teachers. Don't republish it "
@@ -328,6 +331,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "number, language and learning activity.",
             "We use it to sign you in, save your progress and contact you about your account. "
             "We don't sell your data.",
+            "One account works on all Malay Online Classes sites. Each site receives only your "
+            "name, email and photo.",
             "If you learn without signing in, your progress stays in your browser and is not sent "
             "to us. When you sign in, it moves to your account so you can continue on any device.",
             "You may also add profile details if you wish: your city, state, who you are, class, "
@@ -354,6 +359,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "मलय ऑनलाइन क्लासेस पढ़ाई के लिए मुफ़्त कोर्स देता है। आप इन्हें निजी, गैर-व्यावसायिक "
             "पढ़ाई के लिए देख और पढ़ सकते हैं।",
             "खाता बनाने पर अपना पासवर्ड सुरक्षित रखें और अपना खाता किसी के साथ साझा न करें।",
+            "एक खाता मलय ऑनलाइन क्लासेस की सभी साइटों पर चलता है। हर साइट को केवल आपका नाम, ईमेल और "
+            "फ़ोटो मिलता है।",
             "टिप्पणियों में सम्मान बनाए रखें। नियम या कानून तोड़ने वाली सामग्री या खाते हम हटा सकते हैं।",
             "कोर्स की सामग्री मलय ऑनलाइन क्लासेस और उसके शिक्षकों की है। बिना अनुमति इसे दोबारा "
             "प्रकाशित न करें।",
@@ -363,6 +370,8 @@ LEGAL: dict[str, dict[str, Any]] = {
             "नंबर, भाषा और पढ़ाई की गतिविधि।",
             "इसका इस्तेमाल साइन इन करने, आपकी प्रगति सहेजने और आपके खाते के बारे में संपर्क के लिए "
             "होता है। हम आपका डेटा बेचते नहीं हैं।",
+            "एक खाता मलय ऑनलाइन क्लासेस की सभी साइटों पर चलता है। हर साइट को केवल आपका नाम, ईमेल और "
+            "फ़ोटो मिलता है।",
             "अगर आप बिना साइन इन किए पढ़ते हैं, तो आपकी प्रगति आपके ब्राउज़र में ही रहती है और हमें "
             "नहीं भेजी जाती। साइन इन करने पर वह आपके खाते में आ जाती है, ताकि आप किसी भी डिवाइस पर जारी रख सकें।",
             "आप चाहें तो प्रोफ़ाइल की कुछ और जानकारी भी जोड़ सकते हैं: शहर, राज्य, आप कौन हैं, कक्षा, "
