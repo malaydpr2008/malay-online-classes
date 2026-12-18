@@ -108,6 +108,7 @@ NOT_CONTENT: dict[str, str] = {
     "health-liveness": "process health",
     "health-readiness": "service health",
     "me-session": "who is signed in",
+    "auth-site": "the name of a site registered for the shared sign-in (slice 026g); not content",
     "me-page-edit-link": "a staff link for one page id (404 for everyone else)",
     "cms-site": "header, footer and settings that editors place; no content list",
     "cms-preview": "a draft, by signed token (preview tests cover every page type)",
