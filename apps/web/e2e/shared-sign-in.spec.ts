@@ -55,11 +55,21 @@ async function signUpWithoutPassword(page: Page, email: string, name: string, m 
   await page.getByRole("button", { name: m.auth.verify.submit }).click();
 }
 
-async function signInByCode(page: Page, email: string, m = en) {
+/** The newest code sent since `since`, skipping `stale` (emails leave by a queue, so an older one can arrive late). */
+async function freshCode(email: string, since: number, stale?: string): Promise<string> {
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    const code = await waitForCode(email, since);
+    if (code !== stale || Date.now() > deadline) return code;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
+async function signInByCode(page: Page, email: string, m = en, stale?: string) {
   await page.getByLabel(m.auth.login.email).fill(email);
   const t0 = Date.now();
   await page.getByRole("button", { name: m.auth.login.emailCode }).click();
-  await page.getByLabel(m.auth.login.code).fill(await waitForCode(email, t0));
+  await page.getByLabel(m.auth.login.code).fill(await freshCode(email, t0, stale));
   await page.getByRole("button", { name: m.auth.login.codeSubmit }).click();
 }
 
@@ -103,8 +113,10 @@ test("new member: sign up by name and email code on the plain screen, back on th
   await page.locator("#sign-in").click();
   await expectPlainScreen(page);
   await page.getByLabel(en.auth.login.email).fill(email);
+  const tWrong = Date.now();
   await page.getByRole("button", { name: en.auth.login.emailCode }).click();
-  await page.getByLabel(en.auth.login.code).fill("000000");
+  const firstCode = await waitForCode(email, tWrong);
+  await page.getByLabel(en.auth.login.code).fill(firstCode === "000000" ? "111111" : "000000");
   await page.getByRole("button", { name: en.auth.login.codeSubmit }).click();
   await expect(
     page
@@ -115,7 +127,7 @@ test("new member: sign up by name and email code on the plain screen, back on th
   await openSite(page);
   await page.locator("#sign-in").click();
   await expectPlainScreen(page);
-  await signInByCode(page, email);
+  await signInByCode(page, email, en, firstCode);
   await expectSignedInAtSite(page, email);
 });
 
