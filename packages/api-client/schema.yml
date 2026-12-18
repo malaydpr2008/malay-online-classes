@@ -4,6 +4,30 @@ info:
   version: 1.0.0
   description: REST API shared by the web app and the future mobile app.
 paths:
+  /api/v1/auth/sites/{client_id}/:
+    get:
+      operationId: auth_site_retrieve
+      description: The name of a site that may use the shared sign-in, for the plain
+        screen (FR-005).
+      parameters:
+      - in: path
+        name: client_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteInfo'
+          description: ''
+        '404':
+          description: Unknown site
   /api/v1/blog/:
     get:
       operationId: blog_home
@@ -10882,6 +10906,19 @@ components:
       - institute
       - navigation
       - settings
+    SiteInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        url:
+          type: string
+      required:
+      - id
+      - name
+      - url
     SiteSettings:
       type: object
       properties:

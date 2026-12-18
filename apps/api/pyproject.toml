@@ -104,7 +104,7 @@ disallow_untyped_defs = false
 module = [
     "onnxruntime.*", "environ.*", "celery.*", "drf_spectacular.*", "allauth.*", "auditlog.*",
     "wagtail.*", "wagtail_localize.*", "wagtail_headless_preview.*", "modelcluster.*",
-    "taggit.*", "treebeard.*", "modelsearch.*", "weasyprint.*", "segno.*", "pypdfium2.*",
+    "taggit.*", "treebeard.*", "modelsearch.*", "weasyprint.*", "segno.*", "pypdfium2.*", "oauthlib.*",
 ]
 ignore_missing_imports = true
 

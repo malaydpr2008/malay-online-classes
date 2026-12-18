@@ -18,7 +18,7 @@
 (security_headers) {
 	header @documents {
 		defer
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; form-action 'self' https://accounts.google.com https://www.facebook.com https://m.facebook.com https://web.facebook.com; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self' blob:"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; form-action 'self' https://community.malayonlineclasses.in https://accounts.google.com https://www.facebook.com https://m.facebook.com https://web.facebook.com; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self' blob:"
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
@@ -64,7 +64,7 @@
 	# Self-hosted video: refused in production, served in CI (video-refuse.caddy / video-serve.caddy).
 	import video-{$MOC_SELF_HOSTED_VIDEO:refuse}.caddy
 
-	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/*
+	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/* /.well-known/openid-configuration /.well-known/jwks.json /identity/*
 	handle @api {
 		# personal data: never in a shared cache unless the API says otherwise
 		header /api/* ?Cache-Control "private, no-store"

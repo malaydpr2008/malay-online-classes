@@ -1,0 +1,22 @@
+{% extends "idp/oidc/base.html" %}{% load oidc_pages %}
+{% block head_title %}{% oidc_lang as lang %}{% if lang == "hi" %}साइन आउट{% else %}Sign out{% endif %}{% endblock %}
+{% block content %}{% oidc_lang as lang %}{% with site=form.cleaned_data.client.name %}
+<form method="post" action="{% url 'idp:oidc:logout' %}">
+{% csrf_token %}{% for field in form.hidden_fields %}{{ field }}{% endfor %}{% for field in form.visible_fields %}{{ field.as_hidden }}{% endfor %}
+{% if lang == "hi" %}
+<h1>मलय ऑनलाइन क्लासेस से भी साइन आउट करें?</h1>
+<p>{% if site %}आप {{ site }} से साइन आउट हो रहे हैं। {% endif %}क्या इस डिवाइस पर मलय ऑनलाइन क्लासेस से भी साइन आउट करें?</p>
+<div class="actions">
+<button class="primary" type="submit" name="action" value="logout">हाँ, दोनों से साइन आउट करें</button>
+<button class="secondary" type="submit" name="action" value="stay">नहीं, मलय ऑनलाइन क्लासेस में साइन इन रहें</button>
+</div>
+{% else %}
+<h1>Also sign out of Malay Online Classes?</h1>
+<p>{% if site %}You are signing out of {{ site }}. {% endif %}Do you also want to sign out of Malay Online Classes on this device?</p>
+<div class="actions">
+<button class="primary" type="submit" name="action" value="logout">Yes, sign out of both</button>
+<button class="secondary" type="submit" name="action" value="stay">No, stay signed in to Malay Online Classes</button>
+</div>
+{% endif %}
+</form>
+{% endwith %}{% endblock %}

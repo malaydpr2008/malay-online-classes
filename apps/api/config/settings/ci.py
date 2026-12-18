@@ -35,6 +35,8 @@ MOC_ENFORCE_PROD_CHECKS = False
 YOUTUBE_FIXTURES = True  # E2E syncs the recorded playlist; never a real key in CI (007a R2)
 # E2E plays Telegram, posting updates to the webhook with this secret (020 R13)
 TELEGRAM_FAKE = True
+# E2E signs in through the fake requesting site /accounts/test-site/ (slice 026g)
+OIDC_TEST_SITE = True
 TELEGRAM_BOT_TOKEN = "0:fake"  # noqa: S105  (not a token: the fake never calls Telegram)
 TELEGRAM_WEBHOOK_SECRET = "ci-only-telegram-webhook-secret"  # noqa: S105
 SESSION_COOKIE_SECURE = False

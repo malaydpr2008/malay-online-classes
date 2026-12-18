@@ -1,0 +1,22 @@
+{% extends "idp/oidc/base.html" %}{% load oidc_pages %}
+{% block head_title %}{% oidc_lang as lang %}{% if lang == "hi" %}अनुमति दें?{% else %}Allow?{% endif %}{% endblock %}
+{% block content %}{% oidc_lang as lang %}
+<form method="post" action="{% url 'idp:oidc:authorization' %}">
+{% csrf_token %}{% for field in form %}{{ field.as_hidden }}{% endfor %}
+{% if lang == "hi" %}
+<h1>{{ client.name }} को अनुमति दें?</h1>
+<p>{{ client.name }} आपके मलय ऑनलाइन क्लासेस खाते से साइन इन करना चाहता है। उसे केवल आपका नाम, ईमेल और फ़ोटो मिलेगा।</p>
+<div class="actions">
+<button class="primary" type="submit" name="action" value="grant">अनुमति दें</button>
+<button class="secondary" type="submit" name="action" value="cancel">रद्द करें</button>
+</div>
+{% else %}
+<h1>Allow {{ client.name }}?</h1>
+<p>{{ client.name }} wants to sign you in with your Malay Online Classes account. It will receive only your name, email and photo.</p>
+<div class="actions">
+<button class="primary" type="submit" name="action" value="grant">Allow</button>
+<button class="secondary" type="submit" name="action" value="cancel">Cancel</button>
+</div>
+{% endif %}
+</form>
+{% endblock %}

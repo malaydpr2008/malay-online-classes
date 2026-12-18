@@ -11,6 +11,8 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: detect-private-key
+        # The sign-in provider's TEST-ONLY key for dev and CI (slice 026g); production refuses it.
+        exclude: ^apps/api/config/settings/oidc_test_key\.pem$
       - id: check-added-large-files
         args: ["--maxkb=500"]
         exclude: ^pnpm-lock\.yaml$

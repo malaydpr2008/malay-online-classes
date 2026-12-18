@@ -9,6 +9,8 @@ YOUTUBE_FIXTURES = env.bool("YOUTUBE_FIXTURES", default=not env("YOUTUBE_API_KEY
 # Dev never talks to the real bot: `manage.py telegram_fake` plays Telegram (slice 020 R13).
 TELEGRAM_FAKE = True
 TELEGRAM_BOT_TOKEN = "0:fake"  # noqa: S105
+# The fake requesting site for the shared sign-in, /accounts/test-site/ (slice 026g)
+OIDC_TEST_SITE = env.bool("OIDC_TEST_SITE", default=True)
 
 # Local E2E against the dev API posts many donation reports from one IP (slice 009).
 REST_FRAMEWORK = {
