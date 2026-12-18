@@ -57,6 +57,13 @@ export const ALL_ROUTES: Route[] = [
   { path: "/auth/verify", group: "account", needs: "none" },
   { path: "/auth/reset", group: "account", needs: "none" },
   { path: "/auth/error", group: "account", needs: "none" },
+  // 026g: the plain screen another site's sign-in shows (no header, footer or tab bar)
+  {
+    path: "/auth/login?next=%2Fidentity%2Fo%2Fauthorize%3Fclient_id%3Ddevsite%26response_type%3Dcode",
+    group: "account",
+    needs: "none",
+    name: "auth-login-site",
+  },
   { path: "/me", group: "account", needs: "learner" },
   { path: "/me/security", group: "account", needs: "learner" },
   { path: "/me/privacy", group: "account", needs: "learner" },

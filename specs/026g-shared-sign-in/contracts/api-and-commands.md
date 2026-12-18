@@ -12,14 +12,12 @@
 
 | Route | What |
 |---|---|
-| `/{locale}/auth/site?next=<authorize URL>` | Plain screen: the site's name, Google, "Continue with email" (password or code), "New here? Create your account" (`&mode=signup`) |
-| `/{locale}/auth/site/google?next=<authorize URL>` | Hand-off: "Opening Google…" and the headless provider POST with `callback_url=/auth/callback?next=<authorize URL>` |
-| `/{locale}/auth/code` | Enter the 6-digit code (main site; also used inside the plain screen) |
-| `/{locale}/auth/login` | Adds "Email me a code" |
+| `/{locale}/auth/login?next=<authorize URL>` | The plain screen (R11): the site's name, Google, email with password or "Email me a code", "New here? Create your account" |
+| `/{locale}/auth/site/google?next=<authorize URL>&provider=google` | Hand-off: "Opening Google…" and the headless provider POST with `callback_url=/auth/callback?next=<authorize URL>` |
+| `/{locale}/auth/login` | Everywhere: "Email me a code instead" and the code step; `?step=mfa` resumes a provider sign-in that waits for a staff 2FA code |
 | `/{locale}/auth/signup` | The password becomes optional |
 
-`next` passes `safeNext` (same-origin path) and must start with `/identity/o/authorize` on the plain screens;
-otherwise they show the main site's normal sign-in.
+`next` passes `safeNext` (same-origin path); the pages are plain only when it starts with `/identity/o/authorize?`.
 
 ## Settings and variables
 
@@ -28,7 +26,7 @@ otherwise they show the main site's normal sign-in.
 | `OIDC_PRIVATE_KEYS` | `.env` / prod env (**secret**) | base64 JSON list of keys (research R9); prod refuses empty or the test key |
 | `IDP_OIDC_*` | `config/settings/base.py` | `PRIVATE_KEYS` from the variable; `ADAPTER = "accounts.oidc.adapter.OIDCAdapter"`; `RATE_LIMITS` kept at the library's defaults |
 | `ACCOUNT_LOGIN_BY_CODE_*`, `ACCOUNT_SIGNUP_FIELDS` | base.py | research R4 |
-| `OIDC_TEST_SITE` | dev/CI only | `True` turns on `/accounts/test-site/` (the fake requesting site for tests); prod refuses it |
+| `OIDC_TEST_SITE` | dev (default on) and CI | `True` turns on `/accounts/test-site/`, the fake requesting site, which registers itself as `devsite`; prod refuses it |
 
 ## Management commands (run in production with `sudo hc-apps manage …`)
 

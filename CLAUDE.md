@@ -504,6 +504,25 @@ over everything else.
 - Staff menu Shreeji Tutorials: `setu.run_setu`, Super Admin only. `e2e/setu.spec.ts` is the only spec that turns "Who may open
   an institute".
 
+## Shared sign-in (slice 026g, `apps/api/accounts/oidc/`, home-cloud D26)
+- The main site is an **OpenID Connect provider** for our other sites (allauth `idp.oidc`): one Malay Online
+  Classes account works everywhere. A site receives only `sub`, `email` + `email_verified` (verified only), `name`,
+  `picture`, `locale` (`OIDCAdapter.get_claims`, a test holds the set). Issuer = `SITE_URL`; keys from
+  `OIDC_PRIVATE_KEYS` (prod refuses empty, the TEST-ONLY `oidc_test_key.pem`, and `OIDC_TEST_SITE`).
+- Sites are registered only with `manage.py oidc_site add|list|show|set-secret|remove` (exact https addresses,
+  secret from stdin, skip consent); keys with `oidc_key new`. Never through the admin.
+- `SharedAuthorizationView` checks the client and `redirect_uri` **before** any redirect (bad → 400 page), then
+  sends a signed-out visitor to `/{locale}/auth/login?next=<authorize URL>` (or the provider hand-off
+  `/auth/site/google`). Every outcome is one `oidc site=… user=… result=…` log line (`oidc/log.py`).
+- The plain screen is the normal auth pages: `SiteFlowCard` reads `next` and, for an authorize address, adds
+  `data-plain-screen`; one CSS rule in `globals.css` hides the shell. Site names come from
+  `GET /api/v1/auth/sites/{id}/`. Links between auth pages must keep `next`.
+- Sign-in by emailed code works everywhere (Q4); a password is optional at sign-up. New accounts note the site in
+  `ConsentRecord.via_site`. Legal version 1.1 carries the shared-account line.
+- Dev/CI: the fake site `/accounts/test-site/` (`OIDC_TEST_SITE`) registers itself as `devsite` and shows the
+  claims it got; `e2e/shared-sign-in.spec.ts` drives it. Caddy sends `/.well-known/openid-configuration`,
+  `/.well-known/jwks.json` and `/identity/*` to the API.
+
 ## Production and the server agent
 - The site runs on the Ubuntu server, built and operated from the private `malaydpr2008/home-cloud` repo (mostly by
   the server agent). **No boundaries between agents (home-cloud D22, owner 2026-12-04):** everything happens on this

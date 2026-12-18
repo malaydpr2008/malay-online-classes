@@ -17,8 +17,8 @@ There are no new tables of our own. The provider's tables come with `allauth.idp
 | `post_logout_redirect_uris` | Exact: `https://community.malayonlineclasses.in/` |
 | `skip_consent` | `True` for the owner's own sites (FR-003); `False` is the default for anything else |
 
-Validation: no wildcards, and only `https://` except `http://127.0.0.1`/`localhost` (refused in production by
-`oidc_site`). The id is a slug.
+Validation: exact addresses, no wildcards; `https://` required in production, `http://` allowed only outside
+production (`oidc_site` and `accounts.oidc.sites`). The id is a slug.
 
 ## Shared account: `accounts.User` (unchanged)
 

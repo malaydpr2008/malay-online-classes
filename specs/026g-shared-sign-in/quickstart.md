@@ -3,8 +3,7 @@
 ## Dev (the dev VM; `sudo hc-dev start`, `sudo hc-dev hub up`)
 
 1. `just dev-up && just migrate` (adds the provider tables and `ConsentRecord.via_site`).
-2. `just oidc-dev-site` registers the fake site `devsite` (idempotent; its secret is the dev-only
-   `OIDC_TEST_SITE_SECRET` from `.env.example`, set with `oidc_site add … --secret-stdin`).
+2. The fake site registers itself as `devsite` on first use (`OIDC_TEST_SITE`, on in dev and CI).
 3. Open `http://<dev VM>:8080/accounts/test-site/` → "Sign in" → plain screen naming "Dev site" → email code (Mailpit
    `just mail`) → back on the fake site, which shows the claims: exactly `sub, email, email_verified, name,
    locale` (+ `picture` with a photo).

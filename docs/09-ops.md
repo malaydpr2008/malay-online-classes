@@ -127,6 +127,17 @@ owner marks Shreeji Tutorials' own centre (staff page of the institute, or `sudo
 until then `/institute` shows no Register entry. `setup_site` ends with `setu_check_names`: a name used twice under
 `/institute` fails that step (an alert), changes nothing, and the new version stays.
 
+## Shared sign-in (slice 026g)
+- **Keys:** `OIDC_PRIVATE_KEYS` in the website's secrets (base64 of a JSON list of PEM keys with dates). Make one
+  with `sudo hc-apps manage oidc_key new` (prints the value once). To change keys: `oidc_key new --from-env`
+  (keeps the old one, so tokens already issued still check), deploy, and after a day
+  `oidc_key new --from-env --drop-before <date>`. Production refuses an empty value and the test key.
+- **Sites:** `sudo hc-apps manage oidc_site add <id> --name … --redirect https://… --logout https://…
+  --secret-stdin` (secret ≥ 32 characters, given to the other site's own secrets). `list`, `show`,
+  `set-secret`, `remove`.
+- **Logs:** one line per request, `oidc site=<id> user=<id> result=ok|refused reason=…`.
+- **Addresses served:** `/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/identity/o/*` (Caddy → API).
+
 ## Production files (slice 014)
 | What | Where |
 |---|---|

@@ -26,7 +26,8 @@ All facts read from the installed django-allauth **65.21.1** (`apps/api/.venv/..
   1. finds the `Client` and checks `redirect_uri` exactly against its list; if either is wrong, it answers with the
      plain error page (400) and no redirect (US3-1);
   2. puts the site's id in the session (`oidc_site`) so a new account can record it (R8);
-  3. redirects to the web's plain screen `/{locale}/auth/site?next=<authorize URL>`. The locale comes from
+  3. redirects to the web's sign-in page `/{locale}/auth/login?next=<authorize URL>`, shown as the plain screen
+     (R11). The locale comes from
      `ui_locales` (OIDC standard; `hi` → `/hi/...`), else the language cookie. With the Google hint (R3) it goes
      to `/{locale}/auth/site/google?next=…` instead.
 
@@ -64,7 +65,7 @@ All facts read from the installed django-allauth **65.21.1** (`apps/api/.venv/..
   (name, email, terms; no password needed). This keeps US2-1: a new member signs up and confirms the code.
 - **Rationale:** these are allauth's built-ins, and the owner chose "everywhere" (Q4).
 - Main-site changes (FR-015's only exception): "Email me a code" on `/auth/login`; the password on `/auth/signup`
-  becomes optional ("Add a password (optional)"); new `/auth/code` page. Accounts with a password keep using it.
+  becomes optional ("Password (optional)"); the code step lives inside the sign-in form (no new page). Accounts with a password keep using it.
 
 ## R5. What a site receives (FR-008)
 
@@ -125,14 +126,18 @@ All facts read from the installed django-allauth **65.21.1** (`apps/api/.venv/..
 
 ## R11. The plain screen for another site (FR-005)
 
-- **Decision:** a new route group `app/[locale]/(plain)/auth/site/` with a minimal layout (no header, footer or tab
-  bar; the logo, the language switch and "Signing in to **{site name}** with your Malay Online Classes account").
-  It reuses the existing auth form components: sign-in with password or code, sign-up, code, 2FA. Pages:
-  `/auth/site` (choose), `/auth/site/google` (hand-off, R3). The site's name comes from a new public endpoint
-  `GET /api/v1/auth/sites/{client_id}/` → `{id, name, url}` (404 for unknown), read from the `next` URL's
-  `client_id`. The main site's own `/auth/*` pages stay as they are, apart from R4.
-- **Rationale:** API first (constitution I). It adds nothing to the shell or the home JS budget, because the route
-  group is separate.
+- **Decision (as built):** no new route. The existing `/auth/login`, `/auth/signup`, `/auth/verify` and
+  `/auth/callback` pages read `next`; when it is the provider's authorize address, `SiteFlowCard` (a server
+  component) titles the card "Sign in to **{site}**" / "with your Malay Online Classes account", adds a link to
+  the other language and the terms line, and marks the page `data-plain-screen`. One CSS rule in `globals.css`
+  (`body:has(#main [data-plain-screen]) …`) hides everything next to `<main>` (header, footer, tab bar,
+  announcement, phone card). It is rendered on the server, so the menus never flash. The site's name comes from
+  `GET /api/v1/auth/sites/{client_id}/` → `{id, name, url}` (404 for unknown), read on the server. The hand-off for
+  Google is `/auth/site/google` (R3).
+- **Rationale:** API first (constitution I); it changes no shell component and adds nothing to any page's JS. The
+  member stays on the same pages, and the links between them keep `next`, so the whole flow stays plain.
+- **Alternative rejected:** a separate `(plain)` route group. It would still sit inside `LocaleDocument`, which
+  draws the shell for every route, and it would duplicate every auth page.
 
 ## R12. Tests (constitution III)
 
