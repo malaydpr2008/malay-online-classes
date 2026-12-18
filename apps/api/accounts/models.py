@@ -160,6 +160,8 @@ class ConsentRecord(AppendOnlyModel):
     source = models.CharField(max_length=16, choices=Source.choices)
     granted_at = models.DateTimeField(default=timezone.now)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    # The other site whose sign-in made this account (slice 026g); empty on the main site
+    via_site = models.CharField(max_length=100, blank=True, default="")
 
     class Meta:
         ordering = ["-granted_at"]

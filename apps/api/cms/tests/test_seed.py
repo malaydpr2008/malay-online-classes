@@ -5,7 +5,7 @@ from django.core.management import call_command
 from django.test import Client
 
 from cms.models import Footer, HomePage, LegalPage, NavigationMenu, StandardPage
-from cms.seed_content import plain_body
+from cms.seed_content import LEGAL_VERSION, plain_body
 
 pytestmark = pytest.mark.django_db
 
@@ -50,7 +50,7 @@ def test_seed_creates_home_legal_and_chrome_and_is_idempotent():
     assert hi["fallback"] is False
     assert hi["body"][0]["value"]["title"].startswith("अपनी भाषा")
     privacy = resolve("/legal/privacy", "hi")
-    assert privacy["page_type"] == "legal" and privacy["legal"]["version"] == "1.0"
+    assert privacy["page_type"] == "legal" and privacy["legal"]["version"] == LEGAL_VERSION
 
 
 def test_older_legal_texts_are_replaced_once_and_the_contact_page_is_added():
@@ -72,7 +72,7 @@ def test_older_legal_texts_are_replaced_once_and_the_contact_page_is_added():
     call_command("seed_cms")
     for locale, label in (("en", "Contact"), ("hi", "संपर्क")):
         privacy = resolve("/legal/privacy", locale)
-        assert privacy["legal"]["version"] == "1.0" and privacy["fallback"] is False
+        assert privacy["legal"]["version"] == LEGAL_VERSION and privacy["fallback"] is False
         text = str(privacy["body"])
         assert "Telegram" in text and "mailto:support@malayonlineclasses.in" in text
         assert "Draft" not in text and "Draft" not in str(resolve("/legal/terms", locale)["body"])
@@ -87,6 +87,24 @@ def test_older_legal_texts_are_replaced_once_and_the_contact_page_is_added():
     page.save_revision().publish()
     call_command("seed_cms")  # the same version: staff's words stay
     assert "Staff wrote this" in str(resolve("/legal/privacy")["body"])
+
+
+def test_the_shared_account_line_reaches_a_site_on_version_1_0():
+    """Slice 026g (FR-014, Q3): the 1.0 texts are replaced once by 1.1 with the approved line."""
+    call_command("seed_cms")
+    for page in LegalPage.objects.all():
+        page.version = "1.0"
+        page.save_revision().publish()
+    call_command("seed_cms")
+    lines = {
+        "en": "One account works on all Malay Online Classes sites.",
+        "hi": "एक खाता मलय ऑनलाइन क्लासेस की सभी साइटों पर चलता है।",
+    }
+    for locale, line in lines.items():
+        for slug in ("terms", "privacy"):
+            page = resolve(f"/legal/{slug}", locale)
+            assert page["legal"]["version"] == "1.1"
+            assert line in str(page["body"])
 
 
 def test_force_resets_an_edited_home(django_user_model):

@@ -84,7 +84,16 @@ def on_signed_up(request: Any, user: User, **kwargs: Any) -> None:
         privacy_version=settings.LEGAL_PRIVACY_VERSION,
         source=source,
         ip_address=client_ip(request),
+        via_site=_via_site(request),
     )
+
+
+def _via_site(request: Any) -> str:
+    """The site whose sign-in started here (set by accounts.oidc.views; slice 026g)."""
+    session = getattr(request, "session", None)
+    if session is None:
+        return ""
+    return str(session.pop("oidc_site", "") or "")[:100]
 
 
 # ── audit trail ─────────────────────────────────────────────────────────────────────────────

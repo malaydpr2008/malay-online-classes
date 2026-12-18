@@ -754,6 +754,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/_allauth/{client}/v1/auth/code/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request login code
+         * @description Request a "special" login code that is sent to the user by email.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The type of client accessing the API. */
+                    client: components["parameters"]["Client"];
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["RequestLoginCode"];
+            responses: {
+                /** @description An input error occurred. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuthenticationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_allauth/{client}/v1/auth/code/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend login code
+         * @description Requests a new login code.
+         *     Requires `ACCOUNT_LOGIN_BY_CODE_SUPPORTS_RESEND = True`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Session token. Only needed when `client` is equal to `app`. */
+                    "X-Session-Token"?: components["parameters"]["SessionToken"];
+                };
+                path: {
+                    /** @description The type of client accessing the API. */
+                    client: components["parameters"]["Client"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["StatusOK"];
+                /** @description Conflict. The login verification (by code) flow is not pending. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConflictResponse"];
+                    };
+                };
+                429: components["responses"]["TooManyRequests"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/_allauth/{client}/v1/auth/email/verify": {
         parameters: {
             query?: never;
@@ -2197,7 +2296,7 @@ export interface components {
             status: 410;
         };
         Signup: components["schemas"]["BaseSignup"] & {
-            password: components["schemas"]["Password"];
+            password?: components["schemas"]["Password"];
         };
         /** @description Configuration of the Django `allauth.socialaccount` app. */
         SocialAccountConfiguration: {

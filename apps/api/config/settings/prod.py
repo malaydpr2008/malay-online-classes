@@ -11,7 +11,10 @@ from .base import (
     EMAIL_BACKEND,
     EMAIL_HOST,
     ENABLE_DUMMY_SOCIAL,
+    IDP_OIDC_PRIVATE_KEYS,
     MFA_ENCRYPTION_KEY,
+    OIDC_TEST_KEY_FILE,
+    OIDC_TEST_SITE,
     SECRET_KEY,
     SITE_URL,
     TUSD_HOOK_SECRET,
@@ -45,6 +48,9 @@ _errors = production_settings_errors(
     celery_broker_url=CELERY_BROKER_URL,
     session_cookie_secure=SESSION_COOKIE_SECURE,
     csrf_cookie_secure=CSRF_COOKIE_SECURE,
+    oidc_private_keys=IDP_OIDC_PRIVATE_KEYS,
+    oidc_test_key_pem=OIDC_TEST_KEY_FILE.read_text(),
+    oidc_test_site=OIDC_TEST_SITE,
 )
 if _errors:
     raise ImproperlyConfigured("Unsafe production settings:\n- " + "\n- ".join(_errors))

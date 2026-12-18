@@ -553,3 +553,11 @@
 [data-gallery-filter]:has(input[value="game-dev"]:checked) [data-program]:not([data-program="game-dev"]) {
   display: none;
 }
+
+/* ── Shared sign-in (slice 026g, FR-005) ─────────────────────────────────────────────────────
+   When another site is signing a member in, the auth page carries `data-plain-screen`: everything
+   next to <main> (skip link, announcement, header, phone card, footer, tab bar, staff links) hides. */
+body:has(#main [data-plain-screen]) #main ~ *,
+body:has(#main [data-plain-screen]) *:has(~ #main) {
+  display: none;
+}

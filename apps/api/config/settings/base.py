@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.facebook",
     "allauth.mfa",
     "allauth.headless",
+    "allauth.idp.oidc",  # the shared sign-in for the owner's other sites (slice 026g)
     "core",
     "accounts",
     # CMS (slice 002): Wagtail headless — admin at /cms-admin/, content via /api/v1/cms/
@@ -217,6 +218,7 @@ REST_FRAMEWORK = {
         "setu_join": "20/hour",  # looking at a slip and using it: ten slips, or twenty guesses
         "setu_code": "6/hour",  # codes a head may ask for
         "check": "30/hour",  # slice 026: the public check of a paper, by address
+        "oidc_site": "60/min",  # slice 026g: the plain screen asks once per sign-in
     },
 }
 
@@ -443,8 +445,8 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL", default="Malay Online Classes <no-reply@malayonlineclasses.local>"
 )
-LEGAL_TERMS_VERSION = env("LEGAL_TERMS_VERSION", default="1.0")
-LEGAL_PRIVACY_VERSION = env("LEGAL_PRIVACY_VERSION", default="1.0")
+LEGAL_TERMS_VERSION = env("LEGAL_TERMS_VERSION", default="1.1")  # = cms.seed_content.LEGAL_VERSION
+LEGAL_PRIVACY_VERSION = env("LEGAL_PRIVACY_VERSION", default="1.1")
 EXPORTS_ROOT = env("EXPORTS_ROOT", default=str(BASE_DIR / "exports"))
 ACCOUNT_DELETION_GRACE_DAYS = 30  # sign in before then to cancel (spec US5)
 
@@ -453,7 +455,11 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = ""  # subjects already name the brand
 ACCOUNT_SIGNUP_FORM_CLASS = "accounts.forms.SignupForm"
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+# Q4 (slice 026g): the password is optional; members may sign in by an emailed code instead
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1"]
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+ACCOUNT_LOGIN_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_LOGIN_BY_CODE_MAX_ATTEMPTS = 5
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
@@ -516,6 +522,28 @@ HEADLESS_FRONTEND_URLS = {
 AUDITLOG_INCLUDE_TRACKING_MODELS = ({"model": "accounts.User", "m2m_fields": ["groups"]},)
 
 LOGIN_URL = "/auth/login"
+
+# ── Shared sign-in (slice 026g, specs/026g-shared-sign-in/research.md) ──────────────────────
+# The main site is the OpenID Connect provider for the owner's other sites. Keys: OIDC_PRIVATE_KEYS
+# (base64 of a JSON list, research R9); dev and CI use the TEST-ONLY key, which production refuses.
+OIDC_TEST_KEY_FILE = BASE_DIR / "config" / "settings" / "oidc_test_key.pem"
+OIDC_PRIVATE_KEYS_RAW = env("OIDC_PRIVATE_KEYS", default="")
+
+
+def _oidc_keys(raw: str) -> list[dict]:
+    import base64
+    import json
+
+    if raw:
+        return list(json.loads(base64.b64decode(raw)))
+    return [{"pem": OIDC_TEST_KEY_FILE.read_text(), "issued_at": "2026-12-18T00:00:00Z"}]
+
+
+IDP_OIDC_PRIVATE_KEYS = _oidc_keys(OIDC_PRIVATE_KEYS_RAW)
+IDP_OIDC_ADAPTER = "accounts.oidc.adapter.OIDCAdapter"
+OIDC_TEST_SITE = env.bool("OIDC_TEST_SITE", default=False)  # /accounts/test-site/, dev and CI only
+OIDC_TEST_SITE_SECRET = env("OIDC_TEST_SITE_SECRET", default="")
+OIDC_TEST_SITE_INTERNAL = env("OIDC_TEST_SITE_INTERNAL", default="http://127.0.0.1:8000")
 
 
 # ── CMS (slice 002; specs/002-cms-core-home/research.md) ─────────────────────────────────────

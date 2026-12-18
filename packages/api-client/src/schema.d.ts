@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/auth/sites/{client_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The name of a site that may use the shared sign-in, for the plain screen (FR-005). */
+        get: operations["auth_site_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/blog/": {
         parameters: {
             query?: never;
@@ -5757,6 +5774,11 @@ export interface components {
             navigation: components["schemas"]["Link"][];
             settings: components["schemas"]["SiteSettings"];
         };
+        SiteInfo: {
+            id: string;
+            name: string;
+            url: string;
+        };
         SitemapEntry: {
             /** Format: date-time */
             lastmod: string | null;
@@ -6392,6 +6414,34 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_site_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteInfo"];
+                };
+            };
+            /** @description Unknown site */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     blog_home: {
         parameters: {
             query?: {

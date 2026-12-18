@@ -138,6 +138,15 @@ institute.
   No role has it: only a Super Admin. They see states and totals, never who works in an institute.
 - Who may apply: our staff, until the Super Admin opens it to every member.
 
+## Shared sign-in (built, slice 026g; `specs/026g-shared-sign-in/`)
+- **Which sites may ask:** only sites registered by the server's operator with `manage.py oidc_site add` (exact
+  https return addresses, a secret). There is no admin page for it; staff roles grant nothing here.
+- **What a site receives:** the member's id (`sub`), email (only when verified), name, photo address and language.
+  Never roles, phone, profile answers, progress or any staff flag.
+- **Who gets through:** any active member. A blocked or deleted account gets no code; a site never learns why.
+  Staff with 2FA still pass it on the main site first.
+- Signing out on a site asks whether to leave Malay Online Classes too.
+
 ## Admin 2FA policy ([ADR-0006](adr/0006-admin-2fa-policy.md))
 `/admin/` (and, from slice 002, the Wagtail admin) opens only when **all** of these hold:
 

@@ -92,8 +92,8 @@
       "subtitle": "Save your progress, comment and get personalised learning.",
       "fullName": "Full name",
       "email": "Email address",
-      "password": "Password",
-      "passwordHint": "At least 10 characters. Avoid common words and your name.",
+      "password": "Password (optional)",
+      "passwordHint": "At least 10 characters. Or leave it empty and sign in with a code we email you.",
       "acceptTerms": "I accept the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
@@ -123,7 +123,16 @@
       "twoFactorBody": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
       "twoFactorCode": "Authentication code",
       "twoFactorSubmit": "Verify",
-      "staffNotice": "Staff areas need two-step verification."
+      "staffNotice": "Staff areas need two-step verification.",
+      "emailCode": "Email me a code instead",
+      "emailNeeded": "Enter your email first.",
+      "codeTitle": "Check your email",
+      "codeBody": "If an account uses {email}, we have sent it a 6-digit code. It works for 15 minutes.",
+      "code": "6-digit code",
+      "codeSubmit": "Sign in",
+      "codeNew": "New here?",
+      "codeSignUp": "Create your account",
+      "codeOtherEmail": "Use a different email"
     },
     "reset": {
       "title": "Reset your password",
@@ -167,6 +176,16 @@
       "errorBodySite": "Something went wrong between our site and the sign-in provider. It wasn't anything you did. Please try again later or use your email instead.",
       "tryAgain": "Try again",
       "useEmail": "Sign in with email"
+    },
+    "site": {
+      "title": "Sign in to {site}",
+      "signupTitle": "Join {site}",
+      "subtitle": "with your Malay Online Classes account",
+      "unknown": "another site",
+      "terms": "One account works on all Malay Online Classes sites. Each site receives only your name, email and photo.",
+      "switchLanguage": "हिन्दी",
+      "openingGoogle": "Opening Google…",
+      "continue": "Continue"
     }
   },
   "me": {

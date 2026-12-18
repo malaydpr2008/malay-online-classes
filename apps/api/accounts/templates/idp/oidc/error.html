@@ -1,0 +1,13 @@
+{% extends "idp/oidc/base.html" %}{% load oidc_pages %}
+{% block head_title %}{% oidc_lang as lang %}{% if lang == "hi" %}यह साइन-इन लिंक मान्य नहीं है{% else %}This sign-in link isn't valid{% endif %}{% endblock %}
+{% block content %}{% oidc_lang as lang %}
+{% if lang == "hi" %}
+<h1>यह साइन-इन लिंक मान्य नहीं है</h1>
+<p>जिस साइट से आप आए हैं, वह इस तरह साइन इन नहीं करा सकती। उस साइट पर वापस जाकर फिर से कोशिश करें।</p>
+<div class="actions"><a class="button secondary" href="/hi">मलय ऑनलाइन क्लासेस पर जाएँ</a></div>
+{% else %}
+<h1>This sign-in link isn't valid</h1>
+<p>The site you came from can't sign you in this way. Go back to that site and try again.</p>
+<div class="actions"><a class="button secondary" href="/">Go to Malay Online Classes</a></div>
+{% endif %}
+{% endblock %}

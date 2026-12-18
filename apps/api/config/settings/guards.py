@@ -44,8 +44,22 @@ def _production_only_errors(
     celery_broker_url: str | None,
     session_cookie_secure: bool | None,
     csrf_cookie_secure: bool | None,
+    oidc_private_keys: list[dict] | None = None,
+    oidc_test_key_pem: str | None = None,
+    oidc_test_site: bool | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    if oidc_private_keys is not None:
+        pems = [str(k.get("pem", "")).strip() for k in oidc_private_keys]
+        if not pems:
+            errors.append("OIDC_PRIVATE_KEYS must hold the sign-in provider's key (slice 026g).")
+        elif oidc_test_key_pem and oidc_test_key_pem.strip() in pems:
+            errors.append(
+                "OIDC_PRIVATE_KEYS must be set to a real key; the TEST-ONLY key is refused "
+                "(manage.py oidc_key new)."
+            )
+    if oidc_test_site:
+        errors.append("OIDC_TEST_SITE must be off in production (it is a test page).")
     if email_host is not None and _is_test_mail_host(email_host):
         errors.append(
             f"EMAIL_URL must point to a real SMTP service in production (host {email_host})."
@@ -97,6 +111,9 @@ def production_settings_errors(
     celery_broker_url: str | None = None,
     session_cookie_secure: bool | None = None,
     csrf_cookie_secure: bool | None = None,
+    oidc_private_keys: list[dict] | None = None,
+    oidc_test_key_pem: str | None = None,
+    oidc_test_site: bool | None = None,
 ) -> list[str]:
     """Errors that must stop a production(-like) server from starting.
 
@@ -123,6 +140,9 @@ def production_settings_errors(
             celery_broker_url=celery_broker_url,
             session_cookie_secure=session_cookie_secure,
             csrf_cookie_secure=csrf_cookie_secure,
+            oidc_private_keys=oidc_private_keys,
+            oidc_test_key_pem=oidc_test_key_pem,
+            oidc_test_site=oidc_test_site,
         )
     if debug:
         errors.append("DEBUG must be False in production (DJANGO_DEBUG).")

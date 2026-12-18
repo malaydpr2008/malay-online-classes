@@ -27,7 +27,7 @@
 		respond 404
 	}
 
-	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/*
+	@api path /api/* /_allauth/* /accounts/* /admin/* /cms-admin/* /static/* /.well-known/openid-configuration /.well-known/jwks.json /identity/*
 	handle @api {
 		reverse_proxy api:8000
 	}

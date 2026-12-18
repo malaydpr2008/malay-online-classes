@@ -83,9 +83,14 @@ export function SocialCallback() {
     if (failed) return;
     getSession().then((result) => {
       if (result.status === 200 && result.user) return finish(result, next);
+      // staff with 2FA: the provider sign-in waits for the code (slice 026g, FR-007)
+      if (result.pendingFlow === "mfa_authenticate") {
+        router.replace({ pathname: "/auth/login", query: { next, step: "mfa" } });
+        return;
+      }
       setState(result.pendingFlow === "provider_signup" ? "needEmail" : "error");
     });
-  }, [failed, next]);
+  }, [failed, next, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
