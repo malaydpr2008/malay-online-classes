@@ -6,6 +6,11 @@ describe("safeNext (no open redirects)", () => {
     ["/me", "/me"],
     ["/hi/courses?x=1#top", "/hi/courses?x=1#top"],
     ["/admin/", "/admin/"],
+    // 026g: the shared sign-in returns to the provider's authorize address with its whole query.
+    [
+      "/identity/o/authorize?client_id=community&redirect_uri=https%3A%2F%2Fc.example%2Fcb&response_type=code&scope=openid+email&state=s1&nonce=n1",
+      "/identity/o/authorize?client_id=community&redirect_uri=https%3A%2F%2Fc.example%2Fcb&response_type=code&scope=openid+email&state=s1&nonce=n1",
+    ],
   ])("allows same-origin path %s", (input, expected) => {
     expect(safeNext(input)).toBe(expected);
   });
