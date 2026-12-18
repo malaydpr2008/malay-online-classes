@@ -47,10 +47,21 @@ Date: 2026-12-18. Branch `026g-shared-sign-in`, PR #63. Server request: home-clo
     signed in" still showed the member there.
   - The wrong-code step waits for the first code email: emails leave through a queue, so a late first email was
     read as the second code.
-- Final run: see the PR's checks (merged only when green).
+- Final PR run: all green. Merged 2026-12-18; the push run on `main` passed and the server deployed it.
 
 ## Before merging
 
 Production refuses to start without `OIDC_PRIVATE_KEYS`. home-cloud R34 (PR #63 there, merged) makes
 `infra/apps/apply.sh` create the key. It must run on the server (`sudo infra/apps/apply.sh`, then
 `sudo hc-apps env`) **before** this PR merges, or the next deploy fails its health check and rolls back.
+
+Done: `apply.sh` made the key on 2026-12-18 before the merge.
+
+## Live (2026-12-18)
+
+| Check | Result |
+|---|---|
+| `https://malayonlineclasses.in/.well-known/openid-configuration` | 200, issuer `https://malayonlineclasses.in` |
+| `/.well-known/jwks.json` | 1 key (the production key, not the test key: production refuses that) |
+| Unknown site at `/identity/o/authorize` | 400, no redirect |
+| `/accounts/test-site/` | 404 (the fake site is off in production) |
