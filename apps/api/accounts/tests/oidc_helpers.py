@@ -25,7 +25,7 @@ def make_site(site_id: str = "community", *, outside: bool = False, secret: str 
     site.type = Site.Type.CONFIDENTIAL
     site.skip_consent = not outside
     site.set_scopes(SCOPES)
-    site.set_grant_types([Site.GrantType.AUTHORIZATION_CODE])
+    site.set_grant_types([Site.GrantType.AUTHORIZATION_CODE, Site.GrantType.REFRESH_TOKEN])
     site.set_response_types(["code"])
     site.set_redirect_uris([REDIRECT])
     site.set_post_logout_redirect_uris([LOGOUT])
@@ -94,3 +94,11 @@ def id_claims(client: Client, id_token: str, site_id: str = "community") -> dict
 
 def userinfo(client: Client, access_token: str) -> Any:
     return client.get("/identity/o/api/userinfo", HTTP_AUTHORIZATION=f"Bearer {access_token}")
+
+
+def refresh(client: Client, refresh_token: str) -> Any:
+    return client.post(
+        "/identity/o/api/token",
+        {"grant_type": "refresh_token", "refresh_token": refresh_token},
+        HTTP_AUTHORIZATION=basic(),
+    )

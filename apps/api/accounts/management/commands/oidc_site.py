@@ -66,7 +66,10 @@ class Command(BaseCommand):
         client.type = Client.Type.CONFIDENTIAL
         client.skip_consent = not options["outside"]
         client.set_scopes(SCOPES)
-        client.set_grant_types([Client.GrantType.AUTHORIZATION_CODE])
+        # Sites check the member is still allowed in with the refresh grant (community spec 007).
+        client.set_grant_types(
+            [Client.GrantType.AUTHORIZATION_CODE, Client.GrantType.REFRESH_TOKEN]
+        )
         client.set_response_types(["code"])
         client.set_redirect_uris(redirects)
         client.set_post_logout_redirect_uris(logouts)
