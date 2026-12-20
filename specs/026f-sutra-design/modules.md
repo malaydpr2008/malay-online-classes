@@ -654,10 +654,11 @@ weak spots, and this round fixes them. Research: R19.
    wording and adds where else the email might be; new `#signin-site` draws the plain "Sign in to Community" page and
    the sign-out question.
 
-### For the owner to decide
+### Decided by the owner
 
-- **Code first or password first on Sign in.** The live page asks for email and password, with "Email me a code
-  instead" under it. Sutra proposes Google, then email with a code, then "Use my password". Both work with 026g.
+- **Code first on Sign in** (owner, 2026-12-20: "Code first"). The live page asks for email and password, with "Email
+  me a code instead" under it; Sutra's Sign in leads with Google, then one email field that sends a code, then "Use my
+  password". Both work with 026g; only the order on the page changes.
 
 ### For the build
 
