@@ -16,7 +16,7 @@ const TABS = [
 ] as const;
 
 const itemClass =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.8125rem] leading-tight font-medium";
+  "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-center text-[0.8125rem] leading-tight font-medium [overflow-wrap:anywhere]";
 
 /**
  * Bottom tab bar for ≤ 768 px — mirrors the future mobile app's navigation. Labels 13 px (026b FR-007); the

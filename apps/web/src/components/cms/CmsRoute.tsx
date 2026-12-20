@@ -55,9 +55,7 @@ export async function CmsRoute({ page, path, locale }: { page: CmsPage; path: st
         afterFirst={page.page_type === "institute" ? <InstituteDoor locale={locale} /> : undefined}
       />
       <EditMark pageId={page.page_id} />
-      {institute && (
-        <InstituteWhatsApp href={page.institute?.whatsapp_href} />
-      )}
+      {institute && <InstituteWhatsApp href={page.institute?.whatsapp_href} />}
       <JsonLd
         data={
           home

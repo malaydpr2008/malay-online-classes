@@ -25,7 +25,10 @@ test.describe("desktop header in groups (US1)", () => {
     await page.setViewportSize({ width: 1024, height: 800 });
   });
 
-  test("Learn opens by keyboard, tabs through its links, closes on Esc back to its button", async ({ page }) => {
+  test("Learn opens by keyboard, tabs through its links, closes on Esc back to its button", async ({
+    page,
+    browserName,
+  }) => {
     await ready(page, "/");
     const nav = header(page, en);
     const learn = nav.getByRole("button", { name: en.nav.learn });
@@ -37,9 +40,12 @@ test.describe("desktop header in groups (US1)", () => {
     await expect(panel.getByRole("link", { name: en.nav.courses })).toBeVisible();
     await expect(panel.getByRole("link", { name: en.nav.answers })).toBeVisible();
 
-    // the panel's links follow its button in the tab order (US1-2)
-    await page.keyboard.press("Tab");
-    await expect(panel.getByRole("link").first()).toBeFocused();
+    // the panel's links follow its button in the tab order (US1-2); WebKit tabs only to controls unless the
+    // reader turns on "Tab to links", so the order is checked in Chromium
+    if (browserName !== "webkit") {
+      await page.keyboard.press("Tab");
+      await expect(panel.getByRole("link").first()).toBeFocused();
+    }
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(learn).toBeFocused();
@@ -82,7 +88,7 @@ test.describe("desktop header in groups (US1)", () => {
     await ready(page, "/");
     await page.getByRole("button", { name: en.display.label }).click();
     const display = page.getByRole("dialog", { name: en.display.label });
-    await expect(display.getByRole("radio", { name: en.textSize.lg })).toBeVisible();
+    await expect(display.getByRole("radio", { name: en.textSize.lg, exact: true })).toBeVisible();
     await expect(display.getByRole("radio", { name: en.theme.dark })).toBeVisible();
     expect(await seriousAxe(page)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -128,6 +134,7 @@ test.describe("phone (US1, US3)", () => {
       ]);
       await expect(menu.getByRole("region", { name: m.nav.learn }).getByRole("link")).toHaveText([
         m.nav.courses,
+        m.nav.paths, // the CI stack publishes a learning path (seed_courses)
         m.nav.answers,
       ]);
       await expect(menu.getByRole("radio", { name: m.textSize.xl })).toBeVisible();
