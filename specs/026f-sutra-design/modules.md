@@ -629,3 +629,43 @@ goal progress #25 and the supporters wall #35); `donate/tell-us` is the optional
   rules; the changes are class names, the grid spans and the new band style for the answer.
 - New small parts: the UPI ID row (`.w11id`), the wall rows (`.w11wall`) and the answer band (`.w11ok` with an amber
   variant).
+
+## 12. Polish round: covers, states, motion and the shared sign-in
+
+**Asked**: 2026-12-20, by the owner: "i want you to improve our new ui more". A fresh look at all 75 screens found four
+weak spots, and this round fixes them. Research: R19.
+
+1. **Covers looked like empty colour blocks.** Every course already has a 16:9 cover picture, but the mockups drew a
+   flat pastel box with the title typed into it, and then the title again underneath. Now covers are drawn as
+   pictures (stand-ins with a subject motif, since the real ones are uploaded by staff), the title appears once under
+   them, and the picture carries only small labels: the length bottom right, हिंदी top left for Hindi courses, and a
+   thin progress line along the bottom edge once started. The course page shows the cover with the trailer's play
+   button; the home page leans a few covers into the right of the first tile on a computer; learning paths, Answers,
+   the blog and My learning use small covers in their rows. Screens: `#home`, `#home-learner`, `#catalog`, `#course`,
+   `#answers`, `#blog`, `#blog-article`, `#mylearning`.
+2. **No waits or failures were drawn.** New screen `#states`: a page skeleton after 1 second, a spinner for one part,
+   an empty list with one next step, a failure with Try again, an offline line, a field error and the note after a
+   change, with Undo where it can be undone.
+3. **No rules for depth and movement.** New screen `#motion`: four heights (flat, lifts on hover, floating, over the
+   page), the times for each move, and what changes when reduce motion is on. Course cards and the featured article
+   now lift slightly on hover, and buttons press in.
+4. **Sign-in screens predated 026g.** `#signin` now puts Google first and then one email field that sends a code, with
+   "Use my password" for people who have one; `#signup` folds the password away as optional; `#auth-codes` uses the live
+   wording and adds where else the email might be; new `#signin-site` draws the plain "Sign in to Community" page and
+   the sign-out question.
+
+### For the owner to decide
+
+- **Code first or password first on Sign in.** The live page asks for email and password, with "Email me a code
+  instead" under it. Sutra proposes Google, then email with a code, then "Use my password". Both work with 026g.
+
+### For the build
+
+- Covers: `next/image` with the course's own cover and `cover_alt`; the stand-in art in the mockup is only for drawing.
+  Paths without a cover fall back to the subject colour with its motif.
+- States: reuse `Skeleton` and `EmptyState`; add a `Toast` and an offline line; the skeleton waits 1 second before
+  showing.
+- Motion: put the times and curves in CSS variables (`--dur-press: 100ms`, `--dur-hover: 150ms`, `--dur-open: 250ms`,
+  `--dur-close: 200ms`) and honour `prefers-reduced-motion`.
+- Sign-in: copy is already in `messages/*.json` (`auth.login.*`, `auth.signup.*`, `auth.site.*`); only the order on
+  the Sign in page would change.
