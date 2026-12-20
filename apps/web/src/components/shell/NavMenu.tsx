@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { entryActive, isActivePath, type NavEntry, type NavItem } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -58,10 +57,14 @@ export function NavMenu({ entries, classes }: { entries: NavEntry[]; classes: Na
               // the browser keeps the open state; screen readers and the chevron read it from here (FR-002)
               aria-expanded={open === id}
               data-nav-group={entry.key}
-              className={`${topClass} ${tone(active || open === id)} [&[aria-expanded=true]>svg]:rotate-180`}
+              className={`${topClass} ${tone(active || open === id)} [&[aria-expanded=true]>span]:-rotate-135`}
             >
               {entry.label}
-              <ChevronDown aria-hidden="true" className="size-4 transition-transform" />
+              {/* a CSS chevron: an icon import would cost every page ~250 B (home JS budget) */}
+              <span
+                aria-hidden="true"
+                className="ms-1 mb-1 size-2 rotate-45 border-e-2 border-b-2 border-current transition-transform"
+              />
             </button>
             <div
               id={id}
