@@ -288,3 +288,25 @@ Read on 2026-12-16 for [modules.md §11](modules.md#11-donate-and-certificate-ch
   Android, one button per app on an iPhone, the QR drawn dark on white and folded on phones, Copy for the UPI ID,
   suggested amounts from Site settings, and a supporters wall that never shows an amount. Taken as they are: Sutra
   changes only the layout around them.
+
+## R19. Polish round: covers, states, motion and the shared sign-in (round 3)
+
+Read on 2026-12-20 for [modules.md §12](modules.md#12-polish-round-covers-states-motion-and-the-shared-sign-in).
+
+- **Repo facts.** Every course has a required 16:9 cover of at least 1600 by 900 pixels with its own alt text
+  (`apps/api/courses/models.py`, `CoursePage.cover`); learning paths have an optional cover; teachers have an optional
+  photo; videos have posters. The web kit already has `Skeleton`, `EmptyState` and line illustrations
+  (`apps/web/src/components/ui/`). Slice 026g is live: sign-in by a 6-digit email code with no password, an optional
+  password on sign-up, and a plain "Sign in to {site}" page for our other sites (`specs/026g-shared-sign-in/spec.md`,
+  `messages/en.json` `auth.login.emailCode`, `auth.site.*`). Taken: covers drawn as real 16:9 pictures, and the three
+  sign-in screens brought in line with 026g.
+- **Nielsen Norman Group, skeleton screens** (https://nngroup.com/articles/skeleton-screens/): skeletons for whole-page
+  loads of under about 10 seconds, a spinner for one module, nothing for loads under 1 second; the skeleton mirrors the
+  real layout (image blocks, title lines), not just a frame; a gentle shimmer at most. Taken: the states screen.
+- **Nielsen Norman Group, passwordless accounts** (https://www.nngroup.com/articles/passwordless-accounts/): don't force
+  a password but let people add one; set expectations about waiting; emailed codes can land in spam. Taken: code-first
+  sign-in, "Add a password (optional)", and a Spam hint on the code screen.
+- **Atlassian Design System, applying motion** (https://atlassian.design/foundations/motion/applying-motion): 100 ms
+  for presses, 150 ms for hovers and small entrances, 200 to 250 ms for dialogs, 400 ms for page-level; exits shorter
+  than entrances; ease-out in, ease-in out; animate only transform and opacity; errors, confirmations and focus with no
+  delay. Taken: the depth and motion screen.
