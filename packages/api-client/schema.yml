@@ -10899,12 +10899,15 @@ components:
           - $ref: '#/components/schemas/PartnerInstitute'
           - type: 'null'
           description: Null when no partner institute is recorded
+        sections:
+          $ref: '#/components/schemas/SiteSections'
       required:
       - announcement
       - cards
       - footer
       - institute
       - navigation
+      - sections
       - settings
     SiteInfo:
       type: object
@@ -10919,6 +10922,24 @@ components:
       - id
       - name
       - url
+    SiteSections:
+      type: object
+      description: 'True when the section has something public (slice 026b): the menus
+        leave empty ones out.'
+      properties:
+        courses:
+          type: boolean
+        paths:
+          type: boolean
+        answers:
+          type: boolean
+        blog:
+          type: boolean
+      required:
+      - answers
+      - blog
+      - courses
+      - paths
     SiteSettings:
       type: object
       properties:

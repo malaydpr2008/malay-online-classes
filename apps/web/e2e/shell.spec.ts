@@ -79,8 +79,11 @@ test.describe("theme", () => {
     const context = await browser.newContext({ colorScheme: "dark" });
     const page = await context.newPage();
     await gotoReady(page, "/");
+    // the theme lives in the phone Menu's Settings and the desktop Display panel (026b)
     if (isMobile(page)) {
       await page.getByRole("button", { name: en.common.menu }).click();
+    } else {
+      await page.getByRole("button", { name: en.display.label }).click();
     }
     await page.getByRole("radio", { name: en.theme.light }).first().check();
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);

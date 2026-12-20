@@ -1,6 +1,6 @@
 {% extends "account/email/base_message.txt" %}{% block content %}{% load i18n %}{% get_current_language as lang %}{% if lang == "hi" %}आपने पूछा था: "{{ asked }}"
 
-हमने इसका वीडियो उत्तर प्रकाशित कर दिया है: {{ title }}
+हमने इसका वीडियो जवाब प्रकाशित कर दिया है: {{ title }}
 
 उत्तर देखें: {{ url }}{% else %}You asked: "{{ asked }}"
 

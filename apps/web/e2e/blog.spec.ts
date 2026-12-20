@@ -136,12 +136,13 @@ test("a Visitor is invited to sign in; a reader likes and comments on an article
 
 // T044: the CI stack publishes the blog (seed_blog). Hiding while it is a draft is covered by the API tests
 // (blog/tests/test_home_and_nav.py), so parallel E2E never races on shared state.
-test("desktop: the header lists Blog right after Answers", async ({ page }) => {
+test("desktop: the header lists Blog right after the Learn group", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  const links = page.getByRole("banner").getByRole("navigation", { name: en.nav.primaryLabel }).getByRole("link");
-  const names = await links.allTextContents();
-  expect(names.indexOf("Blog")).toBe(names.indexOf("Answers") + 1);
+  // 026b: Courses and Answers sit in Learn; Blog stays a plain link until Scriptures joins it in Read
+  const nav = page.getByRole("banner").getByRole("navigation", { name: en.nav.primaryLabel });
+  const learnThenBlog = nav.locator("li:has(> button) + li > a");
+  await expect(learnThenBlog).toHaveText("Blog");
   await expect(page.getByRole("banner").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute(
     "href",
     "/blog",

@@ -15,6 +15,7 @@ const CLIENT_NAMESPACES = [
   "common",
   "nav",
   "theme",
+  "textSize",
   "language",
   // footer strings are only needed client-side by the dev status badge
   ...(process.env.NEXT_PUBLIC_SHOW_DEV_STATUS === "true" ? ["footer"] : []),

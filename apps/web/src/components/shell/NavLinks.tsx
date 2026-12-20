@@ -25,11 +25,12 @@ export function NavLinks({
           <li key={item.href}>
             <LinkTag
               href={item.href}
+              {...(item.prefetch === false && !item.external ? { prefetch: false } : {})}
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               className={[
                 "flex min-h-11 items-center rounded-md px-3 font-medium transition-colors duration-[var(--duration-fast)]",
-                isSheet ? "text-lg" : "text-sm",
+                isSheet ? "text-lg" : "text-base",
                 active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2 hover:text-text",
               ].join(" ")}
             >

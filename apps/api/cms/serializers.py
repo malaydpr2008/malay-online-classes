@@ -201,6 +201,15 @@ class SiteCardsSerializer(serializers.Serializer):
     answers = ImageField()
 
 
+class SiteSectionsSerializer(serializers.Serializer):
+    """True when the section has something public (slice 026b): the menus leave empty ones out."""
+
+    courses = serializers.BooleanField()
+    paths = serializers.BooleanField()
+    answers = serializers.BooleanField()
+    blog = serializers.BooleanField()
+
+
 class SiteChromeSerializer(serializers.Serializer):
     settings = SiteSettingsSerializer()
     navigation = serializers.ListField(child=LinkField())
@@ -210,3 +219,4 @@ class SiteChromeSerializer(serializers.Serializer):
     institute = PartnerInstituteSerializer(
         allow_null=True, help_text="Null when no partner institute is recorded"
     )
+    sections = SiteSectionsSerializer()

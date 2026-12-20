@@ -11,7 +11,8 @@
     "accountMenu": "खाता मेन्यू",
     "terms": "नियम",
     "privacy": "गोपनीयता",
-    "shreejiTutorials": "Shreeji Tutorials"
+    "shreejiTutorials": "Shreeji Tutorials",
+    "myShreejiTutorials": "मेरा Shreeji Tutorials"
   },
   "nav": {
     "primaryLabel": "मुख्य",
@@ -20,16 +21,31 @@
     "courses": "कोर्स",
     "answers": "जवाब",
     "blog": "ब्लॉग",
-    "institute": "श्रीजी ट्यूटोरियल्स",
+    "institute": "Shreeji Tutorials",
     "donate": "सहयोग करें",
     "myLearning": "मेरी पढ़ाई",
-    "search": "खोजें"
+    "search": "खोजें",
+    "learn": "सीखें",
+    "read": "पढ़ें",
+    "paths": "लर्निंग पाथ",
+    "support": "सहयोग",
+    "more": "और",
+    "settings": "सेटिंग"
   },
   "theme": {
     "label": "थीम",
     "light": "लाइट",
     "dark": "डार्क",
     "system": "सिस्टम"
+  },
+  "textSize": {
+    "label": "अक्षर का आकार",
+    "md": "सामान्य",
+    "lg": "बड़ा",
+    "xl": "और बड़ा"
+  },
+  "display": {
+    "label": "अक्षर का आकार और थीम"
   },
   "language": {
     "label": "भाषा",
@@ -52,14 +68,9 @@
     "courses": "कोर्स देखें"
   },
   "footer": {
-    "about": "हिन्दी और अंग्रेज़ी में मुफ़्त, सुव्यवस्थित कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
+    "about": "हिन्दी और अंग्रेज़ी में मुफ़्त और आसान कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
     "explore": "देखें",
     "followUs": "हमसे जुड़ें",
-    "social": {
-      "whatsapp": "व्हाट्सऐप",
-      "facebook": "फ़ेसबुक",
-      "youtube": "यूट्यूब"
-    },
     "rights": "© {year} मलय ऑनलाइन क्लासेस। सर्वाधिकार सुरक्षित।",
     "devStatus": {
       "label": "API स्थिति",
@@ -466,7 +477,7 @@
       "step": "चरण {number}"
     },
     "qa": {
-      "seeAll": "सभी उत्तर"
+      "seeAll": "सभी जवाब"
     },
     "upi": {
       "pay": "UPI ऐप से भुगतान करें",
@@ -616,7 +627,7 @@
   },
   "catalog": {
     "title": "कोर्स",
-    "intro": "अंग्रेज़ी और हिंदी में मुफ़्त, सुव्यवस्थित कोर्स। विषय, प्रकार, स्तर या अवधि के अनुसार छाँटें।",
+    "intro": "अंग्रेज़ी और हिंदी में मुफ़्त और आसान कोर्स। विषय, प्रकार, स्तर या अवधि के अनुसार छाँटें।",
     "filters": "फ़िल्टर",
     "apply": "फ़िल्टर लागू करें",
     "clear": "फ़िल्टर हटाएँ",
@@ -652,7 +663,10 @@
     "resultsHeading": "नतीजे",
     "allPaths": "सभी लर्निंग पाथ",
     "searchLabel": "कोर्स खोजें",
-    "searchPlaceholder": "कोर्स खोजें…"
+    "searchPlaceholder": "कोर्स खोजें…",
+    "comingTitle": "पहले कोर्स जल्द आ रहे हैं",
+    "comingBody": "हम अभी इन्हें रिकॉर्ड कर रहे हैं और लिख रहे हैं। तब तक साइट का बाकी हिस्सा देखें।",
+    "backHome": "होम पर वापस"
   },
   "video": {
     "player": "वीडियो प्लेयर: {title}",
@@ -796,9 +810,9 @@
     "yourComment": "आपकी टिप्पणी"
   },
   "qa": {
-    "title": "उत्तर",
-    "intro": "शिक्षार्थियों के सवालों के छोटे वीडियो उत्तर।",
-    "searchLabel": "उत्तर खोजें",
+    "title": "जवाब",
+    "intro": "शिक्षार्थियों के सवालों के छोटे वीडियो जवाब।",
+    "searchLabel": "जवाब खोजें",
     "searchPlaceholder": "सवाल खोजें…",
     "searchSubmit": "खोजें",
     "clearSearch": "खोज हटाएँ",
@@ -809,30 +823,30 @@
     "sortLabel": "क्रम",
     "sortNewest": "नवीनतम",
     "sortLiked": "सबसे ज़्यादा पसंद किए गए",
-    "results": "{count} उत्तर",
-    "resultsFor": "“{query}” के लिए {count} उत्तर",
+    "results": "{count} जवाब",
+    "resultsFor": "“{query}” के लिए {count} जवाब",
     "loadMore": "और दिखाएँ",
-    "emptyList": "अभी कोई उत्तर नहीं। जल्द ही फिर देखें।",
-    "emptyResults": "कोई उत्तर नहीं मिला। आपका सवाल नहीं मिला?",
+    "emptyList": "अभी कोई जवाब नहीं। जल्द ही फिर देखें।",
+    "emptyResults": "कोई जवाब नहीं मिला। आपका सवाल नहीं मिला?",
     "ask": "सवाल पूछें",
-    "askIntro": "आपका उत्तर नहीं मिला? हमसे पूछें, हम छोटे वीडियो में उत्तर दे सकते हैं।",
-    "published": "{date} को उत्तर दिया गया",
+    "askIntro": "आपका जवाब नहीं मिला? हमसे पूछें, हम छोटे वीडियो में जवाब दे सकते हैं।",
+    "published": "{date} को जवाब दिया गया",
     "askedBy": "{name} ने पूछा",
     "theQuestion": "सवाल",
-    "writtenAnswer": "लिखित उत्तर",
+    "writtenAnswer": "लिखित जवाब",
     "relatedContent": "इसमें और जानें",
     "related": "संबंधित सवाल",
-    "breadcrumb": "उत्तर",
+    "breadcrumb": "जवाब",
     "videoLength": "वीडियो की अवधि {duration}",
     "formTitle": "सवाल पूछें",
-    "formIntro": "सबसे उपयोगी सवालों का उत्तर हम छोटे वीडियो में देते हैं।",
+    "formIntro": "सबसे उपयोगी सवालों का जवाब हम छोटे वीडियो में देते हैं।",
     "fieldTitle": "आपका सवाल",
     "fieldTitleHint": "एक साफ़ सवाल, 10 से 150 अक्षर।",
     "fieldDetails": "और जानकारी (वैकल्पिक)",
     "fieldDetailsHint": "आपने क्या कोशिश की? यह किस कक्षा या परीक्षा के लिए है?",
     "fieldSubject": "विषय (वैकल्पिक)",
     "noSubject": "पता नहीं",
-    "creditConsent": "उत्तर मिलने पर मेरा नाम ({name}) दिखाएँ",
+    "creditConsent": "जवाब मिलने पर मेरा नाम ({name}) दिखाएँ",
     "creditConsentHint": "जब तक आप टिक न करें, नाम नहीं दिखेगा। इसे बाद में \"मेरे सवाल\" में बदल सकते हैं।",
     "submit": "भेजें",
     "sending": "भेजा जा रहा है…",
@@ -847,31 +861,31 @@
     "status": {
       "new": "भेजा गया",
       "accepted": "योजना में",
-      "answered": "उत्तर दिया गया",
-      "declined": "उत्तर नहीं दिया गया",
+      "answered": "जवाब दिया गया",
+      "declined": "जवाब नहीं दिया गया",
       "withdrawn": "वापस लिया गया"
     },
     "reason": {
-      "duplicate": "पहले से उत्तर दिया गया",
+      "duplicate": "पहले से जवाब दिया गया",
       "out_of_scope": "हमारे विषयों से बाहर",
       "unclear": "पर्याप्त स्पष्ट नहीं",
       "other": "अन्य"
     },
     "noteFromUs": "हमारी ओर से: {note}",
-    "seeAnswer": "उत्तर देखें",
-    "seeExisting": "मौजूदा उत्तर देखें",
+    "seeAnswer": "जवाब देखें",
+    "seeExisting": "मौजूदा जवाब देखें",
     "withdraw": "वापस लें",
     "confirmWithdraw": "यह सवाल वापस लें?",
-    "showMyName": "उत्तर मिलने पर मेरा नाम दिखाएँ",
+    "showMyName": "जवाब मिलने पर मेरा नाम दिखाएँ",
     "noSuggestions": "आपने अभी तक कुछ नहीं पूछा है।",
     "submitFailed": "भेजा नहीं जा सका। आपका लिखा यहीं है।",
     "actionFailed": "यह नहीं हो सका। कृपया फिर कोशिश करें।",
     "sentOn": "{date} को भेजा",
-    "similarTitle": "पहले से उत्तर दिए गए — क्या इनमें से कोई मदद करता है?",
-    "lessonAnswers": "इस विषय पर उत्तर"
+    "similarTitle": "पहले से जवाब दिए गए — क्या इनमें से कोई मदद करता है?",
+    "lessonAnswers": "इस विषय पर जवाब"
   },
   "seo": {
-    "siteDescription": "अंग्रेज़ी और हिंदी में निःशुल्क कोर्स और वीडियो उत्तर।"
+    "siteDescription": "अंग्रेज़ी और हिंदी में मुफ़्त कोर्स और वीडियो जवाब।"
   },
   "share": {
     "share": "शेयर करें",
@@ -884,10 +898,10 @@
     "linkLabel": "शेयर करने का लिंक",
     "startAt": "{time} से शुरू करें",
     "close": "बंद करें",
-    "textCourse": "{title} — Malay Online Classes का निःशुल्क कोर्स {url}",
-    "textLesson": "{title} — Malay Online Classes का निःशुल्क पाठ {url}",
-    "textPath": "{title} — Malay Online Classes का निःशुल्क लर्निंग पाथ {url}",
-    "textQuestion": "{title} — Malay Online Classes का निःशुल्क वीडियो उत्तर {url}",
+    "textCourse": "{title} — Malay Online Classes का मुफ़्त कोर्स {url}",
+    "textLesson": "{title} — Malay Online Classes का मुफ़्त पाठ {url}",
+    "textPath": "{title} — Malay Online Classes का मुफ़्त लर्निंग पाथ {url}",
+    "textQuestion": "{title} — Malay Online Classes का मुफ़्त वीडियो जवाब {url}",
     "textArticle": "{title} — Malay Online Classes का लेख {url}"
   },
   "donate": {
@@ -918,7 +932,7 @@
   },
   "search": {
     "title": "खोज",
-    "label": "कोर्स, पाठ, उत्तर और लेख खोजें",
+    "label": "कोर्स, पाठ, जवाब और लेख खोजें",
     "placeholder": "खोजें…",
     "submit": "खोजें",
     "shortcutHint": "खोजने के लिए / दबाएँ",
@@ -926,7 +940,7 @@
     "dialogLabel": "साइट में खोजें",
     "groupCourses": "कोर्स",
     "groupLessons": "पाठ",
-    "groupAnswers": "उत्तर",
+    "groupAnswers": "जवाब",
     "groupPaths": "लर्निंग पाथ",
     "groupArticles": "लेख",
     "seeAll": "सभी परिणाम देखें",
@@ -937,7 +951,7 @@
     "empty": "“{query}” से कुछ नहीं मिला।",
     "emptyHint": "दूसरे शब्द आज़माएँ, या देखें:",
     "browseCourses": "सभी कोर्स",
-    "browseAnswers": "सभी उत्तर",
+    "browseAnswers": "सभी जवाब",
     "recent": "हाल की खोजें",
     "clearRecent": "साफ़ करें",
     "tooShort": "कम से कम 2 अक्षर लिखें।",
@@ -953,7 +967,7 @@
     "next": "अगला",
     "metaTitle": "खोज",
     "resultsFor": "“{query}” के परिणाम",
-    "intro": "अंग्रेज़ी और हिंदी में कोर्स, पाठ, उत्तर और लेख खोजें।"
+    "intro": "अंग्रेज़ी और हिंदी में कोर्स, पाठ, जवाब और लेख खोजें।"
   },
   "ui": {
     "close": "बंद करें",
@@ -1071,6 +1085,13 @@
       "slipHint": "पर्ची के कोड से छात्र को जोड़ें।",
       "mine": "मेरा Shreeji Tutorials",
       "mineHint": "आपके छात्र, रजिस्ट्रेशन और संस्थान।"
+    },
+    "bar": {
+      "label": "Shreeji Tutorials",
+      "about": "परिचय",
+      "gallery": "गैलरी",
+      "register": "रजिस्टर करें",
+      "mine": "मेरा Shreeji Tutorials"
     }
   },
   "blog": {
@@ -1120,7 +1141,8 @@
     "larger": "बड़े अक्षर",
     "share": "यह लेख शेयर करें",
     "discussion": "चर्चा",
-    "breadcrumb": "ब्रेडक्रंब"
+    "breadcrumb": "ब्रेडक्रंब",
+    "chipCount": "{count, plural, one {# लेख} other {# लेख}}"
   },
   "staff": {
     "adminWorkspace": "एडमिन वर्कस्पेस",

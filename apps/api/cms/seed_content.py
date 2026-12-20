@@ -288,7 +288,7 @@ HOME: dict[str, dict[str, Any]] = {
         ],
         "upi_heading": "मुफ़्त पढ़ाई में सहयोग करें",
         "upi_appeal": "यहाँ हर कोर्स मुफ़्त है। UPI से छोटा-सा दान इसे मुफ़्त बनाए रखता है।",
-        "answers_heading": "नए वीडियो उत्तर",
+        "answers_heading": "नए वीडियो जवाब",
         "blog_heading": "ब्लॉग से",
         "faq_heading": "अक्सर पूछे जाने वाले सवाल",
         "faq": [
@@ -449,7 +449,7 @@ FOOTER: dict[str, dict[str, Any]] = {
         "columns": [("Explore", [*NAVIGATION["en"], ("About us", "/about")]), ("Legal", [("Terms", "/legal/terms"), ("Privacy", "/legal/privacy"), ("Contact", CONTACT_URL)])],
     },
     "hi": {
-        "about": "हिन्दी और अंग्रेज़ी में मुफ़्त, सुव्यवस्थित कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
+        "about": "हिन्दी और अंग्रेज़ी में मुफ़्त और आसान कोर्स — और हमारे संस्थान में ऑफ़लाइन कक्षाएँ भी।",
         "copyright": "© {year} मलय ऑनलाइन क्लासेस। सर्वाधिकार सुरक्षित।",
         "columns": [("देखें", [*NAVIGATION["hi"], ("हमारे बारे में", "/about")]), ("कानूनी", [("नियम", "/legal/terms"), ("गोपनीयता", "/legal/privacy"), ("संपर्क", CONTACT_URL)])],
     },

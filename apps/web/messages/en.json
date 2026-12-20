@@ -11,7 +11,8 @@
     "accountMenu": "Account menu",
     "terms": "Terms",
     "privacy": "Privacy",
-    "shreejiTutorials": "Shreeji Tutorials"
+    "shreejiTutorials": "Shreeji Tutorials",
+    "myShreejiTutorials": "My Shreeji Tutorials"
   },
   "nav": {
     "primaryLabel": "Main",
@@ -23,13 +24,28 @@
     "institute": "Shreeji Tutorials",
     "donate": "Donate",
     "myLearning": "My Learning",
-    "search": "Search"
+    "search": "Search",
+    "learn": "Learn",
+    "read": "Read",
+    "paths": "Learning paths",
+    "support": "Support us",
+    "more": "More",
+    "settings": "Settings"
   },
   "theme": {
     "label": "Theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "textSize": {
+    "label": "Text size",
+    "md": "Normal",
+    "lg": "Large",
+    "xl": "Larger"
+  },
+  "display": {
+    "label": "Text size and theme"
   },
   "language": {
     "label": "Language",
@@ -55,11 +71,6 @@
     "about": "Free, well-structured courses in English and Hindi — plus offline classes at our institute.",
     "explore": "Explore",
     "followUs": "Follow us",
-    "social": {
-      "whatsapp": "WhatsApp",
-      "facebook": "Facebook",
-      "youtube": "YouTube"
-    },
     "rights": "© {year} Malay Online Classes. All rights reserved.",
     "devStatus": {
       "label": "API status",
@@ -652,7 +663,10 @@
     "resultsHeading": "Results",
     "allPaths": "All learning paths",
     "searchLabel": "Search courses",
-    "searchPlaceholder": "Search courses…"
+    "searchPlaceholder": "Search courses…",
+    "comingTitle": "The first courses are on their way",
+    "comingBody": "We are recording and writing them now. Meanwhile, have a look at the rest of the site.",
+    "backHome": "Back to home"
   },
   "video": {
     "player": "Video player: {title}",
@@ -1071,6 +1085,13 @@
       "slipHint": "Connect a student with the code on the slip.",
       "mine": "My Shreeji Tutorials",
       "mineHint": "Your students, registrations and institutes."
+    },
+    "bar": {
+      "label": "Shreeji Tutorials",
+      "about": "About",
+      "gallery": "Gallery",
+      "register": "Register",
+      "mine": "My Shreeji Tutorials"
     }
   },
   "blog": {
@@ -1120,7 +1141,8 @@
     "larger": "Larger text",
     "share": "Share this article",
     "discussion": "Discussion",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "chipCount": "{count, plural, one {# article} other {# articles}}"
   },
   "staff": {
     "adminWorkspace": "Admin workspace",

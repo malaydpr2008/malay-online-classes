@@ -144,3 +144,22 @@ def test_institute_contact_per_language():
     }
     assert data["settings"]["whatsapp"] == ""  # the site's own contact is untouched (FR-012)
     assert site()["institute"]["name"] == "Shreeji Tutorials"
+
+
+def test_sections_say_which_doors_have_content():
+    """026b FR-005: the menus leave out sections with nothing public."""
+    from blog.tests.factories import article, blog_site
+    from courses.tests import factories as courses
+    from qa.tests.factories import question
+
+    empty = {"courses": False, "paths": False, "answers": False, "blog": False}
+    assert site()["sections"] == empty
+    blog_site()  # the site with both blogs, the courses and answers sections come with their pages
+    courses.course(publish=False)
+    question(publish=False)
+    assert site()["sections"] == empty  # drafts are not doors
+    courses.course(title="Geometry", slug="geometry")
+    question(title="Why is the sky blue?", slug="why-sky-blue")
+    article()
+    data = site("hi")["sections"]  # either language counts (018d)
+    assert data == {"courses": True, "paths": False, "answers": True, "blog": True}

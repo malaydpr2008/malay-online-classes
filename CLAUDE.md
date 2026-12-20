@@ -272,8 +272,18 @@ over everything else.
   WhatsApp URLs come only from `institute.api` (a `LinkBlock` with `whatsapp: true`, or `SiteChrome.institute`);
   the web never builds one. Hours are formatted on the server (`@/lib/hours`).
 - Owner facts (record, the two teachers, band texts) live in `institute/content.py`, shared by `seed_cms` and
-  `setup_site`. The phone Menu leads with Shreeji Tutorials, then Donate (`menuOrder`, data only).
+  `setup_site`.
 - **UI library: shadcn/ui on our tokens** (ADR-0015, accepted 2026-12-02; Mantine rejected, `no-mantine.test.ts` stays).
+
+## A clearer site (slice 026b)
+- The header shows the CMS menu in groups (`config/nav.ts` `groupNav`: Learn = courses, paths, answers; Read =
+  scriptures, blog), built on the server and drawn by `shell/NavMenu` (native `popover`, `aria-expanded` from its
+  toggle event). The phone Menu uses `menuSections` (headed lists, then Settings). Groups are fixed in code; the CMS
+  picks links and labels. Empty sections leave the menus from `SiteChrome.sections` (`cms.api.site_sections`, each
+  from its section's public rule); Courses always stays.
+- Site-wide text size: `moc-text-size` → `<html data-text-size="lg|xl">` (shell script, before first paint),
+  `shell/TextSizeToggle`; Display panel in the header, Settings in the Menu. No site-wide subheader: a section bar
+  (`institute/InstituteSectionBar`) on the Shreeji Tutorials pages. Menus, panels and footer text ≥ 16 px.
 
 ## Shreeji Tutorials page (slice 017)
 - `/institute` is composed from library blocks by `institute.content.institute_body()` (owner facts only; a test holds

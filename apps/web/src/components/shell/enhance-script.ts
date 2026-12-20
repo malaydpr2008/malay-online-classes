@@ -70,6 +70,8 @@ const SOURCE = function enhance() {
 
   const size = store.get("moc-reader-size");
   if (size === "sm" || size === "lg") html.dataset.readerSize = size;
+  const textSize = store.get("moc-text-size"); // site-wide text size (026b)
+  if (textSize === "lg" || textSize === "xl") html.dataset.textSize = textSize;
 
   const hidden: string[] = [];
   try {

@@ -1,10 +1,11 @@
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { NavItem } from "@/config/nav";
+import type { NavEntry } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageToggle } from "./LanguageToggle";
-import { NavLinks } from "./NavLinks";
+import { NavMenu } from "./NavMenu";
+import { TextSizeToggle } from "./TextSizeToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { buttonClasses } from "@/components/ui/button";
 import { menuItemClasses, popoverClasses } from "@/components/ui/popover";
@@ -17,14 +18,20 @@ const ACCOUNT_MENU = {
   item: menuItemClasses(),
 };
 
-export function Header({ navItems }: { navItems: NavItem[] }) {
+// Group panels (026b): under their button, growing to the right; 16 px rows (FR-007).
+const NAV_MENU = {
+  panel: popoverClasses("mt-2 [position-area:bottom_span-right]"),
+  item: menuItemClasses("aria-[current=page]:bg-surface-2"),
+};
+
+export function Header({ navEntries }: { navEntries: NavEntry[] }) {
   const t = useTranslations();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur supports-[backdrop-filter]:bg-bg/70">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Wordmark />
         <nav aria-label={t("nav.primaryLabel")} className="ml-4 hidden md:block">
-          <NavLinks items={navItems} />
+          <NavMenu entries={navEntries} classes={NAV_MENU} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {/* Search (slice 010, research R1): a link to /search that client navigation opens as a dialog;
@@ -44,7 +51,34 @@ export function Header({ navItems }: { navItems: NavItem[] }) {
           {/* wrappers (not utility overrides) hide desktop-only controls; the mobile menu sheet has its own */}
           <div className="hidden items-center gap-2 md:flex">
             <LanguageToggle />
-            <ThemeToggle />
+            {/* Display (026b): text size and theme, with words, out of the header row */}
+            <button
+              type="button"
+              popoverTarget="display-menu"
+              title={t("display.label")}
+              className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <SlidersHorizontal aria-hidden="true" className="size-5" />
+              <span className="sr-only">{t("display.label")}</span>
+            </button>
+            <div
+              id="display-menu"
+              popover="auto"
+              role="dialog"
+              aria-label={t("display.label")}
+              className={popoverClasses("mt-2 p-4 [position-area:bottom_span-left]")}
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <p className="text-base font-semibold">{t("textSize.label")}</p>
+                  <TextSizeToggle />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-base font-semibold">{t("theme.label")}</p>
+                  <ThemeToggle showLabels />
+                </div>
+              </div>
+            </div>
           </div>
           <AccountMenu classes={ACCOUNT_MENU} />
         </div>
