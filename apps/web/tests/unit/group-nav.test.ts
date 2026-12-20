@@ -80,5 +80,6 @@ describe("menuSections", () => {
       "support: /donate",
       "more: /about",
     ]);
+    expect(menuSections(groupNav([item("/courses")], all, labels)).map((s) => s.items.length)).toEqual([1, 0, 0, 0, 0]);
   });
 });

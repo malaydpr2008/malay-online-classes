@@ -107,7 +107,7 @@ test.describe("desktop", () => {
     const text = new URL(
       (await page.getByTestId("share-sheet").getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!,
     ).searchParams.get("text")!;
-    expect(text).toContain("का निःशुल्क कोर्स");
+    expect(text).toContain("का मुफ़्त कोर्स");
     expect(text).toContain(`/hi${COURSE}?`);
   });
 

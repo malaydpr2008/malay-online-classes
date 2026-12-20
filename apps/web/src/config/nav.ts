@@ -115,5 +115,6 @@ export function menuSections(entries: NavEntry[]): MenuSection[] {
           : "more";
     add(key, [item]);
   }
-  return MENU_ORDER.filter((key) => by.has(key)).map((key) => ({ key, items: by.get(key) ?? [] }));
+  // every section in order, empty ones too: the Menu adds the signed-in links, then leaves out what stays empty
+  return MENU_ORDER.map((key) => ({ key, items: by.get(key) ?? [] }));
 }

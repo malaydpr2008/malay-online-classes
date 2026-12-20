@@ -4,14 +4,7 @@ import { useState } from "react";
 import { entryActive, isActivePath, type NavEntry, type NavItem } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export type NavMenuClasses = { panel: string; item: string };
-
-const topClass =
-  "flex min-h-11 items-center gap-1 rounded-md px-3 text-base font-medium whitespace-nowrap transition-colors duration-[var(--duration-fast)]";
-
-function tone(active: boolean) {
-  return active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2 hover:text-text";
-}
+export type NavMenuClasses = { panel: string; item: string; top: string; on: string; off: string };
 
 function NavAnchor({ item, className, onClick }: { item: NavItem; className: string; onClick?: () => void }) {
   const pathname = usePathname();
@@ -37,6 +30,7 @@ function NavAnchor({ item, className, onClick }: { item: NavItem; className: str
 export function NavMenu({ entries, classes }: { entries: NavEntry[]; classes: NavMenuClasses }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<string | null>(null);
+  const top = (active: boolean) => `${classes.top} ${active ? classes.on : classes.off}`;
   return (
     <ul className="flex items-center gap-1">
       {entries.map((entry) => {
@@ -44,7 +38,7 @@ export function NavMenu({ entries, classes }: { entries: NavEntry[]; classes: Na
         if (entry.kind === "link") {
           return (
             <li key={entry.item.href}>
-              <NavAnchor item={entry.item} className={`${topClass} ${tone(active)}`} />
+              <NavAnchor item={entry.item} className={top(active)} />
             </li>
           );
         }
@@ -57,7 +51,7 @@ export function NavMenu({ entries, classes }: { entries: NavEntry[]; classes: Na
               // the browser keeps the open state; screen readers and the chevron read it from here (FR-002)
               aria-expanded={open === id}
               data-nav-group={entry.key}
-              className={`${topClass} ${tone(active || open === id)} [&[aria-expanded=true]>span]:-rotate-135`}
+              className={top(active || open === id)}
             >
               {entry.label}
               {/* a CSS chevron: an icon import would cost every page ~250 B (home JS budget) */}

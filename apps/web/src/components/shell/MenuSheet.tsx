@@ -9,8 +9,6 @@ import { NavLinks } from "./NavLinks";
 import { TextSizeToggle } from "./TextSizeToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
-const HEADING = { learn: "learn", read: "read", institute: "institute", support: "support", more: "more" } as const;
-
 /**
  * Mobile menu: a native modal <dialog> (focus trap, Esc to close, inert background). Headed lists in the header's
  * groups (Learn, Read, Shreeji Tutorials, Support us), then Settings: language, text size, theme (026b FR-003).
@@ -69,14 +67,16 @@ export function MenuSheet({
       </div>
       <div className="overflow-y-auto">
         <nav aria-label={t("nav.primaryLabel")} className="flex flex-col gap-4 px-3 py-3">
-          {withAccount(sections, signedIn, t).map(({ key, items }) => (
-            <section key={key} aria-labelledby={`menu-${key}`}>
-              <h2 id={`menu-${key}`} className="px-3 pb-1 text-base font-semibold text-muted">
-                {t(`nav.${HEADING[key]}`)}
-              </h2>
-              <NavLinks items={items} variant="sheet" onNavigate={() => ref.current?.close()} />
-            </section>
-          ))}
+          {withAccount(sections, signedIn, t).map(({ key, items }) =>
+            items.length ? (
+              <section key={key} aria-labelledby={`menu-${key}`}>
+                <h2 id={`menu-${key}`} className="px-3 pb-1 text-base font-semibold text-muted">
+                  {t(`nav.${key}`)}
+                </h2>
+                <NavLinks items={items} variant="sheet" onNavigate={() => ref.current?.close()} />
+              </section>
+            ) : null,
+          )}
         </nav>
         <section
           aria-labelledby="menu-settings"
@@ -103,25 +103,17 @@ export function MenuSheet({
 type Translate = ReturnType<typeof useTranslations>;
 
 // 026a: My Shreeji Tutorials and My account one tap from the phone Menu once signed in (account routes: not
-// prefetched, or their chunks would load with the Menu)
+// prefetched, or their chunks would load with the Menu). Sections arrive in order, empty ones too (menuSections).
 function withAccount(sections: MenuSection[], signedIn: boolean, t: Translate): MenuSection[] {
   if (!signedIn) return sections;
-  const work: NavItem = {
-    label: t("common.myShreejiTutorials"),
-    href: "/institute/work",
-    external: false,
-    prefetch: false,
-  };
-  const account: NavItem = { label: t("common.myAccount"), href: "/me", external: false, prefetch: false };
-  const result = sections.map((section) =>
-    section.key === "institute" ? { ...section, items: [...section.items, work] } : section,
-  );
-  if (!result.some((section) => section.key === "institute")) {
-    const at = result.findIndex((section) => section.key === "support" || section.key === "more");
-    result.splice(at < 0 ? result.length : at, 0, { key: "institute", items: [work] });
-  }
-  const more = result.find((section) => section.key === "more");
-  if (more) more.items = [...more.items, account];
-  else result.push({ key: "more", items: [account] });
-  return result;
+  const mine = {
+    institute: ["common.myShreejiTutorials", "/institute/work"],
+    more: ["common.myAccount", "/me"],
+  } as const;
+  return sections.map((section) => {
+    const own = section.key === "institute" || section.key === "more" ? mine[section.key] : null;
+    if (!own) return section;
+    const item: NavItem = { label: t(own[0]), href: own[1], external: false, prefetch: false };
+    return { ...section, items: [...section.items, item] };
+  });
 }

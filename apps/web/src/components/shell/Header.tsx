@@ -22,6 +22,10 @@ const ACCOUNT_MENU = {
 const NAV_MENU = {
   panel: popoverClasses("mt-2 [position-area:bottom_span-right]"),
   item: menuItemClasses("aria-[current=page]:bg-surface-2"),
+  // top-level links and group buttons; strings from the server so they stay out of every page's JS (budget)
+  top: "flex min-h-11 items-center gap-1 rounded-md px-3 text-base font-medium whitespace-nowrap transition-colors duration-[var(--duration-fast)] [&[aria-expanded=true]>span]:-rotate-135",
+  on: "bg-surface-2 text-text",
+  off: "text-muted hover:bg-surface-2 hover:text-text",
 };
 
 export function Header({ navEntries }: { navEntries: NavEntry[] }) {
