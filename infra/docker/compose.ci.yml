@@ -44,7 +44,7 @@ services:
       retries: 20
 
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.35
     ports:
       - "${CI_BIND:-127.0.0.1}:${CI_MAILPIT_PORT:-8025}:8025"
     healthcheck:
