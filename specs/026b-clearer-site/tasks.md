@@ -11,4 +11,4 @@ Owner's go: 2026-12-21 ("start 026b"). The started patch of 2026-12-13 was not f
 - [X] T7 Footer social links, blog chip count, Hindi wording (en + hi; `just i18n-check`)
 - [X] T7a Section bar on the Shreeji Tutorials pages (FR-004; was missing from the task list)
 - [x] T8 E2E and axe for US1 to US4 (`e2e/nav-groups.spec.ts`); `just verify`
-- [ ] T9 validation.md, roadmap status, PR checks green, owner's yes to merge
+- [x] T9 validation.md, roadmap status, PR checks green, owner's yes to merge

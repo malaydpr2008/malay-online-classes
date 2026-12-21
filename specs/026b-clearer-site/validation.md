@@ -19,7 +19,7 @@ CI (label `full-ci`).
 | US4-1 no "Follow us" without accounts | `Footer` renders the list only with links; `shell-cms.test.tsx` keeps the real links | ✅ |
 | US4-2 chip read as "Religion, 1 article" | `nav-groups.spec.ts` (accessible name) | ✅ local |
 | US5-1 Hindi menu words; one word for Answers (जवाब) | `messages/hi.json` (`nav`, `qa`, `search`), `just i18n-check` | ✅ |
-| US5-2 the owner's Hindi reading on a phone | the owner | ⏳ owner |
+| US5-2 the owner's Hindi reading on a phone | the owner: "Hindi looks fine" (2026-12-21) | ✅ owner |
 | FR-004 section bar in Shreeji Tutorials, wraps at 360 px | `InstituteSectionBar`, `nav-groups.spec.ts` | ✅ local |
 | SC-001 axe: home, courses, answers, blog, institute, open panels and Menu, en + hi | `nav-groups.spec.ts`, `shell.spec.ts` | ✅ local |
 | SC-004 home JS ≤ 150 KB, LCP ≤ 2.0 s, CLS ≤ 0.1 | Lighthouse in CI, every leg, median of 3 (run 50685506763). The first two runs failed the budget: 153,648 B, then 153,637 B; the menu's class strings now come from the server Header. Local advisory build after the fix: 153,283 B | ✅ CI |
