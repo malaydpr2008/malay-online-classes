@@ -29,7 +29,7 @@ function ChoiceRow({
   );
 }
 
-const box = "mt-0.5 size-5 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed";
+const box = "size-6 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed";
 
 export function Checkbox({ label, hint, className, ...props }: ChoiceProps) {
   return (

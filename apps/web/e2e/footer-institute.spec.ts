@@ -35,6 +35,7 @@ test("footer on /hi shows the Hindi label, name and hours", async ({ page }) => 
 test("the site's own contact column is unchanged by the partner group", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByRole("heading", { level: 2, name: "Follow us" })).toBeVisible();
+  // the seed sets no social accounts: no empty "Follow us" column (026b FR-006)
+  await expect(footer.getByRole("heading", { level: 2, name: "Follow us" })).toHaveCount(0);
   await expect(footer.getByTestId("footer-institute")).toHaveCount(1);
 });

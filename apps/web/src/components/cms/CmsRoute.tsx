@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CmsPageView } from "@/components/cms/CmsPageView";
 import { InstituteDoor } from "@/components/institute/InstituteDoor";
+import { InstituteSectionBar } from "@/components/institute/InstituteSectionBar";
 import { InstituteWhatsApp } from "@/components/institute/InstituteWhatsApp";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { EditMark } from "@/components/shell/EditMark";
@@ -44,17 +45,17 @@ export async function CmsRoute({ page, path, locale }: { page: CmsPage; path: st
   const home = page.page_type === "home";
   const chrome = home ? await getSiteChrome(locale) : null;
   const tNav = await getTranslations({ locale, namespace: "nav" });
+  const institute = page.page_type === "institute" || page.page_type === "institute_gallery";
   return (
     <>
+      {institute && <InstituteSectionBar page={page} path={path} locale={locale} />}
       <CmsPageView
         page={page}
         locale={locale}
         afterFirst={page.page_type === "institute" ? <InstituteDoor locale={locale} /> : undefined}
       />
       <EditMark pageId={page.page_id} />
-      {(page.page_type === "institute" || page.page_type === "institute_gallery") && (
-        <InstituteWhatsApp href={page.institute?.whatsapp_href} />
-      )}
+      {institute && <InstituteWhatsApp href={page.institute?.whatsapp_href} />}
       <JsonLd
         data={
           home

@@ -22,6 +22,7 @@ const card = (name: string) => ({ src: `/og/site/${name}/en-0.jpg`, width: 1200,
 const CHROME: SiteChrome = {
   cards: { home: card("home"), courses: card("courses"), paths: card("paths"), answers: card("answers") },
   institute: null,
+  sections: { courses: true, paths: false, answers: true, blog: true },
   settings: {
     contact_email: "hello@example.org",
     phone: "+91 98765 43210",
@@ -75,7 +76,8 @@ describe("CMS site chrome", () => {
   it("falls back to the built-in navigation without CMS data", () => {
     renderShell(null);
     const nav = screen.getByRole("navigation", { name: en.nav.primaryLabel });
-    expect(within(nav).getByRole("link", { name: en.nav.courses })).toHaveAttribute("href", "/courses");
+    const panel = within(nav).getByRole("button", { name: en.nav.learn }).nextElementSibling as HTMLElement;
+    expect(within(panel).getByRole("link", { name: en.nav.courses, hidden: true })).toHaveAttribute("href", "/courses");
   });
 
   it("renders the CMS footer, contact and social links", () => {

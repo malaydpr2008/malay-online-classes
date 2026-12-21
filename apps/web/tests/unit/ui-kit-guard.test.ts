@@ -39,6 +39,10 @@ const RAW_CONTROLS_ALLOWED: Record<string, [number, string]> = {
     1,
     "invisible radios inside the segmented theme control (each covers its option)",
   ],
+  "components/shell/TextSizeToggle.tsx": [
+    1,
+    "invisible radios inside the segmented text size control, as the theme control (026b)",
+  ],
 };
 
 function rawControls(text: string): number {

@@ -61,8 +61,16 @@ describe("SiteShell", () => {
   it("marks the current section with aria-current=page", () => {
     renderShell("en", "/courses");
     const nav = screen.getByRole("navigation", { name: en.nav.primaryLabel });
-    expect(within(nav).getByRole("link", { name: en.nav.courses })).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: en.nav.answers })).not.toHaveAttribute("aria-current");
+    // Courses and Answers sit in the Learn panel (026b), closed until the group button opens it
+    const learn = within(nav).getByRole("button", { name: en.nav.learn });
+    expect(learn).toHaveAttribute("popovertarget", "nav-learn");
+    expect(learn).toHaveAttribute("aria-expanded", "false");
+    const panel = document.getElementById("nav-learn")!;
+    expect(within(panel).getByRole("link", { name: en.nav.courses, hidden: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(panel).getByRole("link", { name: en.nav.answers, hidden: true })).not.toHaveAttribute("aria-current");
   });
 
   it("language toggle links to the same path in the other locale", () => {

@@ -56,7 +56,7 @@ export function ThemeToggle({ showLabels = false }: { showLabels?: boolean }) {
         <label
           key={value}
           title={t(value)}
-          className="relative flex min-h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-[6px] px-2 text-muted transition-colors duration-[var(--duration-fast)] has-[:checked]:bg-surface-2 has-[:checked]:text-text has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus"
+          className="relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-[6px] px-2 text-muted transition-colors duration-[var(--duration-fast)] has-[:checked]:bg-surface-2 has-[:checked]:text-text has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus"
         >
           <input
             type="radio"
@@ -69,7 +69,7 @@ export function ThemeToggle({ showLabels = false }: { showLabels?: boolean }) {
             aria-label={t(value)}
           />
           <Icon aria-hidden="true" className="size-4" />
-          {showLabels ? <span className="text-sm font-medium">{t(value)}</span> : null}
+          {showLabels ? <span className="text-base font-medium">{t(value)}</span> : null}
         </label>
       ))}
     </fieldset>

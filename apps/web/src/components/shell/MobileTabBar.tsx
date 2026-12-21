@@ -3,7 +3,7 @@
 import { BookOpen, GraduationCap, House, Menu, MessageCircleQuestion } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { isActivePath, type NavItem } from "@/config/nav";
+import { isActivePath, type MenuSection } from "@/config/nav";
 import { Link, usePathname } from "@/i18n/navigation";
 import { MenuSheet } from "./MenuSheet";
 
@@ -16,10 +16,13 @@ const TABS = [
 ] as const;
 
 const itemClass =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] leading-tight font-medium";
+  "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 text-center text-[0.8125rem] leading-tight font-medium [overflow-wrap:anywhere]";
 
-/** Bottom tab bar for ≤ 768 px — mirrors the future mobile app's navigation. */
-export function MobileTabBar({ navItems }: { navItems: NavItem[] }) {
+/**
+ * Bottom tab bar for ≤ 768 px — mirrors the future mobile app's navigation. Labels 13 px (026b FR-007); the
+ * Answers tab shows only while answers are published (FR-005).
+ */
+export function MobileTabBar({ sections, answers }: { sections: MenuSection[]; answers: boolean }) {
   const t = useTranslations();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,7 +35,7 @@ export function MobileTabBar({ navItems }: { navItems: NavItem[] }) {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <div className="mx-auto flex h-16 max-w-lg items-stretch gap-1 px-2 py-1">
-          {TABS.map(({ href, labelKey, Icon, ...tab }) => {
+          {TABS.filter((tab) => answers || tab.href !== "/answers").map(({ href, labelKey, Icon, ...tab }) => {
             const active = isActivePath(pathname, href);
             return (
               <Link
@@ -63,7 +66,7 @@ export function MobileTabBar({ navItems }: { navItems: NavItem[] }) {
           </button>
         </div>
       </nav>
-      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} navItems={navItems} />
+      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} sections={sections} />
     </>
   );
 }

@@ -184,6 +184,22 @@ def site_payload(language: str) -> dict[str, Any]:
         "announcement": active_announcement(language),
         "cards": site_cards(language),
         "institute": institute_payload(language),
+        "sections": site_sections(),
+    }
+
+
+def site_sections() -> dict[str, bool]:
+    """Which sections have something public, so the menus leave out empty doors (slice 026b FR-005).
+    Each answer comes from the section's own public rule; either language counts (018d)."""
+    from blog.public import public_articles
+    from courses.public import public_courses, public_paths
+    from qa.public import public_questions
+
+    return {
+        "courses": public_courses().exists(),
+        "paths": public_paths().exists(),
+        "answers": public_questions().exists(),
+        "blog": public_articles().exists(),
     }
 
 

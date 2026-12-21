@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/blocks/AnnouncementBar";
-import { menuOrder, type NavItem, PRIMARY_NAV } from "@/config/nav";
+import { groupNav, menuSections, type NavItem, PRIMARY_NAV } from "@/config/nav";
 import type { SiteChrome } from "@/lib/cms";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -20,6 +20,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
     ? chrome.navigation
     : PRIMARY_NAV.map((item) => ({ label: t(item.labelKey), href: item.href, external: false }));
   const announcement = chrome?.announcement;
+  // 026b: Learn and Read in groups, empty sections out of the menus (the API says which have content)
+  const navEntries = groupNav(navItems, chrome?.sections, { learn: t("learn"), read: t("read"), paths: t("paths") });
 
   return (
     <>
@@ -33,7 +35,7 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
           dismissible={announcement.dismissible}
         />
       )}
-      <Header navItems={navItems} />
+      <Header navEntries={navEntries} />
       {/* "Add your phone number" for members without one, revealed by the shell script (019): in the flow, so
           it pushes the page down and covers nothing */}
       <PhoneCard />
@@ -47,8 +49,8 @@ export function SiteShell({ children, chrome = null }: { children: ReactNode; ch
         institute={chrome?.institute ?? null}
         navItems={navItems}
       />
-      {/* the tab bar only hands these to the phone Menu, which leads with Shreeji Tutorials and Donate */}
-      <MobileTabBar navItems={menuOrder(navItems)} />
+      {/* the tab bar only hands these to the phone Menu: headed lists in the header's groups (026b) */}
+      <MobileTabBar sections={menuSections(navEntries)} answers={chrome?.sections?.answers ?? true} />
       {/* staff-only admin links, revealed by the shell script (018b) */}
       <StaffLinks />
     </>

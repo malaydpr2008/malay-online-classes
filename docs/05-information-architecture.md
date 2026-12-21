@@ -54,13 +54,19 @@
 Every public path also exists under `/hi/...`.
 
 ## Global navigation
-- **Header:** logo · Courses (mega menu: subjects, formats, paths) · Answers · Blog (slice 018) · Shreeji Tutorials
-  (the partner institute, `/institute`; owner, 2026-11-27) · Donate · search icon (command palette, `/` shortcut; as built in slice 010: a link to `/search` that opens as a
-  dialog over the page, full screen on phones; `/search` is also a no-JS results page, `noindex`) · language toggle EN/हिं · theme toggle ·
-  Sign in or avatar menu.
-- **Mobile:** a bottom tab bar (Home, Courses, Answers, My Learning, Menu). This mirrors the
-  future RN app, so users meet the same mental model. Shreeji Tutorials and Donate sit at the top of the Menu; a
-  round WhatsApp button shows above the tab bar on `/institute` pages only. Blog is a Menu item (slice 018), not a tab.
+- **Header (slice 026b):** logo · the CMS menu in groups: **Learn** (Courses, Learning paths once one is published,
+  Answers) and **Read** (Scriptures from 026e, Blog), each a button with a small `popover` panel of links; other links
+  (Shreeji Tutorials, Donate) stay plain, in CMS order. A group left with one link is a plain link; sections with
+  nothing public (paths, answers, blog; never Courses) leave the menus (`SiteChrome.sections`, `config/nav.ts`
+  `groupNav`). **No site-wide subheader**: sections with pages of their own (Shreeji Tutorials, Scriptures) get a
+  section bar under the header. Then the search icon (command palette, `/` shortcut; a link to `/search` that opens as
+  a dialog, full screen on phones; `/search` is also a no-JS results page, `noindex`) · language toggle EN/हिं ·
+  **Display** (text size Normal/Large/Larger and theme, with words) · Sign in or avatar menu.
+- **Mobile:** a bottom tab bar (Home, Courses, Answers while answers exist, My Learning, Menu; labels 13 px). This
+  mirrors the future RN app. The Menu has headed lists (Learn, Read, Shreeji Tutorials, Support us, More), then
+  Settings (language, text size, theme). A round WhatsApp button shows above the tab bar on `/institute` pages only.
+- **Text size** is site-wide: `moc-text-size` in localStorage → `<html data-text-size>` before first paint (shell
+  script); the root font size grows, so all rem-based text grows. The lesson reader keeps its own steps on top.
 - **Footer:** about, contact (WhatsApp click-to-chat, phone, map), social links, legal,
   newsletter opt-in, language.
 

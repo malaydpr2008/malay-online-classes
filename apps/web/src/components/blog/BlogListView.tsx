@@ -140,7 +140,11 @@ export async function BlogListView(view: ListView) {
               <li key={category.slug}>
                 <Link href={`${BLOG_PATH}/category/${category.slug}`} prefetch={false} className={CHIP}>
                   {category.name}
-                  <span className="text-muted">{category.count}</span>
+                  {/* the count with its word, for screen readers too: "Religion, 1 article" (026b FR-010) */}
+                  <span aria-hidden="true" className="text-muted">
+                    {category.count}
+                  </span>
+                  <span className="sr-only">, {t("chipCount", { count: category.count })}</span>
                 </Link>
               </li>
             ))}

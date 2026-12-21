@@ -55,14 +55,14 @@ function PartnerInstitute({ institute }: { institute: Institute }) {
   const number = institute.whatsapp_href ? whatsappNumber(institute.whatsapp_href) : null;
   return (
     <div data-testid="footer-institute">
-      <h2 className="mb-3 text-sm font-semibold text-text">{t("footer.partnerInstitute")}</h2>
-      <div className="space-y-1 text-sm text-muted">
+      <h2 className="mb-3 text-base font-semibold text-text">{t("footer.partnerInstitute")}</h2>
+      <div className="space-y-1 text-base text-muted">
         <p className="font-semibold text-text">{institute.name}</p>
         {institute.address && <p className="whitespace-pre-line">{institute.address}</p>}
         {institute.hours && <p>{formatHours(institute.hours, locale, t("footer.everyDay"))}</p>}
       </div>
       {(institute.whatsapp_href || institute.phone) && (
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 space-y-1 text-base">
           {institute.whatsapp_href && (
             <li>
               <a href={institute.whatsapp_href} rel="noopener noreferrer" className={linkClass}>
@@ -110,7 +110,7 @@ export function Footer({
   const year = new Date().getFullYear();
   const columns = footer?.columns.length ? footer.columns : [{ title: t("footer.explore"), links: navItems }];
   const contact = contactLinks(settings);
-  const cells = 2 + columns.length + (institute ? 1 : 0);
+  const cells = 1 + columns.length + (contact.length ? 1 : 0) + (institute ? 1 : 0);
 
   return (
     <footer
@@ -120,13 +120,13 @@ export function Footer({
       <div className={`mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 ${GRID[cells] ?? GRID[4]}`}>
         <div className="space-y-3">
           <Wordmark />
-          <p className="max-w-sm text-sm text-muted">{footer?.about || t("footer.about")}</p>
-          {settings?.address && <p className="max-w-sm text-sm whitespace-pre-line text-muted">{settings.address}</p>}
+          <p className="max-w-sm text-base text-muted">{footer?.about || t("footer.about")}</p>
+          {settings?.address && <p className="max-w-sm text-base whitespace-pre-line text-muted">{settings.address}</p>}
         </div>
         {columns.map((column) => (
           <div key={column.title}>
-            <h2 className="mb-3 text-sm font-semibold text-text">{column.title}</h2>
-            <ul className="space-y-1 text-sm">
+            <h2 className="mb-3 text-base font-semibold text-text">{column.title}</h2>
+            <ul className="space-y-1 text-base">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <CmsLink link={link} className={linkClass} />
@@ -135,10 +135,11 @@ export function Footer({
             </ul>
           </div>
         ))}
-        <div>
-          <h2 className="mb-3 text-sm font-semibold text-text">{t("footer.followUs")}</h2>
-          {contact.length > 0 ? (
-            <ul className="space-y-1 text-sm">
+        {/* only accounts set in the CMS site settings: no plain words that look like links (026b FR-009) */}
+        {contact.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-base font-semibold text-text">{t("footer.followUs")}</h2>
+            <ul className="space-y-1 text-base">
               {contact.map((item) => (
                 <li key={item.key}>
                   <a href={item.href} rel="noopener noreferrer" className={linkClass}>
@@ -147,19 +148,12 @@ export function Footer({
                 </li>
               ))}
             </ul>
-          ) : (
-            // placeholders until the official accounts are set in the CMS site settings
-            <ul className="space-y-2 text-sm text-muted">
-              <li>{t("footer.social.whatsapp")}</li>
-              <li>{t("footer.social.facebook")}</li>
-              <li>{t("footer.social.youtube")}</li>
-            </ul>
-          )}
-        </div>
+          </div>
+        )}
         {institute && <PartnerInstitute institute={institute} />}
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-base text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p>{footer?.copyright ? footer.copyright.replace("{year}", String(year)) : t("footer.rights", { year })}</p>
             <Link href="/legal/terms" className="inline-flex min-h-11 items-center hover:text-text">

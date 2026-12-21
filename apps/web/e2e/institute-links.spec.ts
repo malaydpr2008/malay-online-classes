@@ -1,5 +1,5 @@
 // Slice 016 US3 + 017 US2: once the seed publishes /institute, every link to it shows (header, hero, band, footer)
-// and the phone Menu leads with Shreeji Tutorials, then Donate (016 research R6). Hiding while the page is not live
+// and the phone Menu has it under its own heading (026b; was: leads the Menu, 016 research R6). Hiding while the page is not live
 // is covered by the API tests (institute/tests/test_page.py), so parallel E2E never races on shared state.
 import { expect, type Page, test } from "./helpers/test";
 import en from "../messages/en.json" with { type: "json" };
@@ -34,7 +34,7 @@ test("/institute and its gallery answer in both languages", async ({ page }) => 
   }
 });
 
-test("phone: the Menu leads with Shreeji Tutorials, then Donate; the tab bar is unchanged", async ({ page }) => {
+test("phone: the Menu lists Shreeji Tutorials under its own heading; the tab bar is unchanged", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await gotoReady(page, "/");
   const tabBar = page.getByRole("navigation", { name: en.nav.tabBarLabel });
@@ -44,7 +44,7 @@ test("phone: the Menu leads with Shreeji Tutorials, then Donate; the tab bar is 
   await tabBar.getByRole("button", { name: en.common.menu }).click();
   const menu = page.getByRole("dialog", { name: en.common.menu });
   await expect(menu).toBeVisible();
-  const links = menu.getByRole("navigation", { name: en.nav.primaryLabel }).getByRole("link");
-  await expect(links.nth(0)).toHaveText(SHREEJI);
-  await expect(links.nth(1)).toHaveText(en.nav.donate);
+  // 026b: headed groups (Learn, Read, Shreeji Tutorials, Support us) replace the 016 order
+  await expect(menu.getByRole("region", { name: en.nav.institute }).getByRole("link").first()).toHaveText(SHREEJI);
+  await expect(menu.getByRole("region", { name: en.nav.support }).getByRole("link")).toHaveText(en.nav.donate);
 });

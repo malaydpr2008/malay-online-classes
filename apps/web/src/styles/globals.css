@@ -60,6 +60,15 @@
     font-family: var(--font-hindi);
   }
 
+  /* site-wide text size (026b FR-008): the root size grows, so every rem-based text and box grows with it;
+     set before first paint by the shell script from localStorage `moc-text-size` */
+  html[data-text-size="lg"] {
+    font-size: 112.5%;
+  }
+  html[data-text-size="xl"] {
+    font-size: 125%;
+  }
+
   /* English pages only show a few Hindi labels (language switch): use the system Devanagari font
      for them so English visitors never download the ~120 KB Devanagari web font. */
   html:lang(en) [lang="hi"]:not(html) {

@@ -5772,6 +5772,7 @@ export interface components {
             /** @description Null when no partner institute is recorded */
             institute: components["schemas"]["PartnerInstitute"] | null;
             navigation: components["schemas"]["Link"][];
+            sections: components["schemas"]["SiteSections"];
             settings: components["schemas"]["SiteSettings"];
         };
         SiteInfo: {
@@ -5816,6 +5817,13 @@ export interface components {
          * @enum {string}
          */
         SitemapSectionNameEnum: "pages" | "courses" | "lessons" | "paths" | "subjects" | "questions" | "blog";
+        /** @description True when the section has something public (slice 026b): the menus leave empty ones out. */
+        SiteSections: {
+            answers: boolean;
+            blog: boolean;
+            courses: boolean;
+            paths: boolean;
+        };
         SiteSettings: {
             address: string;
             contact_email: string;
